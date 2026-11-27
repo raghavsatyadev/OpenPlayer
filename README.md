@@ -101,6 +101,18 @@ baselineprofile/      Macrobenchmark and baseline profile generation
 | Images | Coil |
 | Metadata | TagLib |
 
+## Support
+
+<a href="https://raghavsatyadev.github.io/donate/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raghavsatyadev.github.io/donate/card-dark.png">
+    <img src="https://raghavsatyadev.github.io/donate/card-light.png" width="720" alt="Support my work: pay with UPI to satyadev@goaxb">
+  </picture>
+</a>
+
+Click the card to pay, or copy the UPI ID: `satyadev@goaxb`
+<!-- Add when the profile is live: [GitHub Sponsors](https://github.com/sponsors/raghavsatyadev) -->
+
 ## License
 
 OpenPlayer is licensed under the [GNU General Public License v3.0](LICENSE) (`SPDX-License-Identifier: GPL-3.0-or-later`).
