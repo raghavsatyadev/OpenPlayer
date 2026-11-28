@@ -25,11 +25,8 @@ class MappingPlayer(
 
     private fun mapMediaItem(mediaItem: MediaItem?, publishesToSession: Boolean = false): MediaItem? {
         if (mediaItem == null) return null
-        val artworkUri = mediaItem.mediaMetadata.artworkUri ?: return mediaItem
-        val exposedArtworkUri = MediaItemBuilder.externalControllerArtworkUri(
-            context = context,
-            rawArtworkUri = artworkUri.toString()
-        ) ?: return mediaItem
+        val artworkUri = mediaItem.mediaMetadata.artworkUri
+        val exposedArtworkUri = exposedArtworkUri(artworkUri, mediaItem.mediaId) ?: return mediaItem
         if (publishesToSession) publish(exposedArtworkUri)
         if (exposedArtworkUri == artworkUri) return mediaItem
 
@@ -39,6 +36,23 @@ class MappingPlayer(
         return mediaItem.buildUpon()
             .setMediaMetadata(mappedMetadata)
             .build()
+    }
+
+    /**
+     * Queue items keep the artwork they were built with, so a local song queued (or restored
+     * from the saved queue) before it gained art, such as an online cover linked later, has
+     * none. Local songs have positive numeric ids (cloud songs use negative ones), and the
+     * provider resolves their art when it is opened, so point those at the provider instead.
+     */
+    private fun exposedArtworkUri(artworkUri: Uri?, mediaId: String?): Uri? {
+        if (artworkUri != null) {
+            return MediaItemBuilder.externalControllerArtworkUri(
+                context = context,
+                rawArtworkUri = artworkUri.toString()
+            )
+        }
+        val songId = mediaId?.toLongOrNull()?.takeIf { it > 0L } ?: return null
+        return SharedArtworkContentProvider.buildSongUri(context, songId)
     }
 
     /** The current item's artwork reaches System UI through the platform session metadata. */
@@ -56,11 +70,9 @@ class MappingPlayer(
 
     override fun getMediaMetadata(): MediaMetadata {
         val metadata = super.getMediaMetadata()
-        val artworkUri = metadata.artworkUri ?: return metadata
-        val exposedArtworkUri = MediaItemBuilder.externalControllerArtworkUri(
-            context = context,
-            rawArtworkUri = artworkUri.toString()
-        ) ?: return metadata
+        val artworkUri = metadata.artworkUri
+        val exposedArtworkUri = exposedArtworkUri(artworkUri, super.getCurrentMediaItem()?.mediaId)
+            ?: return metadata
         publish(exposedArtworkUri)
         if (exposedArtworkUri == artworkUri) return metadata
 

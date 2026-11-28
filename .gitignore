@@ -15,6 +15,7 @@ hs_err_pid*.log
 /local.properties
 local.properties
 keystore.properties
+secret.properties
 
 /.idea/caches
 /.idea/libraries

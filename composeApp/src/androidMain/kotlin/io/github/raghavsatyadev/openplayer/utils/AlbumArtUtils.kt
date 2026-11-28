@@ -280,7 +280,7 @@ object AlbumArtUtils {
         }
     }
 
-    private fun cachedOnlineCoverFile(appContext: Context, songId: Long): File? {
+    fun cachedOnlineCoverFile(appContext: Context, songId: Long): File? {
         val file = File(appContext.filesDir, "online_covers/$songId.jpg")
         return if (file.exists() && file.length() > 0) file else null
     }

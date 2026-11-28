@@ -28,6 +28,7 @@ import io.github.raghavsatyadev.openplayer.data.model.ArtistRef
 import io.github.raghavsatyadev.openplayer.data.media.AudioMetadataReader
 import io.github.raghavsatyadev.openplayer.data.media.normalizeArtistMetadataValues
 import io.github.raghavsatyadev.openplayer.data.model.Song
+import io.github.raghavsatyadev.openplayer.data.preferences.OnlineCoverPreferences
 import io.github.raghavsatyadev.openplayer.data.preferences.UserPreferencesRepository
 import io.github.raghavsatyadev.openplayer.data.repository.LyricsRepository
 import io.github.raghavsatyadev.openplayer.data.repository.ArtistImageRepository
@@ -424,6 +425,7 @@ class SyncWorker(
                             )
                         }
                         artistImageRepository.clearCache()
+                        linkSongsWithoutArtworkForOnlineCovers()
                         return@withContext Result.success(
                             workDataOf(OUTPUT_TOTAL_SONGS to totalSongs)
                         )
@@ -515,6 +517,7 @@ class SyncWorker(
                         )
                     }
                     artistImageRepository.clearCache()
+                    linkSongsWithoutArtworkForOnlineCovers()
                     Result.success(workDataOf(OUTPUT_TOTAL_SONGS to finalTotalSongs))
                 } catch (e: Exception) {
                     Logger.withTag(TAG).e(e) { "Error during MediaStore synchronization" }
@@ -527,6 +530,18 @@ class SyncWorker(
                     Result.failure()
                 }
             }
+    }
+
+    /**
+     * Scans store no artwork URI for rows without local art (music videos with no poster,
+     * songs with a no-art marker), so the image loader never asks for them and no online
+     * lookup runs. With online covers on, link those rows after every sync.
+     */
+    private suspend fun linkSongsWithoutArtworkForOnlineCovers() {
+        if (!OnlineCoverPreferences(applicationContext).enabled) return
+        runCatching { musicDao.linkSongsWithoutArtwork(LocalArtworkUri.SCHEME) }
+            .onSuccess { Logger.withTag(TAG).d { "Linked $it songs for online covers" } }
+            .onFailure { Logger.withTag(TAG).w(it) { "Linking songs for online covers failed" } }
     }
 
     /** Data class to hold the result of multi-artist preprocessing. */

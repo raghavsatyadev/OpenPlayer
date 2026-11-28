@@ -90,10 +90,13 @@ class SharedArtworkContentProvider : ContentProvider() {
     private fun resolveArtworkFile(uri: Uri): File? {
         val appContext = context?.applicationContext ?: return null
         val songId = parseSongId(uri, appContext.packageName) ?: return null
-        return AlbumArtUtils.ensureAlbumArtCachedFile(
+        // Online covers (Deezer/iTunes) fill in for songs with no local art, so the media
+        // session, notification and widget show the same cover as the in-app lists.
+        val file = AlbumArtUtils.ensureAlbumArtCachedFile(
             appContext = appContext,
             songId = songId
-        )?.takeIf { it.exists() && it.isFile && it.canRead() }
+        ) ?: AlbumArtUtils.cachedOnlineCoverFile(appContext, songId)
+        return file?.takeIf { it.exists() && it.isFile && it.canRead() }
     }
 
     /**

@@ -5,8 +5,10 @@ plugins {
     alias(libs.plugins.baselineprofile)
 }
 
+// Release signing, from the untracked secret.properties at the repo root (storeFile, keyAlias,
+// storePassword, keyPassword). Without it the release build is unsigned.
 val keystoreProperties = Properties().apply {
-    val propFile = rootProject.file("keystore.properties")
+    val propFile = rootProject.file("secret.properties")
     if (propFile.exists()) {
         propFile.inputStream().use { load(it) }
     }
