@@ -8,6 +8,7 @@ import coil3.fetch.FetchResult
 import coil3.fetch.Fetcher
 import coil3.fetch.SourceFetchResult
 import coil3.request.Options
+import coil3.toAndroidUri
 import io.github.raghavsatyadev.openplayer.data.image.online.OnlineCoverRepository
 import io.github.raghavsatyadev.openplayer.utils.AlbumArtUtils
 import io.github.raghavsatyadev.openplayer.utils.LocalArtworkUri
@@ -51,12 +52,16 @@ class LocalArtworkCoilFetcher(
         return null
     }
 
+    /**
+     * Typed on [coil3.Uri]: Coil 3 maps String models to coil3.Uri, so a factory typed on
+     * android.net.Uri never sees the `openplayer_local_art://` strings that list rows pass.
+     */
     class Factory(
         private val onlineCovers: Lazy<OnlineCoverRepository>
-    ) : Fetcher.Factory<Uri> {
-        override fun create(data: Uri, options: Options, imageLoader: ImageLoader): Fetcher? {
-            return if (LocalArtworkUri.isLocalArtworkUri(data)) {
-                LocalArtworkCoilFetcher(data, options, onlineCovers)
+    ) : Fetcher.Factory<coil3.Uri> {
+        override fun create(data: coil3.Uri, options: Options, imageLoader: ImageLoader): Fetcher? {
+            return if (LocalArtworkUri.isLocalArtworkUri(data.toString())) {
+                LocalArtworkCoilFetcher(data.toAndroidUri(), options, onlineCovers)
             } else {
                 null
             }
