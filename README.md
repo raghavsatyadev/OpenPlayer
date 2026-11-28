@@ -19,6 +19,13 @@ The app works offline by default. Optional online services stay disabled until y
 
 Package name: `io.github.raghavsatyadev.openplayer`
 
+<p align="center">
+  <img src="docs/screenshots/songs.png" width="24%" alt="Songs list with album covers and the mini player">
+  <img src="docs/screenshots/albums.png" width="24%" alt="Albums grid with cover colors behind each album name">
+  <img src="docs/screenshots/now-playing.png" width="24%" alt="Now Playing screen with large cover, seek bar and playback controls">
+  <img src="docs/screenshots/online-services.png" width="24%" alt="Music Management settings with online cover and genre lookups switched off">
+</p>
+
 ## Why This Exists
 
 OpenPlayer stays FOSS-oriented and leaves out integrations that don't fit that direction: Telegram, NetEase, QQ Music, Google Drive, Gemini, Cast, Wear OS, Play Store billing, Firebase, Crashlytics, and Google Play Services runtime dependencies.
