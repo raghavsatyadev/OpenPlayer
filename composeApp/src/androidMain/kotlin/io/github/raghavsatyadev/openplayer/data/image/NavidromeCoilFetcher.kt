@@ -5,6 +5,7 @@ import coil3.ImageLoader
 import coil3.fetch.FetchResult
 import coil3.fetch.Fetcher
 import coil3.request.Options
+import coil3.toAndroidUri
 import io.github.raghavsatyadev.openplayer.data.navidrome.NavidromeRepository
 import kotlinx.coroutines.CancellationException
 import okhttp3.OkHttpClient
@@ -94,18 +95,20 @@ class NavidromeCoilFetcher(
     /**
      * Factory for creating NavidromeCoilFetcher instances.
      * Registered with Coil's ImageLoader to handle navidrome_cover:// URIs.
+     * Typed on [coil3.Uri]: Coil 3 maps both String and android.net.Uri models to coil3.Uri
+     * before picking a fetcher, so a factory typed on android.net.Uri is never called.
      */
     class Factory(
         private val repository: NavidromeRepository,
         private val okHttpClient: OkHttpClient
-    ) : Fetcher.Factory<Uri> {
+    ) : Fetcher.Factory<coil3.Uri> {
 
         private var cacheDir: File? = null
 
-        override fun create(data: Uri, options: Options, imageLoader: ImageLoader): Fetcher? {
+        override fun create(data: coil3.Uri, options: Options, imageLoader: ImageLoader): Fetcher? {
             return if (data.scheme == "navidrome_cover") {
                 val cache = cacheDir ?: options.context.cacheDir.also { cacheDir = it }
-                NavidromeCoilFetcher(data, repository, okHttpClient, cache)
+                NavidromeCoilFetcher(data.toAndroidUri(), repository, okHttpClient, cache)
             } else {
                 null
             }

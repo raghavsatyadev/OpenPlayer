@@ -5,6 +5,7 @@ import coil3.ImageLoader
 import coil3.fetch.FetchResult
 import coil3.fetch.Fetcher
 import coil3.request.Options
+import coil3.toAndroidUri
 import io.github.raghavsatyadev.openplayer.data.jellyfin.JellyfinRepository
 import kotlinx.coroutines.CancellationException
 import okhttp3.OkHttpClient
@@ -138,17 +139,21 @@ class JellyfinCoilFetcher(
         )
     }
 
+    /**
+     * Typed on [coil3.Uri]: Coil 3 maps both String and android.net.Uri models to coil3.Uri
+     * before picking a fetcher, so a factory typed on android.net.Uri is never called.
+     */
     class Factory(
         private val repository: JellyfinRepository,
         private val okHttpClient: OkHttpClient
-    ) : Fetcher.Factory<Uri> {
+    ) : Fetcher.Factory<coil3.Uri> {
 
         private var cacheDir: File? = null
 
-        override fun create(data: Uri, options: Options, imageLoader: ImageLoader): Fetcher? {
+        override fun create(data: coil3.Uri, options: Options, imageLoader: ImageLoader): Fetcher? {
             return if (data.scheme == "jellyfin_cover") {
                 val cache = cacheDir ?: options.context.cacheDir.also { cacheDir = it }
-                JellyfinCoilFetcher(data, repository, okHttpClient, cache)
+                JellyfinCoilFetcher(data.toAndroidUri(), repository, okHttpClient, cache)
             } else {
                 null
             }
