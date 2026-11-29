@@ -698,7 +698,7 @@ object SettingsRegistry {
                 titleRes = Res.string.setting_video_add_to_library_title,
                 subtitleRes = Res.string.setting_video_add_to_library_subtitle,
                 category = SettingsCategory.LIBRARY,
-                subscreenRoute = Screen.SettingsCategory("playback"),
+                subscreenRoute = Screen.SettingsCategory("library"),
                 type = SettingType.NAVIGABLE_CARD,
                 keywordsStatic = listOf("video", "library", "songs", "count", "music video")
             ),
@@ -708,7 +708,7 @@ object SettingsRegistry {
                 titleRes = Res.string.setting_video_folders_title,
                 subtitleRes = Res.string.setting_video_folders_help,
                 category = SettingsCategory.LIBRARY,
-                subscreenRoute = Screen.SettingsCategory("playback"),
+                subscreenRoute = Screen.SettingsCategory("library"),
                 type = SettingType.NAVIGABLE_CARD,
                 keywordsStatic = listOf("video", "folder", "include", "exclude", "skip", "scan", "blacklist")
             ),
