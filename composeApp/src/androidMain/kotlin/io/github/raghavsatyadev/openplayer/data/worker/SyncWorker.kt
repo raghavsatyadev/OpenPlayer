@@ -539,8 +539,13 @@ class SyncWorker(
      */
     private suspend fun linkSongsWithoutArtworkForOnlineCovers() {
         if (!OnlineCoverPreferences(applicationContext).enabled) return
-        runCatching { musicDao.linkSongsWithoutArtwork(LocalArtworkUri.SCHEME) }
-            .onSuccess { Logger.withTag(TAG).d { "Linked $it songs for online covers" } }
+        runCatching {
+            val songs = musicDao.linkSongsWithoutArtwork(LocalArtworkUri.SCHEME)
+            songs to musicDao.linkAlbumsWithoutArtwork()
+        }
+            .onSuccess { (songs, albums) ->
+                Logger.withTag(TAG).d { "Linked $songs songs and $albums albums for online covers" }
+            }
             .onFailure { Logger.withTag(TAG).w(it) { "Linking songs for online covers failed" } }
     }
 

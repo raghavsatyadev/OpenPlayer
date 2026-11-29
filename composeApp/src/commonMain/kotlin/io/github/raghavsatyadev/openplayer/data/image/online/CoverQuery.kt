@@ -44,6 +44,10 @@ data class CoverQuery(
             if (isUnknownArtist(cleanedArtist) || isBlankOrUnknown(cleanedTitle)) {
                 return null
             }
+            // Camera clips ("20260312 214114") and folder numbers ("0") match nothing online.
+            if (cleanedTitle.none { it.isLetter() } || cleanedArtist.none { it.isLetter() }) {
+                return null
+            }
 
             return CoverQuery(
                 title = cleanedTitle,

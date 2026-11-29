@@ -46,6 +46,10 @@ class OnlineCoverRepository(
     private val perSongMutexes = ConcurrentHashMap<Long, Mutex>()
     private val networkSemaphore = Semaphore(MAX_CONCURRENT_LOOKUPS)
 
+    /** Deezer hides search results in some countries (total > 0, data empty): stop asking it. */
+    @Volatile
+    private var deezerHidesResults = false
+
     companion object {
         private const val TAG = "OnlineCovers"
         private const val DIR_NAME = "online_covers"
@@ -54,7 +58,7 @@ class OnlineCoverRepository(
         private const val MISS_CACHE_DURATION_MS = 7L * 24 * 60 * 60 * 1000 // 7 days
         /** After a rate limit or network failure, wait this long before asking again. */
         private const val BACKOFF_MS = 2L * 60 * 1000
-        private const val MISS_FORMAT = "misses-v2.stamp"
+        private const val MISS_FORMAT = "misses-v3.stamp"
     }
 
     @Volatile
@@ -78,10 +82,12 @@ class OnlineCoverRepository(
 
     /**
      * Library scans store no artwork URI for songs without local art, so the image loader never
-     * asks for them. Give those songs their local artwork URI so online lookups can run.
+     * asks for them. Give those songs their local artwork URI so online lookups can run, then
+     * give albums with no artwork one of their songs' artwork.
      */
     suspend fun linkSongsWithoutArtwork(): Int = withContext(Dispatchers.IO) {
         musicDao.linkSongsWithoutArtwork(LocalArtworkUri.SCHEME)
+            .also { musicDao.linkAlbumsWithoutArtwork() }
     }
 
     /**
@@ -132,8 +138,10 @@ class OnlineCoverRepository(
         var networkErrorOccurred = false
 
         // 1. Deezer search
-        val deezerResult = runCatching {
-            deezer.searchTrack(query = deezerQuery, limit = 5)
+        val deezerResult = if (deezerHidesResults) {
+            Result.success(null)
+        } else {
+            runCatching { deezer.searchTrack(query = deezerQuery, limit = 5) }
         }
         val deezerException = deezerResult.exceptionOrNull()
         val deezerError = deezerResult.getOrNull()?.error
@@ -145,7 +153,12 @@ class OnlineCoverRepository(
             Logger.withTag(TAG).d { "Deezer throttled: ${deezerError.code}" }
             networkErrorOccurred = true
         } else {
-            val tracks = deezerResult.getOrNull()?.data.orEmpty()
+            val response = deezerResult.getOrNull()
+            val tracks = response?.data.orEmpty()
+            if (response != null && tracks.isEmpty() && response.total > 0) {
+                Logger.withTag(TAG).i { "Deezer hides search results here; using iTunes only" }
+                deezerHidesResults = true
+            }
             val matchedTrack = CoverMatch.best(query, tracks) { track ->
                 Triple(track.title, track.artist?.name.orEmpty(), track.duration * 1000L)
             }
@@ -165,7 +178,7 @@ class OnlineCoverRepository(
             }
             val itunesException = itunesResult.exceptionOrNull()
             if (itunesException is IOException) {
-                Logger.withTag(TAG).d(itunesException) { "iTunes search failed or was throttled" }
+                Logger.withTag(TAG).i(itunesException) { "iTunes search failed or was throttled" }
                 networkErrorOccurred = true
             } else {
                 val songs = itunesResult.getOrNull().orEmpty()
@@ -183,7 +196,7 @@ class OnlineCoverRepository(
 
         // When both searches ran fine and found nothing, write .none
         if (imageUrl == null) {
-            Logger.withTag(TAG).d { "No online cover found for song id $songId" }
+            Logger.withTag(TAG).i { "No online cover found for song id $songId: ${query.artist} - ${query.title}" }
             writeNoneMarker(songId)
             return@withContext null
         }

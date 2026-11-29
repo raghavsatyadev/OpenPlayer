@@ -3,6 +3,9 @@ package io.github.raghavsatyadev.openplayer.data.network.itunes
 import com.google.gson.Gson
 import com.google.gson.annotations.SerializedName
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
@@ -42,6 +45,19 @@ class ITunesSearchClient(
     private val okHttpClient: OkHttpClient,
     private val gson: Gson
 ) {
+    private val pacer = Mutex()
+    private var lastCallAt = 0L
+
+    /**
+     * iTunes Search allows about 20 calls a minute per client. Covers and genres both search
+     * it, so every call waits its turn here, at least [MIN_INTERVAL_MS] after the previous one.
+     */
+    private suspend fun awaitTurn() = pacer.withLock {
+        val wait = lastCallAt + MIN_INTERVAL_MS - System.currentTimeMillis()
+        if (wait > 0) delay(wait)
+        lastCallAt = System.currentTimeMillis()
+    }
+
     /**
      * Searches iTunes for songs matching the given term.
      * Returns an empty list on bad responses; throws IOException on network failure. With
@@ -49,6 +65,7 @@ class ITunesSearchClient(
      * so callers that cache misses do not mistake it for "nothing found".
      */
     suspend fun searchSongs(term: String, limit: Int = 5, throwWhenThrottled: Boolean = false): List<ITunesSong> = withContext(Dispatchers.IO) {
+        awaitTurn()
         try {
             val url = "https://itunes.apple.com/search".toHttpUrl().newBuilder()
                 .addQueryParameter("media", "music")
@@ -81,5 +98,9 @@ class ITunesSearchClient(
         } catch (e: Exception) {
             emptyList()
         }
+    }
+
+    private companion object {
+        const val MIN_INTERVAL_MS = 3_200L
     }
 }

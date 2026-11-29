@@ -1731,6 +1731,29 @@ interface MusicDao {
     suspend fun linkSongsWithoutArtwork(scheme: String): Int
 
     /**
+     * Gives albums with no artwork the artwork of one of their songs, so album rows and pages can
+     * show the online cover too. Run after [linkSongsWithoutArtwork].
+     */
+    @Query(
+        """
+        UPDATE albums SET album_art_uri_string = (
+            SELECT songs.album_art_uri_string FROM songs
+            WHERE songs.album_id = albums.id
+              AND songs.album_art_uri_string IS NOT NULL AND songs.album_art_uri_string != ''
+            ORDER BY songs.track_number, songs.id
+            LIMIT 1
+        )
+        WHERE (album_art_uri_string IS NULL OR album_art_uri_string = '')
+          AND EXISTS (
+            SELECT 1 FROM songs
+            WHERE songs.album_id = albums.id
+              AND songs.album_art_uri_string IS NOT NULL AND songs.album_art_uri_string != ''
+          )
+        """
+    )
+    suspend fun linkAlbumsWithoutArtwork(): Int
+
+    /**
      * Stores canonical MusicBrainz identifiers and fills only metadata that is currently absent.
      * Existing user/library names are deliberately preserved; choosing a match must not silently
      * regroup albums or artists in the local library.
