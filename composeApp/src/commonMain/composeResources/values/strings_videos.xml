@@ -10,6 +10,8 @@
     <string name="video_next">Next track</string>
     <string name="video_show_video">Show music video</string>
     <string name="video_show_artwork">Show album art</string>
+    <string name="video_mode_song">Song</string>
+    <string name="video_mode_video">Video</string>
     <string name="video_track_line">%1$s • %2$s</string>
     <string name="lib_empty_videos_title">No videos found</string>
     <string name="lib_empty_videos_subtitle">Video files on this device show up here, matched to your tracks by name.</string>

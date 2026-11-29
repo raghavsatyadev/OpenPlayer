@@ -65,7 +65,10 @@ internal fun PlayerVideoCover(
     val hasPermission by viewModel.hasPermission.collectAsStateWithLifecycle()
     val isOwnVideo by viewModel.isOwnVideo.collectAsStateWithLifecycle()
     val inPip by viewModel.inPictureInPicture.collectAsStateWithLifecycle()
-    val showVideo = (showInPlayer || isOwnVideo) && hasPermission && matched != null
+    val ownVideoShowsArt by viewModel.ownVideoShowsArt.collectAsStateWithLifecycle()
+    val showVideo = hasPermission && matched != null &&
+        if (isOwnVideo) !ownVideoShowsArt else showInPlayer
+    val showModeToggle = isOwnVideo && hasPermission && matched != null
     val fullscreen by viewModel.fullscreen.collectAsStateWithLifecycle()
     val videoAspect by viewModel.videoAspect.collectAsStateWithLifecycle()
 
@@ -136,13 +139,22 @@ internal fun PlayerVideoCover(
         } else {
             artwork()
             // Shown only when there is a video to turn on, or video is on but needs permission.
-            if (matched != null || (showInPlayer && !hasPermission)) {
+            if (!isOwnVideo && (matched != null || (showInPlayer && !hasPermission))) {
                 Row(
                     Modifier
                         .align(Alignment.BottomEnd)
                         .padding(end = 28.dp, bottom = 12.dp)
                 ) { toggleButton() }
             }
+        }
+        if (showModeToggle) {
+            VideoModeToggle(
+                showArt = ownVideoShowsArt,
+                onShowArtChange = viewModel::setOwnVideoShowsArt,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 8.dp),
+            )
         }
     }
 

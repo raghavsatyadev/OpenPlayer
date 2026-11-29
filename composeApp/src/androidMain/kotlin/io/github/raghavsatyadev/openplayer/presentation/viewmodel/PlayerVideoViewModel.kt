@@ -76,12 +76,19 @@ class PlayerVideoViewModel(
         .map { it.showInPlayer }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
+    /** For an item that is itself a video: the user picked "Song" (album art) over "Video". */
+    val ownVideoShowsArt: StateFlow<Boolean> = videoRepository.settings
+        .map { it.ownVideoShowsArt }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, videoRepository.settings.value.ownVideoShowsArt)
+
     val hasPermission: StateFlow<Boolean> = videoRepository.hasPermission
 
     /** A video is what the player shows right now (used for the cover and picture-in-picture). */
     val videoOnScreen: StateFlow<LocalVideo?> = combine(
-        matchedVideo, isOwnVideo, showInPlayer, hasPermission,
-    ) { video, own, show, granted -> video?.takeIf { granted && (own || show) } }
+        matchedVideo, isOwnVideo, showInPlayer, hasPermission, ownVideoShowsArt,
+    ) { video, own, show, granted, ownArt ->
+        video?.takeIf { granted && if (own) !ownArt else show }
+    }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     private val _inPictureInPicture = MutableStateFlow(false)
@@ -118,6 +125,11 @@ class PlayerVideoViewModel(
 
     fun setShowInPlayer(show: Boolean) {
         viewModelScope.launch { videoPreferences.setShowInPlayer(show) }
+    }
+
+    /** Song/Video switch for items that are videos; the sound plays on either way. */
+    fun setOwnVideoShowsArt(showArt: Boolean) {
+        viewModelScope.launch { videoPreferences.setOwnVideoShowsArt(showArt) }
     }
 
     /** Call when the video permission result comes back. */

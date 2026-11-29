@@ -468,6 +468,10 @@ fun SettingsCategoryScreen(
                                 )
                             }
 
+                            SettingsSubsection(title = stringResource(Res.string.setting_videos_section)) {
+                                VideoLibrarySettings(highlightKey = highlightKey)
+                            }
+
                             SettingsSubsection(title = stringResource(Res.string.setcat_filtering)) {
                                 SliderSettingsItem(
                                     label = stringResource(Res.string.setcat_min_song_duration),
@@ -1026,7 +1030,7 @@ fun SettingsCategoryScreen(
                             }
 
                             SettingsSubsection(title = stringResource(Res.string.setting_videos_section)) {
-                                VideoSettingsSection(highlightKey = highlightKey)
+                                VideoPlayerSettings(highlightKey = highlightKey)
                             }
 
                             SettingsSubsection(title = stringResource(Res.string.setcat_queue_transitions)) {

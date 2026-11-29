@@ -23,6 +23,8 @@ data class VideoSettings(
     val excludedFolders: Set<String> = emptySet(),
     /** Add the videos in those folders to the song library as tracks. */
     val addToLibrary: Boolean = false,
+    /** When the current item is itself a video, show the album art instead of the picture. */
+    val ownVideoShowsArt: Boolean = false,
 )
 
 /** Settings for local music videos. */
@@ -36,6 +38,7 @@ class VideoPreferences(
         val INCLUDED_FOLDERS = stringSetPreferencesKey("video_included_folders")
         val EXCLUDED_FOLDERS = stringSetPreferencesKey("video_excluded_folders")
         val ADD_TO_LIBRARY = booleanPreferencesKey("video_add_to_library")
+        val OWN_VIDEO_SHOWS_ART = booleanPreferencesKey("video_own_shows_art")
     }
 
     val settingsFlow: Flow<VideoSettings> = dataStore.data
@@ -47,6 +50,7 @@ class VideoPreferences(
                 includedFolders = prefs[Keys.INCLUDED_FOLDERS] ?: emptySet(),
                 excludedFolders = prefs[Keys.EXCLUDED_FOLDERS] ?: emptySet(),
                 addToLibrary = prefs[Keys.ADD_TO_LIBRARY] ?: false,
+                ownVideoShowsArt = prefs[Keys.OWN_VIDEO_SHOWS_ART] ?: false,
             )
         }
         .distinctUntilChanged()
@@ -72,5 +76,9 @@ class VideoPreferences(
 
     suspend fun setAddToLibrary(add: Boolean) {
         dataStore.edit { it[Keys.ADD_TO_LIBRARY] = add }
+    }
+
+    suspend fun setOwnVideoShowsArt(showArt: Boolean) {
+        dataStore.edit { it[Keys.OWN_VIDEO_SHOWS_ART] = showArt }
     }
 }

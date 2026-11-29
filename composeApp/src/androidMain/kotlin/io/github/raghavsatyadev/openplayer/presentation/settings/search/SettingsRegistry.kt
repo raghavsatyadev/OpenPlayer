@@ -693,21 +693,21 @@ object SettingsRegistry {
                 keywordsStatic = listOf("video", "music video", "mv", "clip", "fullscreen")
             ),
             SettingSpec(
-                id = "playback_video_add_to_library",
-                itemKey = "item_playback_video_add_to_library",
+                id = "library_video_add_to_library",
+                itemKey = "item_library_video_add_to_library",
                 titleRes = Res.string.setting_video_add_to_library_title,
                 subtitleRes = Res.string.setting_video_add_to_library_subtitle,
-                category = SettingsCategory.PLAYBACK,
+                category = SettingsCategory.LIBRARY,
                 subscreenRoute = Screen.SettingsCategory("playback"),
                 type = SettingType.NAVIGABLE_CARD,
                 keywordsStatic = listOf("video", "library", "songs", "count", "music video")
             ),
             SettingSpec(
-                id = "playback_video_folders",
-                itemKey = "item_playback_video_folders",
+                id = "library_video_folders",
+                itemKey = "item_library_video_folders",
                 titleRes = Res.string.setting_video_folders_title,
                 subtitleRes = Res.string.setting_video_folders_help,
-                category = SettingsCategory.PLAYBACK,
+                category = SettingsCategory.LIBRARY,
                 subscreenRoute = Screen.SettingsCategory("playback"),
                 type = SettingType.NAVIGABLE_CARD,
                 keywordsStatic = listOf("video", "folder", "include", "exclude", "skip", "scan", "blacklist")

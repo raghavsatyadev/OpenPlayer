@@ -24,15 +24,14 @@ import io.github.raghavsatyadev.openplayer.resources.*
 import io.github.raghavsatyadev.openplayer.resources.stringResource
 import org.jetbrains.compose.resources.painterResource
 
-/** Show matching local videos in the player, and how videos are matched to tracks. */
+/** Playback settings: show matching local videos in the player, and how they are matched. */
 @Composable
-fun VideoSettingsSection(
+fun VideoPlayerSettings(
     highlightKey: String?,
     viewModel: VideoSettingsViewModel = koinViewModel(),
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val hasPermission by viewModel.hasPermission.collectAsStateWithLifecycle()
-    var showFolders by rememberSaveable { mutableStateOf(false) }
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
@@ -82,6 +81,26 @@ fun VideoSettingsSection(
             },
             modifier = Modifier.settingHighlight("item_playback_video_same_folder", highlightKey)
         )
+    }
+}
+
+/** Music Management settings: add music videos to the library, and which video folders are scanned. */
+@Composable
+fun VideoLibrarySettings(
+    highlightKey: String?,
+    viewModel: VideoSettingsViewModel = koinViewModel(),
+) {
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val hasPermission by viewModel.hasPermission.collectAsStateWithLifecycle()
+    var showFolders by rememberSaveable { mutableStateOf(false) }
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        viewModel.onPermissionResult()
+        if (granted) viewModel.setAddToLibrary(true)
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         SwitchSettingItem(
             title = stringResource(Res.string.setting_video_add_to_library_title),
             subtitle = stringResource(Res.string.setting_video_add_to_library_subtitle),
@@ -96,7 +115,7 @@ fun VideoSettingsSection(
             leadingIcon = {
                 Icon(painterResource(Res.drawable.rounded_library_music_24), null, tint = MaterialTheme.colorScheme.secondary)
             },
-            modifier = Modifier.settingHighlight("item_playback_video_add_to_library", highlightKey)
+            modifier = Modifier.settingHighlight("item_library_video_add_to_library", highlightKey)
         )
         SettingsItem(
             title = stringResource(Res.string.setting_video_folders_title),
@@ -111,7 +130,7 @@ fun VideoSettingsSection(
             leadingIcon = {
                 Icon(painterResource(Res.drawable.rounded_folder_open_24), null, tint = MaterialTheme.colorScheme.secondary)
             },
-            modifier = Modifier.settingHighlight("item_playback_video_folders", highlightKey),
+            modifier = Modifier.settingHighlight("item_library_video_folders", highlightKey),
             onClick = { showFolders = true },
         )
     }
