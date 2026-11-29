@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AppFunctionAppMetadata xmlns:appfn="http://schemas.android.com/apk/androidx.appfunctions"
+    appfn:instructions="OpenPlayer is a music player for the user's own music library on this device and their connected Jellyfin and Navidrome servers.
+    Tasks: play a song, artist, album or user playlist; shuffle the whole library; queue a song to play next; add the playing song to a playlist; favorite or unfavorite the playing song; search the library.
+    Call order:
+    - When a name may be misspelled or ambiguous, call 'searchLibrary' first and pass the exact title or name it returns to the play functions.
+    - 'toggleFavoriteCurrent' and 'addCurrentToPlaylist' act on the song that is playing or paused; start playback first if nothing is loaded.
+    Constraints:
+    - Only music already in the user's library can be played; there is no online catalog or streaming service search.
+    - Names match loosely: case, punctuation and a leading 'the' are ignored, and part of a name is enough.
+    - Smart playlists cannot be added to."
+    appfn:displayDescription="@string/app_functions_display_description" />

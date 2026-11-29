@@ -290,4 +290,11 @@
     <string name="musicbrainz_match_score">Match confidence: %1$d%%</string>
     <string name="musicbrainz_applied">MusicBrainz identifiers saved. Missing year and placeholder names were enriched.</string>
 
+    <string name="voice_no_match">Nothing in your library matches \"%1$s\"</string>
+    <string name="voice_browse_shuffle">Shuffle all</string>
+    <string name="voice_browse_playlists">Playlists</string>
+    <string name="voice_browse_artists">Artists</string>
+    <string name="voice_browse_albums">Albums</string>
+    <string name="voice_browse_songs">Songs</string>
+    <string name="app_functions_display_description">Lets assistants play, shuffle and queue music from your OpenPlayer library, favorite the current song and add it to a playlist.</string>
 </resources>

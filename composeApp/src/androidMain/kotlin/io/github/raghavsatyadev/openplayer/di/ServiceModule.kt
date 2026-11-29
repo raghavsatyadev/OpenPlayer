@@ -23,6 +23,9 @@ import io.github.raghavsatyadev.openplayer.data.service.player.DualPlayerEngine
 import io.github.raghavsatyadev.openplayer.data.service.player.TransitionController
 import io.github.raghavsatyadev.openplayer.data.service.repeatn.RepeatNSession
 import io.github.raghavsatyadev.openplayer.data.update.AppReleaseSource
+import io.github.raghavsatyadev.openplayer.data.voice.LibraryBrowseTree
+import io.github.raghavsatyadev.openplayer.data.voice.LibraryQueryService
+import io.github.raghavsatyadev.openplayer.data.voice.VoicePlaybackController
 import io.github.raghavsatyadev.openplayer.data.update.AppUpdateManager
 import io.github.raghavsatyadev.openplayer.data.update.UpdateCheckScheduler
 import io.github.raghavsatyadev.openplayer.data.worker.CloudSyncCoordinator
@@ -65,4 +68,7 @@ val serviceModule = module {
     singleOf(::MediaControllerFactory)
     singleOf(::ImageCacheManager)
     singleOf(::ExternalHistoryImporter)
+    singleOf(::LibraryQueryService)
+    singleOf(::LibraryBrowseTree)
+    singleOf(::VoicePlaybackController)
 }

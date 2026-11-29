@@ -32,7 +32,9 @@ import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.CommandButton
 import androidx.media3.session.MediaSession
-import androidx.media3.session.MediaSessionService
+import androidx.media3.session.MediaLibraryService
+import androidx.media3.session.MediaLibraryService.LibraryParams
+import androidx.media3.session.MediaLibraryService.MediaLibrarySession
 import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionCommands
 import androidx.media3.session.SessionError
@@ -67,6 +69,8 @@ import io.github.raghavsatyadev.openplayer.ui.glancewidget.OpenPlayerGlanceWidge
 import io.github.raghavsatyadev.openplayer.ui.glancewidget.PlayerActions
 import io.github.raghavsatyadev.openplayer.ui.glancewidget.PlayerInfoStateDefinition
 import io.github.raghavsatyadev.openplayer.utils.AlbumArtUtils
+import io.github.raghavsatyadev.openplayer.data.voice.LibraryBrowseTree
+import io.github.raghavsatyadev.openplayer.data.voice.LibrarySessionCallbacks
 import org.koin.android.ext.android.inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -176,11 +180,12 @@ suspend fun loadArtworkBytesViaCoil(context: Context, uri: Uri): ByteArray? {
 
 
 @androidx.annotation.OptIn(UnstableApi::class)
-class MusicService : MediaSessionService() {
+class MusicService : MediaLibraryService() {
 
     private val engine: DualPlayerEngine by inject()
     private val controller: TransitionController by inject()
     private val musicRepository: MusicRepository by inject()
+    private val libraryBrowseTree: LibraryBrowseTree by inject()
 
     private val localVideoRepository: LocalVideoRepository by inject()
     private val userPreferencesRepository: UserPreferencesRepository by inject()
@@ -549,7 +554,22 @@ class MusicService : MediaSessionService() {
             }
         }
 
-        val callback = object : MediaSession.Callback {
+        // Android Auto and other media browsers: library tree and search (data/voice).
+        val library = LibrarySessionCallbacks(libraryBrowseTree, serviceScope, ::grantArtworkUriPermissions)
+        val callback = object : MediaLibrarySession.Callback {
+            override fun onGetLibraryRoot(session: MediaLibrarySession, browser: MediaSession.ControllerInfo,
+                params: LibraryParams?) = library.onGetLibraryRoot(params)
+            override fun onGetChildren(session: MediaLibrarySession, browser: MediaSession.ControllerInfo,
+                parentId: String, page: Int, pageSize: Int, params: LibraryParams?,
+            ) = library.onGetChildren(browser, parentId, page, pageSize, params)
+            override fun onGetItem(session: MediaLibrarySession, browser: MediaSession.ControllerInfo,
+                mediaId: String) = library.onGetItem(browser, mediaId)
+            override fun onSearch(session: MediaLibrarySession, browser: MediaSession.ControllerInfo,
+                query: String, params: LibraryParams?) = library.onSearch(session, browser, query, params)
+            override fun onGetSearchResult(session: MediaLibrarySession, browser: MediaSession.ControllerInfo,
+                query: String, page: Int, pageSize: Int, params: LibraryParams?,
+            ) = library.onGetSearchResult(browser, query, page, pageSize, params)
+
             override fun onConnect(
                 session: MediaSession,
                 controller: MediaSession.ControllerInfo
@@ -703,8 +723,10 @@ class MusicService : MediaSessionService() {
                 mediaItems: MutableList<MediaItem>
             ): ListenableFuture<MutableList<MediaItem>> {
                 return serviceScope.future {
+                    // Play-from-search (Assistant): a query item becomes the matching songs' ids.
                     resolveMediaItemsByIds(
-                        requestedItems = mediaItems,
+                        requestedItems = libraryBrowseTree.expandRequest(mediaItems)
+                            ?: mediaItems,
                         exposeInternalArtwork = controller.packageName == packageName
                     ).also { resolvedItems ->
                         grantArtworkUriPermissions(
@@ -723,15 +745,17 @@ class MusicService : MediaSessionService() {
                 startPositionMs: Long
             ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
                 return serviceScope.future {
+                    val searchItems = libraryBrowseTree.expandRequest(mediaItems)
                     val resolvedItems = resolveMediaItemsByIds(
-                        requestedItems = mediaItems,
+                        requestedItems = searchItems ?: mediaItems,
                         exposeInternalArtwork = controller.packageName == packageName
                     )
                     grantArtworkUriPermissions(
                         controller.packageName,
                         resolvedItems.trustedArtworkGrantItems
                     )
-                    val safeStartIndex = startIndex.coerceIn(
+                    val expanded = searchItems != null && searchItems.size != mediaItems.size
+                    val safeStartIndex = (if (expanded) 0 else startIndex).coerceIn(
                         0,
                         (resolvedItems.mediaItems.size - 1).coerceAtLeast(0)
                     )
@@ -744,8 +768,7 @@ class MusicService : MediaSessionService() {
             }
         }
 
-        mediaSession = MediaSession.Builder(this, wrapSessionPlayer(engine.masterPlayer))
-            .setCallback(callback)
+        mediaSession = MediaLibrarySession.Builder(this, wrapSessionPlayer(engine.masterPlayer), callback)
             .setSessionActivity(getOpenAppPendingIntent())
             .setBitmapLoader(CoilBitmapLoader(this, serviceScope))
             .build()
@@ -961,7 +984,8 @@ class MusicService : MediaSessionService() {
         return startCommandResult
     }
 
-    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = mediaSession
+    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? =
+        mediaSession as MediaLibrarySession?
 
     override fun onTaskRemoved(rootIntent: Intent?) {
         val session = mediaSession

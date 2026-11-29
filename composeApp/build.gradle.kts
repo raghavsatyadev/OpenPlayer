@@ -144,6 +144,7 @@ kotlin {
             implementation(libs.androidx.media3.exoplayer)
             implementation(libs.androidx.media3.ui)
             implementation(libs.androidx.media3.session)
+            implementation(libs.androidx.appfunctions)
             implementation(libs.androidx.media3.exoplayer.ffmpeg)
             implementation(libs.androidx.media3.exoplayer.midi)
             implementation(libs.androidx.media3.transformer)
@@ -169,6 +170,18 @@ kotlin {
         jvmMain.dependencies {
             implementation(libs.org.json)
         }
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+        }
+        // The AppFunctions compiler writes assets/openplayer_app_function_service.xml as a KSP
+        // resource; the KMP library plugin doesn't package KSP resources, so add them as Java
+        // resources, which land at the APK root where AssetManager finds assets/.
+        androidMain {
+            resources.srcDir(
+                files(layout.buildDirectory.dir("generated/ksp/android/androidMain/resources"))
+                    .builtBy("kspAndroidMain")
+            )
+        }
     }
 }
 
@@ -183,5 +196,6 @@ composeCompiler {
 
 dependencies {
     add("kspAndroid", libs.androidx.room3.compiler)
+    add("kspAndroid", libs.androidx.appfunctions.compiler)
     add("kspJvm", libs.androidx.room3.compiler)
 }
