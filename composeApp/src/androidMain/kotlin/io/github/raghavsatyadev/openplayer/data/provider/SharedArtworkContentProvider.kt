@@ -109,6 +109,9 @@ class SharedArtworkContentProvider : ContentProvider() {
      * connecting as a Media3 controller, so they never receive a per-item grant. They hold
      * MEDIA_CONTENT_CONTROL (signature|privileged) and already see the session's metadata;
      * they may open only the artwork that metadata currently points at, not arbitrary songs.
+     *
+     * Android records no URI grants for an exported provider without a read permission, so the
+     * per-item grants are also kept in [ArtworkReaderGrants] and checked here.
      */
     private fun enforceArtworkReadAccess(uri: Uri, appContext: Context) {
         val callingUid = Binder.getCallingUid()
@@ -131,6 +134,11 @@ class SharedArtworkContentProvider : ContentProvider() {
                 uriPermissionResult = permissionResult,
                 mediaContentControlResult = mediaControlResult,
                 isPublishedSessionArtwork = isPublishedSessionArtwork(uri.toString(), appContext.packageName),
+                isRecordedGrant = ArtworkReaderGrants.isAllowed(
+                    appContext.packageManager.getPackagesForUid(callingUid),
+                    appContext.packageName,
+                    uri.toString(),
+                ),
             )
         ) {
             // FileNotFoundException is intentionally used here: media clients commonly treat a
@@ -340,9 +348,11 @@ class SharedArtworkContentProvider : ContentProvider() {
             uriPermissionResult: Int,
             mediaContentControlResult: Int,
             isPublishedSessionArtwork: Boolean,
+            isRecordedGrant: Boolean = false,
         ): Boolean {
             return callingUid == providerUid ||
                 uriPermissionResult == PackageManager.PERMISSION_GRANTED ||
+                isRecordedGrant ||
                 (mediaContentControlResult == PackageManager.PERMISSION_GRANTED && isPublishedSessionArtwork)
         }
 
@@ -376,7 +386,7 @@ class SharedArtworkContentProvider : ContentProvider() {
             synchronized(publishedSessionArtwork) { publishedSessionArtwork.clear() }
         }
 
-        private fun artworkKey(uriString: String, packageName: String): String? =
+        internal fun artworkKey(uriString: String, packageName: String): String? =
             parseSongId(uriString, packageName)?.let { "song:$it" }
                 ?: parseCloudArtworkUri(uriString, packageName)?.let { "cloud:$it" }
     }

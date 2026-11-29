@@ -60,6 +60,7 @@ import io.github.raghavsatyadev.openplayer.data.service.player.AudioDecoderPolic
 import io.github.raghavsatyadev.openplayer.data.service.player.DualPlayerEngine
 import io.github.raghavsatyadev.openplayer.data.service.player.FadingPlayer
 import io.github.raghavsatyadev.openplayer.data.service.player.grantedPlayerCommands
+import io.github.raghavsatyadev.openplayer.data.service.player.grantedSessionCommands
 import io.github.raghavsatyadev.openplayer.data.service.player.MappingPlayer
 import io.github.raghavsatyadev.openplayer.data.service.player.PreviousButtonPlayer
 import io.github.raghavsatyadev.openplayer.data.service.player.TransitionController
@@ -98,6 +99,7 @@ import io.github.raghavsatyadev.openplayer.presentation.viewmodel.ColorSchemePai
 import io.github.raghavsatyadev.openplayer.utils.ArtworkTransportSanitizer
 import io.github.raghavsatyadev.openplayer.utils.MediaItemBuilder
 import io.github.raghavsatyadev.openplayer.data.navidrome.NavidromeRepository
+import io.github.raghavsatyadev.openplayer.data.provider.ArtworkReaderGrants
 import io.github.raghavsatyadev.openplayer.di.QUALIFIER_APP_SCOPE
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.ListeningStatsTracker
 import kotlin.math.abs
@@ -579,7 +581,7 @@ class MusicService : MediaLibraryService() {
                 Logger.withTag(TAG).d { String.format("onConnect from package=%s uid=%s trusted=%s version=%s hints=[%s]", controllerPackage, controller.uid, controller.isTrusted, controller.controllerVersion, hintKeys) }
                 val defaultResult = super.onConnect(session, controller)
                 val sessionCommandsBuilder = SessionCommands.Builder()
-                    .addSessionCommands(defaultResult.availableSessionCommands.commands)
+                    .addSessionCommands(grantedSessionCommands(defaultResult).commands)
                 if (isPrivilegedController(controller)) {
                     val customCommands = listOf(
                         MusicNotificationProvider.CUSTOM_COMMAND_CLOSE_PLAYER,
@@ -2501,6 +2503,7 @@ class MusicService : MediaLibraryService() {
             }
 
             runCatching {
+                ArtworkReaderGrants.allow(targetPackage, packageName, artworkUri.toString())
                 grantUriPermission(targetPackage, artworkUri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }.onFailure { error ->
                 Logger.withTag(TAG).w(error) { String.format("Failed to grant artwork URI permission to package=%s uri=%s", targetPackage, artworkUri) }
