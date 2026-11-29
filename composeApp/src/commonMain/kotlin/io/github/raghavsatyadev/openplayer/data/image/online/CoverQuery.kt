@@ -26,6 +26,7 @@ data class CoverQuery(
         ): CoverQuery? {
             var cleanedTitle = YouTubeTitles.cleanTitle(title)
             var cleanedArtist = YouTubeTitles.cleanChannel(artist)
+            if (FolderArtists.isFolderName(cleanedArtist)) cleanedArtist = ""
 
             if (isUnknownArtist(cleanedArtist)) {
                 val split = YouTubeTitles.splitArtistTitle(cleanedTitle, null)
@@ -52,7 +53,7 @@ data class CoverQuery(
             return CoverQuery(
                 title = cleanedTitle,
                 artist = cleanedArtist,
-                album = album?.trim()?.ifEmpty { null },
+                album = album?.trim()?.ifEmpty { null }?.takeUnless { FolderArtists.isFolderName(it) },
                 durationMs = durationMs
             )
         }

@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import android.util.LruCache
 import io.github.raghavsatyadev.openplayer.data.database.MusicDao
+import io.github.raghavsatyadev.openplayer.data.image.online.FolderArtists
 import io.github.raghavsatyadev.openplayer.data.network.deezer.DeezerApiService
 import io.github.raghavsatyadev.openplayer.data.preferences.UserPreferencesRepository
 import io.github.raghavsatyadev.openplayer.utils.AlbumArtUtils
@@ -162,6 +163,8 @@ class ArtistImageRepository(
         artistId: Long,
         normalizedName: String
     ): String? {
+        // "WhatsApp Documents" or "Download" as artist is a folder name; Deezer would match a stranger.
+        if (FolderArtists.isFolderName(artistName)) return null
         fetchMutex.withLock {
             if (pendingFetches.contains(normalizedName)) {
                 return null

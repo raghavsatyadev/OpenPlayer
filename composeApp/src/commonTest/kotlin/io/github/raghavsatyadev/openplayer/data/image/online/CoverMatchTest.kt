@@ -33,4 +33,29 @@ class CoverMatchTest {
         assertNull(CoverQuery.from("20260312 214114", "Camera", null, 30_000L))
         assertNull(CoverQuery.from("bys", "0", null, 30_000L))
     }
+
+    @Test
+    fun folderNameArtistsAreNotLookedUp() {
+        assertNull(CoverQuery.from("Voice note", "WhatsApp Documents", null, 30_000L))
+        assertNull(CoverQuery.from("Some Song", "Download", null, 200_000L))
+        assertNull(CoverQuery.from("'Birju' Video Song Mika Singh", "Bollywood", "Bollywood", 200_000L))
+    }
+
+    @Test
+    fun folderNameArtistFallsBackToTitleSplit() {
+        val q = assertNotNull(CoverQuery.from("Linkin Park - Numb", "Download", null, 185_000L))
+        assertEquals("Linkin Park", q.artist)
+        assertEquals("Numb", q.title)
+    }
+
+    @Test
+    fun folderNameAlbumIsDropped() {
+        assertNull(assertNotNull(CoverQuery.from("Numb", "Linkin Park", "Download", 185_000L)).album)
+        assertEquals("Meteora", CoverQuery.from("Numb", "Linkin Park", "Meteora", 185_000L)?.album)
+    }
+
+    @Test
+    fun realArtistNamedLikeItsFolderStillLookedUp() {
+        assertNotNull(CoverQuery.from("Numb", "Linkin Park", null, 185_000L))
+    }
 }
