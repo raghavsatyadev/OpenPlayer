@@ -139,8 +139,10 @@ import racra.compose.smooth_corner_rect_library.AbsoluteSmoothCornerShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextGeometricTransform
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
 import io.github.raghavsatyadev.openplayer.presentation.screens.TabAnimation
 import kotlinx.collections.immutable.persistentListOf
 import io.github.raghavsatyadev.openplayer.resources.*
@@ -701,6 +703,14 @@ internal fun CreatePlaylistStepContent(
     }
 }
 
+@Preview
+@Composable
+private fun CreatePlaylistScreenLightPreview() {
+    OpenPlayerPreview(darkTheme = false) {
+        CreatePlaylistStepContent()
+    }
+}
+
 @Composable
 fun EditPlaylistContent(
     initialName: String,
@@ -910,6 +920,26 @@ fun EditPlaylistContent(
              onSmartRuleChange = { },
              onImageUriChange = { selectedImageUri = it }
          )
+    }
+}
+
+@Preview
+@Composable
+private fun EditPlaylistScreenDarkPreview() {
+    OpenPlayerPreview(darkTheme = true) {
+        EditPlaylistContent(
+            initialName = "Late Night Synth",
+            initialImageUri = null,
+            initialColor = 0xFF3F51B5.toInt(),
+            initialIconName = "MusicNote",
+            initialShapeType = PlaylistShapeType.Circle,
+            initialShapeDetail1 = null,
+            initialShapeDetail2 = null,
+            initialShapeDetail3 = null,
+            initialShapeDetail4 = null,
+            onDismiss = {},
+            onSave = { _, _, _, _, _, _, _, _, _, _, _, _ -> },
+        )
     }
 }
 

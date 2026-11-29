@@ -24,11 +24,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.openplayer.presentation.navigation.AppNavigator
 import io.github.raghavsatyadev.openplayer.data.library.DuplicateFinder
 import io.github.raghavsatyadev.openplayer.data.model.Song
+import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
+import io.github.raghavsatyadev.openplayer.presentation.preview.PreviewFixtures
+import io.github.raghavsatyadev.openplayer.presentation.viewmodel.DuplicateSongsUiState
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.DuplicateSongsViewModel
 import org.koin.compose.viewmodel.koinViewModel
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlayerViewModel
@@ -117,6 +121,30 @@ internal fun DuplicateSongsScreenContent(
                 }
             }
         }
+    }
+}
+
+@Preview
+@Composable
+private fun DuplicateSongsScreenLightPreview() {
+    OpenPlayerPreview(darkTheme = false) {
+        DuplicateSongsScreenContent(
+            uiState = PreviewFixtures.sampleDuplicateSongsState,
+            onBackClick = {},
+            onSongClick = { _, _ -> },
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun DuplicateSongsScreenEmptyDarkPreview() {
+    OpenPlayerPreview(darkTheme = true) {
+        DuplicateSongsScreenContent(
+            uiState = DuplicateSongsUiState(isLoading = false, groups = emptyList()),
+            onBackClick = {},
+            onSongClick = { _, _ -> },
+        )
     }
 }
 

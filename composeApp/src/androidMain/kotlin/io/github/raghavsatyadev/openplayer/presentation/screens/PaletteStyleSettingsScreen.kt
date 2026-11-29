@@ -54,6 +54,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.koin.compose.viewmodel.koinViewModel
@@ -61,6 +62,8 @@ import io.github.raghavsatyadev.openplayer.data.preferences.AlbumArtColorAccurac
 import io.github.raghavsatyadev.openplayer.data.preferences.AlbumArtPaletteStyle
 import io.github.raghavsatyadev.openplayer.presentation.components.MiniPlayerHeight
 import io.github.raghavsatyadev.openplayer.presentation.components.rememberSyncedSliderState
+import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
+import io.github.raghavsatyadev.openplayer.presentation.preview.PreviewFixtures
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.ColorSchemePair
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlayerViewModel
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.SettingsViewModel
@@ -295,6 +298,32 @@ internal fun PaletteStyleSettingsScreenContent(
 
             Spacer(modifier = Modifier.height(contentBottomPadding))
         }
+    }
+}
+
+@Preview
+@Composable
+private fun PaletteStyleSettingsScreenLightPreview() {
+    OpenPlayerPreview(darkTheme = false) {
+        PaletteStyleSettingsScreenContent(
+            appliedStyle = AlbumArtPaletteStyle.TONAL_SPOT,
+            appliedAccuracy = AlbumArtColorAccuracy.DEFAULT,
+            currentSong = PreviewFixtures.sampleSongs.first(),
+            albumSchemePair = PreviewFixtures.sampleColorSchemePair,
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PaletteStyleSettingsScreenDarkPreview() {
+    OpenPlayerPreview(darkTheme = true) {
+        PaletteStyleSettingsScreenContent(
+            appliedStyle = AlbumArtPaletteStyle.VIBRANT,
+            appliedAccuracy = AlbumArtColorAccuracy.MAX,
+            currentSong = PreviewFixtures.sampleSongs.first(),
+            albumSchemePair = PreviewFixtures.sampleColorSchemePair,
+        )
     }
 }
 

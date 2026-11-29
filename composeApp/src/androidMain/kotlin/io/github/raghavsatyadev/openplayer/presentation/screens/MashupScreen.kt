@@ -47,10 +47,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import org.koin.compose.viewmodel.koinViewModel
 import io.github.raghavsatyadev.openplayer.data.model.Song
 import io.github.raghavsatyadev.openplayer.presentation.components.SmartImage
+import io.github.raghavsatyadev.openplayer.presentation.preview.AndroidPreviewFixtures
+import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.DeckState
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.MashupUiState
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.MashupViewModel
@@ -176,6 +179,26 @@ internal fun MashupScreenContent(
                 }
             }
         }
+    }
+}
+
+@Preview
+@Composable
+private fun MashupScreenLightPreview() {
+    OpenPlayerPreview(darkTheme = false) {
+        MashupScreenContent(
+            mashupUiState = AndroidPreviewFixtures.sampleMashupUiState,
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun MashupScreenDarkEmptyDecksPreview() {
+    OpenPlayerPreview(darkTheme = true) {
+        MashupScreenContent(
+            mashupUiState = MashupUiState(),
+        )
     }
 }
 

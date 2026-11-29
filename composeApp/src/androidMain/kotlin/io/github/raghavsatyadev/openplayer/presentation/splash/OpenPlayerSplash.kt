@@ -38,11 +38,13 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.Morph
 import androidx.graphics.shapes.RoundedPolygon
 import androidx.graphics.shapes.toPath
 import io.github.raghavsatyadev.openplayer.R
+import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
 import kotlin.math.hypot
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -250,6 +252,28 @@ fun OpenPlayerSplash(
                 drawPath(glyph.note, color)
             }
         }
+    }
+}
+
+@Preview
+@Composable
+private fun OpenPlayerSplashLightPreview() {
+    OpenPlayerPreview(darkTheme = false) {
+        OpenPlayerSplash(
+            systemSplashGone = false,
+            onFinished = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun OpenPlayerSplashDarkPreview() {
+    OpenPlayerPreview(darkTheme = true) {
+        OpenPlayerSplash(
+            systemSplashGone = false,
+            onFinished = {},
+        )
     }
 }
 

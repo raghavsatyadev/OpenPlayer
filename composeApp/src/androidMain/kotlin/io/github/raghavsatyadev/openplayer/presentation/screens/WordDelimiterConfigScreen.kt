@@ -68,6 +68,9 @@ import io.github.raghavsatyadev.openplayer.presentation.viewmodel.ArtistSettings
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import io.github.raghavsatyadev.openplayer.data.preferences.UserPreferencesRepository
+import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
 import io.github.raghavsatyadev.openplayer.presentation.utils.rememberAppToaster
 import io.github.raghavsatyadev.openplayer.resources.*
 import io.github.raghavsatyadev.openplayer.resources.stringResource
@@ -448,5 +451,25 @@ internal fun WordDelimiterConfigScreenContent(
                 shape = RoundedCornerShape(24.dp)
             )
         }
+    }
+}
+
+@Preview
+@Composable
+private fun WordDelimiterConfigScreenLightPreview() {
+    OpenPlayerPreview(darkTheme = false) {
+        WordDelimiterConfigScreenContent(
+            wordDelimiters = UserPreferencesRepository.DEFAULT_ARTIST_WORD_DELIMITERS,
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun WordDelimiterConfigScreenDarkPreview() {
+    OpenPlayerPreview(darkTheme = true) {
+        WordDelimiterConfigScreenContent(
+            wordDelimiters = listOf("feat.", "ft.", "vs.", "with"),
+        )
     }
 }

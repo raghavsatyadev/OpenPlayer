@@ -67,6 +67,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
@@ -74,8 +75,10 @@ import org.koin.compose.viewmodel.koinViewModel
 import io.github.raghavsatyadev.openplayer.presentation.navigation.AppNavigator
 import io.github.raghavsatyadev.openplayer.presentation.components.CollapsibleCommonTopBar
 import io.github.raghavsatyadev.openplayer.presentation.components.ExpressiveTopBarContent
+import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
 import io.github.raghavsatyadev.openplayer.presentation.settings.search.LocalSettingsHighlightTarget
 import io.github.raghavsatyadev.openplayer.presentation.settings.search.settingHighlight
+import io.github.raghavsatyadev.openplayer.presentation.viewmodel.ArtistSettingsUiState
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.ArtistSettingsViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -401,6 +404,31 @@ internal fun ArtistSettingsScreenContent(
             headerHeight = currentTopBarHeightDp,
             onBackClick = onBackClick,
             expandedTitleStartPadding = 20.dp
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun ArtistSettingsScreenLightPreview() {
+    OpenPlayerPreview(darkTheme = false) {
+        ArtistSettingsScreenContent(
+            uiState = ArtistSettingsUiState(),
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun ArtistSettingsScreenDarkRescanPreview() {
+    OpenPlayerPreview(darkTheme = true) {
+        ArtistSettingsScreenContent(
+            uiState = ArtistSettingsUiState(
+                extractArtistsFromTitle = true,
+                groupByAlbumArtist = true,
+                albumsCollapsedByDefault = true,
+                rescanRequired = true,
+            ),
         )
     }
 }

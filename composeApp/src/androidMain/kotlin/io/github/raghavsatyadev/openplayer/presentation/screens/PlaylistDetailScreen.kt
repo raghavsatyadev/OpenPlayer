@@ -88,11 +88,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.koin.compose.viewmodel.koinViewModel
 import io.github.raghavsatyadev.openplayer.presentation.navigation.AppNavigator
+import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
+import io.github.raghavsatyadev.openplayer.presentation.preview.PreviewFixtures
 import coil3.size.Size
 import io.github.raghavsatyadev.openplayer.data.model.Song
 import io.github.raghavsatyadev.openplayer.presentation.components.AutoScrollingText
@@ -1296,6 +1299,38 @@ internal fun PlaylistDetailScreenContent(
     }
 
     overlaysContent()
+}
+
+@Preview
+@Composable
+private fun PlaylistDetailScreenLightPreview() {
+    OpenPlayerPreview(darkTheme = false) {
+        PlaylistDetailScreenContent(
+            uiState = PlaylistUiState(
+                playlists = PreviewFixtures.samplePlaylists,
+                currentPlaylistDetails = PreviewFixtures.samplePlaylists.first(),
+                currentPlaylistSongs = PreviewFixtures.sampleSongs,
+                isLoading = false,
+            ),
+            playerStableState = PreviewFixtures.sampleStablePlayerState,
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PlaylistDetailScreenDarkEmptyPreview() {
+    OpenPlayerPreview(darkTheme = true) {
+        PlaylistDetailScreenContent(
+            uiState = PlaylistUiState(
+                playlists = PreviewFixtures.samplePlaylists,
+                currentPlaylistDetails = PreviewFixtures.samplePlaylists.last().copy(songIds = emptyList()),
+                currentPlaylistSongs = emptyList(),
+                isLoading = false,
+            ),
+            playerStableState = PreviewFixtures.sampleStablePlayerState,
+        )
+    }
 }
 
 

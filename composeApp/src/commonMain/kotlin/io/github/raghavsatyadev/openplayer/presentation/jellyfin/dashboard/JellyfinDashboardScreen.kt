@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import org.koin.compose.viewmodel.koinViewModel
 import io.github.raghavsatyadev.openplayer.data.database.JellyfinPlaylistEntity
@@ -30,10 +31,13 @@ import io.github.raghavsatyadev.openplayer.data.jellyfin.selectedJellyfinLibrary
 import io.github.raghavsatyadev.openplayer.data.model.Song
 import io.github.raghavsatyadev.openplayer.presentation.components.CloudLibrarySelectorChoice
 import io.github.raghavsatyadev.openplayer.presentation.components.SmartImage
+import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
+import io.github.raghavsatyadev.openplayer.presentation.preview.PreviewFixtures
 import io.github.raghavsatyadev.openplayer.ui.theme.RoundedSans
 import racra.compose.smooth_corner_rect_library.AbsoluteSmoothCornerShape
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import io.github.raghavsatyadev.openplayer.resources.*
 import io.github.raghavsatyadev.openplayer.resources.stringResource
@@ -150,6 +154,54 @@ internal fun JellyfinDashboardScreenContent(
             onLogout = onLogout,
             cardShape = cardShape,
             paddingValues = paddingValues
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun JellyfinDashboardScreenLightPreview() {
+    OpenPlayerPreview(darkTheme = false) {
+        JellyfinDashboardScreenContent(
+            playlists = PreviewFixtures.sampleJellyfinPlaylists,
+            isSyncing = false,
+            syncMessage = null,
+            username = "demo-user",
+            libraries = PreviewFixtures.sampleJellyfinLibraries,
+            librariesLoadFailed = false,
+            selectedLibraryIds = setOf("lib-music"),
+            librarySelectionNeedsSync = false,
+            onBack = {},
+            onSelectLibraries = {},
+            onSyncAll = {},
+            onSyncPlaylist = {},
+            onDeletePlaylist = {},
+            onLoadPlaylistSongs = {},
+            onLogout = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun JellyfinDashboardScreenDarkSyncingPreview() {
+    OpenPlayerPreview(darkTheme = true) {
+        JellyfinDashboardScreenContent(
+            playlists = persistentListOf(),
+            isSyncing = true,
+            syncMessage = "Syncing 28 tracks from Jellyfin...",
+            username = "demo-user",
+            libraries = PreviewFixtures.sampleJellyfinLibraries,
+            librariesLoadFailed = false,
+            selectedLibraryIds = setOf("lib-music", "lib-live"),
+            librarySelectionNeedsSync = true,
+            onBack = {},
+            onSelectLibraries = {},
+            onSyncAll = {},
+            onSyncPlaylist = {},
+            onDeletePlaylist = {},
+            onLoadPlaylistSongs = {},
+            onLogout = {},
         )
     }
 }

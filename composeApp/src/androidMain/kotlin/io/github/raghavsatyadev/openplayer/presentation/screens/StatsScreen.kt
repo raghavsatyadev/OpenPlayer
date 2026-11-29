@@ -120,6 +120,7 @@ import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -137,6 +138,8 @@ import io.github.raghavsatyadev.openplayer.presentation.components.MiniPlayerHei
 import io.github.raghavsatyadev.openplayer.presentation.components.SmartImage
 import io.github.raghavsatyadev.openplayer.presentation.components.SmartImageCompactListTargetSize
 import io.github.raghavsatyadev.openplayer.presentation.navigation.Screen
+import io.github.raghavsatyadev.openplayer.presentation.preview.AndroidPreviewFixtures
+import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
 import io.github.raghavsatyadev.openplayer.presentation.recap.RecapEntry
 import io.github.raghavsatyadev.openplayer.presentation.recap.RecapStatsCard
 import io.github.raghavsatyadev.openplayer.presentation.stats.displayNameRes
@@ -500,6 +503,35 @@ internal fun StatsScreenContent(
                 }
             }
         }
+    }
+}
+
+@Preview
+@Composable
+private fun StatsScreenLightPreview() {
+    OpenPlayerPreview(darkTheme = false) {
+        StatsScreenContent(
+            uiState = StatsViewModel.StatsUiState(
+                isLoading = false,
+                isRefreshing = false,
+                summary = AndroidPreviewFixtures.sampleStatsSummary,
+            ),
+            recapEntries = persistentListOf(RecapEntry(year = 2026, isSoFar = true)),
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun StatsScreenEmptyDarkPreview() {
+    OpenPlayerPreview(darkTheme = true) {
+        StatsScreenContent(
+            uiState = StatsViewModel.StatsUiState(
+                isLoading = false,
+                isRefreshing = false,
+                summary = null,
+            ),
+        )
     }
 }
 

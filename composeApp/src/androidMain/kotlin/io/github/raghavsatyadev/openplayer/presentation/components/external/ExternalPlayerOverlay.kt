@@ -48,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.size.Size
@@ -55,6 +56,8 @@ import io.github.raghavsatyadev.openplayer.data.preferences.sanitizeNavBarCorner
 import io.github.raghavsatyadev.openplayer.presentation.components.OptimizedAlbumArt
 import io.github.raghavsatyadev.openplayer.presentation.components.WavySliderExpressive
 import io.github.raghavsatyadev.openplayer.presentation.components.player.AnimatedPlaybackControls
+import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
+import io.github.raghavsatyadev.openplayer.presentation.preview.PreviewFixtures
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlayerViewModel
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.StablePlayerState
 import io.github.raghavsatyadev.openplayer.utils.formatDuration
@@ -393,5 +396,27 @@ internal fun ExternalPlayerOverlayContent(
                 }
             }
         }
+    }
+}
+
+@Preview
+@Composable
+private fun ExternalPlayerOverlayLightPreview() {
+    OpenPlayerPreview(darkTheme = false) {
+        ExternalPlayerOverlayContent(
+            stablePlayerState = PreviewFixtures.sampleStablePlayerState,
+            playbackPosition = 92_000L,
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun ExternalPlayerOverlayDarkPreview() {
+    OpenPlayerPreview(darkTheme = true) {
+        ExternalPlayerOverlayContent(
+            stablePlayerState = PreviewFixtures.sampleStablePlayerState.copy(isPlaying = false),
+            playbackPosition = 45_000L,
+        )
     }
 }

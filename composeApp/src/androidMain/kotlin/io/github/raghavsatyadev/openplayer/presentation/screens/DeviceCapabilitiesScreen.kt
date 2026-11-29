@@ -76,6 +76,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.koin.compose.viewmodel.koinViewModel
@@ -83,6 +84,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.openplayer.presentation.navigation.AppNavigator
 import io.github.raghavsatyadev.openplayer.presentation.components.CollapsibleCommonTopBar
 import io.github.raghavsatyadev.openplayer.presentation.components.MiniPlayerHeight
+import io.github.raghavsatyadev.openplayer.presentation.preview.AndroidPreviewFixtures
+import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.AudioCapabilities
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.AudioOutputCategory
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.DeviceCapabilitiesState
@@ -221,6 +224,26 @@ internal fun DeviceCapabilitiesScreenContent(
             expandedTitleStartPadding = 20.dp,
             collapsedTitleStartPadding = 68.dp,
             maxLines = 2
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun DeviceCapabilitiesScreenLightPreview() {
+    OpenPlayerPreview(darkTheme = false) {
+        DeviceCapabilitiesScreenContent(
+            state = AndroidPreviewFixtures.sampleDeviceCapabilitiesState,
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun DeviceCapabilitiesScreenDarkPreview() {
+    OpenPlayerPreview(darkTheme = true) {
+        DeviceCapabilitiesScreenContent(
+            state = AndroidPreviewFixtures.sampleDeviceCapabilitiesState,
         )
     }
 }

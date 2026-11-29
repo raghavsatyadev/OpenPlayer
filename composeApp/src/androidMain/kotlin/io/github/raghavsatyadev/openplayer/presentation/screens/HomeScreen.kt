@@ -64,11 +64,15 @@ import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.koin.compose.viewmodel.koinViewModel
 import io.github.raghavsatyadev.openplayer.presentation.navigation.AppNavigator
+import io.github.raghavsatyadev.openplayer.presentation.preview.AndroidPreviewFixtures
+import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
+import io.github.raghavsatyadev.openplayer.presentation.preview.PreviewFixtures
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -744,6 +748,47 @@ internal fun HomeScreenContent(
         }
     }
     overlaysContent()
+}
+
+@Preview
+@Composable
+private fun HomeScreenLightPreview() {
+    val recentSongs = PreviewFixtures.sampleSongs
+        .mapIndexed { idx, song ->
+            RecentlyPlayedSongUiModel(
+                song = song,
+                lastPlayedTimestamp = 1_720_000_000_000L - idx * 1_800_000L,
+            )
+        }
+        .toImmutableList()
+    OpenPlayerPreview(darkTheme = false) {
+        HomeScreenContent(
+            yourMixSongs = PreviewFixtures.sampleSongs,
+            dailyMixSongs = PreviewFixtures.sampleSongs,
+            recentlyPlayedSongs = recentSongs,
+            historyPicks = HistoryPicksState(
+                timeOfDay = PreviewFixtures.sampleSongs.take(4),
+            ),
+            homeStatsOverviewState = HomeStatsOverviewState.Ready(AndroidPreviewFixtures.sampleStatsSummary),
+            recapHomeCard = RecapEntry(year = 2026, isSoFar = true),
+            currentSongId = PreviewFixtures.sampleSongs.first().id,
+            isPlaying = true,
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun HomeScreenDarkEmptyPreview() {
+    OpenPlayerPreview(darkTheme = true) {
+        HomeScreenContent(
+            yourMixSongs = persistentListOf(),
+            dailyMixSongs = persistentListOf(),
+            recentlyPlayedSongs = persistentListOf(),
+            homeStatsOverviewState = HomeStatsOverviewState.Empty,
+            shouldShowYourMixLoadingPlaceholder = false,
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)

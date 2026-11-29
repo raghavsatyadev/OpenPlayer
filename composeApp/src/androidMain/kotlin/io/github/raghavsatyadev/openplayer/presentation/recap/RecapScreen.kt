@@ -75,6 +75,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
@@ -85,6 +86,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.currentStateAsState
 import io.github.raghavsatyadev.openplayer.presentation.navigation.AppNavigator
+import io.github.raghavsatyadev.openplayer.presentation.preview.AndroidPreviewFixtures
+import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlayerViewModel
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.RecapViewModel
 import io.github.raghavsatyadev.openplayer.ui.theme.ShapeCache
@@ -201,6 +204,26 @@ internal fun RecapScreenContent(
                 onPlayTopSongs = onPlayTopSongs,
             )
         }
+    }
+}
+
+@Preview
+@Composable
+private fun RecapScreenReadyLightPreview() {
+    OpenPlayerPreview(darkTheme = false) {
+        RecapScreenContent(
+            uiState = RecapUiState.Ready(AndroidPreviewFixtures.sampleRecapUiModel),
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun RecapScreenNotEnoughDataDarkPreview() {
+    OpenPlayerPreview(darkTheme = true) {
+        RecapScreenContent(
+            uiState = RecapUiState.NotEnoughData(year = 2026),
+        )
     }
 }
 

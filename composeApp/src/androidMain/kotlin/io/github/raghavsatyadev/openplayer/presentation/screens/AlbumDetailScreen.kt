@@ -75,10 +75,13 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextGeometricTransform
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
+import io.github.raghavsatyadev.openplayer.presentation.preview.PreviewFixtures
 import io.github.raghavsatyadev.openplayer.ui.theme.LocalOpenPlayerDarkTheme
 import io.github.raghavsatyadev.openplayer.ui.theme.RoundedSans
 import io.github.raghavsatyadev.openplayer.ui.theme.LocalShowScrollbar
@@ -792,6 +795,38 @@ internal fun AlbumDetailScreenContent(
             }
         }
         overlaysContent(currentImmutableSongs, bottomBarHeightDp)
+    }
+}
+
+@Preview
+@Composable
+private fun AlbumDetailScreenLightPreview() {
+    OpenPlayerPreview(darkTheme = false) {
+        AlbumDetailScreenContent(
+            uiState = AlbumDetailUiState(
+                album = PreviewFixtures.sampleAlbums.first(),
+                songs = PreviewFixtures.sampleSongs.take(4),
+                isLoading = false,
+            ),
+            stablePlayerState = PreviewFixtures.sampleStablePlayerState,
+            allArtists = PreviewFixtures.sampleArtists,
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun AlbumDetailScreenDarkPreview() {
+    OpenPlayerPreview(darkTheme = true) {
+        AlbumDetailScreenContent(
+            uiState = AlbumDetailUiState(
+                album = PreviewFixtures.sampleAlbums.first(),
+                songs = PreviewFixtures.sampleSongs.take(4),
+                isLoading = false,
+            ),
+            stablePlayerState = PreviewFixtures.sampleStablePlayerState,
+            allArtists = PreviewFixtures.sampleArtists,
+        )
     }
 }
 

@@ -65,6 +65,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import org.koin.compose.viewmodel.koinViewModel
@@ -72,6 +73,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.openplayer.data.jellyfin.model.JellyfinCredentials
 import io.github.raghavsatyadev.openplayer.presentation.components.CloudLibraryPickerItem
 import io.github.raghavsatyadev.openplayer.presentation.components.CloudLibraryPickerSheet
+import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
 import io.github.raghavsatyadev.openplayer.ui.theme.RoundedSans
 import io.github.raghavsatyadev.openplayer.ui.theme.OpenPlayerTheme
 import kotlinx.collections.immutable.toImmutableList
@@ -498,6 +500,31 @@ internal fun JellyfinLoginScreenContent(
 
             Spacer(modifier = Modifier.height(32.dp))
         }
+    }
+}
+
+@Preview
+@Composable
+private fun JellyfinLoginScreenLightPreview() {
+    OpenPlayerPreview(darkTheme = false) {
+        JellyfinLoginScreenContent(
+            serverUrl = "https://music.example.org",
+            username = "demo-user",
+            password = "preview-password-placeholder",
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun JellyfinLoginScreenDarkLoadingPreview() {
+    OpenPlayerPreview(darkTheme = true) {
+        JellyfinLoginScreenContent(
+            serverUrl = "http://192.168.1.40:8096",
+            username = "demo-user",
+            password = "preview-password-placeholder",
+            isLoading = true,
+        )
     }
 }
 

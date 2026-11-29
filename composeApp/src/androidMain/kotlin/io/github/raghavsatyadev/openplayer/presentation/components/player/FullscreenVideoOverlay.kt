@@ -46,12 +46,14 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.ui.AspectRatioFrameLayout
+import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlayerVideoViewModel
 import io.github.raghavsatyadev.openplayer.utils.PhoneOrientationPolicy
 import kotlinx.coroutines.delay
@@ -194,6 +196,39 @@ internal fun FullscreenVideoOverlayContent(
                 onSliderValueChangeFinished = onSliderValueChangeFinished,
             )
         }
+    }
+}
+
+@Preview(widthDp = 640, heightDp = 360)
+@Composable
+private fun FullscreenVideoOverlayPlayingPreview() {
+    OpenPlayerPreview(darkTheme = true) {
+        FullscreenVideoOverlayContent(
+            title = "Orbiting Amber (Live Session)",
+            subtitle = "Aether Waves",
+            isPlaying = true,
+            positionMs = 84_000L,
+            durationMs = 234_000L,
+            controlsVisible = true,
+            videoSurface = {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.linearGradient(
+                                listOf(Color(0xFF1B1F3A), Color(0xFF0E111B))
+                            )
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = "16:9 Video Frame",
+                        color = Color.White.copy(alpha = 0.45f),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                }
+            },
+        )
     }
 }
 

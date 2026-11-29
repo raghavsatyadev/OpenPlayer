@@ -90,15 +90,20 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.koin.compose.viewmodel.koinViewModel
 import io.github.raghavsatyadev.openplayer.presentation.navigation.AppNavigator
 import io.github.raghavsatyadev.openplayer.data.equalizer.EqualizerPreset
+import io.github.raghavsatyadev.openplayer.data.preferences.UserPreferencesRepository
 import io.github.raghavsatyadev.openplayer.presentation.components.CollapsibleCommonTopBar
 import io.github.raghavsatyadev.openplayer.presentation.components.ExpressiveTopBarContent
+import io.github.raghavsatyadev.openplayer.presentation.preview.AndroidPreviewFixtures
+import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.EqualizerUiState
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.EqualizerViewModel
+import io.github.raghavsatyadev.openplayer.presentation.viewmodel.ParametricEqUiState
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlayerViewModel
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.sharedPlayerViewModel
 import kotlinx.coroutines.launch
@@ -508,6 +513,32 @@ internal fun EqualizerScreenContent(
                 
                 Spacer(modifier = Modifier.width(12.dp))
             }
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun EqualizerScreenGraphicLightPreview() {
+    OpenPlayerPreview(darkTheme = false) {
+        EqualizerScreenContent(
+            uiState = AndroidPreviewFixtures.sampleEqualizerUiState.copy(
+                viewMode = UserPreferencesRepository.EqualizerViewMode.HYBRID,
+            ),
+            parametricState = ParametricEqUiState(enabled = false, available = true),
+            systemVolume = 0.72f,
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun EqualizerScreenParametricDarkPreview() {
+    OpenPlayerPreview(darkTheme = true) {
+        EqualizerScreenContent(
+            uiState = AndroidPreviewFixtures.sampleEqualizerUiState,
+            parametricState = AndroidPreviewFixtures.sampleParametricEqUiState,
+            systemVolume = 0.6f,
         )
     }
 }

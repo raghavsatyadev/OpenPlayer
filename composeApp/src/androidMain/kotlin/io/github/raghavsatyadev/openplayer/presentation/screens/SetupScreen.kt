@@ -160,7 +160,9 @@ import java.util.Locale
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import io.github.raghavsatyadev.openplayer.R
+import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
 import io.github.raghavsatyadev.openplayer.resources.*
 import io.github.raghavsatyadev.openplayer.resources.stringResource
 import org.jetbrains.compose.resources.DrawableResource
@@ -563,6 +565,22 @@ internal fun SetupScreenContent(
             onBack = { onShowCornerRadiusOverlayChange(false) },
             isFullWidth = uiState.navBarStyle == "full_width"
         )
+    }
+}
+
+@Preview
+@Composable
+private fun SetupScreenWelcomeLightPreview() {
+    OpenPlayerPreview(darkTheme = false) {
+        SetupScreenContent(initialPageIndex = 0)
+    }
+}
+
+@Preview
+@Composable
+private fun SetupScreenThemeSelectionDarkPreview() {
+    OpenPlayerPreview(darkTheme = true) {
+        SetupScreenContent(initialPageIndex = 1)
     }
 }
 

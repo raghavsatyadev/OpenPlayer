@@ -79,6 +79,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -86,6 +87,7 @@ import io.github.raghavsatyadev.openplayer.presentation.components.CollapsibleCo
 import io.github.raghavsatyadev.openplayer.presentation.components.ExpressiveTopBarContent
 import io.github.raghavsatyadev.openplayer.presentation.components.MiniPlayerHeight
 import io.github.raghavsatyadev.openplayer.presentation.model.SettingsCategory
+import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
 import io.github.raghavsatyadev.openplayer.presentation.settings.search.SearchResultSection
 import io.github.raghavsatyadev.openplayer.presentation.settings.search.SettingsFuzzySearchEngine
 import io.github.raghavsatyadev.openplayer.presentation.settings.search.SettingsRegistry
@@ -451,6 +453,22 @@ internal fun SettingsScreenContent(
                 }
             )
         }
+    }
+}
+
+@Preview
+@Composable
+private fun SettingsScreenLightPreview() {
+    OpenPlayerPreview(darkTheme = false) {
+        SettingsScreenContent()
+    }
+}
+
+@Preview
+@Composable
+private fun SettingsScreenDarkPreview() {
+    OpenPlayerPreview(darkTheme = true) {
+        SettingsScreenContent()
     }
 }
 

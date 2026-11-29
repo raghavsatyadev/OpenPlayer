@@ -60,6 +60,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
@@ -68,6 +69,7 @@ import io.github.raghavsatyadev.openplayer.presentation.navigation.AppNavigator
 import io.github.raghavsatyadev.openplayer.data.preferences.UserPreferencesRepository
 import io.github.raghavsatyadev.openplayer.presentation.components.CollapsibleCommonTopBar
 import io.github.raghavsatyadev.openplayer.presentation.components.ExpressiveTopBarContent
+import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.ArtistSettingsViewModel
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -432,6 +434,26 @@ internal fun DelimiterConfigScreenContent(
                 shape = RoundedCornerShape(24.dp)
             )
         }
+    }
+}
+
+@Preview
+@Composable
+private fun DelimiterConfigScreenLightPreview() {
+    OpenPlayerPreview(darkTheme = false) {
+        DelimiterConfigScreenContent(
+            artistDelimiters = UserPreferencesRepository.DEFAULT_ARTIST_DELIMITERS,
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun DelimiterConfigScreenDarkPreview() {
+    OpenPlayerPreview(darkTheme = true) {
+        DelimiterConfigScreenContent(
+            artistDelimiters = listOf("/", ";", ",", "&", "|"),
+        )
     }
 }
 

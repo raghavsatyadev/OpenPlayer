@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import org.koin.compose.viewmodel.koinViewModel
 import io.github.raghavsatyadev.openplayer.data.database.NavidromePlaylistEntity
@@ -31,11 +32,14 @@ import io.github.raghavsatyadev.openplayer.data.navidrome.NavidromeRepository
 import io.github.raghavsatyadev.openplayer.data.navidrome.model.NavidromeMusicFolder
 import io.github.raghavsatyadev.openplayer.data.navidrome.selectedNavidromeMusicFolderIds
 import io.github.raghavsatyadev.openplayer.presentation.components.SmartImage
+import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
+import io.github.raghavsatyadev.openplayer.presentation.preview.PreviewFixtures
 import io.github.raghavsatyadev.openplayer.ui.theme.RoundedSans
 import io.github.raghavsatyadev.openplayer.utils.formatTimeAgo
 import racra.compose.smooth_corner_rect_library.AbsoluteSmoothCornerShape
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import io.github.raghavsatyadev.openplayer.resources.*
 import io.github.raghavsatyadev.openplayer.resources.stringResource
@@ -166,6 +170,62 @@ internal fun NavidromeDashboardScreenContent(
             onLogout = onLogout,
             cardShape = cardShape,
             paddingValues = paddingValues
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun NavidromeDashboardScreenLightPreview() {
+    OpenPlayerPreview(darkTheme = false) {
+        NavidromeDashboardScreenContent(
+            playlists = PreviewFixtures.sampleNavidromePlaylists,
+            isSyncing = false,
+            syncProgress = null,
+            syncMessage = null,
+            selectedPlaylistSongs = persistentListOf(),
+            selectedPlaylistName = null,
+            musicFolders = PreviewFixtures.sampleNavidromeFolders,
+            musicFoldersLoadFailed = false,
+            selectedMusicFolderIds = setOf("0"),
+            librarySelectionNeedsSync = false,
+            username = "demo-user",
+            lastSyncTime = 1_720_000_000L,
+            onBack = {},
+            onSyncAll = {},
+            onSelectMusicFolders = {},
+            onSyncPlaylist = {},
+            onDeletePlaylist = {},
+            onLoadPlaylistSongs = {},
+            onLogout = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun NavidromeDashboardScreenDarkSyncingPreview() {
+    OpenPlayerPreview(darkTheme = true) {
+        NavidromeDashboardScreenContent(
+            playlists = PreviewFixtures.sampleNavidromePlaylists,
+            isSyncing = true,
+            syncProgress = 0.65f,
+            syncMessage = "Syncing playlists from Subsonic...",
+            selectedPlaylistSongs = PreviewFixtures.sampleSongs,
+            selectedPlaylistName = "Subsonic Mix",
+            musicFolders = PreviewFixtures.sampleNavidromeFolders,
+            musicFoldersLoadFailed = false,
+            selectedMusicFolderIds = setOf("0", "1"),
+            librarySelectionNeedsSync = true,
+            username = "demo-user",
+            lastSyncTime = 0L,
+            onBack = {},
+            onSyncAll = {},
+            onSelectMusicFolders = {},
+            onSyncPlaylist = {},
+            onDeletePlaylist = {},
+            onLoadPlaylistSongs = {},
+            onLogout = {},
         )
     }
 }

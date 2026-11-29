@@ -59,8 +59,11 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
 import io.github.raghavsatyadev.openplayer.presentation.navigation.AppNavigator
+import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
+import io.github.raghavsatyadev.openplayer.presentation.preview.PreviewFixtures
 import io.github.raghavsatyadev.openplayer.data.model.Song
 import io.github.raghavsatyadev.openplayer.presentation.components.MiniPlayerHeight
 import io.github.raghavsatyadev.openplayer.presentation.components.PlaylistBottomSheet
@@ -408,6 +411,30 @@ internal fun DailyMixScreenContent(
         ) {
 
         }
+    }
+}
+
+@Preview
+@Composable
+private fun DailyMixScreenLightPreview() {
+    OpenPlayerPreview(darkTheme = false) {
+        DailyMixScreenContent(
+            dailyMixSongs = PreviewFixtures.sampleSongs,
+            currentSongId = PreviewFixtures.sampleSongs.first().id,
+            isPlaying = true,
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun DailyMixScreenDarkPreview() {
+    OpenPlayerPreview(darkTheme = true) {
+        DailyMixScreenContent(
+            dailyMixSongs = PreviewFixtures.sampleSongs,
+            currentSongId = PreviewFixtures.sampleSongs[1].id,
+            isPlaying = false,
+        )
     }
 }
 

@@ -80,6 +80,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp as lerpDp
@@ -93,6 +94,7 @@ import coil3.request.crossfade
 import coil3.size.Size
 import coil3.toBitmap
 import io.github.raghavsatyadev.openplayer.presentation.components.CollapsibleCommonTopBar
+import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
 import io.github.raghavsatyadev.openplayer.presentation.components.MiniPlayerHeight
 import io.github.raghavsatyadev.openplayer.presentation.components.SmartImage
 import io.github.raghavsatyadev.openplayer.presentation.navigation.Screen
@@ -391,6 +393,34 @@ internal fun AboutScreenContent(
             onBackClick = onNavigationIconClick,
             expandedTitleStartPadding = 20.dp,
             collapsedTitleStartPadding = 68.dp
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun AboutScreenLightPreview() {
+    OpenPlayerPreview(darkTheme = false) {
+        AboutScreenContent(
+            versionName = "2.4.0-preview",
+            onNavigationIconClick = {},
+            onVersionLongPress = {},
+            onOpenLicenses = {},
+            onOpenUrl = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun AboutScreenDarkPreview() {
+    OpenPlayerPreview(darkTheme = true) {
+        AboutScreenContent(
+            versionName = "2.4.0-preview",
+            onNavigationIconClick = {},
+            onVersionLongPress = {},
+            onOpenLicenses = {},
+            onOpenUrl = {},
         )
     }
 }

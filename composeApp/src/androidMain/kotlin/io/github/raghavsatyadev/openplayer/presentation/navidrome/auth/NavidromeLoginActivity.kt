@@ -63,6 +63,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import org.koin.compose.viewmodel.koinViewModel
@@ -72,6 +73,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import io.github.raghavsatyadev.openplayer.data.navidrome.model.NavidromeCredentials
 import io.github.raghavsatyadev.openplayer.presentation.components.CloudLibraryPickerItem
 import io.github.raghavsatyadev.openplayer.presentation.components.CloudLibraryPickerSheet
+import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
 import io.github.raghavsatyadev.openplayer.ui.theme.RoundedSans
 import io.github.raghavsatyadev.openplayer.ui.theme.OpenPlayerTheme
 import kotlinx.collections.immutable.toImmutableList
@@ -511,6 +513,31 @@ internal fun NavidromeLoginScreenContent(
 
             Spacer(modifier = Modifier.height(32.dp))
         }
+    }
+}
+
+@Preview
+@Composable
+private fun NavidromeLoginScreenLightPreview() {
+    OpenPlayerPreview(darkTheme = false) {
+        NavidromeLoginScreenContent(
+            serverUrl = "https://navidrome.example.org",
+            username = "demo-user",
+            password = "preview-password-placeholder",
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun NavidromeLoginScreenDarkLoadingPreview() {
+    OpenPlayerPreview(darkTheme = true) {
+        NavidromeLoginScreenContent(
+            serverUrl = "http://192.168.1.25:4533",
+            username = "demo-user",
+            password = "preview-password-placeholder",
+            isLoading = true,
+        )
     }
 }
 

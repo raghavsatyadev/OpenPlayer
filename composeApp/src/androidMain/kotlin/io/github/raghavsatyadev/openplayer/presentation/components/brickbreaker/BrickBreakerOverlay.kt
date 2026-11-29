@@ -61,10 +61,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.raghavsatyadev.openplayer.presentation.components.MiniPlayerHeight
+import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
 import io.github.raghavsatyadev.openplayer.presentation.utils.AppHapticType
 import io.github.raghavsatyadev.openplayer.presentation.utils.LocalAppHapticsConfig
 import io.github.raghavsatyadev.openplayer.presentation.utils.performApp
@@ -793,6 +795,30 @@ fun BrickBreakerOverlay(
                 }
             }
         }
+    }
+}
+
+@Preview
+@Composable
+private fun BrickBreakerOverlayLightPreview() {
+    OpenPlayerPreview(darkTheme = false) {
+        BrickBreakerOverlay(
+            isMiniPlayerVisible = false,
+            onPlayRandom = {},
+            onClose = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun BrickBreakerOverlayDarkPreview() {
+    OpenPlayerPreview(darkTheme = true) {
+        BrickBreakerOverlay(
+            isMiniPlayerVisible = true,
+            onPlayRandom = {},
+            onClose = {},
+        )
     }
 }
 

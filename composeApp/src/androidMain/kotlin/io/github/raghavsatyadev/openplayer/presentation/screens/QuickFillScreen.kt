@@ -27,6 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextGeometricTransform
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -34,6 +35,8 @@ import androidx.compose.ui.window.DialogProperties
 import io.github.raghavsatyadev.openplayer.data.model.Song
 import io.github.raghavsatyadev.openplayer.presentation.components.SongPickerList
 import io.github.raghavsatyadev.openplayer.presentation.components.SmartImage
+import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
+import io.github.raghavsatyadev.openplayer.presentation.preview.PreviewFixtures
 import io.github.raghavsatyadev.openplayer.presentation.utils.GenreIconProvider
 import io.github.raghavsatyadev.openplayer.ui.theme.RoundedSans
 import racra.compose.smooth_corner_rect_library.AbsoluteSmoothCornerShape
@@ -291,6 +294,36 @@ fun QuickFillContent(
                 }
             }
         }
+    }
+}
+
+@Preview
+@Composable
+private fun QuickFillScreenLightPreview() {
+    OpenPlayerPreview(darkTheme = false) {
+        QuickFillContent(
+            songs = PreviewFixtures.sampleSongs,
+            customGenres = setOf("Lo-Fi Beats", "Dream Pop"),
+            customGenreIcons = emptyMap(),
+            onDismiss = {},
+            onApply = { _, _ -> },
+            onAddCustomGenre = { _, _ -> },
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun QuickFillScreenDarkPreview() {
+    OpenPlayerPreview(darkTheme = true) {
+        QuickFillContent(
+            songs = PreviewFixtures.sampleSongs,
+            customGenres = setOf("Ambient"),
+            customGenreIcons = emptyMap(),
+            onDismiss = {},
+            onApply = { _, _ -> },
+            onAddCustomGenre = { _, _ -> },
+        )
     }
 }
 

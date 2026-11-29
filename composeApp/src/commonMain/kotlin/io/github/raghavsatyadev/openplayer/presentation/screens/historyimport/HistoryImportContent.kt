@@ -27,9 +27,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.openplayer.data.history.importer.HistoryImportState
 import io.github.raghavsatyadev.openplayer.data.history.importer.HistorySource
+import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
+import io.github.raghavsatyadev.openplayer.presentation.preview.PreviewFixtures
 import io.github.raghavsatyadev.openplayer.resources.*
 import io.github.raghavsatyadev.openplayer.resources.stringResource
 import org.jetbrains.compose.resources.painterResource
@@ -69,6 +72,46 @@ fun HistoryImportContent(
                 is HistoryImportState.Failed -> FailedBody(onFinish)
             }
         }
+    }
+}
+
+@Preview
+@Composable
+private fun HistoryImportIdleLightPreview() {
+    OpenPlayerPreview(darkTheme = false) {
+        HistoryImportContent(
+            state = HistoryImportState.Idle,
+            onPick = {},
+            onFinish = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun HistoryImportWorkingPreview() {
+    OpenPlayerPreview(darkTheme = true) {
+        HistoryImportContent(
+            state = HistoryImportState.Working(
+                source = HistorySource.SPOTIFY,
+                phase = HistoryImportState.Phase.MATCHING,
+                parsed = 1_248,
+            ),
+            onPick = {},
+            onFinish = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun HistoryImportDonePreview() {
+    OpenPlayerPreview(darkTheme = false) {
+        HistoryImportContent(
+            state = PreviewFixtures.sampleHistoryImportDone,
+            onPick = {},
+            onFinish = {},
+        )
     }
 }
 

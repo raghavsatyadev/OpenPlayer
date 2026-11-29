@@ -20,6 +20,7 @@ import io.github.raghavsatyadev.openplayer.presentation.viewmodel.AudioOutputInf
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.CodecInfo
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.DeckState
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.DeviceCapabilitiesState
+import io.github.raghavsatyadev.openplayer.presentation.viewmodel.DirectoryEntry
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.EqualizerUiState
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.ExoPlayerInfo
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.ExternalAccountUiModel
@@ -33,8 +34,11 @@ import io.github.raghavsatyadev.openplayer.presentation.viewmodel.MemorySummary
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.ParametricEqUiState
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlaybackCompatibilitySummary
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.SettingsUiState
+import io.github.raghavsatyadev.openplayer.utils.StorageInfo
+import io.github.raghavsatyadev.openplayer.utils.StorageType
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
+import java.io.File
 
 object AndroidPreviewFixtures {
     val sampleSettingsUiState = SettingsUiState()
@@ -305,5 +309,40 @@ object AndroidPreviewFixtures {
         peakTimeline = null,
         peakDayLabel = "Saturday",
         peakDayDurationMs = 4_050_000L,
+    )
+
+    val sampleStorageRoot: File = File("/storage/emulated/0")
+
+    val sampleExcludedDirectoryEntries = persistentListOf(
+        DirectoryEntry(
+            file = File("/storage/emulated/0/Music"),
+            directAudioCount = 12,
+            totalAudioCount = 86,
+            canonicalPath = "/storage/emulated/0/Music",
+            isBlocked = false,
+        ),
+        DirectoryEntry(
+            file = File("/storage/emulated/0/Podcasts"),
+            directAudioCount = 4,
+            totalAudioCount = 14,
+            canonicalPath = "/storage/emulated/0/Podcasts",
+            isBlocked = true,
+        ),
+        DirectoryEntry(
+            file = File("/storage/emulated/0/Recordings"),
+            directAudioCount = 9,
+            totalAudioCount = 9,
+            canonicalPath = "/storage/emulated/0/Recordings",
+            isBlocked = true,
+        ),
+    )
+
+    val sampleExcludedStorages = persistentListOf(
+        StorageInfo(
+            path = sampleStorageRoot,
+            displayName = "Internal Storage",
+            storageType = StorageType.INTERNAL,
+            isRemovable = false,
+        )
     )
 }

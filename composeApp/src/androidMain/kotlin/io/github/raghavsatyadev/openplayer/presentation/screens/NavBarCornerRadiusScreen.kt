@@ -51,6 +51,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
@@ -58,6 +59,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import io.github.raghavsatyadev.openplayer.presentation.navigation.AppNavigator
 import io.github.raghavsatyadev.openplayer.data.preferences.MAX_NAV_BAR_CORNER_RADIUS
 import io.github.raghavsatyadev.openplayer.data.preferences.MIN_NAV_BAR_CORNER_RADIUS
+import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.SettingsViewModel
 import racra.compose.smooth_corner_rect_library.AbsoluteSmoothCornerShape
 import io.github.raghavsatyadev.openplayer.data.preferences.NavBarStyle
@@ -346,5 +348,35 @@ fun NavBarCornerRadiusContent(
                 }
             }
         }
+    }
+}
+
+@Preview
+@Composable
+private fun NavBarCornerRadiusScreenLightPreview() {
+    OpenPlayerPreview(darkTheme = false) {
+        NavBarCornerRadiusContent(
+            initialRadius = 28f,
+            onRadiusChange = {},
+            onDone = {},
+            onBack = {},
+            isFullWidth = false,
+            isCompactMode = false,
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun NavBarCornerRadiusScreenFullWidthDarkPreview() {
+    OpenPlayerPreview(darkTheme = true) {
+        NavBarCornerRadiusContent(
+            initialRadius = 18f,
+            onRadiusChange = {},
+            onDone = {},
+            onBack = {},
+            isFullWidth = true,
+            isCompactMode = true,
+        )
     }
 }

@@ -12,11 +12,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.openplayer.presentation.components.FileExplorerContent
 import io.github.raghavsatyadev.openplayer.presentation.components.MiniPlayerHeight
+import io.github.raghavsatyadev.openplayer.presentation.preview.AndroidPreviewFixtures
+import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.SettingsViewModel
 import io.github.raghavsatyadev.openplayer.resources.*
 import io.github.raghavsatyadev.openplayer.resources.stringResource
@@ -110,4 +113,62 @@ fun ExcludedDirectoriesScreen(
         onRequestAllFolders = settingsViewModel::loadAllAudioFolders,
         modifier = Modifier.fillMaxSize()
     )
+}
+
+@Preview
+@Composable
+private fun ExcludedDirectoriesScreenLightPreview() {
+    OpenPlayerPreview(darkTheme = false) {
+        FileExplorerContent(
+            currentPath = AndroidPreviewFixtures.sampleStorageRoot,
+            directoryChildren = AndroidPreviewFixtures.sampleExcludedDirectoryEntries,
+            availableStorages = AndroidPreviewFixtures.sampleExcludedStorages,
+            selectedStorageIndex = 0,
+            isLoading = false,
+            isPriming = false,
+            isReady = true,
+            isCurrentDirectoryResolved = true,
+            isAtRoot = true,
+            rootDirectory = AndroidPreviewFixtures.sampleStorageRoot,
+            onNavigateTo = {},
+            onNavigateUp = {},
+            onNavigateHome = {},
+            onToggleAllowed = {},
+            onRefresh = {},
+            onStorageSelected = {},
+            onDone = {},
+            onDismiss = {},
+            title = "Excluded Folders",
+            allFolders = AndroidPreviewFixtures.sampleExcludedDirectoryEntries,
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun ExcludedDirectoriesScreenDarkPreview() {
+    OpenPlayerPreview(darkTheme = true) {
+        FileExplorerContent(
+            currentPath = AndroidPreviewFixtures.sampleStorageRoot,
+            directoryChildren = AndroidPreviewFixtures.sampleExcludedDirectoryEntries,
+            availableStorages = AndroidPreviewFixtures.sampleExcludedStorages,
+            selectedStorageIndex = 0,
+            isLoading = false,
+            isPriming = false,
+            isReady = true,
+            isCurrentDirectoryResolved = true,
+            isAtRoot = true,
+            rootDirectory = AndroidPreviewFixtures.sampleStorageRoot,
+            onNavigateTo = {},
+            onNavigateUp = {},
+            onNavigateHome = {},
+            onToggleAllowed = {},
+            onRefresh = {},
+            onStorageSelected = {},
+            onDone = {},
+            onDismiss = {},
+            title = "Excluded Folders",
+            allFolders = AndroidPreviewFixtures.sampleExcludedDirectoryEntries,
+        )
+    }
 }

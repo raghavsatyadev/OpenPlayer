@@ -81,6 +81,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import org.koin.compose.viewmodel.koinViewModel
 import io.github.raghavsatyadev.openplayer.data.listenbrainz.ListenBrainzProfileStats
@@ -88,6 +89,8 @@ import io.github.raghavsatyadev.openplayer.presentation.components.CollapsibleCo
 import io.github.raghavsatyadev.openplayer.presentation.components.MiniPlayerHeight
 import io.github.raghavsatyadev.openplayer.presentation.jellyfin.auth.JellyfinLoginActivity
 import io.github.raghavsatyadev.openplayer.presentation.navidrome.auth.NavidromeLoginActivity
+import io.github.raghavsatyadev.openplayer.presentation.preview.AndroidPreviewFixtures
+import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.AccountsUiState
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.AccountsViewModel
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.ExternalAccountUiModel
@@ -100,6 +103,7 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 import racra.compose.smooth_corner_rect_library.AbsoluteSmoothCornerShape
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 import io.github.raghavsatyadev.openplayer.presentation.utils.AppToaster
 import io.github.raghavsatyadev.openplayer.presentation.utils.rememberAppToaster
 import io.github.raghavsatyadev.openplayer.resources.*
@@ -352,6 +356,33 @@ internal fun AccountsScreenContent(
                 onDismiss = onDismissListenBrainzDialog
             )
         }
+    }
+}
+
+@Preview
+@Composable
+private fun AccountsScreenLightPreview() {
+    OpenPlayerPreview(darkTheme = false) {
+        AccountsScreenContent(
+            uiState = AndroidPreviewFixtures.sampleAccountsUiState,
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun AccountsScreenDarkDisconnectedPreview() {
+    OpenPlayerPreview(darkTheme = true) {
+        AccountsScreenContent(
+            uiState = AccountsUiState(
+                connectedAccounts = emptyList(),
+                disconnectedServices = persistentListOf(
+                    ExternalServiceAccount.NAVIDROME,
+                    ExternalServiceAccount.JELLYFIN,
+                    ExternalServiceAccount.LISTENBRAINZ,
+                ),
+            ),
+        )
     }
 }
 

@@ -55,17 +55,21 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import org.koin.compose.viewmodel.koinViewModel
 import io.github.raghavsatyadev.openplayer.presentation.navigation.AppNavigator
 import io.github.raghavsatyadev.openplayer.presentation.components.CollapsibleCommonTopBar
 import io.github.raghavsatyadev.openplayer.presentation.components.MiniPlayerHeight
 import io.github.raghavsatyadev.openplayer.presentation.components.rememberSyncedSliderState
+import io.github.raghavsatyadev.openplayer.presentation.preview.AndroidPreviewFixtures
+import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlayerViewModel
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.SettingsViewModel
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import io.github.raghavsatyadev.openplayer.data.preferences.AlbumArtQuality
+import io.github.raghavsatyadev.openplayer.data.preferences.FullPlayerLoadingTweaks
 import io.github.raghavsatyadev.openplayer.resources.*
 import io.github.raghavsatyadev.openplayer.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -741,6 +745,29 @@ internal fun ExperimentalSettingsScreenContent(
             collapseFraction = collapseFraction,
             headerHeight = currentTopBarHeightDp,
             onBackClick = onNavigationIconClick
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun ExperimentalSettingsScreenLightPreview() {
+    OpenPlayerPreview(darkTheme = false) {
+        ExperimentalSettingsScreenContent(
+            uiState = AndroidPreviewFixtures.sampleSettingsUiState,
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun ExperimentalSettingsScreenDarkPreview() {
+    OpenPlayerPreview(darkTheme = true) {
+        ExperimentalSettingsScreenContent(
+            uiState = AndroidPreviewFixtures.sampleSettingsUiState.copy(
+                useAnimatedLyrics = true,
+                fullPlayerLoadingTweaks = FullPlayerLoadingTweaks(delayAll = true),
+            ),
         )
     }
 }

@@ -70,10 +70,14 @@ import androidx.compose.ui.unit.dp
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import io.github.raghavsatyadev.openplayer.presentation.navigation.AppNavigator
+import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
+import io.github.raghavsatyadev.openplayer.presentation.preview.PreviewFixtures
+import io.github.raghavsatyadev.openplayer.presentation.viewmodel.TransitionUiState
 import io.github.raghavsatyadev.openplayer.data.model.Curve
 import io.github.raghavsatyadev.openplayer.data.model.TransitionMode
 import io.github.raghavsatyadev.openplayer.data.model.TransitionSettings
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.TransitionViewModel
+import androidx.compose.ui.tooling.preview.Preview
 import io.github.raghavsatyadev.openplayer.presentation.components.rememberSyncedSliderState
 import racra.compose.smooth_corner_rect_library.AbsoluteSmoothCornerShape
 import java.util.concurrent.TimeUnit
@@ -260,6 +264,42 @@ internal fun EditTransitionScreenContent(
                 }
             }
         }
+    }
+}
+
+@Preview
+@Composable
+private fun EditTransitionScreenPlaylistLightPreview() {
+    OpenPlayerPreview(darkTheme = false) {
+        EditTransitionScreenContent(
+            uiState = PreviewFixtures.sampleTransitionUiState,
+            onBackClick = {},
+            onSaveClick = {},
+            onResetToGlobal = {},
+            onEnableOverride = {},
+            onModeSelected = {},
+            onDurationChange = {},
+            onCurveInSelected = {},
+            onCurveOutSelected = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun EditTransitionScreenGlobalDarkPreview() {
+    OpenPlayerPreview(darkTheme = true) {
+        EditTransitionScreenContent(
+            uiState = TransitionUiState(isLoading = false, playlistId = null),
+            onBackClick = {},
+            onSaveClick = {},
+            onResetToGlobal = {},
+            onEnableOverride = {},
+            onModeSelected = {},
+            onDurationChange = {},
+            onCurveInSelected = {},
+            onCurveOutSelected = {},
+        )
     }
 }
 

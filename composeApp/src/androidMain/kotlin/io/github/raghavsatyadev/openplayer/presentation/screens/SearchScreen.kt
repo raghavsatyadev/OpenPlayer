@@ -68,7 +68,10 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
+import io.github.raghavsatyadev.openplayer.presentation.preview.PreviewFixtures
 import org.koin.compose.viewmodel.koinViewModel
 import io.github.raghavsatyadev.openplayer.data.model.Album
 import io.github.raghavsatyadev.openplayer.data.model.Artist
@@ -1066,6 +1069,37 @@ internal fun SearchScreenContent(
                 .align(Alignment.BottomCenter)
                 .height(bottomGradientHeight)
                 .background(brush = bottomGradientBrush)
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun SearchScreenGenreBrowseLightPreview() {
+    OpenPlayerPreview(darkTheme = false) {
+        SearchScreenContent(
+            searchQuery = "",
+            genres = PreviewFixtures.sampleGenres,
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun SearchScreenResultsDarkPreview() {
+    OpenPlayerPreview(darkTheme = true) {
+        SearchScreenContent(
+            searchQuery = "orbit",
+            currentFilter = SearchFilterType.ALL,
+            searchResults = persistentListOf(
+                SearchResultItem.SongItem(PreviewFixtures.sampleSongs[0]),
+                SearchResultItem.SongItem(PreviewFixtures.sampleSongs[1]),
+                SearchResultItem.AlbumItem(PreviewFixtures.sampleAlbums[0]),
+                SearchResultItem.ArtistItem(PreviewFixtures.sampleArtists[0]),
+                SearchResultItem.PlaylistItem(PreviewFixtures.samplePlaylists[0]),
+            ),
+            currentPlayingSongId = PreviewFixtures.sampleSongs[0].id,
+            isPlaying = true,
         )
     }
 }

@@ -39,12 +39,16 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.openplayer.data.offline.OfflineDownload
 import io.github.raghavsatyadev.openplayer.data.offline.OfflineDownloadStatus
 import io.github.raghavsatyadev.openplayer.presentation.components.MiniPlayerHeight
+import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
+import io.github.raghavsatyadev.openplayer.presentation.preview.PreviewFixtures
+import io.github.raghavsatyadev.openplayer.presentation.viewmodel.CloudDownloadsUiState
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.CloudDownloadsViewModel
 import io.github.raghavsatyadev.openplayer.resources.*
 import io.github.raghavsatyadev.openplayer.resources.stringResource
@@ -164,6 +168,32 @@ internal fun CloudDownloadsScreenContent(
                 }
             }
         }
+    }
+}
+
+@Preview
+@Composable
+private fun CloudDownloadsScreenPopulatedLightPreview() {
+    OpenPlayerPreview(darkTheme = false) {
+        CloudDownloadsScreenContent(
+            state = PreviewFixtures.sampleCloudDownloadsState,
+            onBack = {},
+            onRemove = {},
+            onRetry = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun CloudDownloadsScreenEmptyDarkPreview() {
+    OpenPlayerPreview(darkTheme = true) {
+        CloudDownloadsScreenContent(
+            state = CloudDownloadsUiState(),
+            onBack = {},
+            onRemove = {},
+            onRetry = {},
+        )
     }
 }
 

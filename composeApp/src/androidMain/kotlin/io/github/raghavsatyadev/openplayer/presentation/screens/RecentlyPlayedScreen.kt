@@ -62,8 +62,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
 import io.github.raghavsatyadev.openplayer.presentation.navigation.AppNavigator
+import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
+import io.github.raghavsatyadev.openplayer.presentation.preview.PreviewFixtures
+import kotlinx.collections.immutable.persistentListOf
 import io.github.raghavsatyadev.openplayer.presentation.utils.rememberIs24HourFormat
 import io.github.raghavsatyadev.openplayer.data.model.Song
 import io.github.raghavsatyadev.openplayer.data.stats.StatsTimeRange
@@ -406,6 +410,38 @@ internal fun RecentlyPlayedScreenContent(
                 contentDescription = stringResource(Res.string.auth_cd_back)
             )
         }
+    }
+}
+
+@Preview
+@Composable
+private fun RecentlyPlayedScreenLightPreview() {
+    val sampleRecent = PreviewFixtures.sampleSongs
+        .mapIndexed { idx, song ->
+            RecentlyPlayedSongUiModel(
+                song = song,
+                lastPlayedTimestamp = 1_720_000_000_000L - idx * 3_600_000L,
+            )
+        }
+        .toImmutableList()
+    OpenPlayerPreview(darkTheme = false) {
+        RecentlyPlayedScreenContent(
+            recentlyPlayedSongs = sampleRecent,
+            selectedRange = StatsTimeRange.WEEK,
+            currentSongId = PreviewFixtures.sampleSongs.first().id,
+            isPlaying = true,
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun RecentlyPlayedScreenEmptyDarkPreview() {
+    OpenPlayerPreview(darkTheme = true) {
+        RecentlyPlayedScreenContent(
+            recentlyPlayedSongs = persistentListOf(),
+            selectedRange = StatsTimeRange.DAY,
+        )
     }
 }
 

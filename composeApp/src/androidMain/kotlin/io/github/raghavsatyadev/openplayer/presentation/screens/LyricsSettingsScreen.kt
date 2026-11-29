@@ -50,6 +50,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -61,6 +62,8 @@ import io.github.raghavsatyadev.openplayer.data.preferences.MIN_LYRICS_FONT_SIZE
 import io.github.raghavsatyadev.openplayer.presentation.components.CollapsibleCommonTopBar
 import io.github.raghavsatyadev.openplayer.presentation.components.MiniPlayerHeight
 import io.github.raghavsatyadev.openplayer.presentation.components.rememberSyncedSliderState
+import io.github.raghavsatyadev.openplayer.presentation.preview.AndroidPreviewFixtures
+import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
 import io.github.raghavsatyadev.openplayer.presentation.settings.search.LocalSettingsHighlightTarget
 import io.github.raghavsatyadev.openplayer.presentation.settings.search.settingHighlight
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlayerViewModel
@@ -374,6 +377,20 @@ internal fun LyricsSettingsScreenContent(
                 }
             }
         )
+    }
+}
+
+@Preview
+@Composable
+private fun LyricsSettingsScreenLightPreview() {
+    OpenPlayerPreview(darkTheme = false) { LyricsSettingsScreenContent(uiState = AndroidPreviewFixtures.sampleSettingsUiState) }
+}
+
+@Preview
+@Composable
+private fun LyricsSettingsScreenDarkPreview() {
+    OpenPlayerPreview(darkTheme = true) {
+        LyricsSettingsScreenContent(uiState = AndroidPreviewFixtures.sampleSettingsUiState.copy(lyricsFontSizeSp = 20f, lyricsDuetLayoutEnabled = true, animatedLyricsBlurEnabled = true))
     }
 }
 

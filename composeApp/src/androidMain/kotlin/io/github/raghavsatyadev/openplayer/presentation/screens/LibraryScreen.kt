@@ -114,8 +114,12 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.openplayer.presentation.components.subcomps.EnhancedSongListItem
+import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
+import io.github.raghavsatyadev.openplayer.presentation.preview.PreviewFixtures
 import io.github.raghavsatyadev.openplayer.ui.theme.LocalOpenPlayerDarkTheme
 import androidx.compose.ui.unit.sp
 import org.koin.compose.viewmodel.koinViewModel
@@ -2306,6 +2310,84 @@ internal fun LibraryScreenContent(
 
             }
         }
+    }
+}
+
+@Preview
+@Composable
+private fun LibraryScreenLightPreview() {
+    val sampleTabs = persistentListOf(
+        LibraryTabId.SONGS.storageKey,
+        LibraryTabId.ALBUMS.storageKey,
+        LibraryTabId.ARTISTS.storageKey,
+        LibraryTabId.PLAYLISTS.storageKey,
+        LibraryTabId.FOLDERS.storageKey,
+        LibraryTabId.LIKED.storageKey,
+    )
+    val songs = PreviewFixtures.sampleSongs
+    OpenPlayerPreview(darkTheme = false) {
+        LibraryScreenContent(
+            tabTitles = sampleTabs,
+            visibleCurrentTabId = LibraryTabId.SONGS,
+            currentTabIndex = 0,
+            isShuffleEnabled = true,
+            tabPageContent = { tabId, bottomBarHeightDp ->
+                when (tabId) {
+                    LibraryTabId.SONGS -> {
+                        LazyColumn(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 12.dp)
+                                .clip(SegmentedItemShapeDefaults.LibraryContainerShape),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                            contentPadding = PaddingValues(bottom = bottomBarHeightDp + 24.dp),
+                        ) {
+                            itemsIndexed(songs, key = { _, song -> song.id }) { index, song ->
+                                EnhancedSongListItem(
+                                    song = song,
+                                    isPlaying = index == 0,
+                                    isCurrentSong = index == 0,
+                                    customShape = getSegmentedItemShape(index, songs.size),
+                                    onMoreOptionsClick = {},
+                                    onClick = {},
+                                )
+                            }
+                        }
+                    }
+
+                    else -> Unit
+                }
+            },
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun LibraryScreenCompactDarkEmptyPreview() {
+    val sampleTabs = persistentListOf(
+        LibraryTabId.SONGS.storageKey,
+        LibraryTabId.ALBUMS.storageKey,
+        LibraryTabId.ARTISTS.storageKey,
+        LibraryTabId.PLAYLISTS.storageKey,
+        LibraryTabId.FOLDERS.storageKey,
+        LibraryTabId.LIKED.storageKey,
+    )
+    OpenPlayerPreview(darkTheme = true) {
+        LibraryScreenContent(
+            tabTitles = sampleTabs,
+            visibleCurrentTabId = LibraryTabId.SONGS,
+            currentTabIndex = 0,
+            isCompactNavigation = true,
+            isLibraryContentEmpty = true,
+            tabPageContent = { _, bottomBarHeightDp ->
+                LibraryExpressiveEmptyState(
+                    tabId = LibraryTabId.SONGS,
+                    storageFilter = StorageFilter.ALL,
+                    bottomBarHeight = bottomBarHeightDp,
+                )
+            },
+        )
     }
 }
 

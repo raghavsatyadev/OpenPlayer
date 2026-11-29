@@ -156,7 +156,10 @@ import io.github.raghavsatyadev.openplayer.presentation.components.MiniPlayerHei
 import io.github.raghavsatyadev.openplayer.presentation.components.PlaybackSpeedControls
 import io.github.raghavsatyadev.openplayer.presentation.model.SettingsCategory
 import io.github.raghavsatyadev.openplayer.presentation.navigation.Screen
+import io.github.raghavsatyadev.openplayer.presentation.preview.AndroidPreviewFixtures
+import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
 import io.github.raghavsatyadev.openplayer.presentation.settings.search.settingHighlight
+import androidx.compose.ui.tooling.preview.Preview
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.LyricsRefreshProgress
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.M3uSyncViewModel
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlayerViewModel
@@ -1897,6 +1900,39 @@ internal fun SettingsCategoryScreenContent(
             onBackClick = callbacks.onBackClick,
             title = categoryTitle,
             maxLines = titleMaxLines
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun SettingsCategoryAppearanceLightPreview() {
+    OpenPlayerPreview(darkTheme = false) {
+        SettingsCategoryScreenContent(
+            category = SettingsCategory.APPEARANCE,
+            uiState = AndroidPreviewFixtures.sampleSettingsUiState,
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun SettingsCategoryPlaybackDarkPreview() {
+    OpenPlayerPreview(darkTheme = true) {
+        SettingsCategoryScreenContent(
+            category = SettingsCategory.PLAYBACK,
+            uiState = AndroidPreviewFixtures.sampleSettingsUiState,
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun SettingsCategoryLibraryLightPreview() {
+    OpenPlayerPreview(darkTheme = false) {
+        SettingsCategoryScreenContent(
+            category = SettingsCategory.LIBRARY,
+            uiState = AndroidPreviewFixtures.sampleSettingsUiState,
         )
     }
 }
