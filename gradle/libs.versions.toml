@@ -69,7 +69,6 @@ koin = "4.3.0-Beta1"
 ksp = "2.3.14"
 appfunctions = "1.0.0"
 materialKolorUtilities = "6.1.0"
-wavySlider = "2.2.0"
 workRuntimeKtx = "2.12.0"
 composeTesting = "1.0.0-alpha03"
 kermit = "2.2.0"
@@ -159,7 +158,6 @@ material = { module = "com.google.android.material:material", version.ref = "mat
 accompanist-permissions = { module = "com.google.accompanist:accompanist-permissions", version.ref = "accompanist" }
 materialkolor-color-utilities = { module = "com.materialkolor:material-color-utilities", version.ref = "materialKolorUtilities" }
 kermit = { module = "co.touchlab:kermit", version.ref = "kermit" }
-wavy-slider = { module = "ir.mahozad.multiplatform:wavy-slider", version.ref = "wavySlider" }
 taglib = { group = "io.github.kyant0", name = "taglib", version.ref = "taglib" }
 jaudiotagger = { group = "net.jthink", name = "jaudiotagger", version.ref = "jaudiotagger" }
 vorbisjava-core = { group = "org.gagravarr", name = "vorbis-java-core", version.ref = "vorbisjava" }

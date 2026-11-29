@@ -17,6 +17,11 @@ dependencies {
 compose.desktop {
     application {
         mainClass = "io.github.raghavsatyadev.openplayer.desktop.MainKt"
+        buildTypes.release.proguard {
+            configurationFiles.from(project.file("proguard-rules.pro"))
+            obfuscate.set(false)
+            optimize.set(false)
+        }
         nativeDistributions {
             targetFormats(TargetFormat.Msi, TargetFormat.Dmg, TargetFormat.Deb)
             packageName = "OpenPlayer"

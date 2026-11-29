@@ -27,7 +27,7 @@ kotlin {
         namespace = "io.github.raghavsatyadev.openplayer"
         compileSdk {
             version = release(37) {
-                minorApiLevel = 1
+                minorApiLevel = 2
             }
         }
         minSdk = 30
@@ -90,7 +90,6 @@ kotlin {
             implementation(libs.coil.network.okhttp)
             implementation(libs.jaudiotagger)
             implementation(libs.vorbisjava.core)
-            implementation(libs.wavy.slider)
             implementation(libs.androidx.graphics.shapes)
             implementation(libs.materialkolor.color.utilities)
             implementation(libs.reorderables)

@@ -36,7 +36,7 @@ android {
     namespace = "io.github.raghavsatyadev.openplayer.app"
     compileSdk {
         version = release(37) {
-            minorApiLevel = 1
+            minorApiLevel = 2
         }
     }
     buildToolsVersion = "36.1.0"
