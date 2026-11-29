@@ -110,6 +110,7 @@ import io.github.raghavsatyadev.openplayer.presentation.components.resolveMainSc
 import io.github.raghavsatyadev.openplayer.presentation.components.resolveNavBarOccupiedHeight
 import io.github.raghavsatyadev.openplayer.presentation.navigation.Screen
 import io.github.raghavsatyadev.openplayer.presentation.screens.search.components.GenreCategoriesGrid
+import io.github.raghavsatyadev.openplayer.presentation.screens.search.components.GenreCategoriesGridContent
 import io.github.raghavsatyadev.openplayer.presentation.selection.dragToSelect
 import io.github.raghavsatyadev.openplayer.presentation.selection.rememberDragToSelectState
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlaylistViewModel
@@ -174,11 +175,9 @@ fun SearchScreen(
 ) {
     val searchScreenEnteredAt = remember { elapsedRealtimeMs() }
     var searchQuery by rememberSaveable { mutableStateOf(playerViewModel.searchQuery) }
-    val statusBarTopInset = WindowInsets.systemBars.asPaddingValues().calculateTopPadding()
     val systemNavBarInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val navBarCompactMode by playerViewModel.navBarCompactMode.collectAsStateWithLifecycle()
     val bottomBarHeightDp = resolveNavBarOccupiedHeight(systemNavBarInset, navBarCompactMode)
-    val bottomGradientHeight = resolveMainScreenBottomGradientHeight(navBarCompactMode)
     var showPlaylistBottomSheet by remember { mutableStateOf(false) }
     var playlistSheetSongs by remember { mutableStateOf<ImmutableList<Song>>(persistentListOf()) }
     val context = LocalContext.current
@@ -300,371 +299,152 @@ fun SearchScreen(
         showSongInfoBottomSheet = true
     }
 
-    val searchbarCornerRadius = 28.dp
-
-    val dm = LocalOpenPlayerDarkTheme.current
-
-    val primaryContainer = MaterialTheme.colorScheme.primaryContainer
-    val onPrimaryContainer = MaterialTheme.colorScheme.onPrimaryContainer
-    val gradientColorsDark = remember(primaryContainer) {
-        listOf(primaryContainer.copy(alpha = 0.5f), Color.Transparent).toImmutableList()
-    }
-    val gradientColorsLight = remember(onPrimaryContainer) {
-        listOf(onPrimaryContainer.copy(alpha = 0.2f), Color.Transparent).toImmutableList()
-    }
-
-    val gradientColors = if (dm) gradientColorsDark else gradientColorsLight
-
-    val gradientBrush = remember(gradientColors) {
-        Brush.verticalGradient(colors = gradientColors)
-    }
-    val colorScheme = MaterialTheme.colorScheme
-    val bottomGradientBrush = remember(colorScheme.surfaceContainerLowest) {
-        Brush.verticalGradient(
-            colorStops = arrayOf(
-                0.0f to Color.Transparent,
-                0.2f to Color.Transparent,
-                0.8f to colorScheme.surfaceContainerLowest,
-                1.0f to colorScheme.surfaceContainerLowest
-            )
-        )
-    }
-
     DisposableEffect(Unit) {
         onDispose {
             onSearchBarActiveChange(false)
         }
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-    ) {
+    val customGenreIcons = playerViewModel.customGenreIcons.collectAsStateWithLifecycle(
+        initialValue = emptyMap(),
+        context = kotlin.coroutines.EmptyCoroutineContext
+    ).value
+    val isGenreGridView by playerViewModel.isGenreGridView.collectAsStateWithLifecycle()
 
-        Column(
-            modifier = Modifier.fillMaxSize()
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 24.dp, top = statusBarTopInset + 12.dp, end = 24.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                val searchBarInputFieldColors = SearchBarDefaults.inputFieldColors(
-                    focusedTextColor = MaterialTheme.colorScheme.onSurface,
-                    unfocusedTextColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
-                    focusedContainerColor = Color.Transparent,
-                    unfocusedContainerColor = Color.Transparent,
-                    cursorColor = MaterialTheme.colorScheme.primary
+    SearchScreenContent(
+        searchQuery = searchQuery,
+        onQueryChange = {
+            searchQuery = it
+            playerViewModel.updateSearchQuery(it)
+        },
+        onSearchSubmit = { query ->
+            if (query.isNotBlank()) {
+                playerViewModel.searchStateHolder.onSearchQuerySubmitted(query)
+            }
+            keyboardController?.hide()
+        },
+        onClearQuery = {
+            searchQuery = ""
+            playerViewModel.updateSearchQuery("")
+        },
+        searchInputFocusRequester = searchInputFocusRequester,
+        navBarCompactMode = navBarCompactMode,
+        genres = genres,
+        customGenreIcons = customGenreIcons,
+        isGenreGridView = isGenreGridView,
+        onToggleGenreGridView = { playerViewModel.toggleGenreViewMode() },
+        isGenreSelectionMode = isGenreSelectionMode,
+        selectedGenresCount = selectedGenres.size,
+        selectedGenreIds = selectedGenreIds,
+        onGenreSelectAll = { selectedGenres = genres },
+        onGenreDeselectAll = { selectedGenres = persistentListOf() },
+        onShowGenreMultiSelectionSheet = { showGenreMultiSelectionSheet = true },
+        onGenreClick = { genre ->
+            Logger.withTag("SearchScreen").d { "Genre clicked: ${genre.name} (ID: ${genre.id})" }
+            val encodedGenreId = java.net.URLEncoder.encode(genre.id, "UTF-8")
+            navController.navigateSafely(Screen.GenreDetail(encodedGenreId))
+        },
+        onGenreLongPress = { genre ->
+            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            toggleGenreSelection(genre)
+        },
+        onGenreSelectionToggle = toggleGenreSelection,
+        getGenreSelectionIndex = { genreId ->
+            val idx = selectedGenres.indexOfFirst { it.id == genreId }
+            if (idx >= 0) idx + 1 else null
+        },
+        currentFilter = currentFilter,
+        onFilterSelected = { filterType -> playerViewModel.searchStateHolder.updateSearchFilter(filterType) },
+        searchResults = searchResults,
+        isSongSelectionMode = isSongSelectionMode,
+        selectedSongsCount = selectedSongs.size,
+        isPlaylistSelectionMode = isPlaylistSelectionMode,
+        selectedPlaylistsCount = selectedPlaylists.size,
+        isAlbumSelectionMode = isAlbumSelectionMode,
+        selectedAlbumsCount = selectedAlbums.size,
+        onResultSelectAll = {
+            when {
+                isSongSelectionMode -> multiSelectionState.selectAll(
+                    searchResults.filterIsInstance<SearchResultItem.SongItem>().map { it.song }
                 )
-
-                Box(
-                    Modifier
-                        .weight(1f)
-                        .background(color = Color.Transparent)
-                ) {
-                    DockedSearchBar(
-                        inputField = {
-                            SearchBarDefaults.InputField(
-                                modifier = Modifier.focusRequester(searchInputFocusRequester),
-                                query = searchQuery,
-                                onQueryChange = {
-                                    searchQuery = it
-                                    playerViewModel.updateSearchQuery(it)
-                                },
-                                onSearch = { query ->
-                                    if (query.isNotBlank()) {
-                                        playerViewModel.searchStateHolder.onSearchQuerySubmitted(query)
-                                    }
-                                    keyboardController?.hide()
-                                },
-                                expanded = false,
-                                onExpandedChange = {},
-                                placeholder = {
-                                    Text(
-                                        stringResource(Res.string.search_placeholder),
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
-                                },
-                                leadingIcon = {
-                                    Icon(
-                                        imageVector = vectorResource(Res.drawable.rounded_search_24),
-                                        contentDescription = stringResource(Res.string.cd_search_icon),
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(24.dp)
-                                    )
-                                },
-                                trailingIcon = {
-                                    if (searchQuery.isNotBlank()) {
-                                        IconButton(
-                                            onClick = {
-                                                searchQuery = ""
-                                                playerViewModel.updateSearchQuery("")
-                                            },
-                                            modifier = Modifier
-                                                .size(48.dp)
-                                                .clip(CircleShape)
-                                                .background(
-                                                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f)
-                                                )
-                                        ) {
-                                            Icon(
-                                                imageVector = vectorResource(Res.drawable.rounded_close_24),
-                                                contentDescription = stringResource(Res.string.cd_clear_search_query),
-                                                tint = MaterialTheme.colorScheme.primary
-                                            )
-                                        }
-                                    }
-                                },
-                                colors = searchBarInputFieldColors
-                            )
-                        },
-                        expanded = false,
-                        onExpandedChange = {},
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(searchbarCornerRadius)),
-                        colors = SearchBarDefaults.colors(
-                            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
-                            dividerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
-                            inputFieldColors = searchBarInputFieldColors
-                        ),
-                        content = {}
-                    )
-                }
-
-                FilledIconButton(
-                    modifier = Modifier.padding(bottom = 2.dp),
-                    colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                    ),
-                    onClick = { navController.navigateSafely(Screen.Settings) }
-                ) {
-                    Icon(
-                        painter = painterResource(Res.drawable.rounded_settings_24),
-                        contentDescription = stringResource(Res.string.presentation_batch_d_open_settings_cd)
-                    )
+                isPlaylistSelectionMode -> playlistSelectionState.selectAll(
+                    searchResults.filterIsInstance<SearchResultItem.PlaylistItem>().map { it.playlist }
+                )
+                isAlbumSelectionMode -> {
+                    val remaining = MAX_ALBUM_MULTI_SELECTION - selectedAlbums.size
+                    if (remaining <= 0) {
+                        showMaxAlbumsToast()
+                    } else {
+                        val toAdd = searchResults
+                            .filterIsInstance<SearchResultItem.AlbumItem>()
+                            .map { it.album }
+                            .filterNot { it.id in selectedAlbumIds }
+                            .take(remaining)
+                        selectedAlbums = (selectedAlbums + toAdd).toImmutableList()
+                    }
                 }
             }
-
-            val showGenreBrowse by remember(searchQuery) { derivedStateOf { searchQuery.isBlank() } }
-            AnimatedContent(
-                targetState = showGenreBrowse,
-                transitionSpec = {
-                    val switchingToGenre = targetState
-                    val enter = fadeIn(animationSpec = tween(durationMillis = 320, delayMillis = 70)) +
-                        slideInVertically(animationSpec = tween(durationMillis = 320)) { fullHeight ->
-                            if (switchingToGenre) -fullHeight / 10 else fullHeight / 10
-                        }
-                    val exit = fadeOut(animationSpec = tween(durationMillis = 220)) +
-                        slideOutVertically(animationSpec = tween(durationMillis = 220)) { fullHeight ->
-                            if (switchingToGenre) fullHeight / 12 else -fullHeight / 12
-                        }
-                    (enter togetherWith exit).using(SizeTransform(clip = false))
+        },
+        onResultDeselectAll = {
+            multiSelectionState.clearSelection()
+            playlistSelectionState.clearSelection()
+            selectedAlbums = persistentListOf()
+        },
+        onResultOptionsClick = {
+            when {
+                isSongSelectionMode -> showMultiSelectionSheet = true
+                isPlaylistSelectionMode -> showPlaylistMultiSelectionSheet = true
+                isAlbumSelectionMode -> showAlbumMultiSelectionSheet = true
+            }
+        },
+        onSettingsClick = { navController.navigateSafely(Screen.Settings) },
+        searchResultsListContent = {
+            SearchResultsList(
+                results = searchResults,
+                searchQuery = searchQuery,
+                selectedFilter = currentFilter,
+                playerViewModel = playerViewModel,
+                onItemSelected = {
+                    if (searchQuery.isNotBlank()) {
+                        playerViewModel.searchStateHolder.onSearchQuerySubmitted(searchQuery)
+                    }
                 },
-                label = "search_mode_transition"
-            ) { isGenreMode ->
-                if (isGenreMode) {
-                    Column(modifier = Modifier.fillMaxSize()) {
-                        if (isGenreSelectionMode) {
-                            SelectionActionRow(
-                                selectedCount = selectedGenres.size,
-                                onSelectAll = { selectedGenres = genres },
-                                onDeselect = { selectedGenres = persistentListOf() },
-                                onOptionsClick = { showGenreMultiSelectionSheet = true },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 6.dp)
-                            )
-                        }
-                        Box(modifier = Modifier.fillMaxSize()) {
-                            GenreCategoriesGrid(
-                                genres = genres,
-                                onGenreClick = { genre ->
-                                    Logger.withTag("SearchScreen").d { "Genre clicked: ${genre.name} (ID: ${genre.id})" }
-                                    val encodedGenreId = java.net.URLEncoder.encode(genre.id, "UTF-8")
-                                    navController.navigateSafely(Screen.GenreDetail(encodedGenreId))
-                                },
-                                playerViewModel = playerViewModel,
-                                modifier = Modifier.padding(top = 12.dp),
-                                isSelectionMode = isGenreSelectionMode,
-                                selectedGenreIds = selectedGenreIds,
-                                onGenreLongPress = { genre ->
-                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    toggleGenreSelection(genre)
-                                },
-                                onGenreSelectionToggle = toggleGenreSelection,
-                                getSelectionIndex = { genreId ->
-                                    val idx = selectedGenres.indexOfFirst { it.id == genreId }
-                                    if (idx >= 0) idx + 1 else null
-                                }
-                            )
-
-                            SelectionCountPill(
-                                selectedCount = selectedGenres.size,
-                                modifier = Modifier
-                                    .align(Alignment.TopCenter)
-                                    .zIndex(2f)
-                                    .padding(top = 16.dp)
-                            )
-                        }
-                    }
-                } else {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = 16.dp)
-                    ) {
-                        val resultSelectionCount = when {
-                            isSongSelectionMode -> selectedSongs.size
-                            isPlaylistSelectionMode -> selectedPlaylists.size
-                            isAlbumSelectionMode -> selectedAlbums.size
-                            else -> 0
-                        }
-                        SearchResultsHeader(
-                            showSelectionActions = resultSelectionCount > 0,
-                            modifier = Modifier.fillMaxWidth(),
-                            filterChips = {
-                                FlowRow(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(vertical = 8.dp, horizontal = 8.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalArrangement = Arrangement.spacedBy(0.dp)
-                                ) {
-                                    SearchFilterChip(SearchFilterType.ALL, currentFilter, playerViewModel)
-                                    SearchFilterChip(SearchFilterType.SONGS, currentFilter, playerViewModel)
-                                    SearchFilterChip(SearchFilterType.ALBUMS, currentFilter, playerViewModel)
-                                    SearchFilterChip(SearchFilterType.ARTISTS, currentFilter, playerViewModel)
-                                    SearchFilterChip(SearchFilterType.PLAYLISTS, currentFilter, playerViewModel)
-                                }
-                            }
-                        ) {
-                            SelectionActionRow(
-                                selectedCount = resultSelectionCount,
-                                onSelectAll = {
-                                    when {
-                                        isSongSelectionMode -> multiSelectionState.selectAll(
-                                            searchResults.filterIsInstance<SearchResultItem.SongItem>().map { it.song }
-                                        )
-                                        isPlaylistSelectionMode -> playlistSelectionState.selectAll(
-                                            searchResults.filterIsInstance<SearchResultItem.PlaylistItem>().map { it.playlist }
-                                        )
-                                        isAlbumSelectionMode -> {
-                                            val remaining = MAX_ALBUM_MULTI_SELECTION - selectedAlbums.size
-                                            if (remaining <= 0) {
-                                                showMaxAlbumsToast()
-                                            } else {
-                                                val toAdd = searchResults
-                                                    .filterIsInstance<SearchResultItem.AlbumItem>()
-                                                    .map { it.album }
-                                                    .filterNot { it.id in selectedAlbumIds }
-                                                    .take(remaining)
-                                                selectedAlbums = (selectedAlbums + toAdd).toImmutableList()
-                                            }
-                                        }
-                                    }
-                                },
-                                onDeselect = {
-                                    multiSelectionState.clearSelection()
-                                    playlistSelectionState.clearSelection()
-                                    selectedAlbums = persistentListOf()
-                                },
-                                onOptionsClick = {
-                                    when {
-                                        isSongSelectionMode -> showMultiSelectionSheet = true
-                                        isPlaylistSelectionMode -> showPlaylistMultiSelectionSheet = true
-                                        isAlbumSelectionMode -> showAlbumMultiSelectionSheet = true
-                                    }
-                                },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 8.dp, horizontal = 8.dp)
-                            )
-                        }
-                        Box(modifier = Modifier.fillMaxSize()) {
-                            Crossfade(
-                                targetState = searchResults.isEmpty(),
-                                animationSpec = tween(durationMillis = 190),
-                                label = "search_results_fade"
-                            ) { isEmpty ->
-                                if (isEmpty) {
-                                    EmptySearchResults(
-                                        searchQuery = searchQuery,
-                                        colorScheme = colorScheme
-                                    )
-                                } else {
-                                    SearchResultsList(
-                                        results = searchResults,
-                                        searchQuery = searchQuery,
-                                        selectedFilter = currentFilter,
-                                        playerViewModel = playerViewModel,
-                                        onItemSelected = {
-                                            if (searchQuery.isNotBlank()) {
-                                                playerViewModel.searchStateHolder.onSearchQuerySubmitted(searchQuery)
-                                            }
-                                        },
-                                        currentPlayingSongId = stablePlayerState.currentSong?.id,
-                                        isPlaying = stablePlayerState.isPlaying,
-                                        onSongMoreOptionsClick = handleSongMoreOptionsClick,
-                                        navController = navController,
-                                        isSongSelectionMode = isSongSelectionMode,
-                                        selectedSongIds = selectedSongIds,
-                                        getSongSelectionIndex = multiSelectionState::getSelectionIndex,
-                                        onSongLongPress = { song ->
-                                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                            multiSelectionState.toggleSelection(song)
-                                        },
-                                        currentSelectedSongIds = multiSelectionState.selectedSongIds::value,
-                                        onSongDragSelectionChange = multiSelectionState::applyDragSelection,
-                                        bottomBarHeight = bottomBarHeightDp,
-                                        isAlbumSelectionMode = isAlbumSelectionMode,
-                                        selectedAlbumIds = selectedAlbumIds,
-                                        getAlbumSelectionIndex = { albumId ->
-                                            val idx = selectedAlbums.indexOfFirst { it.id == albumId }
-                                            if (idx >= 0) idx + 1 else null
-                                        },
-                                        onAlbumLongPress = { album ->
-                                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                            toggleAlbumSelection(album)
-                                        },
-                                        onAlbumSelectionToggle = toggleAlbumSelection,
-                                        isPlaylistSelectionMode = isPlaylistSelectionMode,
-                                        selectedPlaylistIds = selectedPlaylistIds,
-                                        getPlaylistSelectionIndex = playlistSelectionState::getSelectionIndex,
-                                        onPlaylistLongPress = { playlist ->
-                                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                            playlistSelectionState.toggleSelection(playlist)
-                                        },
-                                        onPlaylistSelectionToggle = playlistSelectionState::toggleSelection
-                                    )
-                                }
-                            }
-
-                            SelectionCountPill(
-                                selectedCount = resultSelectionCount,
-                                modifier = Modifier
-                                    .align(Alignment.TopCenter)
-                                    .zIndex(2f)
-                                    .padding(top = 16.dp)
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .align(Alignment.BottomCenter)
-                .height(bottomGradientHeight)
-                .background(brush = bottomGradientBrush)
-        )
-    }
+                currentPlayingSongId = stablePlayerState.currentSong?.id,
+                isPlaying = stablePlayerState.isPlaying,
+                onSongMoreOptionsClick = handleSongMoreOptionsClick,
+                navController = navController,
+                isSongSelectionMode = isSongSelectionMode,
+                selectedSongIds = selectedSongIds,
+                getSongSelectionIndex = multiSelectionState::getSelectionIndex,
+                onSongLongPress = { song ->
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    multiSelectionState.toggleSelection(song)
+                },
+                currentSelectedSongIds = multiSelectionState.selectedSongIds::value,
+                onSongDragSelectionChange = multiSelectionState::applyDragSelection,
+                bottomBarHeight = bottomBarHeightDp,
+                isAlbumSelectionMode = isAlbumSelectionMode,
+                selectedAlbumIds = selectedAlbumIds,
+                getAlbumSelectionIndex = { albumId ->
+                    val idx = selectedAlbums.indexOfFirst { it.id == albumId }
+                    if (idx >= 0) idx + 1 else null
+                },
+                onAlbumLongPress = { album ->
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    toggleAlbumSelection(album)
+                },
+                onAlbumSelectionToggle = toggleAlbumSelection,
+                isPlaylistSelectionMode = isPlaylistSelectionMode,
+                selectedPlaylistIds = selectedPlaylistIds,
+                getPlaylistSelectionIndex = playlistSelectionState::getSelectionIndex,
+                onPlaylistLongPress = { playlist ->
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    playlistSelectionState.toggleSelection(playlist)
+                },
+                onPlaylistSelectionToggle = playlistSelectionState::toggleSelection
+            )
+        },
+    )
 
     if (showSongInfoBottomSheet && selectedSongForInfo != null) {
         val currentSong = selectedSongForInfo
@@ -987,6 +767,413 @@ fun SearchResultSectionHeader(title: String) {
             .fillMaxWidth()
             .padding(vertical = 8.dp, horizontal = 4.dp)
     )
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun SearchScreenContent(
+    searchQuery: String = "",
+    onQueryChange: (String) -> Unit = {},
+    onSearchSubmit: (String) -> Unit = {},
+    onClearQuery: () -> Unit = {},
+    searchInputFocusRequester: FocusRequester = remember { FocusRequester() },
+    navBarCompactMode: Boolean = false,
+    genres: ImmutableList<Genre> = persistentListOf(),
+    customGenreIcons: Map<String, Int> = emptyMap(),
+    isGenreGridView: Boolean = true,
+    onToggleGenreGridView: () -> Unit = {},
+    isGenreSelectionMode: Boolean = false,
+    selectedGenresCount: Int = 0,
+    selectedGenreIds: Set<String> = emptySet(),
+    onGenreSelectAll: () -> Unit = {},
+    onGenreDeselectAll: () -> Unit = {},
+    onShowGenreMultiSelectionSheet: () -> Unit = {},
+    onGenreClick: (Genre) -> Unit = {},
+    onGenreLongPress: (Genre) -> Unit = {},
+    onGenreSelectionToggle: (Genre) -> Unit = {},
+    getGenreSelectionIndex: (String) -> Int? = { null },
+    currentFilter: SearchFilterType = SearchFilterType.ALL,
+    onFilterSelected: (SearchFilterType) -> Unit = {},
+    searchResults: ImmutableList<SearchResultItem> = persistentListOf(),
+    currentPlayingSongId: String? = null,
+    isPlaying: Boolean = false,
+    isSongSelectionMode: Boolean = false,
+    selectedSongsCount: Int = 0,
+    isPlaylistSelectionMode: Boolean = false,
+    selectedPlaylistsCount: Int = 0,
+    isAlbumSelectionMode: Boolean = false,
+    selectedAlbumsCount: Int = 0,
+    onResultSelectAll: () -> Unit = {},
+    onResultDeselectAll: () -> Unit = {},
+    onResultOptionsClick: () -> Unit = {},
+    onSettingsClick: () -> Unit = {},
+    searchResultsListContent: (@Composable () -> Unit)? = null,
+) {
+    val statusBarTopInset = WindowInsets.systemBars.asPaddingValues().calculateTopPadding()
+    val systemNavBarInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val bottomBarHeightDp = resolveNavBarOccupiedHeight(systemNavBarInset, navBarCompactMode)
+    val bottomGradientHeight = resolveMainScreenBottomGradientHeight(navBarCompactMode)
+    val searchbarCornerRadius = 28.dp
+    val colorScheme = MaterialTheme.colorScheme
+    val bottomGradientBrush = remember(colorScheme.surfaceContainerLowest) {
+        Brush.verticalGradient(
+            colorStops = arrayOf(
+                0.0f to Color.Transparent,
+                0.2f to Color.Transparent,
+                0.8f to colorScheme.surfaceContainerLowest,
+                1.0f to colorScheme.surfaceContainerLowest
+            )
+        )
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize()
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 24.dp, top = statusBarTopInset + 12.dp, end = 24.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                val searchBarInputFieldColors = SearchBarDefaults.inputFieldColors(
+                    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                    unfocusedTextColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+                    focusedContainerColor = Color.Transparent,
+                    unfocusedContainerColor = Color.Transparent,
+                    cursorColor = MaterialTheme.colorScheme.primary
+                )
+
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .background(color = Color.Transparent)
+                ) {
+                    DockedSearchBar(
+                        inputField = {
+                            SearchBarDefaults.InputField(
+                                modifier = Modifier.focusRequester(searchInputFocusRequester),
+                                query = searchQuery,
+                                onQueryChange = onQueryChange,
+                                onSearch = onSearchSubmit,
+                                expanded = false,
+                                onExpandedChange = {},
+                                placeholder = {
+                                    Text(
+                                        stringResource(Res.string.search_placeholder),
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = vectorResource(Res.drawable.rounded_search_24),
+                                        contentDescription = stringResource(Res.string.cd_search_icon),
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(24.dp)
+                                    )
+                                },
+                                trailingIcon = {
+                                    if (searchQuery.isNotBlank()) {
+                                        IconButton(
+                                            onClick = onClearQuery,
+                                            modifier = Modifier
+                                                .size(48.dp)
+                                                .clip(CircleShape)
+                                                .background(
+                                                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f)
+                                                )
+                                        ) {
+                                            Icon(
+                                                imageVector = vectorResource(Res.drawable.rounded_close_24),
+                                                contentDescription = stringResource(Res.string.cd_clear_search_query),
+                                                tint = MaterialTheme.colorScheme.primary
+                                            )
+                                        }
+                                    }
+                                },
+                                colors = searchBarInputFieldColors
+                            )
+                        },
+                        expanded = false,
+                        onExpandedChange = {},
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(searchbarCornerRadius)),
+                        colors = SearchBarDefaults.colors(
+                            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
+                            dividerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
+                            inputFieldColors = searchBarInputFieldColors
+                        ),
+                        content = {}
+                    )
+                }
+
+                FilledIconButton(
+                    modifier = Modifier.padding(bottom = 2.dp),
+                    colors = IconButtonDefaults.filledIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    ),
+                    onClick = onSettingsClick
+                ) {
+                    Icon(
+                        painter = painterResource(Res.drawable.rounded_settings_24),
+                        contentDescription = stringResource(Res.string.presentation_batch_d_open_settings_cd)
+                    )
+                }
+            }
+
+            val showGenreBrowse by remember(searchQuery) { derivedStateOf { searchQuery.isBlank() } }
+            AnimatedContent(
+                targetState = showGenreBrowse,
+                transitionSpec = {
+                    val switchingToGenre = targetState
+                    val enter = fadeIn(animationSpec = tween(durationMillis = 320, delayMillis = 70)) +
+                        slideInVertically(animationSpec = tween(durationMillis = 320)) { fullHeight ->
+                            if (switchingToGenre) -fullHeight / 10 else fullHeight / 10
+                        }
+                    val exit = fadeOut(animationSpec = tween(durationMillis = 220)) +
+                        slideOutVertically(animationSpec = tween(durationMillis = 220)) { fullHeight ->
+                            if (switchingToGenre) fullHeight / 12 else -fullHeight / 12
+                        }
+                    (enter togetherWith exit).using(SizeTransform(clip = false))
+                },
+                label = "search_mode_transition"
+            ) { isGenreMode ->
+                if (isGenreMode) {
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        if (isGenreSelectionMode) {
+                            SelectionActionRow(
+                                selectedCount = selectedGenresCount,
+                                onSelectAll = onGenreSelectAll,
+                                onDeselect = onGenreDeselectAll,
+                                onOptionsClick = onShowGenreMultiSelectionSheet,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 6.dp)
+                            )
+                        }
+                        Box(modifier = Modifier.fillMaxSize()) {
+                            GenreCategoriesGridContent(
+                                genres = genres,
+                                onGenreClick = onGenreClick,
+                                customGenreIcons = customGenreIcons,
+                                isGridView = isGenreGridView,
+                                navBarCompactMode = navBarCompactMode,
+                                onToggleGridView = onToggleGenreGridView,
+                                modifier = Modifier.padding(top = 12.dp),
+                                isSelectionMode = isGenreSelectionMode,
+                                selectedGenreIds = selectedGenreIds,
+                                onGenreLongPress = onGenreLongPress,
+                                onGenreSelectionToggle = onGenreSelectionToggle,
+                                getSelectionIndex = getGenreSelectionIndex,
+                            )
+
+                            SelectionCountPill(
+                                selectedCount = selectedGenresCount,
+                                modifier = Modifier
+                                    .align(Alignment.TopCenter)
+                                    .zIndex(2f)
+                                    .padding(top = 16.dp)
+                            )
+                        }
+                    }
+                } else {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 16.dp)
+                    ) {
+                        val resultSelectionCount = when {
+                            isSongSelectionMode -> selectedSongsCount
+                            isPlaylistSelectionMode -> selectedPlaylistsCount
+                            isAlbumSelectionMode -> selectedAlbumsCount
+                            else -> 0
+                        }
+                        SearchResultsHeader(
+                            showSelectionActions = resultSelectionCount > 0,
+                            modifier = Modifier.fillMaxWidth(),
+                            filterChips = {
+                                FlowRow(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 8.dp, horizontal = 8.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(0.dp)
+                                ) {
+                                    SearchFilterChipContent(SearchFilterType.ALL, currentFilter, onFilterSelected)
+                                    SearchFilterChipContent(SearchFilterType.SONGS, currentFilter, onFilterSelected)
+                                    SearchFilterChipContent(SearchFilterType.ALBUMS, currentFilter, onFilterSelected)
+                                    SearchFilterChipContent(SearchFilterType.ARTISTS, currentFilter, onFilterSelected)
+                                    SearchFilterChipContent(SearchFilterType.PLAYLISTS, currentFilter, onFilterSelected)
+                                }
+                            }
+                        ) {
+                            SelectionActionRow(
+                                selectedCount = resultSelectionCount,
+                                onSelectAll = onResultSelectAll,
+                                onDeselect = onResultDeselectAll,
+                                onOptionsClick = onResultOptionsClick,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 8.dp, horizontal = 8.dp)
+                            )
+                        }
+                        Box(modifier = Modifier.fillMaxSize()) {
+                            Crossfade(
+                                targetState = searchResults.isEmpty(),
+                                animationSpec = tween(durationMillis = 190),
+                                label = "search_results_fade"
+                            ) { isEmpty ->
+                                if (isEmpty) {
+                                    EmptySearchResults(
+                                        searchQuery = searchQuery,
+                                        colorScheme = colorScheme
+                                    )
+                                } else if (searchResultsListContent != null) {
+                                    searchResultsListContent()
+                                } else {
+                                    SearchResultsListPreviewBody(
+                                        results = searchResults,
+                                        currentPlayingSongId = currentPlayingSongId,
+                                        isPlaying = isPlaying,
+                                        bottomBarHeight = bottomBarHeightDp,
+                                    )
+                                }
+                            }
+
+                            SelectionCountPill(
+                                selectedCount = resultSelectionCount,
+                                modifier = Modifier
+                                    .align(Alignment.TopCenter)
+                                    .zIndex(2f)
+                                    .padding(top = 16.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .align(Alignment.BottomCenter)
+                .height(bottomGradientHeight)
+                .background(brush = bottomGradientBrush)
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun SearchFilterChipContent(
+    filterType: SearchFilterType,
+    currentFilter: SearchFilterType,
+    onSelect: (SearchFilterType) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val selected = filterType == currentFilter
+
+    ToggleButton(
+        checked = selected,
+        onCheckedChange = { onSelect(filterType) },
+        modifier = modifier,
+        colors = ToggleButtonDefaults.colors(
+            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            checkedContainerColor = MaterialTheme.colorScheme.primary,
+            checkedContentColor = MaterialTheme.colorScheme.onPrimary
+        )
+    ) {
+        if (selected) {
+            Icon(
+                painter = painterResource(Res.drawable.rounded_check_circle_24),
+                contentDescription = stringResource(Res.string.presentation_batch_g_cd_selected),
+                modifier = Modifier.size(FilterChipDefaults.IconSize)
+            )
+            Spacer(Modifier.width(8.dp))
+        }
+        Text(stringResource(searchFilterLabelRes(filterType)))
+    }
+}
+
+@Composable
+private fun SearchResultsListPreviewBody(
+    results: ImmutableList<SearchResultItem>,
+    currentPlayingSongId: String?,
+    isPlaying: Boolean,
+    bottomBarHeight: Dp,
+) {
+    val groupedResults = remember(results) {
+        results.groupBy { item ->
+            when (item) {
+                is SearchResultItem.SongItem -> SearchFilterType.SONGS
+                is SearchResultItem.AlbumItem -> SearchFilterType.ALBUMS
+                is SearchResultItem.ArtistItem -> SearchFilterType.ARTISTS
+                is SearchResultItem.PlaylistItem -> SearchFilterType.PLAYLISTS
+            }
+        }
+    }
+    val sectionOrder = listOf(
+        SearchFilterType.SONGS,
+        SearchFilterType.ALBUMS,
+        SearchFilterType.ARTISTS,
+        SearchFilterType.PLAYLISTS
+    )
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)),
+        contentPadding = PaddingValues(top = 8.dp, bottom = MiniPlayerHeight + bottomBarHeight + 16.dp)
+    ) {
+        sectionOrder.forEach { filterType ->
+            val itemsForSection = groupedResults[filterType].orEmpty()
+            if (itemsForSection.isNotEmpty()) {
+                item(key = "preview_header_${filterType.name}") {
+                    SearchResultSectionHeader(title = stringResource(searchFilterLabelRes(filterType)))
+                }
+                items(
+                    count = itemsForSection.size,
+                    key = { idx -> "preview_${filterType.name}_$idx" },
+                ) { idx ->
+                    val item = itemsForSection[idx]
+                    Box(modifier = Modifier.padding(bottom = 12.dp)) {
+                        when (item) {
+                            is SearchResultItem.SongItem -> EnhancedSongListItem(
+                                song = item.song,
+                                isPlaying = isPlaying,
+                                isCurrentSong = currentPlayingSongId == item.song.id,
+                                onMoreOptionsClick = {},
+                                onClick = {},
+                            )
+                            is SearchResultItem.AlbumItem -> SearchResultAlbumItem(
+                                album = item.album,
+                                onOpenClick = {},
+                                onPlayClick = {},
+                            )
+                            is SearchResultItem.ArtistItem -> SearchResultArtistItem(
+                                artist = item.artist,
+                                onOpenClick = {},
+                                onPlayClick = {},
+                            )
+                            is SearchResultItem.PlaylistItem -> SearchResultPlaylistItem(
+                                playlist = item.playlist,
+                                playlistSongs = persistentListOf(),
+                                onOpenClick = {},
+                                onPlayClick = {},
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 @Composable

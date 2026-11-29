@@ -58,6 +58,55 @@ fun NavidromeDashboardScreen(
     val selectedMusicFolderIds by viewModel.selectedMusicFolderIds.collectAsStateWithLifecycle()
     val librarySelectionNeedsSync by viewModel.librarySelectionNeedsSync.collectAsStateWithLifecycle()
 
+    NavidromeDashboardScreenContent(
+        playlists = playlists,
+        isSyncing = isSyncing,
+        syncProgress = syncProgress,
+        syncMessage = syncMessage,
+        selectedPlaylistSongs = selectedPlaylistSongs,
+        selectedPlaylistName = selectedPlaylistName,
+        musicFolders = musicFolders,
+        musicFoldersLoadFailed = musicFoldersLoadFailed,
+        selectedMusicFolderIds = selectedMusicFolderIds,
+        librarySelectionNeedsSync = librarySelectionNeedsSync,
+        username = viewModel.username,
+        lastSyncTime = viewModel.lastSyncTime,
+        onBack = onBack,
+        onSyncAll = { viewModel.syncAllPlaylistsAndSongs() },
+        onSelectMusicFolders = { viewModel.setSelectedMusicFolderIds(it) },
+        onSyncPlaylist = { viewModel.syncPlaylistSongs(it) },
+        onDeletePlaylist = { viewModel.deletePlaylist(it) },
+        onLoadPlaylistSongs = { playlist -> viewModel.loadPlaylistSongs(playlist.id, playlist.name) },
+        onLogout = {
+            viewModel.logout()
+            onBack()
+        },
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun NavidromeDashboardScreenContent(
+    playlists: ImmutableList<NavidromePlaylistEntity>,
+    isSyncing: Boolean,
+    syncProgress: Float?,
+    syncMessage: String?,
+    selectedPlaylistSongs: ImmutableList<Song>,
+    selectedPlaylistName: String?,
+    musicFolders: ImmutableList<NavidromeMusicFolder>,
+    musicFoldersLoadFailed: Boolean,
+    selectedMusicFolderIds: Set<String>,
+    librarySelectionNeedsSync: Boolean,
+    username: String?,
+    lastSyncTime: Long,
+    onBack: () -> Unit,
+    onSyncAll: () -> Unit,
+    onSelectMusicFolders: (Set<String>) -> Unit,
+    onSyncPlaylist: (String) -> Unit,
+    onDeletePlaylist: (String) -> Unit,
+    onLoadPlaylistSongs: (NavidromePlaylistEntity) -> Unit,
+    onLogout: () -> Unit,
+) {
     val cardShape = AbsoluteSmoothCornerShape(
         cornerRadiusTR = 20.dp, cornerRadiusTL = 20.dp,
         cornerRadiusBR = 20.dp, cornerRadiusBL = 20.dp,
@@ -107,17 +156,14 @@ fun NavidromeDashboardScreen(
             musicFoldersLoadFailed = musicFoldersLoadFailed,
             selectedMusicFolderIds = selectedMusicFolderIds,
             librarySelectionNeedsSync = librarySelectionNeedsSync,
-            username = viewModel.username,
-            lastSyncTime = viewModel.lastSyncTime,
-            onSyncAll = { viewModel.syncAllPlaylistsAndSongs() },
-            onSelectMusicFolders = { viewModel.setSelectedMusicFolderIds(it) },
-            onSyncPlaylist = { viewModel.syncPlaylistSongs(it) },
-            onDeletePlaylist = { viewModel.deletePlaylist(it) },
-            onLoadPlaylistSongs = { playlist -> viewModel.loadPlaylistSongs(playlist.id, playlist.name) },
-            onLogout = {
-                viewModel.logout()
-                onBack()
-            },
+            username = username,
+            lastSyncTime = lastSyncTime,
+            onSyncAll = onSyncAll,
+            onSelectMusicFolders = onSelectMusicFolders,
+            onSyncPlaylist = onSyncPlaylist,
+            onDeletePlaylist = onDeletePlaylist,
+            onLoadPlaylistSongs = onLoadPlaylistSongs,
+            onLogout = onLogout,
             cardShape = cardShape,
             paddingValues = paddingValues
         )

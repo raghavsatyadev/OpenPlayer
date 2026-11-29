@@ -84,6 +84,40 @@ fun LyricsSettingsScreen(
     highlightKey: String? = null
 ) {
     val uiState by settingsViewModel.uiState.collectAsStateWithLifecycle()
+
+    LyricsSettingsScreenContent(
+        uiState = uiState,
+        highlightKey = highlightKey,
+        onBackClick = { navController.popBackStack() },
+        onLyricsFontSizeFinished = { settingsViewModel.setLyricsFontSize(it) },
+        onWordHighlightStyleChanged = {
+            settingsViewModel.setLyricsWordHighlightStyle(LyricsWordHighlightStyle.fromStorage(it))
+        },
+        onDuetLayoutChanged = settingsViewModel::setLyricsDuetLayoutEnabled,
+        onBackgroundVocalsChanged = settingsViewModel::setShowLyricsBackgroundVocals,
+        onAnimatedBlurChanged = settingsViewModel::setAnimatedLyricsBlurEnabled,
+        onBlurStrengthFinished = { settingsViewModel.setAnimatedLyricsBlurStrength(it) },
+        onSourcePreferenceChanged = {
+            settingsViewModel.setLyricsSourcePreference(LyricsSourcePreference.fromName(it))
+        },
+        onResetAllLyrics = { playerViewModel.resetAllLyrics() },
+    )
+}
+
+@Composable
+internal fun LyricsSettingsScreenContent(
+    uiState: io.github.raghavsatyadev.openplayer.presentation.viewmodel.SettingsUiState,
+    highlightKey: String? = null,
+    onBackClick: () -> Unit = {},
+    onLyricsFontSizeFinished: (Float) -> Unit = {},
+    onWordHighlightStyleChanged: (String) -> Unit = {},
+    onDuetLayoutChanged: (Boolean) -> Unit = {},
+    onBackgroundVocalsChanged: (Boolean) -> Unit = {},
+    onAnimatedBlurChanged: (Boolean) -> Unit = {},
+    onBlurStrengthFinished: (Float) -> Unit = {},
+    onSourcePreferenceChanged: (String) -> Unit = {},
+    onResetAllLyrics: () -> Unit = {},
+) {
     var fontSizeDraft by remember(uiState.lyricsFontSizeSp) { mutableFloatStateOf(uiState.lyricsFontSizeSp) }
     var blurStrengthDraft by remember(uiState.animatedLyricsBlurStrength) {
         mutableFloatStateOf(uiState.animatedLyricsBlurStrength)
@@ -181,7 +215,7 @@ fun LyricsSettingsScreen(
                         valueRange = MIN_LYRICS_FONT_SIZE_SP..MAX_LYRICS_FONT_SIZE_SP,
                         steps = (MAX_LYRICS_FONT_SIZE_SP - MIN_LYRICS_FONT_SIZE_SP).toInt() - 1,
                         onValueChange = { fontSizeDraft = it },
-                        onValueChangeFinished = { settingsViewModel.setLyricsFontSize(fontSizeDraft) },
+                        onValueChangeFinished = { onLyricsFontSizeFinished(fontSizeDraft) },
                         modifier = Modifier.settingHighlight("item_lyrics_font_size", highlightKey)
                     )
 
@@ -205,9 +239,7 @@ fun LyricsSettingsScreen(
                                 stringResource(Res.string.lyrics_highlight_style_classic_desc)
                         ),
                         selectedKey = uiState.lyricsWordHighlightStyle.storageValue,
-                        onSelectionChanged = { key ->
-                            settingsViewModel.setLyricsWordHighlightStyle(LyricsWordHighlightStyle.fromStorage(key))
-                        },
+                        onSelectionChanged = onWordHighlightStyleChanged,
                         leadingIcon = {
                             Icon(vectorResource(Res.drawable.rounded_gradient_filled_24), null, tint = MaterialTheme.colorScheme.secondary)
                         },
@@ -218,7 +250,7 @@ fun LyricsSettingsScreen(
                         title = stringResource(Res.string.lyrics_duet_layout_title),
                         subtitle = stringResource(Res.string.lyrics_duet_layout_subtitle),
                         checked = uiState.lyricsDuetLayoutEnabled,
-                        onCheckedChange = settingsViewModel::setLyricsDuetLayoutEnabled,
+                        onCheckedChange = onDuetLayoutChanged,
                         leadingIcon = {
                             Icon(vectorResource(Res.drawable.rounded_groups_filled_24), null, tint = MaterialTheme.colorScheme.secondary)
                         },
@@ -229,7 +261,7 @@ fun LyricsSettingsScreen(
                         title = stringResource(Res.string.lyrics_background_vocals_title),
                         subtitle = stringResource(Res.string.lyrics_background_vocals_subtitle),
                         checked = uiState.showLyricsBackgroundVocals,
-                        onCheckedChange = settingsViewModel::setShowLyricsBackgroundVocals,
+                        onCheckedChange = onBackgroundVocalsChanged,
                         leadingIcon = {
                             Icon(vectorResource(Res.drawable.rounded_mic_filled_24), null, tint = MaterialTheme.colorScheme.secondary)
                         },
@@ -245,7 +277,7 @@ fun LyricsSettingsScreen(
                             stringResource(Res.string.setcat_lyrics_blur_requires_animated)
                         },
                         checked = uiState.animatedLyricsBlurEnabled,
-                        onCheckedChange = settingsViewModel::setAnimatedLyricsBlurEnabled,
+                        onCheckedChange = onAnimatedBlurChanged,
                         enabled = blurAvailable,
                         leadingIcon = {
                             Icon(vectorResource(Res.drawable.rounded_blur_on_24), null, tint = MaterialTheme.colorScheme.secondary)
@@ -269,9 +301,7 @@ fun LyricsSettingsScreen(
                             valueRange = MIN_LYRICS_BLUR_STRENGTH..MAX_LYRICS_BLUR_STRENGTH,
                             steps = 18,
                             onValueChange = { blurStrengthDraft = it },
-                            onValueChangeFinished = {
-                                settingsViewModel.setAnimatedLyricsBlurStrength(blurStrengthDraft)
-                            }
+                            onValueChangeFinished = { onBlurStrengthFinished(blurStrengthDraft) }
                         )
                     }
                 }
@@ -291,9 +321,7 @@ fun LyricsSettingsScreen(
                             LyricsSourcePreference.LOCAL_FIRST.name to stringResource(Res.string.setcat_lyrics_local_first)
                         ),
                         selectedKey = uiState.lyricsSourcePreference.name,
-                        onSelectionChanged = { key ->
-                            settingsViewModel.setLyricsSourcePreference(LyricsSourcePreference.fromName(key))
-                        },
+                        onSelectionChanged = onSourcePreferenceChanged,
                         leadingIcon = {
                             Icon(
                                 painterResource(Res.drawable.rounded_lyrics_24),
@@ -320,7 +348,7 @@ fun LyricsSettingsScreen(
             title = stringResource(Res.string.setcat_lyrics_title),
             collapseFraction = collapseFraction,
             headerHeight = currentTopBarHeight,
-            onBackClick = { navController.popBackStack() }
+            onBackClick = onBackClick
         )
     }
 
@@ -334,7 +362,7 @@ fun LyricsSettingsScreen(
                 TextButton(
                     onClick = {
                         showClearLyricsDialog = false
-                        playerViewModel.resetAllLyrics()
+                        onResetAllLyrics()
                     }
                 ) {
                     Text(stringResource(Res.string.confirm), maxLines = 1, overflow = TextOverflow.Ellipsis)

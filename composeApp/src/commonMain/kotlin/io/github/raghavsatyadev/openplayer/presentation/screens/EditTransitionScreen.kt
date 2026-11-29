@@ -94,16 +94,7 @@ fun EditTransitionScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    val displayedSettings = if (uiState.useGlobalDefaults) {
-        uiState.globalSettings
-    } else {
-        uiState.rule?.settings ?: uiState.globalSettings
-    }
     val isPlaylistScope = uiState.playlistId != null
-    val hasCustomRule = uiState.rule != null && !uiState.useGlobalDefaults
-    val isCrossfadeEnabled = displayedSettings.mode != TransitionMode.NONE
-
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
     LaunchedEffect(uiState.isSaved, isPlaylistScope, uiState.useGlobalDefaults) {
         if (uiState.isSaved) {
@@ -115,6 +106,44 @@ fun EditTransitionScreen(
             snackbarHostState.showSnackbar(message = getString(messageRes))
         }
     }
+
+    EditTransitionScreenContent(
+        uiState = uiState,
+        snackbarHostState = snackbarHostState,
+        onBackClick = { navController.navigateUp() },
+        onSaveClick = { viewModel.saveSettings() },
+        onResetToGlobal = { viewModel.useGlobalDefaults() },
+        onEnableOverride = { viewModel.enablePlaylistOverride() },
+        onModeSelected = viewModel::updateMode,
+        onDurationChange = viewModel::updateDuration,
+        onCurveInSelected = viewModel::updateCurveIn,
+        onCurveOutSelected = viewModel::updateCurveOut,
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun EditTransitionScreenContent(
+    uiState: io.github.raghavsatyadev.openplayer.presentation.viewmodel.TransitionUiState,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    onBackClick: () -> Unit,
+    onSaveClick: () -> Unit,
+    onResetToGlobal: () -> Unit,
+    onEnableOverride: () -> Unit,
+    onModeSelected: (TransitionMode) -> Unit,
+    onDurationChange: (Int) -> Unit,
+    onCurveInSelected: (Curve) -> Unit,
+    onCurveOutSelected: (Curve) -> Unit,
+) {
+    val displayedSettings = if (uiState.useGlobalDefaults) {
+        uiState.globalSettings
+    } else {
+        uiState.rule?.settings ?: uiState.globalSettings
+    }
+    val isPlaylistScope = uiState.playlistId != null
+    val hasCustomRule = uiState.rule != null && !uiState.useGlobalDefaults
+    val isCrossfadeEnabled = displayedSettings.mode != TransitionMode.NONE
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -137,7 +166,7 @@ fun EditTransitionScreen(
                     FilledIconButton(
                         modifier = Modifier
                             .padding(start = 10.dp),
-                        onClick = { navController.navigateUp() },
+                        onClick = onBackClick,
                         colors = IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
                     ) {
                         Icon(painterResource(Res.drawable.rounded_arrow_back_24), contentDescription = stringResource(Res.string.auth_cd_back), tint = MaterialTheme.colorScheme.onSurface)
@@ -146,7 +175,7 @@ fun EditTransitionScreen(
                 actions = {
                     FilledTonalIconButton(
                         modifier = Modifier.padding(end = 10.dp),
-                        onClick = { viewModel.saveSettings() },
+                        onClick = onSaveClick,
                         enabled = !uiState.isLoading,
                         colors = IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer, contentColor = MaterialTheme.colorScheme.onTertiaryContainer)
                     ){
@@ -192,8 +221,8 @@ fun EditTransitionScreen(
                         isPlaylistScope = isPlaylistScope,
                         hasCustomRule = hasCustomRule,
                         followingGlobal = uiState.useGlobalDefaults,
-                        onResetToGlobal = { viewModel.useGlobalDefaults() },
-                        onEnableOverride = { viewModel.enablePlaylistOverride() },
+                        onResetToGlobal = onResetToGlobal,
+                        onEnableOverride = onEnableOverride,
                         enabled = isPlaylistScope
                     )
                 }
@@ -205,7 +234,7 @@ fun EditTransitionScreen(
                 item {
                     TransitionModeSection(
                         selected = displayedSettings.mode,
-                        onModeSelected = viewModel::updateMode
+                        onModeSelected = onModeSelected
                     )
                 }
 
@@ -218,13 +247,13 @@ fun EditTransitionScreen(
                         Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
                             TransitionDurationSection(
                                 settings = displayedSettings,
-                                onDurationChange = viewModel::updateDuration
+                                onDurationChange = onDurationChange
                             )
 
                             TransitionCurvesSection(
                                 settings = displayedSettings,
-                                onCurveInSelected = viewModel::updateCurveIn,
-                                onCurveOutSelected = viewModel::updateCurveOut
+                                onCurveInSelected = onCurveInSelected,
+                                onCurveOutSelected = onCurveOutSelected
                             )
                         }
                     }

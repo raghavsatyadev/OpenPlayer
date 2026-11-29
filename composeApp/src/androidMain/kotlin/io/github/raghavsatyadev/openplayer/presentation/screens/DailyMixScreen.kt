@@ -56,6 +56,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.koin.compose.viewmodel.koinViewModel
@@ -98,22 +99,151 @@ fun DailyMixScreen(
     smartMixViewModel: SmartMixViewModel = koinViewModel(),
 ) = traceSection("DailyMixScreen.Composition") {
     val dailyMixTitle = stringResource(Res.string.presentation_batch_b_daily_mix_title)
-    val playItLabel = stringResource(Res.string.presentation_batch_b_play_it)
-    val shuffleLabel = stringResource(Res.string.shortcut_shuffle_short)
     val dailyMixSongs: ImmutableList<Song> by playerViewModel.dailyMixSongs.collectAsStateWithLifecycle()
     val currentSongId by remember { playerViewModel.stablePlayerState.map { it.currentSong?.id }.distinctUntilChanged() }.collectAsStateWithLifecycle(initialValue = null)
     val isPlaying by remember { playerViewModel.stablePlayerState.map { it.isPlaying }.distinctUntilChanged() }.collectAsStateWithLifecycle(initialValue = false)
     val isShuffleEnabled by remember { playerViewModel.stablePlayerState.map { it.isShuffleEnabled }.distinctUntilChanged() }.collectAsStateWithLifecycle(initialValue = false)
     val navBarCompactMode by playerViewModel.navBarCompactMode.collectAsStateWithLifecycle()
-    val systemNavBarInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val bottomBarHeightDp = resolveNavBarOccupiedHeight(systemNavBarInset, navBarCompactMode)
     var showPlaylistBottomSheet by remember { mutableStateOf(false) }
     val favoriteSongIds by playerViewModel.favoriteSongIds.collectAsStateWithLifecycle()
     val selectedSongForInfo by playerViewModel.selectedSongForInfo.collectAsStateWithLifecycle()
+    var showSongInfoSheet by remember { mutableStateOf(false) }
+
+    DailyMixScreenContent(
+        dailyMixSongs = dailyMixSongs,
+        currentSongId = currentSongId,
+        isPlaying = isPlaying,
+        navBarCompactMode = navBarCompactMode,
+        selectedSongForInfo = selectedSongForInfo,
+        showSongInfoSheet = showSongInfoSheet,
+        onShowSongInfoSheetChange = { showSongInfoSheet = it },
+        onBackClick = { navController.popBackStack() },
+        onTuneMix = { smartMixViewModel.open(SmartMixTarget.DailyMix) },
+        onPlayAll = {
+            if (dailyMixSongs.isNotEmpty()) {
+                playerViewModel.playSongs(dailyMixSongs, dailyMixSongs.first(), dailyMixTitle)
+                if (isShuffleEnabled) playerViewModel.toggleShuffle()
+            }
+        },
+        onShuffleAll = {
+            if (dailyMixSongs.isNotEmpty()) {
+                playerViewModel.playSongsShuffled(
+                    songsToPlay = dailyMixSongs,
+                    queueName = dailyMixTitle,
+                    startAtZero = true,
+                )
+            }
+        },
+        onSongClick = { song ->
+            playerViewModel.showAndPlaySong(song, dailyMixSongs, dailyMixTitle, isVoluntaryPlay = false)
+        },
+        onSongMoreOptions = { song ->
+            playerViewModel.selectSongForInfo(song)
+            showSongInfoSheet = true
+        },
+        songInfoSheetContent = { song, bottomBarHeightDp, onDismiss ->
+            val removeFromListTrigger = remember(dailyMixSongs, song.id) {
+                { playerViewModel.removeFromDailyMix(song.id) }
+            }
+            SongInfoBottomSheet(
+                song = song,
+                isFavorite = favoriteSongIds.contains(song.id),
+                onToggleFavorite = { playerViewModel.toggleFavoriteSpecificSong(song) },
+                onDismiss = onDismiss,
+                onPlaySong = {
+                    playerViewModel.showAndPlaySong(song, dailyMixSongs, dailyMixTitle, isVoluntaryPlay = false)
+                    onDismiss()
+                },
+                onAddToQueue = {
+                    playerViewModel.queueActions.addSongToQueue(song)
+                    onDismiss()
+                },
+                onAddNextToQueue = {
+                    playerViewModel.queueActions.addSongNextToQueue(song)
+                    onDismiss()
+                },
+                onAddToPlayList = {
+                    showPlaylistBottomSheet = true
+                },
+                onDeleteFromDevice = playerViewModel.deleteActions::deleteFromDevice,
+                onNavigateToAlbum = {
+                    navController.navigateSafely(Screen.AlbumDetail(song.albumId))
+                    onDismiss()
+                },
+                onNavigateToArtist = {
+                    navController.navigateSafely(Screen.ArtistDetail(song.artistId))
+                    onDismiss()
+                },
+                onNavigateToArtistById = { artistId ->
+                    navController.navigateSafely(Screen.ArtistDetail(artistId))
+                    onDismiss()
+                },
+                onNavigateToGenre = {
+                    song.genre?.let {
+                        navController.navigateSafely(Screen.GenreDetail(java.net.URLEncoder.encode(it, "UTF-8")))
+                    }
+                    onDismiss()
+                },
+                onEditSong = { newTitle, newArtist, newAlbum, newAlbumArtist, newComposer, newGenre, newLyrics, newTrackNumber, newDiscNumber, replayGainTrackGainDb, replayGainAlbumGainDb, coverArtUpdate, customMetadataChanges ->
+                    playerViewModel.metadataEditor.editSongMetadata(
+                        song,
+                        newTitle,
+                        newArtist,
+                        newAlbum,
+                        newAlbumArtist,
+                        newComposer,
+                        newGenre,
+                        newLyrics,
+                        newTrackNumber,
+                        newDiscNumber,
+                        replayGainTrackGainDb,
+                        replayGainAlbumGainDb,
+                        coverArtUpdate,
+                        customMetadataChanges
+                    )
+                },
+                removeFromListTrigger = removeFromListTrigger
+            )
+
+            if (showPlaylistBottomSheet) {
+                val playlistUiState by playlistViewModel.uiState.collectAsStateWithLifecycle()
+
+                PlaylistBottomSheet(
+                    playlistUiState = playlistUiState,
+                    songs = persistentListOf(song),
+                    onDismiss = { showPlaylistBottomSheet = false },
+                    bottomBarHeight = bottomBarHeightDp,
+                    playerViewModel = playerViewModel,
+                )
+            }
+        },
+    )
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun DailyMixScreenContent(
+    dailyMixSongs: ImmutableList<Song>,
+    currentSongId: String? = null,
+    isPlaying: Boolean = false,
+    navBarCompactMode: Boolean = false,
+    selectedSongForInfo: Song? = null,
+    showSongInfoSheet: Boolean = false,
+    onShowSongInfoSheetChange: (Boolean) -> Unit = {},
+    onBackClick: () -> Unit = {},
+    onTuneMix: () -> Unit = {},
+    onPlayAll: () -> Unit = {},
+    onShuffleAll: () -> Unit = {},
+    onSongClick: (Song) -> Unit = {},
+    onSongMoreOptions: (Song) -> Unit = {},
+    songInfoSheetContent: @Composable (song: Song, bottomBarHeight: Dp, onDismiss: () -> Unit) -> Unit = { _, _, _ -> },
+) {
+    val playItLabel = stringResource(Res.string.presentation_batch_b_play_it)
+    val shuffleLabel = stringResource(Res.string.shortcut_shuffle_short)
+    val systemNavBarInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val bottomBarHeightDp = resolveNavBarOccupiedHeight(systemNavBarInset, navBarCompactMode)
 
     val lazyListState = rememberLazyListState()
-
-    var showSongInfoSheet by remember { mutableStateOf(false) }
 
     val surfaceContainer = MaterialTheme.colorScheme.surface
     val headerColor = MaterialTheme.colorScheme.primary
@@ -129,85 +259,10 @@ fun DailyMixScreen(
     }
 
     if (showSongInfoSheet && selectedSongForInfo != null) {
-        val song = selectedSongForInfo!!
-        val removeFromListTrigger = remember(dailyMixSongs) {
-            {
-                playerViewModel.removeFromDailyMix(song.id)
-            }
-        }
-        SongInfoBottomSheet(
-            song = song,
-            isFavorite = favoriteSongIds.contains(song.id),
-            onToggleFavorite = { playerViewModel.toggleFavoriteSpecificSong(song) },
-            onDismiss = { showSongInfoSheet = false },
-            onPlaySong = {
-                playerViewModel.showAndPlaySong(song, dailyMixSongs, dailyMixTitle, isVoluntaryPlay = false)
-                showSongInfoSheet = false
-            },
-            onAddToQueue = {
-                playerViewModel.queueActions.addSongToQueue(song)
-                showSongInfoSheet = false
-            },
-            onAddNextToQueue = {
-                playerViewModel.queueActions.addSongNextToQueue(song)
-                showSongInfoSheet = false
-            },
-            onAddToPlayList = {
-                showPlaylistBottomSheet = true;
-            },
-            onDeleteFromDevice = playerViewModel.deleteActions::deleteFromDevice,
-            onNavigateToAlbum = {
-                navController.navigateSafely(Screen.AlbumDetail(song.albumId))
-                showSongInfoSheet = false
-            },
-            onNavigateToArtist = {
-                navController.navigateSafely(Screen.ArtistDetail(song.artistId))
-                showSongInfoSheet = false
-            },
-            onNavigateToArtistById = { artistId ->
-                navController.navigateSafely(Screen.ArtistDetail(artistId))
-                showSongInfoSheet = false
-            },
-            onNavigateToGenre = {
-                song.genre?.let {
-                    navController.navigateSafely(Screen.GenreDetail(java.net.URLEncoder.encode(it, "UTF-8")))
-                }
-                showSongInfoSheet = false
-            },
-            onEditSong = { newTitle, newArtist, newAlbum, newAlbumArtist, newComposer, newGenre, newLyrics, newTrackNumber, newDiscNumber, replayGainTrackGainDb, replayGainAlbumGainDb, coverArtUpdate, customMetadataChanges ->
-                playerViewModel.metadataEditor.editSongMetadata(
-                    song,
-                    newTitle,
-                    newArtist,
-                    newAlbum,
-                    newAlbumArtist,
-                    newComposer,
-                    newGenre,
-                    newLyrics,
-                    newTrackNumber,
-                    newDiscNumber,
-                    replayGainTrackGainDb,
-                    replayGainAlbumGainDb,
-                    coverArtUpdate,
-                    customMetadataChanges
-                )
-            },
-            removeFromListTrigger = removeFromListTrigger
-        )
-
-        if (showPlaylistBottomSheet) {
-            val playlistUiState by playlistViewModel.uiState.collectAsStateWithLifecycle()
-
-            PlaylistBottomSheet(
-                playlistUiState = playlistUiState,
-                songs = persistentListOf(song),
-                onDismiss = { showPlaylistBottomSheet = false },
-                bottomBarHeight = bottomBarHeightDp,
-                playerViewModel = playerViewModel,
-            )
+        songInfoSheetContent(selectedSongForInfo, bottomBarHeightDp) {
+            onShowSongInfoSheetChange(false)
         }
     }
-
 
     Box(
         modifier = Modifier
@@ -232,7 +287,7 @@ fun DailyMixScreen(
                     ExpressiveDailyMixHeader(
                         songs = dailyMixSongs,
                         scrollState = lazyListState,
-                        onTuneMix = { smartMixViewModel.open(SmartMixTarget.DailyMix) }
+                        onTuneMix = onTuneMix
                     )
                 }
 
@@ -245,12 +300,7 @@ fun DailyMixScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Button(
-                            onClick = {
-                                if (dailyMixSongs.isNotEmpty()) {
-                                    playerViewModel.playSongs(dailyMixSongs, dailyMixSongs.first(), dailyMixTitle)
-                                    if (isShuffleEnabled) playerViewModel.toggleShuffle()
-                                }
-                            },
+                            onClick = onPlayAll,
                             modifier = Modifier
                                 .weight(1f)
                                 .height(76.dp),
@@ -268,15 +318,7 @@ fun DailyMixScreen(
                             Text(playItLabel)
                         }
                         FilledTonalButton(
-                            onClick = {
-                                if (dailyMixSongs.isNotEmpty()) {
-                                    playerViewModel.playSongsShuffled(
-                                        songsToPlay = dailyMixSongs,
-                                        queueName = dailyMixTitle,
-                                        startAtZero = true,
-                                    )
-                                }
-                            },
+                            onClick = onShuffleAll,
                             modifier = Modifier
                                 .weight(1f)
                                 .height(76.dp),
@@ -308,18 +350,15 @@ fun DailyMixScreen(
                         customShape = getSegmentedItemShape(index, dailyMixSongs.size),
                         isCurrentSong = currentSongId == song.id,
                         isPlaying = currentSongId == song.id && isPlaying,
-                        onClick = { playerViewModel.showAndPlaySong(song, dailyMixSongs, dailyMixTitle, isVoluntaryPlay = false) },
-                        onMoreOptionsClick = {
-                            playerViewModel.selectSongForInfo(song)
-                            showSongInfoSheet = true
-                        }
+                        onClick = { onSongClick(song) },
+                        onMoreOptionsClick = { onSongMoreOptions(song) }
                     )
                 }
             }
         }
 
         FilledIconButton(
-            onClick = { navController.popBackStack() },
+            onClick = onBackClick,
             colors = IconButtonDefaults.filledIconButtonColors(
                 containerColor = MaterialTheme.colorScheme.surface,
                 contentColor = MaterialTheme.colorScheme.onSurface

@@ -52,6 +52,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import io.github.raghavsatyadev.openplayer.data.model.Song
 import io.github.raghavsatyadev.openplayer.presentation.components.SmartImage
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.DeckState
+import io.github.raghavsatyadev.openplayer.presentation.viewmodel.MashupUiState
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.MashupViewModel
 import kotlinx.coroutines.launch
 import io.github.raghavsatyadev.openplayer.presentation.components.rememberModalSheetState
@@ -66,6 +67,35 @@ fun MashupScreen(
     mashupViewModel: MashupViewModel = koinViewModel()
 ) {
     val mashupUiState by mashupViewModel.uiState.collectAsStateWithLifecycle()
+
+    MashupScreenContent(
+        mashupUiState = mashupUiState,
+        onPlayPause = mashupViewModel::playPause,
+        onVolumeChange = mashupViewModel::setVolume,
+        onSelectSong = mashupViewModel::openSongPicker,
+        onSeek = mashupViewModel::seek,
+        onSpeedChange = mashupViewModel::setSpeed,
+        onNudge = mashupViewModel::nudge,
+        onCrossfaderChange = mashupViewModel::onCrossfaderChange,
+        onDismissSongPicker = mashupViewModel::closeSongPicker,
+        onLoadSong = mashupViewModel::loadSong,
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun MashupScreenContent(
+    mashupUiState: MashupUiState,
+    onPlayPause: (Int) -> Unit = {},
+    onVolumeChange: (Int, Float) -> Unit = { _, _ -> },
+    onSelectSong: (Int) -> Unit = {},
+    onSeek: (Int, Float) -> Unit = { _, _ -> },
+    onSpeedChange: (Int, Float) -> Unit = { _, _ -> },
+    onNudge: (Int, Long) -> Unit = { _, _ -> },
+    onCrossfaderChange: (Float) -> Unit = {},
+    onDismissSongPicker: () -> Unit = {},
+    onLoadSong: (Int, Song) -> Unit = { _, _ -> },
+) {
     val sheetState = rememberModalSheetState()
     val scope = rememberCoroutineScope()
 
@@ -100,30 +130,30 @@ fun MashupScreen(
                         deckState = mashupUiState.deck1,
                         isLoading = isLoading1,
                         loadingMessage = stringResource(Res.string.presentation_batch_d_loading),
-                        onPlayPause = { mashupViewModel.playPause(1) },
-                        onVolumeChange = { mashupViewModel.setVolume(1, it) },
-                        onSelectSong = { mashupViewModel.openSongPicker(1) },
-                        onSeek = { progress -> mashupViewModel.seek(1, progress) },
-                        onSpeedChange = { speed -> mashupViewModel.setSpeed(1, speed) },
-                        onNudge = { amount -> mashupViewModel.nudge(1, amount) }
+                        onPlayPause = { onPlayPause(1) },
+                        onVolumeChange = { onVolumeChange(1, it) },
+                        onSelectSong = { onSelectSong(1) },
+                        onSeek = { progress -> onSeek(1, progress) },
+                        onSpeedChange = { speed -> onSpeedChange(1, speed) },
+                        onNudge = { amount -> onNudge(1, amount) }
                     )
                     DeckUi(
                         deckNumber = 2,
                         deckState = mashupUiState.deck2,
                         isLoading = isLoading2,
                         loadingMessage = stringResource(Res.string.presentation_batch_d_loading),
-                        onPlayPause = { mashupViewModel.playPause(2) },
-                        onVolumeChange = { mashupViewModel.setVolume(2, it) },
-                        onSelectSong = { mashupViewModel.openSongPicker(2) },
-                        onSeek = { progress -> mashupViewModel.seek(2, progress) },
-                        onSpeedChange = { speed -> mashupViewModel.setSpeed(2, speed) },
-                        onNudge = { amount -> mashupViewModel.nudge(2, amount) }
+                        onPlayPause = { onPlayPause(2) },
+                        onVolumeChange = { onVolumeChange(2, it) },
+                        onSelectSong = { onSelectSong(2) },
+                        onSeek = { progress -> onSeek(2, progress) },
+                        onSpeedChange = { speed -> onSpeedChange(2, speed) },
+                        onNudge = { amount -> onNudge(2, amount) }
                     )
                 }
 
                 Crossfader(
                     value = mashupUiState.crossfaderValue,
-                    onValueChange = { mashupViewModel.onCrossfaderChange(it) },
+                    onValueChange = onCrossfaderChange,
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(Modifier.height(8.dp))
@@ -131,7 +161,7 @@ fun MashupScreen(
 
             if (mashupUiState.showSongPickerForDeck != null) {
                 ModalBottomSheet(
-                    onDismissRequest = { mashupViewModel.closeSongPicker() },
+                    onDismissRequest = onDismissSongPicker,
                     sheetState = sheetState
                 ) {
                     SongPickerSheet(
@@ -139,7 +169,7 @@ fun MashupScreen(
                         onSongSelected = { song ->
                             scope.launch {
                                 val deck = mashupUiState.showSongPickerForDeck ?: return@launch
-                                mashupViewModel.loadSong(deck, song)
+                                onLoadSong(deck, song)
                             }
                         }
                     )

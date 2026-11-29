@@ -56,6 +56,7 @@ import io.github.raghavsatyadev.openplayer.presentation.components.OptimizedAlbu
 import io.github.raghavsatyadev.openplayer.presentation.components.WavySliderExpressive
 import io.github.raghavsatyadev.openplayer.presentation.components.player.AnimatedPlaybackControls
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlayerViewModel
+import io.github.raghavsatyadev.openplayer.presentation.viewmodel.StablePlayerState
 import io.github.raghavsatyadev.openplayer.utils.formatDuration
 import kotlin.math.abs
 import kotlin.math.roundToLong
@@ -74,6 +75,33 @@ fun ExternalPlayerOverlay(
     val playbackPosition by playerViewModel.currentPlaybackPosition.collectAsStateWithLifecycle()
     val navBarCornerRadiusRaw by playerViewModel.navBarCornerRadius.collectAsStateWithLifecycle()
     val navBarCornerRadius = sanitizeNavBarCornerRadius(navBarCornerRadiusRaw)
+
+    ExternalPlayerOverlayContent(
+        stablePlayerState = stablePlayerState,
+        playbackPosition = playbackPosition,
+        navBarCornerRadius = navBarCornerRadius,
+        onSeekTo = playerViewModel.transport::seekTo,
+        onPrevious = playerViewModel.transport::previousSong,
+        onPlayPause = playerViewModel.transport::playPause,
+        onNext = playerViewModel.transport::nextSong,
+        onDismiss = onDismiss,
+        onOpenFullPlayer = onOpenFullPlayer,
+    )
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun ExternalPlayerOverlayContent(
+    stablePlayerState: StablePlayerState,
+    playbackPosition: Long,
+    navBarCornerRadius: Int = 24,
+    onSeekTo: (Long) -> Unit = {},
+    onPrevious: () -> Unit = {},
+    onPlayPause: () -> Unit = {},
+    onNext: () -> Unit = {},
+    onDismiss: () -> Unit = {},
+    onOpenFullPlayer: () -> Unit = {},
+) {
     val currentSong = stablePlayerState.currentSong
 
     var sheetVisible by remember { mutableStateOf(true) }
@@ -282,7 +310,7 @@ fun ExternalPlayerOverlay(
                                 val finalFraction = finalValue.coerceIn(0f, 1f)
                                 sliderPosition = finalFraction
                                 val targetPosition = (finalFraction * totalDuration).roundToLong()
-                                playerViewModel.transport.seekTo(targetPosition)
+                                onSeekTo(targetPosition)
                                 pendingSeekFraction = finalFraction
                                 pendingSeekAtMs = System.currentTimeMillis()
                                 isUserScrubbing = false
@@ -320,9 +348,9 @@ fun ExternalPlayerOverlay(
                                 .fillMaxWidth()
                                 .padding(horizontal = 12.dp),
                             isPlayingProvider = { stablePlayerState.isPlaying },
-                            onPrevious = playerViewModel.transport::previousSong,
-                            onPlayPause = playerViewModel.transport::playPause,
-                            onNext = playerViewModel.transport::nextSong,
+                            onPrevious = onPrevious,
+                            onPlayPause = onPlayPause,
+                            onNext = onNext,
                             height = 76.dp,
                             pressAnimationSpec = controlAnimationSpec,
                             colorOtherButtons = skipContainer,

@@ -96,6 +96,7 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import io.github.raghavsatyadev.openplayer.presentation.navigation.AppNavigator
+import io.github.raghavsatyadev.openplayer.presentation.navigation.Screen
 import io.github.raghavsatyadev.openplayer.data.preferences.LaunchTab
 import io.github.raghavsatyadev.openplayer.resources.*
 import io.github.raghavsatyadev.openplayer.resources.stringResource
@@ -109,8 +110,34 @@ fun SettingsScreen(
         onNavigationIconClick: () -> Unit,
         settingsViewModel: SettingsViewModel = koinViewModel()
 ) {
+    val uiState by settingsViewModel.uiState.collectAsStateWithLifecycle()
 
-    val transitionState = remember { MutableTransitionState(false) }
+    SettingsScreenContent(
+        onNavigationIconClick = onNavigationIconClick,
+        onNavigate = { navController.navigateSafely(it) },
+        searchResultsContent = { query, results, contentPadding, modifier ->
+            SettingsSearchResultsContent(
+                query = query,
+                results = results,
+                uiState = uiState,
+                settingsViewModel = settingsViewModel,
+                navController = navController,
+                contentPadding = contentPadding,
+                modifier = modifier
+            )
+        },
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun SettingsScreenContent(
+    onNavigationIconClick: () -> Unit = {},
+    onNavigate: (Screen) -> Unit = {},
+    searchResultsContent: @Composable (query: String, results: List<SearchResultSection>, contentPadding: PaddingValues, modifier: Modifier) -> Unit = { _, _, _, _ -> },
+) {
+    val inPreview = androidx.compose.ui.platform.LocalInspectionMode.current
+    val transitionState = remember { MutableTransitionState(inPreview) }
     LaunchedEffect(true) { transitionState.targetState = true }
 
     val transition = rememberTransition(transitionState, label = "SettingsAppearTransition")
@@ -137,12 +164,6 @@ fun SettingsScreen(
 
     val minTopBarHeightPx = with(density) { minTopBarHeight.toPx() }
     val maxTopBarHeightPx = with(density) { maxTopBarHeight.toPx() }
-
-    val uiState by settingsViewModel.uiState.collectAsStateWithLifecycle()
-    val launchTab = uiState.launchTab
-    val useSmoothCorners by settingsViewModel.useSmoothCorners.collectAsStateWithLifecycle()
-
-    var showCornerRadiusOverlay by remember { mutableStateOf(false) }
 
     val topBarHeight = remember { Animatable(maxTopBarHeightPx) }
     var collapseFraction by remember { mutableStateOf(0f) }
@@ -297,7 +318,7 @@ fun SettingsScreen(
                             is MainSettingsEntry.Category -> ExpressiveCategoryItem(
                                 category = entry.category,
                                 customColors = colors,
-                                onClick = { navController.navigateSafely(entry.route) },
+                                onClick = { onNavigate(entry.route) },
                                 shape = shape
                             )
                             is MainSettingsEntry.Destination -> ExpressiveNavigationItem(
@@ -305,7 +326,7 @@ fun SettingsScreen(
                                 subtitle = stringResource(entry.subtitleRes),
                                 icon = vectorResource(entry.iconRes),
                                 colors = colors,
-                                onClick = { navController.navigateSafely(entry.route) },
+                                onClick = { onNavigate(entry.route) },
                                 shape = shape
                             )
                         }
@@ -397,25 +418,22 @@ fun SettingsScreen(
                         }
                     }
 
-                    SettingsSearchResultsContent(
-                        query = searchQuery,
-                        results = searchResults,
-                        uiState = uiState,
-                        settingsViewModel = settingsViewModel,
-                        navController = navController,
-                        contentPadding = PaddingValues(
+                    searchResultsContent(
+                        searchQuery,
+                        searchResults,
+                        PaddingValues(
                             top = 16.dp,
                             bottom = 16.dp + MiniPlayerHeight,
                             start = 16.dp,
                             end = 16.dp
                         ),
-                        modifier = Modifier.weight(1f)
+                        Modifier.weight(1f)
                     )
                 }
             }
         }
 
-        var isTransitioning by remember { mutableStateOf(true) }
+        var isTransitioning by remember { mutableStateOf(!inPreview) }
         LaunchedEffect(Unit) {
             kotlinx.coroutines.delay(io.github.raghavsatyadev.openplayer.presentation.navigation.TRANSITION_DURATION.toLong())
             isTransitioning = false

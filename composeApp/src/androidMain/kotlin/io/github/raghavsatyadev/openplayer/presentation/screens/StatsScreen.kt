@@ -137,6 +137,7 @@ import io.github.raghavsatyadev.openplayer.presentation.components.MiniPlayerHei
 import io.github.raghavsatyadev.openplayer.presentation.components.SmartImage
 import io.github.raghavsatyadev.openplayer.presentation.components.SmartImageCompactListTargetSize
 import io.github.raghavsatyadev.openplayer.presentation.navigation.Screen
+import io.github.raghavsatyadev.openplayer.presentation.recap.RecapEntry
 import io.github.raghavsatyadev.openplayer.presentation.recap.RecapStatsCard
 import io.github.raghavsatyadev.openplayer.presentation.stats.displayNameRes
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlayerViewModel
@@ -149,6 +150,7 @@ import java.text.NumberFormat
 import java.util.Locale
 import kotlin.math.roundToInt
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -175,6 +177,72 @@ fun StatsScreen(
 ) {
     val uiState by statsViewModel.uiState.collectAsStateWithLifecycle()
     val recapEntries by recapEntryViewModel.statsEntries.collectAsStateWithLifecycle()
+    val summary = uiState.summary
+    val coroutineScope = rememberCoroutineScope()
+
+    // Artist pictures live in the artists table (custom image, folder portrait, else Deezer when
+    // the user enabled it), not on the played songs, so they are looked up once there is
+    // something to show.
+    val topArtistNames = remember(summary) { summary?.topArtists.orEmpty().map { it.artist } }
+    val artistImages by produceState(emptyMap<String, String>(), topArtistNames) {
+        value = if (topArtistNames.isEmpty()) emptyMap() else statsViewModel.resolveArtistImages(topArtistNames)
+    }
+
+    val heavyRotationQueueName = stringResource(Res.string.presentation_batch_g_stats_section_heavy_rotation)
+    // Stats only carry display names for artists, albums and genres, so each tap resolves the
+    // library entity first; entries that no longer resolve (deleted songs, the synthetic
+    // "unknown" buckets) are silently ignored rather than opening a broken detail screen.
+    val onRotationEntryClick: (RotationEntry) -> Unit = { entry ->
+        val playedSongIds = summary?.songs.orEmpty().map { it.songId }
+        coroutineScope.launch {
+            when (entry.dimension) {
+                RotationDimension.Tracks -> {
+                    val queue = statsViewModel.resolveSongs(playedSongIds.ifEmpty { listOf(entry.key) })
+                    val song = queue.firstOrNull { it.id == entry.key } ?: return@launch
+                    playerViewModel.showAndPlaySong(song, queue, queueName = heavyRotationQueueName)
+                }
+
+                RotationDimension.Artists -> statsViewModel.resolveArtistId(entry.title)?.let { artistId ->
+                    navController.navigateSafely(Screen.ArtistDetail(artistId))
+                }
+
+                RotationDimension.Albums -> statsViewModel.resolveAlbumId(entry.title, playedSongIds)?.let { albumId ->
+                    navController.navigateSafely(Screen.AlbumDetail(albumId))
+                }
+
+                RotationDimension.Genres -> if (statsViewModel.isLibraryGenre(entry.title)) {
+                    navController.navigateSafely(
+                        Screen.GenreDetail(URLEncoder.encode(entry.title, "UTF-8"))
+                    )
+                }
+            }
+        }
+    }
+
+    StatsScreenContent(
+        uiState = uiState,
+        recapEntries = recapEntries,
+        artistImages = artistImages,
+        onBackClick = { navController.popBackStack() },
+        onRefreshClick = statsViewModel::requestStatsRefresh,
+        onRangeSelected = statsViewModel::onRangeSelected,
+        onOpenRecap = { year -> navController.navigateSafely(Screen.Recap(year)) },
+        onRotationEntryClick = onRotationEntryClick,
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalFoundationApi::class)
+@Composable
+internal fun StatsScreenContent(
+    uiState: StatsViewModel.StatsUiState,
+    recapEntries: ImmutableList<RecapEntry> = persistentListOf(),
+    artistImages: Map<String, String> = emptyMap(),
+    onBackClick: () -> Unit = {},
+    onRefreshClick: () -> Unit = {},
+    onRangeSelected: (StatsTimeRange) -> Unit = {},
+    onOpenRecap: (Int) -> Unit = {},
+    onRotationEntryClick: (RotationEntry) -> Unit = {},
+) {
     val summary = uiState.summary
     val lazyListState = rememberLazyListState()
     val density = LocalDensity.current
@@ -252,7 +320,7 @@ fun StatsScreen(
             hasPendingPullRefresh = true
             isPullRefreshAnimating = true
             isPullRefreshMinDelayActive = true
-            statsViewModel.requestStatsRefresh()
+            onRefreshClick()
             coroutineScope.launch {
                 delay(PULL_TO_REFRESH_MIN_DURATION_MS)
                 isPullRefreshMinDelayActive = false
@@ -274,14 +342,6 @@ fun StatsScreen(
         }
     }
 
-    // Artist pictures live in the artists table (custom image, folder portrait, else Deezer when
-    // the user enabled it), not on the played songs, so they are looked up once there is
-    // something to show.
-    val topArtistNames = remember(summary) { summary?.topArtists.orEmpty().map { it.artist } }
-    val artistImages by produceState(emptyMap<String, String>(), topArtistNames) {
-        value = if (topArtistNames.isEmpty()) emptyMap() else statsViewModel.resolveArtistImages(topArtistNames)
-    }
-
     // The recap card usually arrives after the first items are laid out. The list keeps its
     // first visible item in place when something is inserted above it, so an untouched list
     // is moved back to the top to actually show the card.
@@ -292,37 +352,6 @@ fun StatsScreen(
             lazyListState.firstVisibleItemScrollOffset == 0
         ) {
             lazyListState.scrollToItem(0)
-        }
-    }
-
-    val heavyRotationQueueName = stringResource(Res.string.presentation_batch_g_stats_section_heavy_rotation)
-    // Stats only carry display names for artists, albums and genres, so each tap resolves the
-    // library entity first; entries that no longer resolve (deleted songs, the synthetic
-    // "unknown" buckets) are silently ignored rather than opening a broken detail screen.
-    val onRotationEntryClick: (RotationEntry) -> Unit = { entry ->
-        val playedSongIds = summary?.songs.orEmpty().map { it.songId }
-        coroutineScope.launch {
-            when (entry.dimension) {
-                RotationDimension.Tracks -> {
-                    val queue = statsViewModel.resolveSongs(playedSongIds.ifEmpty { listOf(entry.key) })
-                    val song = queue.firstOrNull { it.id == entry.key } ?: return@launch
-                    playerViewModel.showAndPlaySong(song, queue, queueName = heavyRotationQueueName)
-                }
-
-                RotationDimension.Artists -> statsViewModel.resolveArtistId(entry.title)?.let { artistId ->
-                    navController.navigateSafely(Screen.ArtistDetail(artistId))
-                }
-
-                RotationDimension.Albums -> statsViewModel.resolveAlbumId(entry.title, playedSongIds)?.let { albumId ->
-                    navController.navigateSafely(Screen.AlbumDetail(albumId))
-                }
-
-                RotationDimension.Genres -> if (statsViewModel.isLibraryGenre(entry.title)) {
-                    navController.navigateSafely(
-                        Screen.GenreDetail(URLEncoder.encode(entry.title, "UTF-8"))
-                    )
-                }
-            }
         }
     }
 
@@ -365,7 +394,7 @@ fun StatsScreen(
                         item(key = "recap_entry", contentType = "recap_entry") {
                             RecapStatsCard(
                                 entries = recapEntries,
-                                onOpen = { year -> navController.navigateSafely(Screen.Recap(year)) },
+                                onOpen = onOpenRecap,
                                 modifier = Modifier
                                     .animateItem()
                                     .padding(horizontal = ScreenGutter)
@@ -440,13 +469,13 @@ fun StatsScreen(
                         title = stringResource(Res.string.presentation_batch_g_stats_title),
                         collapseFraction = collapseFraction,
                         headerHeight = currentTopBarHeightDp,
-                        onBackClick = { navController.popBackStack() },
+                        onBackClick = onBackClick,
                         containerColor = Color.Transparent,
                         actions = {
                             FilledIconButton(
                                 modifier = Modifier
                                     .padding(end = 12.dp),
-                                onClick = statsViewModel::requestStatsRefresh,
+                                onClick = onRefreshClick,
                                 enabled = !uiState.isLoading && !uiState.isRefreshing && !isPullRefreshAnimating,
                                 colors = IconButtonDefaults.filledIconButtonColors(
                                     containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -464,7 +493,7 @@ fun StatsScreen(
                     RangeTabsHeader(
                         ranges = uiState.availableRanges,
                         selected = uiState.selectedRange,
-                        onRangeSelected = statsViewModel::onRangeSelected,
+                        onRangeSelected = onRangeSelected,
                         indicatorSpacing = tabIndicatorExtraSpacing,
                         showIndicator = showRangeTabIndicator,
                     )
@@ -1734,7 +1763,7 @@ private fun timelineChartSpecFor(
 
 // region Heavy rotation
 
-private enum class RotationDimension(
+internal enum class RotationDimension(
     val labelRes: StringResource,
     val emptyTitleRes: StringResource,
     val emptySubtitleRes: StringResource,
@@ -1774,7 +1803,7 @@ private enum class RotationDimension(
  * selected tab. [key] is the song id for tracks and the display name for everything else.
  */
 @Immutable
-private data class RotationEntry(
+internal data class RotationEntry(
     val key: String,
     val dimension: RotationDimension,
     val title: String,

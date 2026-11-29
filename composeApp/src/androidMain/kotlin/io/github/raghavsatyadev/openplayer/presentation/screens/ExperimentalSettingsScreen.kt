@@ -70,6 +70,22 @@ import io.github.raghavsatyadev.openplayer.resources.*
 import io.github.raghavsatyadev.openplayer.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
+internal class ExperimentalSettingsActions(
+    val onUseAnimatedLyricsChange: (Boolean) -> Unit = {},
+    val onDelayAllChange: (Boolean) -> Unit = {},
+    val onDelayAlbumCarouselChange: (Boolean) -> Unit = {},
+    val onDelaySongMetadataChange: (Boolean) -> Unit = {},
+    val onDelayProgressBarChange: (Boolean) -> Unit = {},
+    val onDelayControlsChange: (Boolean) -> Unit = {},
+    val onPlaceholdersChange: (Boolean) -> Unit = {},
+    val onSwitchOnDragReleaseChange: (Boolean) -> Unit = {},
+    val onAppearThresholdChange: (Int) -> Unit = {},
+    val onPlaceholdersOnCloseChange: (Boolean) -> Unit = {},
+    val onCloseThresholdChange: (Int) -> Unit = {},
+    val onTransparentPlaceholdersChange: (Boolean) -> Unit = {},
+    val onAlbumArtQualityChange: (AlbumArtQuality) -> Unit = {},
+)
+
 @Composable
 fun ExperimentalSettingsScreen(
     navController: AppNavigator,
@@ -78,8 +94,39 @@ fun ExperimentalSettingsScreen(
     settingsViewModel: SettingsViewModel = koinViewModel()
 ) {
     val uiState by settingsViewModel.uiState.collectAsStateWithLifecycle()
+    val actions = remember(settingsViewModel) {
+        ExperimentalSettingsActions(
+            onUseAnimatedLyricsChange = settingsViewModel::setUseAnimatedLyrics,
+            onDelayAllChange = settingsViewModel::setDelayAllFullPlayerContent,
+            onDelayAlbumCarouselChange = settingsViewModel::setDelayAlbumCarousel,
+            onDelaySongMetadataChange = settingsViewModel::setDelaySongMetadata,
+            onDelayProgressBarChange = settingsViewModel::setDelayProgressBar,
+            onDelayControlsChange = settingsViewModel::setDelayControls,
+            onPlaceholdersChange = settingsViewModel::setFullPlayerPlaceholders,
+            onSwitchOnDragReleaseChange = settingsViewModel::setFullPlayerSwitchOnDragRelease,
+            onAppearThresholdChange = settingsViewModel::setFullPlayerAppearThreshold,
+            onPlaceholdersOnCloseChange = settingsViewModel::setFullPlayerPlaceholdersOnClose,
+            onCloseThresholdChange = settingsViewModel::setFullPlayerCloseThreshold,
+            onTransparentPlaceholdersChange = settingsViewModel::setTransparentPlaceholders,
+            onAlbumArtQualityChange = settingsViewModel::setAlbumArtQuality,
+        )
+    }
 
-    val transitionState = remember { MutableTransitionState(false) }
+    ExperimentalSettingsScreenContent(
+        uiState = uiState,
+        actions = actions,
+        onNavigationIconClick = onNavigationIconClick,
+    )
+}
+
+@Composable
+internal fun ExperimentalSettingsScreenContent(
+    uiState: io.github.raghavsatyadev.openplayer.presentation.viewmodel.SettingsUiState,
+    actions: ExperimentalSettingsActions = ExperimentalSettingsActions(),
+    onNavigationIconClick: () -> Unit = {},
+) {
+    val inPreview = androidx.compose.ui.platform.LocalInspectionMode.current
+    val transitionState = remember { MutableTransitionState(inPreview) }
     LaunchedEffect(true) { transitionState.targetState = true }
 
     val transition = rememberTransition(transitionState, label = "ExperimentalSettingsAppearTransition")
@@ -204,7 +251,7 @@ fun ExperimentalSettingsScreen(
                                 title = stringResource(Res.string.presentation_batch_f_exp_animated_lyrics_title),
                                 subtitle = stringResource(Res.string.presentation_batch_f_exp_animated_lyrics_subtitle),
                                 checked = uiState.useAnimatedLyrics,
-                                onCheckedChange = settingsViewModel::setUseAnimatedLyrics,
+                                onCheckedChange = actions.onUseAnimatedLyricsChange,
                                 leadingIcon = {
                                     Icon(
                                         imageVector = vectorResource(Res.drawable.rounded_music_note_24),
@@ -232,7 +279,7 @@ fun ExperimentalSettingsScreen(
                                 title = stringResource(Res.string.presentation_batch_f_exp_delay_everything_title),
                                 subtitle = stringResource(Res.string.presentation_batch_f_exp_delay_everything_subtitle),
                                 checked = delayAllEnabled,
-                                onCheckedChange = settingsViewModel::setDelayAllFullPlayerContent,
+                                onCheckedChange = actions.onDelayAllChange,
                                 leadingIcon = {
                                     Icon(
                                         imageVector = vectorResource(Res.drawable.rounded_visibility_filled_24),
@@ -252,7 +299,7 @@ fun ExperimentalSettingsScreen(
                                         title = stringResource(Res.string.presentation_batch_f_exp_album_carousel_title),
                                         subtitle = stringResource(Res.string.presentation_batch_f_exp_album_carousel_subtitle),
                                         checked = loadingTweaks.delayAlbumCarousel,
-                                        onCheckedChange = settingsViewModel::setDelayAlbumCarousel,
+                                        onCheckedChange = actions.onDelayAlbumCarouselChange,
                                         leadingIcon = {
                                             Icon(
                                                 imageVector = vectorResource(Res.drawable.rounded_view_carousel_filled_24),
@@ -266,7 +313,7 @@ fun ExperimentalSettingsScreen(
                                         title = stringResource(Res.string.presentation_batch_f_exp_song_metadata_title),
                                         subtitle = stringResource(Res.string.presentation_batch_f_exp_song_metadata_subtitle),
                                         checked = loadingTweaks.delaySongMetadata,
-                                        onCheckedChange = settingsViewModel::setDelaySongMetadata,
+                                        onCheckedChange = actions.onDelaySongMetadataChange,
                                         leadingIcon = {
                                             Icon(
                                                 imageVector = vectorResource(Res.drawable.rounded_linear_scale_24),
@@ -280,7 +327,7 @@ fun ExperimentalSettingsScreen(
                                         title = stringResource(Res.string.presentation_batch_f_exp_progress_bar_title),
                                         subtitle = stringResource(Res.string.presentation_batch_f_exp_progress_bar_subtitle),
                                         checked = loadingTweaks.delayProgressBar,
-                                        onCheckedChange = settingsViewModel::setDelayProgressBar,
+                                        onCheckedChange = actions.onDelayProgressBarChange,
                                         leadingIcon = {
                                             Icon(
                                                 imageVector = vectorResource(Res.drawable.rounded_linear_scale_24),
@@ -294,7 +341,7 @@ fun ExperimentalSettingsScreen(
                                         title = stringResource(Res.string.presentation_batch_f_exp_playback_controls_title),
                                         subtitle = stringResource(Res.string.presentation_batch_f_exp_playback_controls_subtitle),
                                         checked = loadingTweaks.delayControls,
-                                        onCheckedChange = settingsViewModel::setDelayControls,
+                                        onCheckedChange = actions.onDelayControlsChange,
                                         leadingIcon = {
                                             Icon(
                                                 imageVector = vectorResource(Res.drawable.rounded_play_circle_24),
@@ -344,7 +391,7 @@ fun ExperimentalSettingsScreen(
                                 title = stringResource(Res.string.presentation_batch_f_exp_use_placeholders_title),
                                 subtitle = stringResource(Res.string.presentation_batch_f_exp_use_placeholders_subtitle),
                                 checked = placeholdersEnabled,
-                                onCheckedChange = settingsViewModel::setFullPlayerPlaceholders,
+                                onCheckedChange = actions.onPlaceholdersChange,
                                 leadingIcon = {
                                     Icon(
                                         imageVector = vectorResource(Res.drawable.rounded_rectangle_filled_24),
@@ -396,7 +443,7 @@ fun ExperimentalSettingsScreen(
                                                     subtitle = stringResource(Res.string.presentation_batch_f_exp_threshold_subtitle),
                                                     selected = !switchOnDragRelease,
                                                     enabled = canUseTriggerMode,
-                                                    onClick = { settingsViewModel.setFullPlayerSwitchOnDragRelease(false) },
+                                                    onClick = { actions.onSwitchOnDragReleaseChange(false) },
                                                     modifier = Modifier.weight(1f)
                                                 )
                                                 TriggerModeOptionCard(
@@ -404,7 +451,7 @@ fun ExperimentalSettingsScreen(
                                                     subtitle = stringResource(Res.string.presentation_batch_f_exp_drag_release_subtitle),
                                                     selected = switchOnDragRelease,
                                                     enabled = canUseTriggerMode,
-                                                    onClick = { settingsViewModel.setFullPlayerSwitchOnDragRelease(true) },
+                                                    onClick = { actions.onSwitchOnDragReleaseChange(true) },
                                                     modifier = Modifier.weight(1f)
                                                 )
                                             }
@@ -459,7 +506,7 @@ fun ExperimentalSettingsScreen(
                                                             steps = 99,
                                                             valueRange = 0f..100f
                                                         ),
-                                                        onValueChange = { settingsViewModel.setFullPlayerAppearThreshold(it.roundToInt()) },
+                                                        onValueChange = { actions.onAppearThresholdChange(it.roundToInt()) },
                                                         enabled = isAnyDelayEnabled
                                                     )
 
@@ -477,7 +524,7 @@ fun ExperimentalSettingsScreen(
                                                 title = stringResource(Res.string.presentation_batch_f_exp_apply_on_close_title),
                                                 subtitle = stringResource(Res.string.presentation_batch_f_exp_apply_on_close_subtitle),
                                                 checked = loadingTweaks.applyPlaceholdersOnClose,
-                                                onCheckedChange = settingsViewModel::setFullPlayerPlaceholdersOnClose,
+                                                onCheckedChange = actions.onPlaceholdersOnCloseChange,
                                                 enabled = isAnyDelayEnabled,
                                                 leadingIcon = {
                                                     Icon(
@@ -535,7 +582,7 @@ fun ExperimentalSettingsScreen(
                                                                 steps = 99,
                                                                 valueRange = 0f..100f
                                                             ),
-                                                            onValueChange = { settingsViewModel.setFullPlayerCloseThreshold(it.roundToInt()) },
+                                                            onValueChange = { actions.onCloseThresholdChange(it.roundToInt()) },
                                                             enabled = isAnyDelayEnabled
                                                         )
 
@@ -576,7 +623,7 @@ fun ExperimentalSettingsScreen(
                                         title = stringResource(Res.string.presentation_batch_f_exp_transparent_placeholders_title),
                                         subtitle = stringResource(Res.string.presentation_batch_f_exp_transparent_placeholders_subtitle),
                                         checked = loadingTweaks.transparentPlaceholders,
-                                        onCheckedChange = settingsViewModel::setTransparentPlaceholders,
+                                        onCheckedChange = actions.onTransparentPlaceholdersChange,
                                         leadingIcon = {
                                             Icon(
                                                 imageVector = vectorResource(Res.drawable.rounded_visibility_filled_24),
@@ -644,7 +691,7 @@ fun ExperimentalSettingsScreen(
                                    color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
                                    shape = RoundedCornerShape(12.dp),
                                    modifier = Modifier.fillMaxWidth(),
-                                   onClick = { settingsViewModel.setAlbumArtQuality(quality) }
+                                   onClick = { actions.onAlbumArtQualityChange(quality) }
                                ) {
                                    Row(
                                        modifier = Modifier

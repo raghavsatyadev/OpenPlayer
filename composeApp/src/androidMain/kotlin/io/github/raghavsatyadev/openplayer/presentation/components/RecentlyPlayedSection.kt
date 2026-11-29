@@ -81,7 +81,7 @@ fun RecentlyPlayedSection(
     onSongClick: (Song) -> Unit,
     onSongLongClick: (Song) -> Unit,
     onOpenAllClick: () -> Unit,
-    themeStateHolder: ThemeStateHolder,
+    themeStateHolder: ThemeStateHolder? = null,
     currentSongId: String? = null,
     contentPadding: PaddingValues = HomeRecentlyPlayedDefaultContentPadding,
     modifier: Modifier = Modifier,
@@ -272,15 +272,16 @@ private fun resolveRecentlyPlayedRowTargets(totalItems: Int): IntArray {
 private fun RecentlyPlayedPill(
     item: RecentlyPlayedSongUiModel,
     isCurrentSong: Boolean,
-    themeStateHolder: ThemeStateHolder,
+    themeStateHolder: ThemeStateHolder?,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
     onLongClick: () -> Unit
 ) {
     val isDark = isSystemInDarkTheme()
-    val albumColorSchemeState by remember(item.song.albumArtUriString, themeStateHolder) {
-        themeStateHolder.getAlbumColorSchemeFlow(item.song.albumArtUriString.orEmpty())
-    }.collectAsStateWithLifecycle()
+    val albumColorSchemeFlow = remember(item.song.albumArtUriString, themeStateHolder) {
+        themeStateHolder?.getAlbumColorSchemeFlow(item.song.albumArtUriString.orEmpty())
+    }
+    val albumColorSchemeState = albumColorSchemeFlow?.collectAsStateWithLifecycle()?.value
 
     val albumColorScheme = remember(albumColorSchemeState, isDark) {
         albumColorSchemeState?.let { if (isDark) it.dark else it.light }

@@ -80,15 +80,50 @@ fun PaletteStyleSettingsScreen(
 ) {
     val uiState by settingsViewModel.uiState.collectAsStateWithLifecycle()
     val stablePlayerState by playerViewModel.stablePlayerState.collectAsStateWithLifecycle()
-    val isDarkTheme = LocalOpenPlayerDarkTheme.current
     val albumSchemePair by playerViewModel.currentAlbumArtColorSchemePair.collectAsStateWithLifecycle()
+
+    PaletteStyleSettingsScreenContent(
+        appliedStyle = uiState.albumArtPaletteStyle,
+        appliedAccuracy = uiState.albumArtColorAccuracy,
+        hapticsEnabled = uiState.hapticsEnabled,
+        currentSong = stablePlayerState.currentSong,
+        albumSchemePair = albumSchemePair,
+        onBackClick = onBackClick,
+        onApplySettings = { style, accuracy ->
+            settingsViewModel.setAlbumArtPaletteSettings(
+                style = style,
+                accuracyLevel = accuracy
+            )
+        },
+        onRequestPalettePreview = { artUriString, style, accuracy ->
+            settingsViewModel.getAlbumArtPalettePreview(
+                uriString = artUriString,
+                style = style,
+                accuracyLevel = accuracy
+            )
+        },
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun PaletteStyleSettingsScreenContent(
+    appliedStyle: AlbumArtPaletteStyle = AlbumArtPaletteStyle.default,
+    appliedAccuracy: Int = AlbumArtColorAccuracy.DEFAULT,
+    hapticsEnabled: Boolean = true,
+    currentSong: io.github.raghavsatyadev.openplayer.data.model.Song? = null,
+    albumSchemePair: ColorSchemePair? = null,
+    onBackClick: () -> Unit = {},
+    onApplySettings: (AlbumArtPaletteStyle, Int) -> Unit = { _, _ -> },
+    onRequestPalettePreview: suspend (String, AlbumArtPaletteStyle, Int) -> ColorSchemePair? = { _, _, _ -> null },
+) {
+    val isDarkTheme = LocalOpenPlayerDarkTheme.current
 
     val baseScheme = MaterialTheme.colorScheme
     val albumScheme = remember(albumSchemePair, isDarkTheme, baseScheme) {
         albumSchemePair?.let { pair -> if (isDarkTheme) pair.dark else pair.light } ?: baseScheme
     }
 
-    val currentSong = stablePlayerState.currentSong
     val isMiniPlayerVisible = currentSong != null
     val seedKey = currentSong?.albumArtUriString ?: currentSong?.id ?: "system"
     var seedColor by remember(seedKey) { mutableStateOf<Color?>(null) }
@@ -113,13 +148,13 @@ fun PaletteStyleSettingsScreen(
         }
     }
 
-    var pendingStyle by remember { mutableStateOf(uiState.albumArtPaletteStyle) }
-    var pendingAccuracy by remember { mutableStateOf(uiState.albumArtColorAccuracy) }
-    LaunchedEffect(uiState.albumArtPaletteStyle) {
-        pendingStyle = uiState.albumArtPaletteStyle
+    var pendingStyle by remember { mutableStateOf(appliedStyle) }
+    var pendingAccuracy by remember { mutableStateOf(appliedAccuracy) }
+    LaunchedEffect(appliedStyle) {
+        pendingStyle = appliedStyle
     }
-    LaunchedEffect(uiState.albumArtColorAccuracy) {
-        pendingAccuracy = uiState.albumArtColorAccuracy
+    LaunchedEffect(appliedAccuracy) {
+        pendingAccuracy = appliedAccuracy
     }
 
     var previewSchemePair by remember(currentSong?.albumArtUriString) {
@@ -129,8 +164,8 @@ fun PaletteStyleSettingsScreen(
         currentSong?.albumArtUriString,
         pendingStyle,
         pendingAccuracy,
-        uiState.albumArtPaletteStyle,
-        uiState.albumArtColorAccuracy,
+        appliedStyle,
+        appliedAccuracy,
         albumSchemePair
     ) {
         val artUriString = currentSong?.albumArtUriString
@@ -140,22 +175,18 @@ fun PaletteStyleSettingsScreen(
         }
 
         val matchesApplied =
-            pendingStyle == uiState.albumArtPaletteStyle &&
-                pendingAccuracy == uiState.albumArtColorAccuracy
+            pendingStyle == appliedStyle &&
+                pendingAccuracy == appliedAccuracy
         previewSchemePair = if (matchesApplied && albumSchemePair != null) {
             albumSchemePair
         } else {
-            settingsViewModel.getAlbumArtPalettePreview(
-                uriString = artUriString,
-                style = pendingStyle,
-                accuracyLevel = pendingAccuracy
-            ) ?: albumSchemePair
+            onRequestPalettePreview(artUriString, pendingStyle, pendingAccuracy) ?: albumSchemePair
         }
     }
 
     val hasPendingChanges =
-        pendingStyle != uiState.albumArtPaletteStyle ||
-            pendingAccuracy != uiState.albumArtColorAccuracy
+        pendingStyle != appliedStyle ||
+            pendingAccuracy != appliedAccuracy
     val previewScheme = previewSchemePair?.let { pair ->
         if (isDarkTheme) pair.dark else pair.light
     } ?: styleSchemes[pendingStyle] ?: albumScheme
@@ -168,12 +199,7 @@ fun PaletteStyleSettingsScreen(
             PaletteStyleHeader(
                 scheme = previewScheme,
                 onBackClick = onBackClick,
-                onApplyClick = {
-                    settingsViewModel.setAlbumArtPaletteSettings(
-                        style = pendingStyle,
-                        accuracyLevel = pendingAccuracy
-                    )
-                },
+                onApplyClick = { onApplySettings(pendingStyle, pendingAccuracy) },
                 applyEnabled = hasPendingChanges
             )
         }
@@ -261,7 +287,7 @@ fun PaletteStyleSettingsScreen(
                     PaletteAccuracySlider(
                         scheme = previewScheme,
                         value = pendingAccuracy,
-                        hapticsEnabled = uiState.hapticsEnabled,
+                        hapticsEnabled = hapticsEnabled,
                         onValueChange = { pendingAccuracy = it }
                     )
                 }

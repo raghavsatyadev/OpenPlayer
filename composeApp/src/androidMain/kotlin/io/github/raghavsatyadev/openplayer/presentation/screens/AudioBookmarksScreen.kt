@@ -186,6 +186,39 @@ fun AudioBookmarksScreen(
         navController = navController,
         playerViewModel = playerViewModel
     ) {
+        AudioBookmarksScreenContent(
+            folders = folders,
+            query = query,
+            onQueryChange = { query = it },
+            sortMode = sortMode,
+            onSortModeChange = { sortMode = it },
+            isMiniplayerVisible = isMiniplayerVisible,
+            onOpenFolder = { folderId -> navController.navigateSafely(Screen.AudioBookmarkFolder(folderId)) },
+            onBackOrSidebarClick = {
+                if (!navController.popBackStack()) {
+                    onOpenSidebar()
+                }
+            },
+            onDeleteBookmarks = bookmarksViewModel::deleteBookmarks,
+            playerViewModel = playerViewModel,
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun AudioBookmarksScreenContent(
+    folders: List<AudioBookmarkFolder>,
+    query: String = "",
+    onQueryChange: (String) -> Unit = {},
+    sortMode: BookmarkFolderSortMode = BookmarkFolderSortMode.MostMoments,
+    onSortModeChange: (BookmarkFolderSortMode) -> Unit = {},
+    isMiniplayerVisible: Boolean = false,
+    onOpenFolder: (String) -> Unit = {},
+    onBackOrSidebarClick: () -> Unit = {},
+    onDeleteBookmarks: (List<Long>) -> Unit = {},
+    playerViewModel: PlayerViewModel? = null,
+) {
         val listState = rememberLazyListState()
         val coroutineScope = rememberCoroutineScope()
         val motionScheme = remember { MotionScheme.expressive() }
@@ -280,7 +313,7 @@ fun AudioBookmarksScreen(
                                 if (isSelecting) {
                                     selectedSongIds = selection.toggled(folderId)
                                 } else {
-                                    navController.navigateSafely(Screen.AudioBookmarkFolder(folderId))
+                                    onOpenFolder(folderId)
                                 }
                             },
                             onLongClick = {
@@ -322,14 +355,10 @@ fun AudioBookmarksScreen(
             } else {
                 BookmarkKeepSearchTopBar(
                     query = query,
-                    onQueryChange = { query = it },
+                    onQueryChange = onQueryChange,
                     surfaceFraction = topBarSurfaceFraction,
-                    onNavigationClick = {
-                        if (!navController.popBackStack()) {
-                            onOpenSidebar()
-                        }
-                    },
-                    onClearQuery = { query = "" },
+                    onNavigationClick = onBackOrSidebarClick,
+                    onClearQuery = { onQueryChange("") },
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .height(topBarHeight)
@@ -359,11 +388,11 @@ fun AudioBookmarksScreen(
                     canScrollToTop = isListScrolled,
                     onExpandedChange = { fabMenuExpanded = it },
                     onSortModeChange = { selectedMode ->
-                        sortMode = selectedMode
+                        onSortModeChange(selectedMode)
                         fabMenuExpanded = false
                     },
                     onClearFilter = {
-                        query = ""
+                        onQueryChange("")
                         fabMenuExpanded = false
                     },
                     onScrollToTop = {
@@ -388,12 +417,6 @@ fun AudioBookmarksScreen(
                                 Color.Transparent,
                                 MaterialTheme.colorScheme.surface
                             )
-//                            colorStops = arrayOf(
-//                                0.0f to Color.Transparent,
-//                                0.2f to Color.Transparent,
-//                                0.8f to MaterialTheme.colorScheme.surfaceContainerLowest,
-//                                1.0f to MaterialTheme.colorScheme.surfaceContainerLowest
-//                            )
                         )
                     )
             ) {
@@ -417,11 +440,10 @@ fun AudioBookmarksScreen(
                 onConfirm = {
                     confirmDeleteSelection = false
                     selectedSongIds = emptySet()
-                    bookmarksViewModel.deleteBookmarks(doomedIds)
+                    onDeleteBookmarks(doomedIds)
                 }
             )
         }
-    }
 }
 
 private fun <T> Set<T>.toggled(id: T): Set<T> =
@@ -435,8 +457,6 @@ fun AudioBookmarkFolderScreen(
     bookmarksViewModel: AudioBookmarksViewModel = koinViewModel()
 ) {
     val toaster = rememberAppToaster()
-    val clipboard = LocalClipboard.current
-    val coroutineScope = rememberCoroutineScope()
     val bookmarks by bookmarksViewModel.allBookmarks.collectAsStateWithLifecycle()
     val songBookmarks = remember(bookmarks, songId) {
         bookmarks.filter { it.songId == songId }.sortedByDescending { it.createdTime }
@@ -446,6 +466,48 @@ fun AudioBookmarkFolderScreen(
     val song = remember(songBookmarks, loadedSongs, songId) {
         loadedSongs.firstOrNull() ?: songBookmarks.firstOrNull()?.toFallbackSong() ?: Song.emptySong().copy(id = songId)
     }
+
+    ScreenWrapper(
+        navController = navController,
+        playerViewModel = playerViewModel
+    ) {
+        AudioBookmarkFolderScreenContent(
+            song = song,
+            songBookmarks = songBookmarks,
+            onBackClick = { navController.popBackStack() },
+            onPlayBookmark = { bookmark ->
+                if (
+                    song.id.isNotBlank() && song.id != "-1" &&
+                    // A restored bookmark whose song wasn't found names none.
+                    backupSongIdOfRestoredBookmark(song.id) == null
+                ) {
+                    playerViewModel.playSongAtPosition(song, bookmark.timestampMs)
+                } else {
+                    toaster.show("Audio file not found")
+                }
+            },
+            onDeleteBookmark = bookmarksViewModel::deleteBookmark,
+            onDeleteBookmarks = bookmarksViewModel::deleteBookmarks,
+            onRenameBookmark = bookmarksViewModel::renameBookmark,
+            playerViewModel = playerViewModel,
+        )
+    }
+}
+
+@Composable
+internal fun AudioBookmarkFolderScreenContent(
+    song: Song,
+    songBookmarks: List<AudioBookmarkEntity>,
+    onBackClick: () -> Unit = {},
+    onPlayBookmark: (AudioBookmarkEntity) -> Unit = {},
+    onDeleteBookmark: (Long) -> Unit = {},
+    onDeleteBookmarks: (List<Long>) -> Unit = {},
+    onRenameBookmark: (Long, String) -> Unit = { _, _ -> },
+    playerViewModel: PlayerViewModel? = null,
+) {
+    val toaster = rememberAppToaster()
+    val clipboard = LocalClipboard.current
+    val coroutineScope = rememberCoroutineScope()
     var actionsBookmark by remember { mutableStateOf<AudioBookmarkEntity?>(null) }
     var renamingBookmark by remember { mutableStateOf<AudioBookmarkEntity?>(null) }
 
@@ -460,164 +522,153 @@ fun AudioBookmarkFolderScreen(
     var confirmDeleteSelection by remember { mutableStateOf(false) }
     AppBackHandler(enabled = isSelecting) { selectedIds = emptySet() }
 
-    ScreenWrapper(
-        navController = navController,
-        playerViewModel = playerViewModel
-    ) {
-        val topBarState = rememberBookmarksCollapsibleTopBarState(maxTopBarHeight = 300.dp)
-        val density = LocalDensity.current
-        val configuration = LocalConfiguration.current
-        val headerImageRequestSize = remember(configuration.screenWidthDp, density.density) {
-            Size(
-                width = with(density) { configuration.screenWidthDp.dp.roundToPx() },
-                height = with(density) { 300.dp.roundToPx() }
+    val topBarState = rememberBookmarksCollapsibleTopBarState(maxTopBarHeight = 300.dp)
+    val density = LocalDensity.current
+    val configuration = LocalConfiguration.current
+    val headerImageRequestSize = remember(configuration.screenWidthDp, density.density) {
+        Size(
+            width = with(density) { configuration.screenWidthDp.dp.roundToPx() },
+            height = with(density) { 300.dp.roundToPx() }
+        )
+    }
+    val songScheme = rememberBookmarkCardColorScheme(song, playerViewModel)
+
+    MaterialTheme(colorScheme = songScheme) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .nestedScroll(topBarState.nestedScrollConnection)
+                .background(MaterialTheme.colorScheme.surface)
+        ) {
+            LazyColumn(
+                state = topBarState.lazyListState,
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    top = topBarState.headerHeight + 14.dp,
+                    bottom = 128.dp
+                ),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                if (songBookmarks.isEmpty()) {
+                    item(key = "empty_bookmark_folder") {
+                        BookmarksEmptyState(
+                            title = "No moments in this folder",
+                            subtitle = "Bookmarks for this track may have been deleted."
+                        )
+                    }
+                } else {
+                    item(key = "bookmark_folder_count") {
+                        BookmarkFolderSectionHeader(
+                            bookmarkCount = songBookmarks.size,
+                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 2.dp)
+                        )
+                    }
+
+                    items(
+                        items = songBookmarks,
+                        key = { it.id },
+                        contentType = { "bookmark_moment" }
+                    ) { bookmark ->
+                        BookmarkMomentCard(
+                            bookmark = bookmark,
+                            selectionMode = isSelecting,
+                            selected = bookmark.id in selection,
+                            onPlay = {
+                                if (isSelecting) {
+                                    selectedIds = selection.toggled(bookmark.id)
+                                } else {
+                                    onPlayBookmark(bookmark)
+                                }
+                            },
+                            onLongClick = {
+                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                selectedIds = selection.toggled(bookmark.id)
+                            },
+                            onMoreClick = { actionsBookmark = bookmark },
+                            modifier = Modifier.padding(horizontal = 20.dp)
+                        )
+                    }
+                }
+            }
+
+            BookmarkFolderTopBar(
+                song = song,
+                bookmarkCount = songBookmarks.size,
+                collapseFraction = topBarState.collapseFraction,
+                headerHeight = topBarState.headerHeight,
+                headerImageRequestSize = headerImageRequestSize,
+                onBackClick = onBackClick
+            )
+
+            if (isSelecting) {
+                BookmarkSelectionTopBar(
+                    selectedCount = selection.size,
+                    allSelected = selection.size == songBookmarks.size,
+                    onClose = { selectedIds = emptySet() },
+                    onToggleSelectAll = {
+                        selectedIds = if (selection.size == songBookmarks.size) {
+                            emptySet()
+                        } else {
+                            songBookmarks.mapTo(LinkedHashSet()) { it.id }
+                        }
+                    },
+                    onDelete = { confirmDeleteSelection = true },
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .height(WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 78.dp)
+                )
+            }
+        }
+
+        if (confirmDeleteSelection && isSelecting) {
+            ConfirmDeleteBookmarksDialog(
+                title = pluralStringResource(Res.plurals.audio_bookmarks_delete_moments_title,
+                    selection.size,
+                    selection.size
+                ),
+                message = stringResource(Res.string.audio_bookmarks_delete_moments_message),
+                onDismiss = { confirmDeleteSelection = false },
+                onConfirm = {
+                    confirmDeleteSelection = false
+                    val doomedIds = selection.toList()
+                    selectedIds = emptySet()
+                    onDeleteBookmarks(doomedIds)
+                }
             )
         }
-        val songScheme = rememberBookmarkCardColorScheme(song, playerViewModel)
 
-        MaterialTheme(colorScheme = songScheme) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .nestedScroll(topBarState.nestedScrollConnection)
-                    .background(MaterialTheme.colorScheme.surface)
-            ) {
-                LazyColumn(
-                    state = topBarState.lazyListState,
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(
-                        top = topBarState.headerHeight + 14.dp,
-                        bottom = 128.dp
-                    ),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    if (songBookmarks.isEmpty()) {
-                        item(key = "empty_bookmark_folder") {
-                            BookmarksEmptyState(
-                                title = "No moments in this folder",
-                                subtitle = "Bookmarks for this track may have been deleted."
-                            )
-                        }
-                    } else {
-                        item(key = "bookmark_folder_count") {
-                            BookmarkFolderSectionHeader(
-                                bookmarkCount = songBookmarks.size,
-                                modifier = Modifier.padding(horizontal = 20.dp, vertical = 2.dp)
-                            )
-                        }
-
-                        items(
-                            items = songBookmarks,
-                            key = { it.id },
-                            contentType = { "bookmark_moment" }
-                        ) { bookmark ->
-                            BookmarkMomentCard(
-                                bookmark = bookmark,
-                                selectionMode = isSelecting,
-                                selected = bookmark.id in selection,
-                                onPlay = {
-                                    if (isSelecting) {
-                                        selectedIds = selection.toggled(bookmark.id)
-                                    } else if (
-                                        song.id.isNotBlank() && song.id != "-1" &&
-                                        // A restored bookmark whose song wasn't found names none.
-                                        backupSongIdOfRestoredBookmark(song.id) == null
-                                    ) {
-                                        playerViewModel.playSongAtPosition(song, bookmark.timestampMs)
-                                    } else {
-                                        toaster.show("Audio file not found")
-                                    }
-                                },
-                                onLongClick = {
-                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    selectedIds = selection.toggled(bookmark.id)
-                                },
-                                onMoreClick = { actionsBookmark = bookmark },
-                                modifier = Modifier.padding(horizontal = 20.dp)
-                            )
-                        }
+        actionsBookmark?.let { bookmark ->
+            BookmarkMomentActionsBottomSheet(
+                bookmark = bookmark,
+                onDismiss = { actionsBookmark = null },
+                onRename = {
+                    actionsBookmark = null
+                    renamingBookmark = bookmark
+                },
+                onCopyCue = {
+                    val cueText = "${bookmark.title} - ${formatBookmarkTime(bookmark.timestampMs)}"
+                    coroutineScope.launch {
+                        clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("Bookmark cue", cueText)))
                     }
+                    actionsBookmark = null
+                    toaster.show("Cue copied")
+                },
+                onDelete = {
+                    actionsBookmark = null
+                    onDeleteBookmark(bookmark.id)
                 }
+            )
+        }
 
-                BookmarkFolderTopBar(
-                    song = song,
-                    bookmarkCount = songBookmarks.size,
-                    collapseFraction = topBarState.collapseFraction,
-                    headerHeight = topBarState.headerHeight,
-                    headerImageRequestSize = headerImageRequestSize,
-                    onBackClick = { navController.popBackStack() }
-                )
-
-                if (isSelecting) {
-                    BookmarkSelectionTopBar(
-                        selectedCount = selection.size,
-                        allSelected = selection.size == songBookmarks.size,
-                        onClose = { selectedIds = emptySet() },
-                        onToggleSelectAll = {
-                            selectedIds = if (selection.size == songBookmarks.size) {
-                                emptySet()
-                            } else {
-                                songBookmarks.mapTo(LinkedHashSet()) { it.id }
-                            }
-                        },
-                        onDelete = { confirmDeleteSelection = true },
-                        modifier = Modifier
-                            .align(Alignment.TopCenter)
-                            .height(WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 78.dp)
-                    )
+        renamingBookmark?.let { bookmark ->
+            RenameBookmarkDialog(
+                bookmark = bookmark,
+                onDismiss = { renamingBookmark = null },
+                onRename = { title ->
+                    renamingBookmark = null
+                    onRenameBookmark(bookmark.id, title)
                 }
-            }
-
-            if (confirmDeleteSelection && isSelecting) {
-                ConfirmDeleteBookmarksDialog(
-                    title = pluralStringResource(Res.plurals.audio_bookmarks_delete_moments_title,
-                        selection.size,
-                        selection.size
-                    ),
-                    message = stringResource(Res.string.audio_bookmarks_delete_moments_message),
-                    onDismiss = { confirmDeleteSelection = false },
-                    onConfirm = {
-                        confirmDeleteSelection = false
-                        val doomedIds = selection.toList()
-                        selectedIds = emptySet()
-                        bookmarksViewModel.deleteBookmarks(doomedIds)
-                    }
-                )
-            }
-
-            actionsBookmark?.let { bookmark ->
-                BookmarkMomentActionsBottomSheet(
-                    bookmark = bookmark,
-                    onDismiss = { actionsBookmark = null },
-                    onRename = {
-                        actionsBookmark = null
-                        renamingBookmark = bookmark
-                    },
-                    onCopyCue = {
-                        val cueText = "${bookmark.title} - ${formatBookmarkTime(bookmark.timestampMs)}"
-                        coroutineScope.launch {
-                            clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("Bookmark cue", cueText)))
-                        }
-                        actionsBookmark = null
-                        toaster.show("Cue copied")
-                    },
-                    onDelete = {
-                        actionsBookmark = null
-                        bookmarksViewModel.deleteBookmark(bookmark.id)
-                    }
-                )
-            }
-
-            renamingBookmark?.let { bookmark ->
-                RenameBookmarkDialog(
-                    bookmark = bookmark,
-                    onDismiss = { renamingBookmark = null },
-                    onRename = { title ->
-                        renamingBookmark = null
-                        bookmarksViewModel.renameBookmark(bookmark.id, title)
-                    }
-                )
-            }
+            )
         }
     }
 }
@@ -776,7 +827,7 @@ private fun BookmarkFolderSectionHeader(
 private fun formatBookmarkMomentCount(count: Int): String =
     if (count == 1) "1 moment" else "$count moments"
 
-private enum class BookmarkFolderSortMode(
+internal enum class BookmarkFolderSortMode(
     val label: String,
     val contentDescription: String,
     val iconRes: DrawableResource
@@ -1541,7 +1592,7 @@ private fun ConfirmDeleteBookmarksDialog(
 private fun BookmarkFolderCard(
     folder: AudioBookmarkFolder,
     visualIndex: Int,
-    playerViewModel: PlayerViewModel,
+    playerViewModel: PlayerViewModel? = null,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     selected: Boolean = false,
@@ -2377,14 +2428,14 @@ private fun rememberSongColorScheme(song: Song): ColorScheme {
 @Composable
 private fun rememberBookmarkCardColorScheme(
     song: Song,
-    playerViewModel: PlayerViewModel
+    playerViewModel: PlayerViewModel?
 ): ColorScheme {
     val fallbackScheme = rememberSongColorScheme(song)
     val albumArtUri = song.albumArtUriString?.takeIf { it.isNotBlank() }.orEmpty()
-    val albumColorSchemeFlow = remember(albumArtUri) {
-        playerViewModel.themeStateHolder.getAlbumColorSchemeFlow(albumArtUri)
+    val albumColorSchemeFlow = remember(albumArtUri, playerViewModel) {
+        playerViewModel?.themeStateHolder?.getAlbumColorSchemeFlow(albumArtUri)
     }
-    val albumColorSchemePair by albumColorSchemeFlow.collectAsStateWithLifecycle()
+    val albumColorSchemePair = albumColorSchemeFlow?.collectAsStateWithLifecycle()?.value
     val isDark = LocalOpenPlayerDarkTheme.current
 
     return remember(albumColorSchemePair, isDark, fallbackScheme) {

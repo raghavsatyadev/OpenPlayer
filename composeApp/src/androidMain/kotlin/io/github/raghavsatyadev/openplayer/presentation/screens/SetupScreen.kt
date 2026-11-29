@@ -167,6 +167,29 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.vectorResource
 
+internal class SetupScreenCallbacks(
+    val onCheckPermissions: () -> Unit = {},
+    val onImportBackupClick: () -> Unit = {},
+    val onClearRestorePlan: () -> Unit = {},
+    val onUpdateRestorePlanSelection: (Set<BackupSection>) -> Unit = {},
+    val onRestoreFromPlan: () -> Unit = {},
+    val onOpenExplorer: () -> Unit = {},
+    val onNavigateTo: (File) -> Unit = {},
+    val onNavigateUp: () -> Unit = {},
+    val onRefreshDirectory: () -> Unit = {},
+    val onPrimeExplorer: () -> Unit = {},
+    val onToggleDirectoryAllowed: (File) -> Unit = {},
+    val onDirectorySelectionFinished: () -> Unit = {},
+    val onStorageSelected: (Int) -> Unit = {},
+    val onThemeModeSelected: (String) -> Unit = {},
+    val onExternalLyricsChanged: (Boolean) -> Unit = {},
+    val onExternalArtistImagesChanged: (Boolean) -> Unit = {},
+    val onLibraryModeSelected: (String) -> Unit = {},
+    val onNavBarStyleSelected: (String) -> Unit = {},
+    val onNavBarCornerRadiusChange: (Int) -> Unit = {},
+    val onSetupFinishClick: () -> Unit = {},
+)
+
 @OptIn(ExperimentalPermissionsApi::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun SetupScreen(
@@ -187,7 +210,7 @@ fun SetupScreen(
     val isExplorerReady by setupViewModel.isExplorerReady.collectAsStateWithLifecycle()
     val isCurrentDirectoryResolved by setupViewModel.isCurrentDirectoryResolved.collectAsStateWithLifecycle()
     var selectedBackupUri by remember { mutableStateOf<Uri?>(null) }
-    
+
     var showCornerRadiusOverlay by remember { mutableStateOf(false) }
     val backupPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
@@ -223,14 +246,6 @@ fun SetupScreen(
     val currentPage = pages[pagerState.currentPage]
     val isNextButtonEnabled = isPermissionGateSatisfied(context, currentPage, uiState)
     var previousPageIndex by remember { mutableStateOf(0) }
-    val navigateToPage: (Int) -> Unit = { targetPage ->
-        scope.launch {
-            val boundedPage = targetPage.coerceIn(0, pages.lastIndex)
-            if (boundedPage != pagerState.currentPage) {
-                pagerState.animateScrollToPage(boundedPage)
-            }
-        }
-    }
 
     val directorySelectionPageIndex = remember(pages) { pages.indexOf(SetupPage.DirectorySelection) }
     val batteryOptimizationPageIndex = remember(pages) { pages.indexOf(SetupPage.BatteryOptimization) }
@@ -286,6 +301,116 @@ fun SetupScreen(
             setupViewModel.loadMusicDirectories()
         }
     }
+
+    val callbacks = remember(setupViewModel, context, backupPickerLauncher, onSetupComplete) {
+        SetupScreenCallbacks(
+            onCheckPermissions = { setupViewModel.checkPermissions(context) },
+            onImportBackupClick = { backupPickerLauncher.launch(arrayOf("*/*")) },
+            onClearRestorePlan = {
+                setupViewModel.clearRestorePlan()
+                selectedBackupUri = null
+            },
+            onUpdateRestorePlanSelection = setupViewModel::updateRestorePlanSelection,
+            onRestoreFromPlan = {
+                val uri = selectedBackupUri ?: return@SetupScreenCallbacks
+                selectedBackupUri = null
+                setupViewModel.restoreFromPlan(uri)
+            },
+            onOpenExplorer = setupViewModel::openExplorer,
+            onNavigateTo = setupViewModel::loadDirectory,
+            onNavigateUp = setupViewModel::navigateUp,
+            onRefreshDirectory = setupViewModel::refreshCurrentDirectory,
+            onPrimeExplorer = setupViewModel::primeExplorer,
+            onToggleDirectoryAllowed = setupViewModel::toggleDirectoryAllowed,
+            onDirectorySelectionFinished = setupViewModel::applyPendingDirectoryRuleChanges,
+            onStorageSelected = setupViewModel::selectStorage,
+            onThemeModeSelected = setupViewModel::setAppThemeMode,
+            onExternalLyricsChanged = setupViewModel::setExternalLyricsEnabled,
+            onExternalArtistImagesChanged = setupViewModel::setExternalArtistImagesEnabled,
+            onLibraryModeSelected = setupViewModel::setLibraryNavigationMode,
+            onNavBarStyleSelected = setupViewModel::setNavBarStyle,
+            onNavBarCornerRadiusChange = { setupViewModel.setNavBarCornerRadius(it) },
+            onSetupFinishClick = {
+                if (allRequiredPermissionsGrantedNow(context)) {
+                    setupViewModel.setSetupComplete()
+                    onSetupComplete()
+                } else {
+                    setupViewModel.checkPermissions(context)
+                    toaster.show(msgGrantAllPermissions)
+                }
+            },
+        )
+    }
+
+    SetupScreenContent(
+        uiState = uiState,
+        pages = pages,
+        pagerState = pagerState,
+        isNextButtonEnabled = isNextButtonEnabled,
+        canAdvanceFromPage = { page -> isPermissionGateSatisfied(context, page, uiState) },
+        onBlockedAdvance = {
+            setupViewModel.checkPermissions(context)
+            toaster.show(msgGrantPermissionFirst)
+        },
+        currentPath = currentPath,
+        directoryChildren = directoryChildren,
+        availableStorages = availableStorages,
+        selectedStorageIndex = selectedStorageIndex,
+        isExplorerPriming = isExplorerPriming,
+        isExplorerReady = isExplorerReady,
+        isCurrentDirectoryResolved = isCurrentDirectoryResolved,
+        isAtRoot = setupViewModel.isAtRoot(),
+        explorerRoot = setupViewModel.explorerRoot(),
+        hasRestoreTarget = selectedBackupUri != null,
+        showCornerRadiusOverlay = showCornerRadiusOverlay,
+        onShowCornerRadiusOverlayChange = { showCornerRadiusOverlay = it },
+        callbacks = callbacks,
+    )
+}
+
+@OptIn(ExperimentalPermissionsApi::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+internal fun SetupScreenContent(
+    uiState: SetupUiState = SetupUiState(),
+    pages: List<SetupPage> = listOf(
+        SetupPage.Welcome,
+        SetupPage.ThemeSelection,
+        SetupPage.LibraryLayout,
+        SetupPage.NavBarLayout,
+        SetupPage.Finish,
+    ),
+    initialPageIndex: Int = 0,
+    pagerState: androidx.compose.foundation.pager.PagerState = rememberPagerState(
+        initialPage = initialPageIndex.coerceIn(0, (pages.size - 1).coerceAtLeast(0)),
+        pageCount = { pages.size }
+    ),
+    isNextButtonEnabled: Boolean = true,
+    canAdvanceFromPage: (SetupPage) -> Boolean = { true },
+    onBlockedAdvance: () -> Unit = {},
+    currentPath: File = File("/storage/emulated/0"),
+    directoryChildren: ImmutableList<DirectoryEntry> = persistentListOf(),
+    availableStorages: ImmutableList<StorageInfo> = persistentListOf(),
+    selectedStorageIndex: Int = 0,
+    isExplorerPriming: Boolean = false,
+    isExplorerReady: Boolean = true,
+    isCurrentDirectoryResolved: Boolean = true,
+    isAtRoot: Boolean = true,
+    explorerRoot: File = File("/"),
+    hasRestoreTarget: Boolean = false,
+    showCornerRadiusOverlay: Boolean = false,
+    onShowCornerRadiusOverlayChange: (Boolean) -> Unit = {},
+    callbacks: SetupScreenCallbacks = SetupScreenCallbacks(),
+) {
+    val scope = rememberCoroutineScope()
+    val navigateToPage: (Int) -> Unit = { targetPage ->
+        scope.launch {
+            val boundedPage = targetPage.coerceIn(0, pages.lastIndex)
+            if (boundedPage != pagerState.currentPage) {
+                pagerState.animateScrollToPage(boundedPage)
+            }
+        }
+    }
+
     AppBackHandler {
         if (pagerState.currentPage > 0) {
             navigateToPage(pagerState.currentPage - 1)
@@ -300,22 +425,13 @@ fun SetupScreen(
                 isFinishButtonEnabled = uiState.allPermissionsGranted,
                 onNextClicked = {
                     val page = pages[pagerState.currentPage]
-                    if (isPermissionGateSatisfied(context, page, uiState)) {
+                    if (canAdvanceFromPage(page)) {
                         navigateToPage(pagerState.currentPage + 1)
                     } else {
-                        setupViewModel.checkPermissions(context)
-                        toaster.show(msgGrantPermissionFirst)
+                        onBlockedAdvance()
                     }
                 },
-                onFinishClicked = {
-                    if (allRequiredPermissionsGrantedNow(context)) {
-                        setupViewModel.setSetupComplete()
-                        onSetupComplete()
-                    } else {
-                        setupViewModel.checkPermissions(context)
-                        toaster.show(msgGrantAllPermissions)
-                    }
-                }
+                onFinishClicked = callbacks.onSetupFinishClick,
             )
         }
     ) { paddingValues ->
@@ -342,14 +458,13 @@ fun SetupScreen(
                     SetupPage.Welcome -> WelcomePage()
                     SetupPage.MediaPermission -> MediaPermissionPage(
                         uiState = uiState,
-                        onPermissionStateUpdated = { setupViewModel.checkPermissions(context) }
+                        onPermissionStateUpdated = callbacks.onCheckPermissions
                     )
                     SetupPage.BackupRestore -> BackupRestorePage(
                         uiState = uiState,
-                        onImportClicked = { backupPickerLauncher.launch(arrayOf("*/*")) },
+                        onImportClicked = callbacks.onImportBackupClick,
                         onSkip = {
-                            setupViewModel.clearRestorePlan()
-                            selectedBackupUri = null
+                            callbacks.onClearRestorePlan()
                             navigateToPage(pagerState.currentPage + 1)
                         }
                     )
@@ -362,23 +477,23 @@ fun SetupScreen(
                         isExplorerPriming = isExplorerPriming,
                         isExplorerReady = isExplorerReady,
                         isCurrentDirectoryResolved = isCurrentDirectoryResolved,
-                        isAtRoot = setupViewModel.isAtRoot(),
-                        explorerRoot = setupViewModel.explorerRoot(),
-                        onOpenExplorer = setupViewModel::openExplorer,
-                        onNavigateTo = setupViewModel::loadDirectory,
-                        onNavigateUp = setupViewModel::navigateUp,
-                        onRefresh = setupViewModel::refreshCurrentDirectory,
-                        onPrimeExplorer = setupViewModel::primeExplorer,
+                        isAtRoot = isAtRoot,
+                        explorerRoot = explorerRoot,
+                        onOpenExplorer = callbacks.onOpenExplorer,
+                        onNavigateTo = callbacks.onNavigateTo,
+                        onNavigateUp = callbacks.onNavigateUp,
+                        onRefresh = callbacks.onRefreshDirectory,
+                        onPrimeExplorer = callbacks.onPrimeExplorer,
                         onSkip = {
                             navigateToPage(pagerState.currentPage + 1)
                         },
-                        onToggleAllowed = setupViewModel::toggleDirectoryAllowed,
-                        onSelectionFinished = setupViewModel::applyPendingDirectoryRuleChanges,
-                        onStorageSelected = setupViewModel::selectStorage
+                        onToggleAllowed = callbacks.onToggleDirectoryAllowed,
+                        onSelectionFinished = callbacks.onDirectorySelectionFinished,
+                        onStorageSelected = callbacks.onStorageSelected
                     )
                     SetupPage.NotificationsPermission -> NotificationsPermissionPage(
                         uiState = uiState,
-                        onPermissionStateUpdated = { setupViewModel.checkPermissions(context) }
+                        onPermissionStateUpdated = callbacks.onCheckPermissions
                     )
                     SetupPage.AlarmsPermission -> AlarmsPermissionPage(
                         uiState = uiState,
@@ -393,25 +508,25 @@ fun SetupScreen(
                     )
                     SetupPage.ThemeSelection -> ThemeSelectionPage(
                         uiState = uiState,
-                        onModeSelected = setupViewModel::setAppThemeMode
+                        onModeSelected = callbacks.onThemeModeSelected
                     )
                     SetupPage.ExternalServices -> ExternalServicesPage(
                         uiState = uiState,
-                        onExternalLyricsChanged = setupViewModel::setExternalLyricsEnabled,
-                        onExternalArtistImagesChanged = setupViewModel::setExternalArtistImagesEnabled
+                        onExternalLyricsChanged = callbacks.onExternalLyricsChanged,
+                        onExternalArtistImagesChanged = callbacks.onExternalArtistImagesChanged
                     )
                     SetupPage.Finish -> FinishPage()
                     SetupPage.LibraryLayout -> LibraryLayoutPage(
                         uiState = uiState,
-                        onModeSelected = setupViewModel::setLibraryNavigationMode,
+                        onModeSelected = callbacks.onLibraryModeSelected,
                         onSkip = {
                             navigateToPage(pagerState.currentPage + 1)
                         }
                     )
                     SetupPage.NavBarLayout -> NavBarLayoutPage(
                         uiState = uiState,
-                        onModeSelected = setupViewModel::setNavBarStyle,
-                        onCustomizeRadius = { showCornerRadiusOverlay = true },
+                        onModeSelected = callbacks.onNavBarStyleSelected,
+                        onCustomizeRadius = { onShowCornerRadiusOverlayChange(true) },
                         onSkip = {
                             navigateToPage(pagerState.currentPage + 1)
                         }
@@ -422,24 +537,14 @@ fun SetupScreen(
     }
 
     val restorePlan = uiState.restorePlan
-    if (restorePlan != null && selectedBackupUri != null) {
+    if (restorePlan != null && hasRestoreTarget) {
         BackupModuleSelectionDialog(
             plan = restorePlan,
             inProgress = uiState.isRestoringBackup,
-            onDismiss = {
-                setupViewModel.clearRestorePlan()
-                selectedBackupUri = null
-            },
-            onBack = {
-                setupViewModel.clearRestorePlan()
-                selectedBackupUri = null
-            },
-            onSelectionChanged = setupViewModel::updateRestorePlanSelection,
-            onConfirm = {
-                val uri = selectedBackupUri ?: return@BackupModuleSelectionDialog
-                selectedBackupUri = null
-                setupViewModel.restoreFromPlan(uri)
-            }
+            onDismiss = callbacks.onClearRestorePlan,
+            onBack = callbacks.onClearRestorePlan,
+            onSelectionChanged = callbacks.onUpdateRestorePlanSelection,
+            onConfirm = callbacks.onRestoreFromPlan
         )
     }
 
@@ -449,13 +554,13 @@ fun SetupScreen(
         exit = slideOutVertically(targetOffsetY = { it }) + fadeOut()
     ) {
         AppBackHandler {
-            showCornerRadiusOverlay = false
+            onShowCornerRadiusOverlayChange(false)
         }
         NavBarCornerRadiusContent(
             initialRadius = uiState.navBarCornerRadius.toFloat(),
-            onRadiusChange = { setupViewModel.setNavBarCornerRadius(it) },
-            onDone = { showCornerRadiusOverlay = false },
-            onBack = { showCornerRadiusOverlay = false },
+            onRadiusChange = callbacks.onNavBarCornerRadiusChange,
+            onDone = { onShowCornerRadiusOverlayChange(false) },
+            onBack = { onShowCornerRadiusOverlayChange(false) },
             isFullWidth = uiState.navBarStyle == "full_width"
         )
     }

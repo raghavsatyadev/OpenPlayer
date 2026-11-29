@@ -80,6 +80,7 @@ import io.github.raghavsatyadev.openplayer.presentation.components.AlbumArtColla
 import io.github.raghavsatyadev.openplayer.presentation.components.BetaInfoBottomSheet
 import io.github.raghavsatyadev.openplayer.presentation.components.ChangelogBottomSheet
 import io.github.raghavsatyadev.openplayer.presentation.components.DailyMixSection
+import io.github.raghavsatyadev.openplayer.presentation.components.DailyMixSectionContent
 import io.github.raghavsatyadev.openplayer.presentation.components.HomeGradientTopBar
 import io.github.raghavsatyadev.openplayer.presentation.components.HomeOptionsBottomSheet
 import io.github.raghavsatyadev.openplayer.presentation.components.MiniPlayerHeight
@@ -89,6 +90,7 @@ import io.github.raghavsatyadev.openplayer.presentation.components.RecentlyPlaye
 import io.github.raghavsatyadev.openplayer.presentation.components.SmartImage
 import io.github.raghavsatyadev.openplayer.presentation.components.StatsOverviewCard
 import io.github.raghavsatyadev.openplayer.presentation.components.resolveMainScreenBottomGradientHeight
+import io.github.raghavsatyadev.openplayer.presentation.model.RecentlyPlayedSongUiModel
 import io.github.raghavsatyadev.openplayer.presentation.model.collectRecentlyPlayedSongIds
 import io.github.raghavsatyadev.openplayer.presentation.model.mapRecentlyPlayedSongs
 import io.github.raghavsatyadev.openplayer.presentation.model.withUpdatedSongs
@@ -96,7 +98,10 @@ import io.github.raghavsatyadev.openplayer.presentation.model.withoutSong
 import io.github.raghavsatyadev.openplayer.presentation.components.subcomps.PlayingEqIcon
 import io.github.raghavsatyadev.openplayer.presentation.navigation.Screen
 import io.github.raghavsatyadev.openplayer.presentation.components.StreamingProviderSheet
+import io.github.raghavsatyadev.openplayer.presentation.recap.RecapEntry
 import io.github.raghavsatyadev.openplayer.presentation.recap.RecapHomeCard
+import io.github.raghavsatyadev.openplayer.presentation.viewmodel.HistoryPicksState
+import io.github.raghavsatyadev.openplayer.presentation.viewmodel.HomeStatsOverviewState
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlayerViewModel
 import io.github.raghavsatyadev.openplayer.presentation.components.HistoryPickActions
 import io.github.raghavsatyadev.openplayer.presentation.components.historyPickSections
@@ -104,8 +109,10 @@ import io.github.raghavsatyadev.openplayer.presentation.viewmodel.RecapEntryView
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.SettingsViewModel
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.StatsViewModel
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.StreamingProviderLoginViewModel
+import io.github.raghavsatyadev.openplayer.presentation.viewmodel.ThemeStateHolder
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.sharedPlayerViewModel
 import io.github.raghavsatyadev.openplayer.ui.theme.ExpTitleTypography
+import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.delay
@@ -229,7 +236,6 @@ fun HomeScreen(
         yourMixSongs.isNotEmpty() || hasHomeLoadingMinimumElapsed || isBenchmarkMode
     }
 
-    val yourMixSubtitle = stringResource(Res.string.home_your_mix_subtitle)
     val yourMixQueueName = stringResource(Res.string.home_your_mix_queue_name)
     val recentlyPlayedQueueName = stringResource(Res.string.presentation_batch_b_queue_recently_played)
 
@@ -252,7 +258,6 @@ fun HomeScreen(
 
     val bottomPadding = if (currentSong != null) MiniPlayerHeight else 0.dp
     val navBarCompactMode by playerViewModel.navBarCompactMode.collectAsStateWithLifecycle()
-    val bottomGradientHeight = resolveMainScreenBottomGradientHeight(navBarCompactMode)
 
     var showOptionsBottomSheet by remember { mutableStateOf(false) }
     var showChangelogBottomSheet by remember { mutableStateOf(false) }
@@ -279,11 +284,6 @@ fun HomeScreen(
     val historyPicks by historyPicksViewModel.state.collectAsStateWithLifecycle()
 
     val listState = rememberSaveable(saver = LazyListState.Saver) { LazyListState() }
-    val density = LocalDensity.current
-    val scrollThresholdPx = remember(density) { with(density) { 180.dp.toPx() } }
-    val isScrolledPastThreshold = remember {
-        derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > scrollThresholdPx }
-    }
 
     var savedScrollIndex by rememberSaveable { mutableIntStateOf(0) }
     var savedScrollOffset by rememberSaveable { mutableIntStateOf(0) }
@@ -348,6 +348,229 @@ fun HomeScreen(
         needsScrollRestore = false
     }
 
+    val immutableRecentlyPlayed = remember(recentlyPlayedSongs) { recentlyPlayedSongs.toImmutableList() }
+
+    HomeScreenContent(
+        paddingValuesParent = paddingValuesParent,
+        yourMixSongs = yourMixSongs,
+        dailyMixSongs = dailyMixSongs,
+        recentlyPlayedSongs = immutableRecentlyPlayed,
+        historyPicks = historyPicks,
+        historyPickActions = historyPickActions,
+        homeStatsOverviewState = homeStatsOverviewState,
+        recapHomeCard = recapHomeCard,
+        collagePattern = settingsUiState.collagePattern,
+        collageAutoRotate = settingsUiState.collageAutoRotate,
+        currentSongId = currentSong?.id,
+        isShuffleEnabled = isShuffleEnabled,
+        shouldShowYourMixLoadingPlaceholder = shouldShowYourMixLoadingPlaceholder,
+        navBarCompactMode = navBarCompactMode,
+        themeStateHolder = playerViewModel.themeStateHolder,
+        listState = listState,
+        onSettingsClick = { navController.navigateSafely(Screen.Settings) },
+        onChangelogClick = { showChangelogBottomSheet = true },
+        onBetaClick = { showBetaInfoBottomSheet = true },
+        onStreamingClick = { showStreamingProviderSheet = true },
+        onOpenSidebar = onOpenSidebar,
+        onRefreshPlaceholder = {
+            homePlaceholderRefreshGeneration++
+            settingsViewModel.refreshLibrary()
+            playerViewModel.forceUpdateDailyMix()
+        },
+        onYourMixPlayShuffled = {
+            if (usesFallbackHomeMix) {
+                playerViewModel.shuffleAllSongs(queueName = yourMixQueueName)
+            } else {
+                playerViewModel.playSongsShuffled(
+                    songsToPlay = yourMixSongs,
+                    queueName = yourMixQueueName,
+                    startAtZero = true,
+                )
+            }
+        },
+        onYourMixSongClick = { song ->
+            if (usesFallbackHomeMix) {
+                playerViewModel.showAndPlaySongFromLibrary(song, queueName = yourMixQueueName)
+            } else {
+                playerViewModel.showAndPlaySong(song, yourMixSongs, yourMixQueueName)
+            }
+        },
+        onOpenRecap = { year -> navController.navigateSafely(Screen.Recap(year)) },
+        onDismissRecap = { year -> recapEntryViewModel.dismissHomeCard(year) },
+        dailyMixSectionContent = { songs ->
+            DailyMixSection(
+                songs = songs,
+                onClickOpen = {
+                    navController.navigateSafely(Screen.DailyMixScreen)
+                },
+                onNavigateToAlbum = { song ->
+                    navController.navigateSafelyReplacing(
+                        route = Screen.AlbumDetail(song.albumId),
+                        patternToPop = Screen.AlbumDetail::class
+                    )
+                },
+                onNavigateToArtist = { song ->
+                    navController.navigateSafelyReplacing(
+                        route = Screen.ArtistDetail(song.artistId),
+                        patternToPop = Screen.ArtistDetail::class
+                    )
+                },
+                onNavigateToGenre = { song ->
+                    song.genre?.let {
+                        navController.navigateSafely(Screen.GenreDetail(java.net.URLEncoder.encode(it, "UTF-8")))
+                    }
+                },
+                playerViewModel = playerViewModel
+            )
+        },
+        onRecentlyPlayedSongClick = { song ->
+            if (recentlyPlayedQueue.isNotEmpty()) {
+                playerViewModel.playSongs(
+                    songsToPlay = recentlyPlayedQueue,
+                    startSong = song,
+                    queueName = recentlyPlayedQueueName
+                )
+            }
+        },
+        onRecentlyPlayedSongLongClick = { song ->
+            recentSongForOptions = song
+        },
+        onRecentlyPlayedOpenAllClick = { navController.navigateSafely(Screen.RecentlyPlayed) },
+        onStatsClick = { navController.navigateSafely(Screen.Stats) },
+        overlaysContent = {
+            if (showOptionsBottomSheet) {
+                ModalBottomSheet(
+                    onDismissRequest = { showOptionsBottomSheet = false },
+                    sheetState = sheetState
+                ) {
+                    HomeOptionsBottomSheet(
+                        onNavigateToMashup = {
+                            scope.launch {
+                                sheetState.hide()
+                            }.invokeOnCompletion {
+                                if (!sheetState.isVisible) {
+                                    showOptionsBottomSheet = false
+                                    navController.navigateSafely(Screen.DJSpace)
+                                }
+                            }
+                        }
+                    )
+                }
+            }
+            if (showChangelogBottomSheet) {
+                ModalBottomSheet(
+                    onDismissRequest = { showChangelogBottomSheet = false },
+                    sheetState = sheetState
+                ) {
+                    ChangelogBottomSheet()
+                }
+            }
+            if (showBetaInfoBottomSheet) {
+                ModalBottomSheet(
+                    onDismissRequest = { showBetaInfoBottomSheet = false },
+                    sheetState = betaSheetState,
+                ) {
+                    BetaInfoBottomSheet()
+                }
+            }
+            if (showStreamingProviderSheet) {
+                val isNavidromeLoggedIn by streamingLoginViewModel.isNavidromeLoggedIn.collectAsStateWithLifecycle()
+                val isJellyfinLoggedIn by streamingLoginViewModel.isJellyfinLoggedIn.collectAsStateWithLifecycle()
+                StreamingProviderSheet(
+                    onDismissRequest = { showStreamingProviderSheet = false },
+                    isNavidromeLoggedIn = isNavidromeLoggedIn,
+                    onNavigateToNavidromeDashboard = {
+                        navController.navigateSafely(Screen.NavidromeDashboard)
+                    },
+                    isJellyfinLoggedIn = isJellyfinLoggedIn,
+                    onNavigateToJellyfinDashboard = {
+                        navController.navigateSafely(Screen.JellyfinDashboard)
+                    }
+                )
+            }
+            recentSongForOptions?.let { song ->
+                RecentlyPlayedSongOptionsSheet(
+                    song = song,
+                    queueSongs = recentlyPlayedQueue,
+                    queueName = recentlyPlayedQueueName,
+                    playerViewModel = playerViewModel,
+                    onDismiss = { recentSongForOptions = null },
+                    onSongDeleted = { deletedSong ->
+                        recentlyPlayedSongs = recentlyPlayedSongs.withoutSong(deletedSong.id)
+                    },
+                    onNavigateToAlbum = { selectedSong ->
+                        navController.navigateSafelyReplacing(
+                            route = Screen.AlbumDetail(selectedSong.albumId),
+                            patternToPop = Screen.AlbumDetail::class
+                        )
+                    },
+                    onNavigateToArtist = { artistId ->
+                        navController.navigateSafelyReplacing(
+                            route = Screen.ArtistDetail(artistId),
+                            patternToPop = Screen.ArtistDetail::class
+                        )
+                    },
+                    onNavigateToGenre = { selectedSong ->
+                        selectedSong.genre?.let {
+                            navController.navigateSafely(Screen.GenreDetail(java.net.URLEncoder.encode(it, "UTF-8")))
+                        }
+                    }
+                )
+            }
+        },
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun HomeScreenContent(
+    paddingValuesParent: PaddingValues = PaddingValues(),
+    yourMixSongs: ImmutableList<Song>,
+    dailyMixSongs: ImmutableList<Song> = persistentListOf(),
+    recentlyPlayedSongs: kotlinx.collections.immutable.ImmutableList<RecentlyPlayedSongUiModel> = persistentListOf(),
+    historyPicks: HistoryPicksState = HistoryPicksState(),
+    historyPickActions: HistoryPickActions = HistoryPickActions({ _, _, _ -> }, {}, {}, {}),
+    homeStatsOverviewState: HomeStatsOverviewState = HomeStatsOverviewState.Empty,
+    recapHomeCard: RecapEntry? = null,
+    collagePattern: CollagePattern = CollagePattern.default,
+    collageAutoRotate: Boolean = false,
+    currentSongId: String? = null,
+    isPlaying: Boolean = false,
+    isShuffleEnabled: Boolean = false,
+    shouldShowYourMixLoadingPlaceholder: Boolean = false,
+    navBarCompactMode: Boolean = false,
+    themeStateHolder: ThemeStateHolder? = null,
+    listState: LazyListState = rememberSaveable(saver = LazyListState.Saver) { LazyListState() },
+    onSettingsClick: () -> Unit = {},
+    onChangelogClick: () -> Unit = {},
+    onBetaClick: () -> Unit = {},
+    onStreamingClick: () -> Unit = {},
+    onOpenSidebar: () -> Unit = {},
+    onRefreshPlaceholder: () -> Unit = {},
+    onYourMixPlayShuffled: () -> Unit = {},
+    onYourMixSongClick: (Song) -> Unit = {},
+    onOpenRecap: (Int) -> Unit = {},
+    onDismissRecap: (Int) -> Unit = {},
+    dailyMixSectionContent: (@Composable (kotlinx.collections.immutable.ImmutableList<Song>) -> Unit)? = null,
+    onDailyMixOpenClick: () -> Unit = {},
+    onDailyMixSongClick: (Song) -> Unit = {},
+    onDailyMixSongMoreOptions: (Song) -> Unit = {},
+    onRecentlyPlayedSongClick: (Song) -> Unit = {},
+    onRecentlyPlayedSongLongClick: (Song) -> Unit = {},
+    onRecentlyPlayedOpenAllClick: () -> Unit = {},
+    onStatsClick: () -> Unit = {},
+    overlaysContent: @Composable () -> Unit = {},
+) {
+    val yourMixSubtitle = stringResource(Res.string.home_your_mix_subtitle)
+    val bottomPadding = if (currentSongId != null) MiniPlayerHeight else 0.dp
+    val bottomGradientHeight = resolveMainScreenBottomGradientHeight(navBarCompactMode)
+
+    val density = LocalDensity.current
+    val scrollThresholdPx = remember(density) { with(density) { 180.dp.toPx() } }
+    val isScrolledPastThreshold = remember {
+        derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > scrollThresholdPx }
+    }
+
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
@@ -355,18 +578,10 @@ fun HomeScreen(
             modifier = Modifier.fillMaxSize(),
             topBar = {
                 HomeGradientTopBar(
-                    onNavigationIconClick = {
-                        navController.navigateSafely(Screen.Settings)
-                    },
-                    onMoreOptionsClick = {
-                        showChangelogBottomSheet = true
-                    },
-                    onBetaClick = {
-                        showBetaInfoBottomSheet = true
-                    },
-                    onStreamingClick = {
-                          showStreamingProviderSheet = true
-                    },
+                    onNavigationIconClick = onSettingsClick,
+                    onMoreOptionsClick = onChangelogClick,
+                    onBetaClick = onBetaClick,
+                    onStreamingClick = onStreamingClick,
                     onMenuClick = onOpenSidebar,
                     isScrolled = isScrolledPastThreshold.value
                 )
@@ -393,11 +608,7 @@ fun HomeScreen(
                             YourMixLoadingPlaceholder()
                         } else {
                             YourMixEmptyPlaceholder(
-                                onRefresh = {
-                                    homePlaceholderRefreshGeneration++
-                                    settingsViewModel.refreshLibrary()
-                                    playerViewModel.forceUpdateDailyMix()
-                                }
+                                onRefresh = onRefreshPlaceholder
                             )
                         }
                     }
@@ -409,17 +620,7 @@ fun HomeScreen(
                         YourMixHeader(
                             song = yourMixSubtitle,
                             isShuffleEnabled = isShuffleEnabled,
-                            onPlayShuffled = {
-                                if (usesFallbackHomeMix) {
-                                    playerViewModel.shuffleAllSongs(queueName = yourMixQueueName)
-                                } else {
-                                    playerViewModel.playSongsShuffled(
-                                        songsToPlay = yourMixSongs,
-                                        queueName = yourMixQueueName,
-                                        startAtZero = true,
-                                    )
-                                }
-                            }
+                            onPlayShuffled = onYourMixPlayShuffled
                         )
                     }
                 }
@@ -429,18 +630,16 @@ fun HomeScreen(
                         key = "album_art_collage",
                         contentType = "album_art_collage"
                     ) {
-                        val basePattern = settingsUiState.collagePattern
-                        val isAutoRotate = settingsUiState.collageAutoRotate
                         val patterns = remember { CollagePattern.entries }
 
-                        val activePattern = if (isAutoRotate) {
+                        val activePattern = if (collageAutoRotate) {
                             var rotationIndex by rememberSaveable { mutableIntStateOf(-1) }
                             LaunchedEffect(Unit) { rotationIndex++ }
                             remember(rotationIndex) {
                                 patterns[rotationIndex.coerceAtLeast(0) % patterns.size]
                             }
                         } else {
-                            basePattern
+                            collagePattern
                         }
 
                         AlbumArtCollage(
@@ -449,13 +648,7 @@ fun HomeScreen(
                             padding = 14.dp,
                             height = 400.dp,
                             pattern = activePattern,
-                            onSongClick = { song ->
-                                if (usesFallbackHomeMix) {
-                                    playerViewModel.showAndPlaySongFromLibrary(song, queueName = yourMixQueueName)
-                                } else {
-                                    playerViewModel.showAndPlaySong(song, yourMixSongs, yourMixQueueName)
-                                }
-                            }
+                            onSongClick = onYourMixSongClick
                         )
                     }
                 }
@@ -468,8 +661,8 @@ fun HomeScreen(
                     ) {
                         RecapHomeCard(
                             entry = entry,
-                            onOpen = { navController.navigateSafely(Screen.Recap(entry.year)) },
-                            onDismiss = { recapEntryViewModel.dismissHomeCard(entry.year) },
+                            onOpen = { onOpenRecap(entry.year) },
+                            onDismiss = { onDismissRecap(entry.year) },
                             modifier = Modifier.animateItem()
                         )
                     }
@@ -480,30 +673,18 @@ fun HomeScreen(
                         key = "daily_mix_section",
                         contentType = "daily_mix_section"
                     ) {
-                        DailyMixSection(
-                            songs = dailyMixSongs,
-                            onClickOpen = {
-                                navController.navigateSafely(Screen.DailyMixScreen)
-                            },
-                            onNavigateToAlbum = { song ->
-                                navController.navigateSafelyReplacing(
-                                    route = Screen.AlbumDetail(song.albumId),
-                                    patternToPop = Screen.AlbumDetail::class
-                                )
-                            },
-                            onNavigateToArtist = { song ->
-                                navController.navigateSafelyReplacing(
-                                    route = Screen.ArtistDetail(song.artistId),
-                                    patternToPop = Screen.ArtistDetail::class
-                                )
-                            },
-                            onNavigateToGenre = { song ->
-                                song.genre?.let {
-                                    navController.navigateSafely(Screen.GenreDetail(java.net.URLEncoder.encode(it, "UTF-8")))
-                                }
-                            },
-                            playerViewModel = playerViewModel
-                        )
+                        if (dailyMixSectionContent != null) {
+                            dailyMixSectionContent(dailyMixSongs)
+                        } else {
+                            DailyMixSectionContent(
+                                songs = dailyMixSongs,
+                                currentSongId = currentSongId,
+                                isPlaying = isPlaying,
+                                onClickOpen = onDailyMixOpenClick,
+                                onSongClick = onDailyMixSongClick,
+                                onSongMoreOptions = onDailyMixSongMoreOptions,
+                            )
+                        }
                     }
                 }
 
@@ -513,24 +694,12 @@ fun HomeScreen(
                         contentType = "recently_played_section"
                     ) {
                         RecentlyPlayedSection(
-                            songs = remember(recentlyPlayedSongs) { recentlyPlayedSongs.toImmutableList() },
-                            onSongClick = { song ->
-                                if (recentlyPlayedQueue.isNotEmpty()) {
-                                    playerViewModel.playSongs(
-                                        songsToPlay = recentlyPlayedQueue,
-                                        startSong = song,
-                                        queueName = recentlyPlayedQueueName
-                                    )
-                                }
-                            },
-                            onSongLongClick = { song ->
-                                recentSongForOptions = song
-                            },
-                            onOpenAllClick = {
-                                navController.navigateSafely(Screen.RecentlyPlayed)
-                            },
-                            themeStateHolder = playerViewModel.themeStateHolder,
-                            currentSongId = currentSong?.id,
+                            songs = recentlyPlayedSongs,
+                            onSongClick = onRecentlyPlayedSongClick,
+                            onSongLongClick = onRecentlyPlayedSongLongClick,
+                            onOpenAllClick = onRecentlyPlayedOpenAllClick,
+                            themeStateHolder = themeStateHolder,
+                            currentSongId = currentSongId,
                             contentPadding = PaddingValues(start = 8.dp, end = 24.dp)
                         )
                     }
@@ -539,8 +708,8 @@ fun HomeScreen(
                 historyPickSections(
                     state = historyPicks,
                     actions = historyPickActions,
-                    themeStateHolder = playerViewModel.themeStateHolder,
-                    currentSongId = currentSong?.id,
+                    themeStateHolder = themeStateHolder,
+                    currentSongId = currentSongId,
                 )
 
                 // Always shown, even before any listening history, so Stats stays reachable.
@@ -550,7 +719,7 @@ fun HomeScreen(
                 ) {
                     StatsOverviewCard(
                         state = homeStatsOverviewState,
-                        onClick = { navController.navigateSafely(Screen.Stats) }
+                        onClick = onStatsClick
                     )
                 }
             }
@@ -574,85 +743,7 @@ fun HomeScreen(
 
         }
     }
-    if (showOptionsBottomSheet) {
-        ModalBottomSheet(
-            onDismissRequest = { showOptionsBottomSheet = false },
-            sheetState = sheetState
-        ) {
-            HomeOptionsBottomSheet(
-                onNavigateToMashup = {
-                    scope.launch {
-                        sheetState.hide()
-                    }.invokeOnCompletion {
-                        if (!sheetState.isVisible) {
-                            showOptionsBottomSheet = false
-                            navController.navigateSafely(Screen.DJSpace)
-                        }
-                    }
-                }
-            )
-        }
-    }
-    if (showChangelogBottomSheet) {
-        ModalBottomSheet(
-            onDismissRequest = { showChangelogBottomSheet = false },
-            sheetState = sheetState
-        ) {
-            ChangelogBottomSheet()
-        }
-    }
-    if (showBetaInfoBottomSheet) {
-        ModalBottomSheet(
-            onDismissRequest = { showBetaInfoBottomSheet = false },
-            sheetState = betaSheetState,
-        ) {
-            BetaInfoBottomSheet()
-        }
-    }
-    if (showStreamingProviderSheet) {
-        val isNavidromeLoggedIn by streamingLoginViewModel.isNavidromeLoggedIn.collectAsStateWithLifecycle()
-        val isJellyfinLoggedIn by streamingLoginViewModel.isJellyfinLoggedIn.collectAsStateWithLifecycle()
-        StreamingProviderSheet(
-            onDismissRequest = { showStreamingProviderSheet = false },
-            isNavidromeLoggedIn = isNavidromeLoggedIn,
-            onNavigateToNavidromeDashboard = {
-                navController.navigateSafely(Screen.NavidromeDashboard)
-            },
-            isJellyfinLoggedIn = isJellyfinLoggedIn,
-            onNavigateToJellyfinDashboard = {
-                navController.navigateSafely(Screen.JellyfinDashboard)
-            }
-        )
-    }
-    recentSongForOptions?.let { song ->
-        RecentlyPlayedSongOptionsSheet(
-            song = song,
-            queueSongs = recentlyPlayedQueue,
-            queueName = recentlyPlayedQueueName,
-            playerViewModel = playerViewModel,
-            onDismiss = { recentSongForOptions = null },
-            onSongDeleted = { deletedSong ->
-                recentlyPlayedSongs = recentlyPlayedSongs.withoutSong(deletedSong.id)
-            },
-            onNavigateToAlbum = { selectedSong ->
-                navController.navigateSafelyReplacing(
-                    route = Screen.AlbumDetail(selectedSong.albumId),
-                    patternToPop = Screen.AlbumDetail::class
-                )
-            },
-            onNavigateToArtist = { artistId ->
-                navController.navigateSafelyReplacing(
-                    route = Screen.ArtistDetail(artistId),
-                    patternToPop = Screen.ArtistDetail::class
-                )
-            },
-            onNavigateToGenre = { selectedSong ->
-                selectedSong.genre?.let {
-                    navController.navigateSafely(Screen.GenreDetail(java.net.URLEncoder.encode(it, "UTF-8")))
-                }
-            }
-        )
-    }
+    overlaysContent()
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)

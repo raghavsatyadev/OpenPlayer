@@ -62,6 +62,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp as lerpColor
@@ -91,6 +92,8 @@ import io.github.raghavsatyadev.openplayer.presentation.navigation.AppNavigator
 import coil3.compose.AsyncImagePainter
 import coil3.size.Size
 import io.github.raghavsatyadev.openplayer.data.model.Album
+import io.github.raghavsatyadev.openplayer.data.model.Artist
+import io.github.raghavsatyadev.openplayer.data.model.Song
 import io.github.raghavsatyadev.openplayer.data.offline.CloudOfflineRepository
 import io.github.raghavsatyadev.openplayer.presentation.components.CollapsibleCommonTopBar
 import io.github.raghavsatyadev.openplayer.presentation.components.ExpressiveScrollBar
@@ -101,9 +104,12 @@ import io.github.raghavsatyadev.openplayer.presentation.components.SongInfoBotto
 import io.github.raghavsatyadev.openplayer.presentation.components.resolveNavBarOccupiedHeight
 import io.github.raghavsatyadev.openplayer.presentation.components.subcomps.EnhancedSongListItem
 import io.github.raghavsatyadev.openplayer.presentation.navigation.Screen
+import io.github.raghavsatyadev.openplayer.presentation.viewmodel.AlbumDetailUiState
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.AlbumDetailViewModel
+import io.github.raghavsatyadev.openplayer.presentation.viewmodel.ColorSchemePair
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlayerViewModel
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlaylistViewModel
+import io.github.raghavsatyadev.openplayer.presentation.viewmodel.StablePlayerState
 import io.github.raghavsatyadev.openplayer.utils.GenreParser
 import io.github.raghavsatyadev.openplayer.utils.formatSongCount
 import io.github.raghavsatyadev.openplayer.utils.shapes.RoundedStarShape
@@ -128,9 +134,6 @@ fun AlbumDetailScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val stablePlayerState by playerViewModel.stablePlayerState.collectAsStateWithLifecycle()
-    val isMiniPlayerVisible by remember {
-        derivedStateOf { stablePlayerState.currentSong != null }
-    }
     val favoriteIds by playerViewModel.favoriteSongIds.collectAsStateWithLifecycle()
     val navBarCompactMode by playerViewModel.navBarCompactMode.collectAsStateWithLifecycle()
     val completedOfflineUris by viewModel.completedOfflineUris.collectAsStateWithLifecycle()
@@ -139,20 +142,12 @@ fun AlbumDetailScreen(
 
     var showSongInfoBottomSheet by remember { mutableStateOf(false) }
     val selectedSongForInfo by playerViewModel.selectedSongForInfo.collectAsStateWithLifecycle()
-    val systemNavBarInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val bottomBarHeightDp = resolveNavBarOccupiedHeight(systemNavBarInset, navBarCompactMode)
     var showPlaylistBottomSheet by remember { mutableStateOf(false) }
-    val isDarkTheme = LocalOpenPlayerDarkTheme.current
-    val baseColorScheme = MaterialTheme.colorScheme
     val albumArtUri = uiState.album?.albumArtUriString?.takeIf { it.isNotBlank() }
     val albumColorSchemeFlow = remember(albumArtUri) {
         albumArtUri?.let { playerViewModel.themeStateHolder.getAlbumColorSchemeFlow(it, eager = false) }
     }
     val albumColorSchemePair = albumColorSchemeFlow?.collectAsStateWithLifecycle()?.value
-    val albumColorScheme = remember(albumColorSchemePair, isDarkTheme, baseColorScheme) {
-        albumColorSchemePair?.let { pair -> if (isDarkTheme) pair.dark else pair.light }
-            ?: baseColorScheme
-    }
     var headerArtworkLoaded by remember(albumArtUri) { mutableStateOf(albumArtUri == null) }
     var themeRequestIssued by remember(albumArtUri) { mutableStateOf(albumArtUri == null) }
     LaunchedEffect(albumArtUri, headerArtworkLoaded, themeRequestIssued) {
@@ -160,6 +155,215 @@ fun AlbumDetailScreen(
             themeRequestIssued = true
             playerViewModel.themeStateHolder.ensureAlbumColorScheme(albumArtUri)
         }
+    }
+
+    AlbumDetailScreenContent(
+        uiState = uiState,
+        stablePlayerState = stablePlayerState,
+        allArtists = allArtists,
+        completedOfflineUris = completedOfflineUris,
+        navBarCompactMode = navBarCompactMode,
+        albumColorSchemePair = albumColorSchemePair,
+        onHeaderArtworkSuccess = { headerArtworkLoaded = true },
+        onRetry = { viewModel.retry() },
+        onBackClick = { navController.popBackStack() },
+        onNavigateToArtist = { artistId ->
+            navController.navigateSafelyReplacing(
+                route = Screen.ArtistDetail(artistId),
+                patternToPop = Screen.ArtistDetail::class
+            )
+        },
+        onDownloadAlbum = { cloudSongs -> viewModel.downloadAlbum(cloudSongs) },
+        onRemoveAlbumDownloads = { cloudSongs -> viewModel.removeAlbumDownloads(cloudSongs) },
+        onHeroShuffle = { album, songs ->
+            if (songs.isNotEmpty()) {
+                playerViewModel.playSongsShuffled(songs, album.title, startAtZero = true)
+            }
+        },
+        onHeroPlay = { heroPlayState, songs ->
+            if (heroPlayState == HeroPlayState.Idle) {
+                songs.firstOrNull()?.let { first -> playerViewModel.showAndPlaySong(first, songs) }
+            } else {
+                playerViewModel.transport.playPause()
+            }
+        },
+        onAddToPlaylistClick = { showAlbumPlaylistSheet = true },
+        onPlayNextAlbum = { songs ->
+            if (songs.isNotEmpty()) playerViewModel.selectionActions.addSelectedAsNext(songs)
+        },
+        onAddAlbumToQueue = { songs ->
+            if (songs.isNotEmpty()) playerViewModel.selectionActions.addSelectedToQueue(songs)
+        },
+        onLegacyTopBarPlayClick = { songs ->
+            if (songs.isNotEmpty()) {
+                playerViewModel.showAndPlaySong(songs.random(), songs)
+            }
+        },
+        onSongClick = { song, songs -> playerViewModel.showAndPlaySong(song, songs) },
+        onSongMoreOptionsClick = { song ->
+            playerViewModel.selectSongForInfo(song)
+            showSongInfoBottomSheet = true
+        },
+        songRowContent = { song, customShape, modifier, onClick, onMoreOptionsClick ->
+            LibraryPlaybackAwareSongItem(
+                modifier = modifier,
+                song = song,
+                playerViewModel = playerViewModel,
+                customShape = customShape,
+                showAlbumArt = false,
+                onMoreOptionsClick = onMoreOptionsClick,
+                onClick = onClick
+            )
+        },
+        overlaysContent = { immutableSongs, bottomBarHeightDp ->
+            if (showAlbumPlaylistSheet && immutableSongs.isNotEmpty()) {
+                val playlistUiState by playlistViewModel.uiState.collectAsStateWithLifecycle()
+                PlaylistBottomSheet(
+                    playlistUiState = playlistUiState,
+                    songs = immutableSongs,
+                    onDismiss = { showAlbumPlaylistSheet = false },
+                    bottomBarHeight = bottomBarHeightDp,
+                    playerViewModel = playerViewModel
+                )
+            }
+            if (showSongInfoBottomSheet && selectedSongForInfo != null) {
+                val currentSong = selectedSongForInfo
+                val isFavorite = remember(currentSong?.id, favoriteIds) {
+                    derivedStateOf { currentSong?.let { favoriteIds.contains(it.id) } }
+                }.value ?: false
+
+                if (currentSong != null) {
+                    val removeFromListTrigger = remember(uiState.songs) {
+                        {
+                            viewModel.update(uiState.songs.filterNot { it.id == currentSong.id })
+                        }
+                    }
+                    SongInfoBottomSheet(
+                        song = currentSong,
+                        isFavorite = isFavorite,
+                        onToggleFavorite = {
+                            playerViewModel.toggleFavoriteSpecificSong(currentSong)
+                        },
+                        onDismiss = { showSongInfoBottomSheet = false },
+                        onPlaySong = {
+                            playerViewModel.showAndPlaySong(currentSong)
+                            showSongInfoBottomSheet = false
+                        },
+                        onAddToQueue = {
+                            playerViewModel.queueActions.addSongToQueue(currentSong)
+                            showSongInfoBottomSheet = false
+                        },
+                        onAddNextToQueue = {
+                            playerViewModel.queueActions.addSongNextToQueue(currentSong)
+                            showSongInfoBottomSheet = false
+                        },
+                        onAddToPlayList = {
+                            showPlaylistBottomSheet = true
+                        },
+                        onDeleteFromDevice = playerViewModel.deleteActions::deleteFromDevice,
+                        onNavigateToAlbum = {
+                            navController.navigateSafelyReplacing(
+                                route = Screen.AlbumDetail(currentSong.albumId),
+                                patternToPop = Screen.AlbumDetail::class
+                            )
+                            showSongInfoBottomSheet = false
+                        },
+                        onNavigateToArtist = {
+                            navController.navigateSafelyReplacing(
+                                route = Screen.ArtistDetail(currentSong.artistId),
+                                patternToPop = Screen.ArtistDetail::class
+                            )
+                            showSongInfoBottomSheet = false
+                        },
+                        onNavigateToArtistById = { artistId ->
+                            navController.navigateSafelyReplacing(
+                                route = Screen.ArtistDetail(artistId),
+                                patternToPop = Screen.ArtistDetail::class
+                            )
+                            showSongInfoBottomSheet = false
+                        },
+                        onNavigateToGenre = {
+                            currentSong.genre?.let {
+                                navController.navigateSafelyReplacing(
+                                    route = Screen.GenreDetail(java.net.URLEncoder.encode(it, "UTF-8")),
+                                    patternToPop = Screen.GenreDetail::class
+                                )
+                            }
+                            showSongInfoBottomSheet = false
+                        },
+                        onEditSong = { newTitle, newArtist, newAlbum, newAlbumArtist, newComposer, newGenre, newLyrics, newTrackNumber, newDiscNumber, replayGainTrackGainDb, replayGainAlbumGainDb, coverArtUpdate, customMetadataChanges ->
+                            playerViewModel.metadataEditor.editSongMetadata(
+                                currentSong,
+                                newTitle,
+                                newArtist,
+                                newAlbum,
+                                newAlbumArtist,
+                                newComposer,
+                                newGenre,
+                                newLyrics,
+                                newTrackNumber,
+                                newDiscNumber,
+                                replayGainTrackGainDb,
+                                replayGainAlbumGainDb,
+                                coverArtUpdate,
+                                customMetadataChanges
+                            )
+                        },
+                        removeFromListTrigger = removeFromListTrigger
+                    )
+                    if (showPlaylistBottomSheet) {
+                        val playlistUiState by playlistViewModel.uiState.collectAsStateWithLifecycle()
+
+                        PlaylistBottomSheet(
+                            playlistUiState = playlistUiState,
+                            songs = persistentListOf(currentSong),
+                            onDismiss = { showPlaylistBottomSheet = false },
+                            bottomBarHeight = bottomBarHeightDp,
+                            playerViewModel = playerViewModel
+                        )
+                    }
+                }
+            }
+        },
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun AlbumDetailScreenContent(
+    uiState: AlbumDetailUiState,
+    stablePlayerState: StablePlayerState = StablePlayerState(),
+    allArtists: List<Artist> = emptyList(),
+    completedOfflineUris: Set<String> = emptySet(),
+    navBarCompactMode: Boolean = false,
+    albumColorSchemePair: ColorSchemePair? = null,
+    onHeaderArtworkSuccess: () -> Unit = {},
+    onRetry: () -> Unit = {},
+    onBackClick: () -> Unit = {},
+    onNavigateToArtist: (Long) -> Unit = {},
+    onDownloadAlbum: (List<Song>) -> Unit = {},
+    onRemoveAlbumDownloads: (List<Song>) -> Unit = {},
+    onHeroShuffle: (Album, List<Song>) -> Unit = { _, _ -> },
+    onHeroPlay: (HeroPlayState, List<Song>) -> Unit = { _, _ -> },
+    onAddToPlaylistClick: () -> Unit = {},
+    onPlayNextAlbum: (List<Song>) -> Unit = {},
+    onAddAlbumToQueue: (List<Song>) -> Unit = {},
+    onLegacyTopBarPlayClick: (List<Song>) -> Unit = {},
+    onSongClick: (Song, List<Song>) -> Unit = { _, _ -> },
+    onSongMoreOptionsClick: (Song) -> Unit = {},
+    songRowContent: (@Composable (song: Song, customShape: Shape, modifier: Modifier, onClick: () -> Unit, onMoreOptionsClick: (Song) -> Unit) -> Unit)? = null,
+    overlaysContent: @Composable (immutableSongs: kotlinx.collections.immutable.ImmutableList<Song>, bottomBarHeightDp: Dp) -> Unit = { _, _ -> },
+) {
+    val isMiniPlayerVisible by remember(stablePlayerState.currentSong) {
+        derivedStateOf { stablePlayerState.currentSong != null }
+    }
+    val systemNavBarInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val bottomBarHeightDp = resolveNavBarOccupiedHeight(systemNavBarInset, navBarCompactMode)
+    val isDarkTheme = LocalOpenPlayerDarkTheme.current
+    val baseColorScheme = MaterialTheme.colorScheme
+    val albumColorScheme = remember(albumColorSchemePair, isDarkTheme, baseColorScheme) {
+        albumColorSchemePair?.let { pair -> if (isDarkTheme) pair.dark else pair.light }
+            ?: baseColorScheme
     }
     val containerWidthPx = LocalWindowInfo.current.containerSize.width
     val density = LocalDensity.current
@@ -175,6 +379,10 @@ fun AlbumDetailScreen(
             targetValue = if (isMiniPlayerVisible) MiniPlayerHeight + 16.dp else 16.dp,
             label = "fabPadding"
         )
+
+        var currentImmutableSongs by remember {
+            mutableStateOf<kotlinx.collections.immutable.ImmutableList<Song>>(persistentListOf())
+        }
 
         when {
             uiState.isLoading && uiState.album == null -> {
@@ -199,7 +407,7 @@ fun AlbumDetailScreen(
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodyLarge
                         )
-                        FilledTonalButton(onClick = { viewModel.retry() }) {
+                        FilledTonalButton(onClick = onRetry) {
                             Text(stringResource(Res.string.library_retry))
                         }
                     }
@@ -210,6 +418,7 @@ fun AlbumDetailScreen(
                 val album = uiState.album!!
                 val songs = uiState.songs
                 val immutableSongs = remember(songs) { songs.toImmutableList() }
+                currentImmutableSongs = immutableSongs
                 val cloudSongs = remember(songs) {
                     CloudOfflineRepository.downloadCandidates(songs)
                 }
@@ -244,22 +453,10 @@ fun AlbumDetailScreen(
                         else (lazyListState.firstVisibleItemScrollOffset / barScrimFadePx).coerceIn(0f, 1f)
                     }
                 }
-                val onHeroShuffle: () -> Unit = {
-                    if (songs.isNotEmpty()) {
-                        playerViewModel.playSongsShuffled(songs, album.title, startAtZero = true)
-                    }
-                }
-                val onHeroPlay: () -> Unit = {
-                    if (heroPlayState == HeroPlayState.Idle) {
-                        songs.firstOrNull()?.let { first -> playerViewModel.showAndPlaySong(first, songs) }
-                    } else {
-                        playerViewModel.transport.playPause()
-                    }
-                }
                 val albumMenuActions = rememberSongCollectionMenuActions(
-                    onAddToPlaylist = { showAlbumPlaylistSheet = true },
-                    onPlayNext = { if (songs.isNotEmpty()) playerViewModel.selectionActions.addSelectedAsNext(songs) },
-                    onAddToQueue = { if (songs.isNotEmpty()) playerViewModel.selectionActions.addSelectedToQueue(songs) }
+                    onAddToPlaylist = onAddToPlaylistClick,
+                    onPlayNext = { onPlayNextAlbum(songs) },
+                    onAddToQueue = { onAddAlbumToQueue(songs) }
                 )
 
                 val statusBarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
@@ -321,12 +518,7 @@ fun AlbumDetailScreen(
                         name = artistName,
                         imageUrl = albumArtist?.effectiveImageUrl,
                         onClick = albumArtist?.let { artist ->
-                            {
-                                navController.navigateSafelyReplacing(
-                                    route = Screen.ArtistDetail(artist.id),
-                                    patternToPop = Screen.ArtistDetail::class
-                                )
-                            }
+                            { onNavigateToArtist(artist.id) }
                         }
                     )
                 }
@@ -433,8 +625,8 @@ fun AlbumDetailScreen(
                         label = "albumScrollbarInset"
                     )
                     val onDownloadClick: () -> Unit = {
-                        if (allCloudSongsDownloaded) viewModel.removeAlbumDownloads(cloudSongs)
-                        else viewModel.downloadAlbum(cloudSongs)
+                        if (allCloudSongsDownloaded) onRemoveAlbumDownloads(cloudSongs)
+                        else onDownloadAlbum(cloudSongs)
                     }
 
                     // Artwork + gradient sit behind the list so the hero can ride up over the
@@ -448,7 +640,7 @@ fun AlbumDetailScreen(
                             headerImageRequestSize = headerImageRequestSize,
                             onHeaderArtworkState = { state ->
                                 if (state is AsyncImagePainter.State.Success) {
-                                    headerArtworkLoaded = true
+                                    onHeaderArtworkSuccess()
                                 }
                             }
                         )
@@ -474,8 +666,8 @@ fun AlbumDetailScreen(
                                 title = album.title,
                                 metaLine = heroMetaLine,
                                 chip = heroChip,
-                                onShuffle = onHeroShuffle,
-                                onPlay = onHeroPlay,
+                                onShuffle = { onHeroShuffle(album, songs) },
+                                onPlay = { onHeroPlay(heroPlayState, songs) },
                                 playState = heroPlayState,
                                 menuActions = albumMenuActions,
                                 enabled = songs.isNotEmpty(),
@@ -510,18 +702,29 @@ fun AlbumDetailScreen(
                                 key = { _, song -> "album_song_${song.id}" },
                                 contentType = { _, _ -> "album_song" }
                             ) { index, song ->
-                                LibraryPlaybackAwareSongItem(
-                                    modifier = Modifier.padding(end = scrollbarInset),
-                                    song = song,
-                                    playerViewModel = playerViewModel,
-                                    customShape = getSegmentedItemShape(index, discSongs.size),
-                                    showAlbumArt = false,
-                                    onMoreOptionsClick = {
-                                        playerViewModel.selectSongForInfo(song)
-                                        showSongInfoBottomSheet = true
-                                    },
-                                    onClick = { playerViewModel.showAndPlaySong(song, songs) }
-                                )
+                                val itemShape = getSegmentedItemShape(index, discSongs.size)
+                                val itemModifier = Modifier.padding(end = scrollbarInset)
+                                val onRowClick = { onSongClick(song, songs) }
+                                if (songRowContent != null) {
+                                    songRowContent(
+                                        song,
+                                        itemShape,
+                                        itemModifier,
+                                        onRowClick,
+                                        onSongMoreOptionsClick,
+                                    )
+                                } else {
+                                    EnhancedSongListItem(
+                                        modifier = itemModifier,
+                                        song = song,
+                                        customShape = itemShape,
+                                        showAlbumArt = false,
+                                        isCurrentSong = currentSongId == song.id,
+                                        isPlaying = currentSongId == song.id && stablePlayerState.isPlaying,
+                                        onMoreOptionsClick = onSongMoreOptionsClick,
+                                        onClick = onRowClick
+                                    )
+                                }
                             }
                         }
                     }
@@ -547,7 +750,7 @@ fun AlbumDetailScreen(
                             subtitleAlpha = heroDock.barSubtitleAlpha,
                             containerAlpha = maxOf(barContainerAlpha, heroDock.barContainerAlpha),
                             headerHeight = currentTopBarHeightDp,
-                            onBackPressed = { navController.popBackStack() },
+                            onBackPressed = onBackClick,
                             showDownloadAction = showDownloadAction,
                             allDownloaded = allCloudSongsDownloaded,
                             onDownloadClick = onDownloadClick
@@ -561,19 +764,14 @@ fun AlbumDetailScreen(
                             headerImageRequestSize = headerImageRequestSize,
                             onHeaderArtworkState = { state ->
                                 if (state is AsyncImagePainter.State.Success) {
-                                    headerArtworkLoaded = true
+                                    onHeaderArtworkSuccess()
                                 }
                             },
-                            onBackPressed = { navController.popBackStack() },
+                            onBackPressed = onBackClick,
                             showDownloadAction = showDownloadAction,
                             allDownloaded = allCloudSongsDownloaded,
                             onDownloadClick = onDownloadClick,
-                            onPlayClick = {
-                                if (songs.isNotEmpty()) {
-                                    val randomSong = songs.random()
-                                    playerViewModel.showAndPlaySong(randomSong, songs)
-                                }
-                            }
+                            onPlayClick = { onLegacyTopBarPlayClick(songs) }
                         )
                     }
 
@@ -581,8 +779,8 @@ fun AlbumDetailScreen(
                         title = album.title,
                         dock = heroDock,
                         listState = lazyListState,
-                        onShuffle = onHeroShuffle,
-                        onPlay = onHeroPlay,
+                        onShuffle = { onHeroShuffle(album, songs) },
+                        onPlay = { onHeroPlay(heroPlayState, songs) },
                         menuActions = albumMenuActions,
                         playState = heroPlayState,
                         enabled = songs.isNotEmpty(),
@@ -591,117 +789,9 @@ fun AlbumDetailScreen(
                         chip = heroChip
                     )
                 }
-
-                if (showAlbumPlaylistSheet && immutableSongs.isNotEmpty()) {
-                    val playlistUiState by playlistViewModel.uiState.collectAsStateWithLifecycle()
-                    PlaylistBottomSheet(
-                        playlistUiState = playlistUiState,
-                        songs = immutableSongs,
-                        onDismiss = { showAlbumPlaylistSheet = false },
-                        bottomBarHeight = bottomBarHeightDp,
-                        playerViewModel = playerViewModel
-                    )
-                }
             }
         }
-        if (showSongInfoBottomSheet && selectedSongForInfo != null) {
-            val currentSong = selectedSongForInfo
-            val isFavorite = remember(currentSong?.id, favoriteIds) {
-                derivedStateOf { currentSong?.let { favoriteIds.contains(it.id) } }
-            }.value ?: false
-
-            if (currentSong != null) {
-                val removeFromListTrigger = remember(uiState.songs) {
-                    {
-                        viewModel.update(uiState.songs.filterNot { it.id == currentSong.id })
-                    }
-                }
-                SongInfoBottomSheet(
-                    song = currentSong,
-                    isFavorite = isFavorite,
-                    onToggleFavorite = {
-                        playerViewModel.toggleFavoriteSpecificSong(currentSong)
-                    },
-                    onDismiss = { showSongInfoBottomSheet = false },
-                    onPlaySong = {
-                        playerViewModel.showAndPlaySong(currentSong)
-                        showSongInfoBottomSheet = false
-                    },
-                    onAddToQueue = {
-                        playerViewModel.queueActions.addSongToQueue(currentSong)
-                        showSongInfoBottomSheet = false
-                    },
-                    onAddNextToQueue = {
-                        playerViewModel.queueActions.addSongNextToQueue(currentSong)
-                        showSongInfoBottomSheet = false
-                    },
-                    onAddToPlayList = {
-                        showPlaylistBottomSheet = true;
-                    },
-                    onDeleteFromDevice = playerViewModel.deleteActions::deleteFromDevice,
-                    onNavigateToAlbum = {
-                        navController.navigateSafelyReplacing(
-                            route = Screen.AlbumDetail(currentSong.albumId),
-                            patternToPop = Screen.AlbumDetail::class
-                        )
-                        showSongInfoBottomSheet = false
-                    },
-                    onNavigateToArtist = {
-                        navController.navigateSafelyReplacing(
-                            route = Screen.ArtistDetail(currentSong.artistId),
-                            patternToPop = Screen.ArtistDetail::class
-                        )
-                        showSongInfoBottomSheet = false
-                    },
-                    onNavigateToArtistById = { artistId ->
-                        navController.navigateSafelyReplacing(
-                            route = Screen.ArtistDetail(artistId),
-                            patternToPop = Screen.ArtistDetail::class
-                        )
-                        showSongInfoBottomSheet = false
-                    },
-                    onNavigateToGenre = {
-                        currentSong.genre?.let {
-                            navController.navigateSafelyReplacing(
-                                route = Screen.GenreDetail(java.net.URLEncoder.encode(it, "UTF-8")),
-                                patternToPop = Screen.GenreDetail::class
-                            )
-                        }
-                        showSongInfoBottomSheet = false
-                    },
-                    onEditSong = { newTitle, newArtist, newAlbum, newAlbumArtist, newComposer, newGenre, newLyrics, newTrackNumber, newDiscNumber, replayGainTrackGainDb, replayGainAlbumGainDb, coverArtUpdate, customMetadataChanges ->
-                        playerViewModel.metadataEditor.editSongMetadata(
-                            currentSong,
-                            newTitle,
-                            newArtist,
-                            newAlbum,
-                            newAlbumArtist,
-                            newComposer,
-                            newGenre,
-                            newLyrics,
-                            newTrackNumber,
-                            newDiscNumber,
-                            replayGainTrackGainDb,
-                            replayGainAlbumGainDb,
-                            coverArtUpdate,
-                            customMetadataChanges
-                        )
-                    },
-                    removeFromListTrigger = removeFromListTrigger
-                )
-                if (showPlaylistBottomSheet) {
-                    val playlistUiState by playlistViewModel.uiState.collectAsStateWithLifecycle()
-
-                    PlaylistBottomSheet(
-                        playlistUiState = playlistUiState,
-                        songs = persistentListOf(currentSong),
-                        onDismiss = { showPlaylistBottomSheet = false },
-                        bottomBarHeight = bottomBarHeightDp,
-                        playerViewModel = playerViewModel
-                    )
-                }
-            }
-        }
+        overlaysContent(currentImmutableSongs, bottomBarHeightDp)
     }
 }
 

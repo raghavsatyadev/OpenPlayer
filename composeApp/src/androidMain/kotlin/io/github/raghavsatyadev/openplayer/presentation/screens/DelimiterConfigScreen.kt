@@ -84,6 +84,25 @@ fun DelimiterConfigScreen(
     viewModel: ArtistSettingsViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    DelimiterConfigScreenContent(
+        artistDelimiters = uiState.artistDelimiters,
+        onBackClick = { navController.popBackStack() },
+        onRemoveDelimiter = { viewModel.removeDelimiter(it) },
+        onAddDelimiter = { viewModel.addDelimiter(it) },
+        onResetDefaults = { viewModel.resetDelimitersToDefault() },
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+internal fun DelimiterConfigScreenContent(
+    artistDelimiters: List<String>,
+    onBackClick: () -> Unit = {},
+    onRemoveDelimiter: (String) -> Unit = {},
+    onAddDelimiter: (String) -> Boolean = { true },
+    onResetDefaults: () -> Unit = {},
+) {
     val toaster = rememberAppToaster()
     val toastDelimiterToastAtLeastOne = stringResource(Res.string.delimiter_toast_at_least_one)
     val toastDelimiterToastAdded = stringResource(Res.string.delimiter_toast_added)
@@ -198,13 +217,13 @@ fun DelimiterConfigScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalArrangement = Arrangement.spacedBy(0.dp)
                         ) {
-                            uiState.artistDelimiters.forEach { delimiter ->
+                            artistDelimiters.forEach { delimiter ->
                                 DelimiterChip(
                                     delimiter = delimiter,
-                                    canRemove = uiState.artistDelimiters.size > 1,
+                                    canRemove = artistDelimiters.size > 1,
                                     onRemove = {
-                                        if (uiState.artistDelimiters.size > 1) {
-                                            viewModel.removeDelimiter(delimiter)
+                                        if (artistDelimiters.size > 1) {
+                                            onRemoveDelimiter(delimiter)
                                         } else {
                                             toaster.show(toastDelimiterToastAtLeastOne)
                                         }
@@ -252,7 +271,7 @@ fun DelimiterConfigScreen(
                                 keyboardActions = KeyboardActions(
                                     onDone = {
                                         if (newDelimiter.isNotBlank()) {
-                                            val success = viewModel.addDelimiter(newDelimiter)
+                                            val success = onAddDelimiter(newDelimiter)
                                             if (success) {
                                                 newDelimiter = ""
                                                 keyboardController?.hide()
@@ -276,7 +295,7 @@ fun DelimiterConfigScreen(
                             FilledIconButton(
                                 onClick = {
                                     if (newDelimiter.isNotBlank()) {
-                                        val success = viewModel.addDelimiter(newDelimiter)
+                                        val success = onAddDelimiter(newDelimiter)
                                         if (success) {
                                             newDelimiter = ""
                                             keyboardController?.hide()
@@ -334,7 +353,7 @@ fun DelimiterConfigScreen(
             title = stringResource(Res.string.path_delimiters_toolbar_title),
             collapseFraction = collapseFraction,
             headerHeight = currentTopBarHeightDp,
-            onBackClick = { navController.popBackStack() },
+            onBackClick = onBackClick,
             actions = {
                 Box(
                     modifier = Modifier
@@ -390,7 +409,7 @@ fun DelimiterConfigScreen(
                 confirmButton = {
                     Button(
                         onClick = {
-                            viewModel.resetDelimitersToDefault()
+                            onResetDefaults()
                             toaster.show(toastDelimiterToastReset)
                             showResetDialog = false
                         },

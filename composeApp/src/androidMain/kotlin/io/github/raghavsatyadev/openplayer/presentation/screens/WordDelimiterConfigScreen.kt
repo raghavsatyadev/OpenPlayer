@@ -80,6 +80,25 @@ fun WordDelimiterConfigScreen(
     viewModel: ArtistSettingsViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    WordDelimiterConfigScreenContent(
+        wordDelimiters = uiState.wordDelimiters,
+        onBackClick = { navController.popBackStack() },
+        onRemoveDelimiter = { viewModel.removeWordDelimiter(it) },
+        onAddDelimiter = { viewModel.addWordDelimiter(it) },
+        onResetDefaults = { viewModel.resetWordDelimitersToDefault() },
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+internal fun WordDelimiterConfigScreenContent(
+    wordDelimiters: List<String>,
+    onBackClick: () -> Unit = {},
+    onRemoveDelimiter: (String) -> Unit = {},
+    onAddDelimiter: (String) -> Boolean = { true },
+    onResetDefaults: () -> Unit = {},
+) {
     val toaster = rememberAppToaster()
     val toastWordDelimiterToastAdded = stringResource(Res.string.word_delimiter_toast_added)
     val toastWordDelimiterToastInvalid = stringResource(Res.string.word_delimiter_toast_invalid)
@@ -189,7 +208,7 @@ fun WordDelimiterConfigScreen(
 
                         Spacer(modifier = Modifier.height(12.dp))
 
-                        if (uiState.wordDelimiters.isEmpty()) {
+                        if (wordDelimiters.isEmpty()) {
                             Text(
                                 text = stringResource(Res.string.word_delimiter_empty),
                                 style = MaterialTheme.typography.bodyMedium,
@@ -200,10 +219,10 @@ fun WordDelimiterConfigScreen(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalArrangement = Arrangement.spacedBy(0.dp)
                             ) {
-                                uiState.wordDelimiters.forEach { delimiter ->
+                                wordDelimiters.forEach { delimiter ->
                                     InputChip(
                                         selected = true,
-                                        onClick = { viewModel.removeWordDelimiter(delimiter) },
+                                        onClick = { onRemoveDelimiter(delimiter) },
                                         label = {
                                             Text(
                                                 text = delimiter,
@@ -268,7 +287,7 @@ fun WordDelimiterConfigScreen(
                                 keyboardActions = KeyboardActions(
                                     onDone = {
                                         if (newDelimiter.isNotBlank()) {
-                                            val success = viewModel.addWordDelimiter(newDelimiter)
+                                            val success = onAddDelimiter(newDelimiter)
                                             if (success) {
                                                 newDelimiter = ""
                                                 keyboardController?.hide()
@@ -292,7 +311,7 @@ fun WordDelimiterConfigScreen(
                             FilledIconButton(
                                 onClick = {
                                     if (newDelimiter.isNotBlank()) {
-                                        val success = viewModel.addWordDelimiter(newDelimiter)
+                                        val success = onAddDelimiter(newDelimiter)
                                         if (success) {
                                             newDelimiter = ""
                                             keyboardController?.hide()
@@ -350,7 +369,7 @@ fun WordDelimiterConfigScreen(
             title = stringResource(Res.string.word_delimiters_screen_title),
             collapseFraction = collapseFraction,
             headerHeight = currentTopBarHeightDp,
-            onBackClick = { navController.popBackStack() },
+            onBackClick = onBackClick,
             actions = {
                 Box(
                     modifier = Modifier
@@ -406,7 +425,7 @@ fun WordDelimiterConfigScreen(
                 confirmButton = {
                     Button(
                         onClick = {
-                            viewModel.resetWordDelimitersToDefault()
+                            onResetDefaults()
                             toaster.show(toastWordDelimiterToastReset)
                             showResetDialog = false
                         },

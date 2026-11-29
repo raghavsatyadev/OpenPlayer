@@ -88,6 +88,7 @@ import io.github.raghavsatyadev.openplayer.presentation.components.CollapsibleCo
 import io.github.raghavsatyadev.openplayer.presentation.components.MiniPlayerHeight
 import io.github.raghavsatyadev.openplayer.presentation.jellyfin.auth.JellyfinLoginActivity
 import io.github.raghavsatyadev.openplayer.presentation.navidrome.auth.NavidromeLoginActivity
+import io.github.raghavsatyadev.openplayer.presentation.viewmodel.AccountsUiState
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.AccountsViewModel
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.ExternalAccountUiModel
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.ExternalServiceAccount
@@ -127,6 +128,68 @@ fun AccountsScreen(
         }
     }
 
+    val onConnectService: (ExternalServiceAccount) -> Unit = { service ->
+        if (service == ExternalServiceAccount.LISTENBRAINZ) {
+            showListenBrainzDialog = true
+        } else {
+            openService(
+                context = context,
+                toaster = toaster,
+                unableToOpenMessage = unableToOpenMessage,
+                service = service,
+                onOpenNavidromeDashboard = onOpenNavidromeDashboard,
+                onOpenJellyfinDashboard = onOpenJellyfinDashboard,
+                preferDashboard = false
+            )
+        }
+    }
+
+    AccountsScreenContent(
+        uiState = uiState,
+        listenBrainzConnectState = listenBrainzConnectState,
+        showListenBrainzDialog = showListenBrainzDialog,
+        onBackClick = onBackClick,
+        onManageService = { service ->
+            openService(
+                context = context,
+                toaster = toaster,
+                unableToOpenMessage = unableToOpenMessage,
+                service = service,
+                onOpenNavidromeDashboard = onOpenNavidromeDashboard,
+                onOpenJellyfinDashboard = onOpenJellyfinDashboard,
+                preferDashboard = true
+            )
+        },
+        onConnectService = onConnectService,
+        onLogoutService = { viewModel.logout(it) },
+        onToggleListenBrainzLocal = viewModel::setListenBrainzScrobbleLocal,
+        onToggleListenBrainzNavidrome = viewModel::setListenBrainzScrobbleNavidrome,
+        onToggleListenBrainzJellyfin = viewModel::setListenBrainzScrobbleJellyfin,
+        onOpenListenBrainzDialog = { showListenBrainzDialog = true },
+        onDismissListenBrainzDialog = {
+            showListenBrainzDialog = false
+            viewModel.resetListenBrainzConnectState()
+        },
+        onConnectListenBrainz = viewModel::connectListenBrainz,
+    )
+}
+
+@Composable
+internal fun AccountsScreenContent(
+    uiState: AccountsUiState,
+    listenBrainzConnectState: ListenBrainzConnectState = ListenBrainzConnectState.Idle,
+    showListenBrainzDialog: Boolean = false,
+    onBackClick: () -> Unit = {},
+    onManageService: (ExternalServiceAccount) -> Unit = {},
+    onConnectService: (ExternalServiceAccount) -> Unit = {},
+    onLogoutService: (ExternalServiceAccount) -> Unit = {},
+    onToggleListenBrainzLocal: (Boolean) -> Unit = {},
+    onToggleListenBrainzNavidrome: (Boolean) -> Unit = {},
+    onToggleListenBrainzJellyfin: (Boolean) -> Unit = {},
+    onOpenListenBrainzDialog: () -> Unit = {},
+    onDismissListenBrainzDialog: () -> Unit = {},
+    onConnectListenBrainz: (String, String) -> Unit = { _, _ -> },
+) {
     val density = LocalDensity.current
     val coroutineScope = rememberCoroutineScope()
     val lazyListState = rememberLazyListState()
@@ -191,22 +254,6 @@ fun AccountsScreen(
         }
     }
 
-    val onConnectService: (ExternalServiceAccount) -> Unit = { service ->
-        if (service == ExternalServiceAccount.LISTENBRAINZ) {
-            showListenBrainzDialog = true
-        } else {
-            openService(
-                context = context,
-                toaster = toaster,
-                unableToOpenMessage = unableToOpenMessage,
-                service = service,
-                onOpenNavidromeDashboard = onOpenNavidromeDashboard,
-                onOpenJellyfinDashboard = onOpenJellyfinDashboard,
-                preferDashboard = false
-            )
-        }
-    }
-
     Box(modifier = Modifier.nestedScroll(nestedScrollConnection).fillMaxSize()) {
         val currentTopBarHeightDp = with(density) { topBarHeight.value.toDp() }
 
@@ -238,18 +285,8 @@ fun AccountsScreen(
                 ) { account ->
                     ConnectedAccountCard(
                         account = account,
-                        onManage = {
-                            openService(
-                                context = context,
-                                toaster = toaster,
-                                unableToOpenMessage = unableToOpenMessage,
-                                service = account.service,
-                                onOpenNavidromeDashboard = onOpenNavidromeDashboard,
-                                onOpenJellyfinDashboard = onOpenJellyfinDashboard,
-                                preferDashboard = true
-                            )
-                        },
-                        onLogout = { viewModel.logout(account.service) },
+                        onManage = { onManageService(account.service) },
+                        onLogout = { onLogoutService(account.service) },
                         painter = if (account.service == ExternalServiceAccount.JELLYFIN) {
                             painterResource(Res.drawable.ic_jellyfin)
                         } else if (account.service == ExternalServiceAccount.NAVIDROME) {
@@ -260,10 +297,10 @@ fun AccountsScreen(
                                 uiState.listenBrainz?.let { listenBrainz ->
                                     ListenBrainzCardExtras(
                                         model = listenBrainz,
-                                        onToggleLocal = viewModel::setListenBrainzScrobbleLocal,
-                                        onToggleNavidrome = viewModel::setListenBrainzScrobbleNavidrome,
-                                        onToggleJellyfin = viewModel::setListenBrainzScrobbleJellyfin,
-                                        onReconnect = { showListenBrainzDialog = true }
+                                        onToggleLocal = onToggleListenBrainzLocal,
+                                        onToggleNavidrome = onToggleListenBrainzNavidrome,
+                                        onToggleJellyfin = onToggleListenBrainzJellyfin,
+                                        onReconnect = onOpenListenBrainzDialog
                                     )
                                 }
                             }
@@ -311,11 +348,8 @@ fun AccountsScreen(
             ListenBrainzTokenDialog(
                 connectState = listenBrainzConnectState,
                 initialServerUrl = uiState.listenBrainz?.serverUrl,
-                onConnect = viewModel::connectListenBrainz,
-                onDismiss = {
-                    showListenBrainzDialog = false
-                    viewModel.resetListenBrainzConnectState()
-                }
+                onConnect = onConnectListenBrainz,
+                onDismiss = onDismissListenBrainzDialog
             )
         }
     }

@@ -173,10 +173,8 @@ fun JellyfinLoginScreen(
     }
 
     val isLoading = loginState is JellyfinLoginState.Loading
-    val inputShape = AbsoluteSmoothCornerShape(18.dp, 60)
-    val connect = {
-        focusManager.clearFocus()
-        val credentials = JellyfinCredentials(serverUrl, username, password)
+    val connect: (String, String, String) -> Unit = { url, user, pass ->
+        val credentials = JellyfinCredentials(url, user, pass)
         val permissionMissing = Build.VERSION.SDK_INT >= 37 &&
             credentials.requiresLocalNetworkAccess &&
             ContextCompat.checkSelfPermission(
@@ -185,12 +183,50 @@ fun JellyfinLoginScreen(
             ) != PackageManager.PERMISSION_GRANTED
 
         if (permissionMissing) {
-            pendingLocalNetworkLogin = Triple(serverUrl, username, password)
+            pendingLocalNetworkLogin = Triple(url, user, pass)
             localNetworkPermissionLauncher.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
         } else {
-            viewModel.login(serverUrl, username, password)
+            viewModel.login(url, user, pass)
         }
     }
+
+    JellyfinLoginScreenContent(
+        serverUrl = serverUrl,
+        onServerUrlChange = { serverUrl = it },
+        username = username,
+        onUsernameChange = { username = it },
+        password = password,
+        onPasswordChange = { password = it },
+        passwordVisible = passwordVisible,
+        onTogglePasswordVisible = { passwordVisible = !passwordVisible },
+        isLoading = isLoading,
+        snackbarHostState = snackbarHostState,
+        onClose = onClose,
+        onConnect = {
+            focusManager.clearFocus()
+            connect(serverUrl, username, password)
+        },
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun JellyfinLoginScreenContent(
+    serverUrl: String = "",
+    onServerUrlChange: (String) -> Unit = {},
+    username: String = "",
+    onUsernameChange: (String) -> Unit = {},
+    password: String = "",
+    onPasswordChange: (String) -> Unit = {},
+    passwordVisible: Boolean = false,
+    onTogglePasswordVisible: () -> Unit = {},
+    isLoading: Boolean = false,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    onClose: () -> Unit = {},
+    onConnect: () -> Unit = {},
+) {
+    val focusManager = LocalFocusManager.current
+    val inputShape = AbsoluteSmoothCornerShape(18.dp, 60)
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -325,7 +361,7 @@ fun JellyfinLoginScreen(
 
                     JellyfinLoginField(
                         value = serverUrl,
-                        onValueChange = { serverUrl = it },
+                        onValueChange = onServerUrlChange,
                         label = stringResource(Res.string.auth_server_url),
                         placeholder = stringResource(Res.string.auth_jellyfin_server_placeholder),
                         supportingText = stringResource(Res.string.auth_jellyfin_server_url_hint),
@@ -345,7 +381,7 @@ fun JellyfinLoginScreen(
 
                     JellyfinLoginField(
                         value = username,
-                        onValueChange = { username = it },
+                        onValueChange = onUsernameChange,
                         label = stringResource(Res.string.auth_username),
                         placeholder = stringResource(Res.string.auth_username_placeholder_admin),
                         supportingText = stringResource(Res.string.auth_jellyfin_username_hint),
@@ -365,7 +401,7 @@ fun JellyfinLoginScreen(
 
                     JellyfinLoginField(
                         value = password,
-                        onValueChange = { password = it },
+                        onValueChange = onPasswordChange,
                         label = stringResource(Res.string.auth_password),
                         placeholder = stringResource(Res.string.auth_password_placeholder),
                         supportingText = stringResource(Res.string.auth_jellyfin_password_hint),
@@ -383,13 +419,13 @@ fun JellyfinLoginScreen(
                         keyboardActions = KeyboardActions(
                             onDone = {
                                 if (serverUrl.isNotBlank() && username.isNotBlank() && password.isNotBlank()) {
-                                    connect()
+                                    onConnect()
                                 }
                             }
                         ),
                         trailingContent = {
                             IconButton(
-                                onClick = { passwordVisible = !passwordVisible },
+                                onClick = onTogglePasswordVisible,
                                 enabled = !isLoading
                             ) {
                                 Icon(
@@ -407,13 +443,14 @@ fun JellyfinLoginScreen(
 
                     FilledTonalButton(
                         onClick = {
-                            serverUrl = when {
+                            val normalized = when {
                                 serverUrl.isBlank() -> "http://"
                                 serverUrl.startsWith("https://", ignoreCase = true) ->
                                     "http://" + serverUrl.drop("https://".length)
                                 serverUrl.startsWith("http://", ignoreCase = true) -> serverUrl
                                 else -> "http://$serverUrl"
                             }
+                            onServerUrlChange(normalized)
                         },
                         enabled = !isLoading && !serverUrl.startsWith("http://", ignoreCase = true),
                         shape = inputShape,
@@ -431,7 +468,7 @@ fun JellyfinLoginScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             Button(
-                onClick = connect,
+                onClick = onConnect,
                 enabled = !isLoading && serverUrl.isNotBlank() && username.isNotBlank() && password.isNotBlank(),
                 shape = AbsoluteSmoothCornerShape(18.dp, 60),
                 modifier = Modifier

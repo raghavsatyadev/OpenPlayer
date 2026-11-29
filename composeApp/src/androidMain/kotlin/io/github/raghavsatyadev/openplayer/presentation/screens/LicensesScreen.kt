@@ -119,7 +119,7 @@ private enum class LicenseTab(
 }
 
 @Immutable
-private data class LicensesContent(
+internal data class LicensesContent(
     val notices: List<LicenseNotice>,
     val rawParagraphs: List<String>,
     /** Full license texts keyed by [licenseTextAssetPath]. */
@@ -146,10 +146,6 @@ fun LicensesScreen(
 ) {
     val context = LocalContext.current
     var content by remember { mutableStateOf<LicensesContent?>(null) }
-    var selectedTab by remember { mutableStateOf(LicenseTab.ALL) }
-    var searchQuery by remember { mutableStateOf("") }
-    var activeDetailItem by remember { mutableStateOf<LicenseNotice?>(null) }
-    val keyboardController = LocalSoftwareKeyboardController.current
 
     LaunchedEffect(Unit) {
         content = withContext(Dispatchers.IO) {
@@ -168,6 +164,22 @@ fun LicensesScreen(
         }
     }
 
+    LicensesScreenContent(
+        content = content,
+        onNavigationIconClick = onNavigationIconClick,
+    )
+}
+
+@Composable
+internal fun LicensesScreenContent(
+    content: LicensesContent?,
+    onNavigationIconClick: () -> Unit = {},
+) {
+    var selectedTab by remember { mutableStateOf(LicenseTab.ALL) }
+    var searchQuery by remember { mutableStateOf("") }
+    var activeDetailItem by remember { mutableStateOf<LicenseNotice?>(null) }
+    val keyboardController = LocalSoftwareKeyboardController.current
+
     val availableTabs = remember(content) {
         val categories = content?.notices.orEmpty().mapTo(mutableSetOf()) { it.category }
         LicenseTab.entries.filter { tab -> tab.category == null || tab.category in categories }
@@ -183,7 +195,8 @@ fun LicensesScreen(
         }
     }
 
-    val transitionState = remember { MutableTransitionState(false) }
+    val inPreview = androidx.compose.ui.platform.LocalInspectionMode.current
+    val transitionState = remember { MutableTransitionState(inPreview) }
     LaunchedEffect(Unit) {
         transitionState.targetState = true
     }

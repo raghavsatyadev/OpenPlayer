@@ -53,7 +53,7 @@ fun EasterEggScreen(
                 animationSpec = tween(durationMillis = 360, easing = FastOutSlowInEasing),
             ),
     ) {
-        BrickBreakerOverlay(
+        EasterEggScreenContent(
             isMiniPlayerVisible = currentSong != null,
             onPlayRandom = { viewModel.playRandomSong() },
             onClose = {
@@ -62,4 +62,17 @@ fun EasterEggScreen(
             },
         )
     }
+}
+
+@Composable
+internal fun EasterEggScreenContent(
+    isMiniPlayerVisible: Boolean = false,
+    onPlayRandom: () -> Unit = {},
+    onClose: () -> Unit = {},
+) {
+    BrickBreakerOverlay(
+        isMiniPlayerVisible = isMiniPlayerVisible,
+        onPlayRandom = onPlayRandom,
+        onClose = onClose,
+    )
 }

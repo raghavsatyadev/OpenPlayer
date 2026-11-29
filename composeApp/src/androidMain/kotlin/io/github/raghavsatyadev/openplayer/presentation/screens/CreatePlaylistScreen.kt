@@ -265,6 +265,32 @@ private fun CreatePlaylistContent(
     onCreate: (String, String?, Int?, String?, List<String>, Float, Float, Float, String?, Float?, Float?, Float?, Float?, String?) -> Unit,
     playerViewModel: PlayerViewModel = sharedPlayerViewModel()
 ) {
+    val storageFilter by playerViewModel.playlistPickerStorageFilter.collectAsStateWithLifecycle()
+
+    CreatePlaylistStepContent(
+        storageFilter = storageFilter,
+        onStorageFilterChange = playerViewModel::setPlaylistPickerStorageFilter,
+        onDismiss = onDismiss,
+        onCreate = onCreate,
+        songPickerContent = { selectedSongIds, contentPadding, modifier ->
+            SongPickerSelectionPane(
+                selectedSongIds = selectedSongIds,
+                modifier = modifier,
+                contentPadding = contentPadding,
+                playerViewModel = playerViewModel
+            )
+        },
+    )
+}
+
+@Composable
+internal fun CreatePlaylistStepContent(
+    storageFilter: StorageFilter = StorageFilter.OFFLINE,
+    onStorageFilterChange: (StorageFilter) -> Unit = {},
+    onDismiss: () -> Unit = {},
+    onCreate: (String, String?, Int?, String?, List<String>, Float, Float, Float, String?, Float?, Float?, Float?, Float?, String?) -> Unit = { _, _, _, _, _, _, _, _, _, _, _, _, _, _ -> },
+    songPickerContent: @Composable (selectedSongIds: MutableMap<String, Boolean>, contentPadding: PaddingValues, modifier: Modifier) -> Unit = { _, _, _ -> },
+) {
     val context = LocalContext.current
 
     var playlistName by remember { mutableStateOf("") }
@@ -504,7 +530,6 @@ private fun CreatePlaylistContent(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    val storageFilter by playerViewModel.playlistPickerStorageFilter.collectAsStateWithLifecycle()
                     val tabs = listOf(
                         StorageFilter.OFFLINE to Res.string.library_storage_filter_offline,
                         StorageFilter.ONLINE to Res.string.library_storage_filter_online
@@ -527,7 +552,7 @@ private fun CreatePlaylistContent(
                                 index = index,
                                 title = stringResource(labelRes),
                                 selectedIndex = selectedTabIndex,
-                                onClick = { playerViewModel.setPlaylistPickerStorageFilter(filter) },
+                                onClick = { onStorageFilterChange(filter) },
                                 transformOrigin = if (index == 0) TransformOrigin(0f, 0.5f) else TransformOrigin(1f, 0.5f)
                             ) {
                                 Row(
@@ -664,13 +689,12 @@ private fun CreatePlaylistContent(
                      onImageUriChange = { selectedImageUri = it }
                  )
             } else {
-                SongPickerSelectionPane(
-                    selectedSongIds = selectedSongIds,
-                    modifier = Modifier
+                songPickerContent(
+                    selectedSongIds,
+                    PaddingValues(bottom = 120.dp, top = 8.dp),
+                    Modifier
                         .fillMaxSize()
                         .imePadding(),
-                    contentPadding = PaddingValues(bottom = 120.dp, top = 8.dp),
-                    playerViewModel = playerViewModel
                 )
             }
         }

@@ -39,7 +39,7 @@ class HistoryPickActions(
 fun LazyListScope.historyPickSections(
     state: HistoryPicksState,
     actions: HistoryPickActions,
-    themeStateHolder: ThemeStateHolder,
+    themeStateHolder: ThemeStateHolder?,
     currentSongId: String?,
 ) {
     if (state.timeOfDay.isNotEmpty()) {
@@ -113,7 +113,7 @@ private fun PickSection(
     title: String,
     songs: List<Song>,
     actions: HistoryPickActions,
-    themeStateHolder: ThemeStateHolder,
+    themeStateHolder: ThemeStateHolder?,
     currentSongId: String?,
     modifier: Modifier,
     chips: (@Composable () -> Unit)? = null,

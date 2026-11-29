@@ -172,24 +172,42 @@ fun AboutScreen(
         "N/A"
     }
 
+    AboutScreenContent(
+        versionName = versionName,
+        onNavigationIconClick = onNavigationIconClick,
+        onVersionLongPress = { navController.navigateSafely(Screen.EasterEgg) },
+        onOpenLicenses = { navController.navigateSafely(Screen.Licenses) },
+        onOpenUrl = { url -> openUrl(context, url) },
+    )
+}
+
+@Composable
+internal fun AboutScreenContent(
+    versionName: String,
+    onNavigationIconClick: () -> Unit,
+    onVersionLongPress: () -> Unit,
+    onOpenLicenses: () -> Unit,
+    onOpenUrl: (String) -> Unit,
+) {
     val projectLinks = listOf(
         ProjectLink(
             id = "source",
             title = stringResource(Res.string.about_link_source_title),
             subtitle = stringResource(Res.string.about_link_source_subtitle),
             icon = painterResource(Res.drawable.github),
-            onClick = { openUrl(context, SourceRepoUrl) },
+            onClick = { onOpenUrl(SourceRepoUrl) },
         ),
         ProjectLink(
             id = "licenses",
             title = stringResource(Res.string.about_licenses_title),
             subtitle = stringResource(Res.string.about_licenses_subtitle),
             icon = rememberVectorPainter(vectorResource(Res.drawable.rounded_balance_24)),
-            onClick = { navController.navigateSafely(Screen.Licenses) },
+            onClick = onOpenLicenses,
         ),
     )
 
-    val transitionState = remember { MutableTransitionState(false) }
+    val inPreview = androidx.compose.ui.platform.LocalInspectionMode.current
+    val transitionState = remember { MutableTransitionState(inPreview) }
     LaunchedEffect(Unit) {
         transitionState.targetState = true
     }
@@ -296,9 +314,7 @@ fun AboutScreen(
             item(key = "hero_card") {
                 AboutHeroCard(
                     versionName = versionName,
-                    onVersionLongPress = {
-                        navController.navigateSafely(Screen.EasterEgg)
-                    },
+                    onVersionLongPress = onVersionLongPress,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp)
@@ -308,7 +324,7 @@ fun AboutScreen(
 
             item(key = "support_card") {
                 AboutSupportCard(
-                    onSponsorClick = { openUrl(context, SponsorUrl) },
+                    onSponsorClick = { onOpenUrl(SponsorUrl) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp)
@@ -359,7 +375,7 @@ fun AboutScreen(
                         .padding(horizontal = 16.dp)
                         .padding(top = if (index == 0) 0.dp else 3.dp),
                     showContributionCount = false,
-                    onCardClick = contributor.githubUrl?.let { url -> { openUrl(context, url) } },
+                    onCardClick = contributor.githubUrl?.let { url -> { onOpenUrl(url) } },
                 )
             }
 

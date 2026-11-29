@@ -97,6 +97,7 @@ import io.github.raghavsatyadev.openplayer.presentation.navigation.AppNavigator
 import io.github.raghavsatyadev.openplayer.data.equalizer.EqualizerPreset
 import io.github.raghavsatyadev.openplayer.presentation.components.CollapsibleCommonTopBar
 import io.github.raghavsatyadev.openplayer.presentation.components.ExpressiveTopBarContent
+import io.github.raghavsatyadev.openplayer.presentation.viewmodel.EqualizerUiState
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.EqualizerViewModel
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlayerViewModel
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.sharedPlayerViewModel
@@ -134,6 +135,31 @@ import io.github.raghavsatyadev.openplayer.resources.*
 import io.github.raghavsatyadev.openplayer.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
+internal class EqualizerScreenActions(
+    val onSelectPreset: (EqualizerPreset) -> Unit = {},
+    val onTogglePinPreset: (String) -> Unit = {},
+    val onRenameCustomPreset: (String, String) -> Unit = { _, _ -> },
+    val onDeleteCustomPreset: (EqualizerPreset) -> Unit = {},
+    val onSaveCustomPreset: (String) -> Unit = {},
+    val onUpdateCustomPresetBands: (String) -> Unit = {},
+    val onUpdatePinnedOrder: (List<String>) -> Unit = {},
+    val onResetPinnedPresets: () -> Unit = {},
+    val onSetBandLevel: (Int, Int) -> Unit = { _, _ -> },
+    val onSetBassBoostEnabled: (Boolean) -> Unit = {},
+    val onSetBassBoostStrength: (Int) -> Unit = {},
+    val onSetVirtualizerEnabled: (Boolean) -> Unit = {},
+    val onSetVirtualizerStrength: (Int) -> Unit = {},
+    val onSetLoudnessEnabled: (Boolean) -> Unit = {},
+    val onSetLoudnessStrength: (Int) -> Unit = {},
+    val onDismissBassBoost: () -> Unit = {},
+    val onDismissVirtualizer: () -> Unit = {},
+    val onDismissLoudness: () -> Unit = {},
+    val onSystemVolumeChange: (Float) -> Unit = {},
+    val onCycleViewMode: () -> Unit = {},
+    val onToggleEqualizer: () -> Unit = {},
+    val onParametricEnabledChange: (Boolean) -> Unit = {},
+)
+
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun EqualizerScreen(
@@ -144,7 +170,72 @@ fun EqualizerScreen(
 ) {
     val uiState by equalizerViewModel.uiState.collectAsStateWithLifecycle()
     val parametricState by parametricViewModel.uiState.collectAsStateWithLifecycle()
+    val systemVolume by equalizerViewModel.systemVolume.collectAsStateWithLifecycle()
+    val pickers = io.github.raghavsatyadev.openplayer.presentation.utils.rememberTextDocumentPickers(
+        onOpened = parametricViewModel::importFrom,
+        onCreated = parametricViewModel::exportTo,
+    )
+    val exportFileName = stringResource(Res.string.parametric_eq_export_file_name)
+    val parametricActions = remember(parametricViewModel, pickers, exportFileName) {
+        io.github.raghavsatyadev.openplayer.presentation.components.parametric.ParametricEqActions(
+            onPreampChange = parametricViewModel::setPreamp,
+            onAddBand = parametricViewModel::addBand,
+            onBandChange = parametricViewModel::updateBand,
+            onRemoveBand = parametricViewModel::removeBand,
+            onClear = parametricViewModel::clearBands,
+            onImportClick = pickers::launchOpen,
+            onExportClick = { pickers.launchCreate(exportFileName) },
+        )
+    }
+    val actions = remember(equalizerViewModel, parametricViewModel) {
+        EqualizerScreenActions(
+            onSelectPreset = equalizerViewModel::selectPreset,
+            onTogglePinPreset = equalizerViewModel::togglePinPreset,
+            onRenameCustomPreset = equalizerViewModel::renameCustomPreset,
+            onDeleteCustomPreset = equalizerViewModel::deleteCustomPreset,
+            onSaveCustomPreset = equalizerViewModel::saveCurrentAsCustomPreset,
+            onUpdateCustomPresetBands = equalizerViewModel::updateCustomPresetBands,
+            onUpdatePinnedOrder = equalizerViewModel::updatePinnedPresetsOrder,
+            onResetPinnedPresets = equalizerViewModel::resetPinnedPresetsToDefault,
+            onSetBandLevel = equalizerViewModel::setBandLevel,
+            onSetBassBoostEnabled = equalizerViewModel::setBassBoostEnabled,
+            onSetBassBoostStrength = equalizerViewModel::setBassBoostStrength,
+            onSetVirtualizerEnabled = equalizerViewModel::setVirtualizerEnabled,
+            onSetVirtualizerStrength = equalizerViewModel::setVirtualizerStrength,
+            onSetLoudnessEnabled = equalizerViewModel::setLoudnessEnhancerEnabled,
+            onSetLoudnessStrength = equalizerViewModel::setLoudnessEnhancerStrength,
+            onDismissBassBoost = { equalizerViewModel.setBassBoostDismissed(true) },
+            onDismissVirtualizer = { equalizerViewModel.setVirtualizerDismissed(true) },
+            onDismissLoudness = { equalizerViewModel.setLoudnessDismissed(true) },
+            onSystemVolumeChange = equalizerViewModel::setSystemVolume,
+            onCycleViewMode = equalizerViewModel::cycleViewMode,
+            onToggleEqualizer = equalizerViewModel::toggleEqualizer,
+            onParametricEnabledChange = parametricViewModel::setEnabled,
+        )
+    }
 
+    EqualizerScreenContent(
+        uiState = uiState,
+        parametricState = parametricState,
+        systemVolume = systemVolume,
+        actions = actions,
+        parametricActions = parametricActions,
+        onBackClick = { navController.popBackStack() },
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun EqualizerScreenContent(
+    uiState: EqualizerUiState,
+    parametricState: io.github.raghavsatyadev.openplayer.presentation.viewmodel.ParametricEqUiState =
+        io.github.raghavsatyadev.openplayer.presentation.viewmodel.ParametricEqUiState(),
+    systemVolume: Float = 0.7f,
+    actions: EqualizerScreenActions = EqualizerScreenActions(),
+    parametricActions: io.github.raghavsatyadev.openplayer.presentation.components.parametric.ParametricEqActions =
+        io.github.raghavsatyadev.openplayer.presentation.components.parametric.ParametricEqActions({}, {}, { _, _ -> }, {}, {}, {}, {}),
+    onBackClick: () -> Unit = {},
+) {
     var showCustomPresetsSheet by remember { mutableStateOf(false) }
     var showReorderSheet by remember { mutableStateOf(false) }
     var showSaveDialog by remember { mutableStateOf(false) }
@@ -153,7 +244,7 @@ fun EqualizerScreen(
     if (showSaveDialog) {
         SavePresetDialog(
             onDismiss = { showSaveDialog = false },
-            onSave = { name -> equalizerViewModel.saveCurrentAsCustomPreset(name) }
+            onSave = actions.onSaveCustomPreset
         )
     }
     
@@ -161,9 +252,7 @@ fun EqualizerScreen(
         RenamePresetDialog(
             currentName = preset.displayName,
             onDismiss = { renameTarget = null },
-            onRename = { newName ->
-                equalizerViewModel.renameCustomPreset(preset.name, newName)
-            }
+            onRename = { newName -> actions.onRenameCustomPreset(preset.name, newName) }
         )
     }
     
@@ -171,10 +260,10 @@ fun EqualizerScreen(
         CustomPresetsSheet(
             presets = uiState.customPresets,
             pinnedPresetsNames = uiState.pinnedPresetsNames,
-            onPresetSelected = { equalizerViewModel.selectPreset(it) },
-            onPinToggled = { equalizerViewModel.togglePinPreset(it.name) },
+            onPresetSelected = actions.onSelectPreset,
+            onPinToggled = { actions.onTogglePinPreset(it.name) },
             onRename = { renameTarget = it },
-            onDelete = { equalizerViewModel.deleteCustomPreset(it) },
+            onDelete = actions.onDeleteCustomPreset,
             onDismiss = { showCustomPresetsSheet = false }
         )
     }
@@ -183,12 +272,13 @@ fun EqualizerScreen(
         visible = showReorderSheet,
         allAvailablePresets = uiState.allAvailablePresets,
         pinnedPresetsNames = uiState.pinnedPresetsNames,
-        onSave = { newOrder -> equalizerViewModel.updatePinnedPresetsOrder(newOrder) },
-        onReset = { equalizerViewModel.resetPinnedPresetsToDefault() },
+        onSave = actions.onUpdatePinnedOrder,
+        onReset = actions.onResetPinnedPresets,
         onDismiss = { showReorderSheet = false }
     )
     
-    val transitionState = remember { MutableTransitionState(false) }
+    val inPreview = androidx.compose.ui.platform.LocalInspectionMode.current
+    val transitionState = remember { MutableTransitionState(inPreview) }
     LaunchedEffect(true) { transitionState.targetState = true }
     
     val transition = rememberTransition(transitionState, label = "EqualizerAppearTransition")
@@ -284,13 +374,16 @@ fun EqualizerScreen(
                 io.github.raghavsatyadev.openplayer.presentation.components.parametric.EqualizerModeSwitch(
                     parametric = parametricState.enabled,
                     parametricAvailable = parametricState.available,
-                    onParametricChange = { parametricViewModel.setEnabled(it) }
+                    onParametricChange = actions.onParametricEnabledChange
                 )
             }
 
             if (parametricState.enabled) {
                 item(key = "parametric_eq") {
-                    io.github.raghavsatyadev.openplayer.presentation.components.parametric.ParametricEqSection(parametricViewModel)
+                    io.github.raghavsatyadev.openplayer.presentation.components.parametric.ParametricEqEditor(
+                        state = parametricState,
+                        actions = parametricActions
+                    )
                 }
             } else {
             item(key = "preset_tabs") {
@@ -302,9 +395,7 @@ fun EqualizerScreen(
                 PresetTabsRow(
                     presets = visiblePresets,
                     selectedPreset = uiState.currentPreset,
-                    onPresetSelected = {
-                        equalizerViewModel.selectPreset(it) 
-                    },
+                    onPresetSelected = actions.onSelectPreset,
                     onEditClick = { showReorderSheet = true }
                 )
             }
@@ -315,13 +406,11 @@ fun EqualizerScreen(
                     isEnabled = uiState.isEnabled,
                     currentPreset = uiState.currentPreset,
                     editingPresetName = uiState.editingPresetName,
-                    onBandLevelChanged = { bandId, level ->
-                        equalizerViewModel.setBandLevel(bandId, level)
-                    },
+                    onBandLevelChanged = actions.onSetBandLevel,
                     viewMode = uiState.viewMode,
                     onSaveClick = { showSaveDialog = true },
                     onUpdateClick = {
-                        uiState.editingPresetName?.let { equalizerViewModel.updateCustomPresetBands(it) }
+                        uiState.editingPresetName?.let(actions.onUpdateCustomPresetBands)
                     },
                     onPresetsListClick = { showCustomPresetsSheet = true },
                     onUnpinClick = { }
@@ -343,23 +432,22 @@ fun EqualizerScreen(
                     isBassBoostDismissed = uiState.isBassBoostDismissed,
                     isVirtualizerDismissed = uiState.isVirtualizerDismissed,
                     isLoudnessDismissed = uiState.isLoudnessDismissed,
-                    onBassBoostEnabledChange = { equalizerViewModel.setBassBoostEnabled(it) },
-                    onBassBoostStrengthChange = { equalizerViewModel.setBassBoostStrength(it.roundToInt()) },
-                    onVirtualizerEnabledChange = { equalizerViewModel.setVirtualizerEnabled(it) },
-                    onVirtualizerStrengthChange = { equalizerViewModel.setVirtualizerStrength(it.roundToInt()) },
-                    onLoudnessEnabledChange = { equalizerViewModel.setLoudnessEnhancerEnabled(it) },
-                    onLoudnessStrengthChange = { equalizerViewModel.setLoudnessEnhancerStrength(it.roundToInt()) },
-                    onDismissBassBoost = { equalizerViewModel.setBassBoostDismissed(true) },
-                    onDismissVirtualizer = { equalizerViewModel.setVirtualizerDismissed(true) },
-                    onDismissLoudness = { equalizerViewModel.setLoudnessDismissed(true) }
+                    onBassBoostEnabledChange = actions.onSetBassBoostEnabled,
+                    onBassBoostStrengthChange = { actions.onSetBassBoostStrength(it.roundToInt()) },
+                    onVirtualizerEnabledChange = actions.onSetVirtualizerEnabled,
+                    onVirtualizerStrengthChange = { actions.onSetVirtualizerStrength(it.roundToInt()) },
+                    onLoudnessEnabledChange = actions.onSetLoudnessEnabled,
+                    onLoudnessStrengthChange = { actions.onSetLoudnessStrength(it.roundToInt()) },
+                    onDismissBassBoost = actions.onDismissBassBoost,
+                    onDismissVirtualizer = actions.onDismissVirtualizer,
+                    onDismissLoudness = actions.onDismissLoudness
                 )
             }
             
             item(key = "volume_control") {
-                val volume by equalizerViewModel.systemVolume.collectAsStateWithLifecycle()
                 VolumeControlCard(
-                    volume = volume,
-                    onVolumeChange = { equalizerViewModel.setSystemVolume(it) }
+                    volume = systemVolume,
+                    onVolumeChange = actions.onSystemVolumeChange
                 )
             }
         }
@@ -368,12 +456,12 @@ fun EqualizerScreen(
             title = stringResource(Res.string.settings_category_equalizer_title),
             collapseFraction = collapseFraction,
             headerHeight = currentTopBarHeightDp,
-            onBackClick = { navController.popBackStack() },
+            onBackClick = onBackClick,
             expandedTitleStartPadding = 20.dp,
             collapsedTitleStartPadding = 72.dp,
             actions = {
                 FilledIconButton(
-                    onClick = { equalizerViewModel.cycleViewMode() },
+                    onClick = actions.onCycleViewMode,
                     colors = IconButtonDefaults.filledIconButtonColors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                         contentColor = MaterialTheme.colorScheme.onSurface
@@ -399,7 +487,7 @@ fun EqualizerScreen(
 
                 FilledIconToggleButton(
                     checked = isEnabled,
-                    onCheckedChange = { equalizerViewModel.toggleEqualizer() },
+                    onCheckedChange = { actions.onToggleEqualizer() },
                     shape = RoundedCornerShape(powerButtonCorner),
                     colors = IconButtonDefaults.filledIconToggleButtonColors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,

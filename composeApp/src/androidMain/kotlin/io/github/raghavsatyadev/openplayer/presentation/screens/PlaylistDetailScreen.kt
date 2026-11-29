@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.paddingFromBaseline
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -109,7 +110,9 @@ import io.github.raghavsatyadev.openplayer.presentation.components.subcomps.Tigh
 import io.github.raghavsatyadev.openplayer.presentation.components.resolveNavBarOccupiedHeight
 import io.github.raghavsatyadev.openplayer.presentation.navigation.Screen
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlayerViewModel
+import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlaylistUiState
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlaylistViewModel
+import io.github.raghavsatyadev.openplayer.presentation.viewmodel.StablePlayerState
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.CloudDownloadsViewModel
 import io.github.raghavsatyadev.openplayer.data.offline.CloudOfflineRepository
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlaylistViewModel.Companion.FOLDER_PLAYLIST_PREFIX
@@ -159,33 +162,7 @@ fun PlaylistDetailScreen(
 ) {
     val uiState by playlistViewModel.uiState.collectAsStateWithLifecycle()
     val playerStableState by playerViewModel.stablePlayerState.collectAsStateWithLifecycle()
-    val hasCurrentSong by remember {
-        derivedStateOf { playerStableState.currentSong != null }
-    }
     val context = LocalContext.current
-    val fallbackPlaylistName = stringResource(Res.string.shortcut_playlist_short)
-    val sortSongsLabel = stringResource(Res.string.presentation_batch_b_sort_songs)
-    val moreOptionsLabel = stringResource(Res.string.presentation_batch_b_more_options)
-    val playItLabel = stringResource(Res.string.presentation_batch_b_play_it)
-    val shuffleLabel = stringResource(Res.string.shortcut_shuffle_short)
-    val addSongsCd = stringResource(Res.string.presentation_batch_b_add_songs)
-    val addLabel = stringResource(Res.string.presentation_batch_b_add)
-    val removeLabel = stringResource(Res.string.cd_remove)
-    val removeSongsCd = stringResource(Res.string.presentation_batch_b_remove_songs)
-    val reorderLabel = stringResource(Res.string.presentation_batch_b_reorder)
-    val reorderSongsCd = stringResource(Res.string.presentation_batch_b_reorder_songs)
-    val reorderSongCd = stringResource(Res.string.presentation_batch_b_reorder_song)
-    val playlistEmptyTitle = stringResource(Res.string.presentation_batch_b_playlist_empty_title)
-    val playlistEmptyFolder = stringResource(Res.string.presentation_batch_b_playlist_empty_folder_body)
-    val playlistEmptyAddHint = stringResource(Res.string.presentation_batch_b_playlist_empty_add_hint)
-    val playlistOptionsTitle = stringResource(Res.string.presentation_batch_b_playlist_options_title)
-    val editPlaylistLabel = stringResource(Res.string.presentation_batch_b_edit_playlist)
-    val deletePlaylistLabel = stringResource(Res.string.presentation_batch_b_delete_playlist)
-    val setDefaultTransitionLabel = stringResource(Res.string.presentation_batch_b_set_default_transition)
-    val exportPlaylistLabel = stringResource(Res.string.presentation_batch_b_export_playlist)
-    val downloadPlaylistLabel = stringResource(Res.string.cloud_playlist_download)
-    val deletePlaylistConfirmTitle = stringResource(Res.string.presentation_batch_b_delete_playlist_confirm_title)
-    val deletePlaylistConfirmBody = stringResource(Res.string.presentation_batch_b_delete_playlist_confirm_body)
     val sortSheetTitle = stringResource(Res.string.presentation_batch_b_sort_songs)
     val toastAddedToQueue = stringResource(Res.string.toast_added_to_queue)
     val toastPlayingNext = stringResource(Res.string.toast_playing_next)
@@ -194,23 +171,15 @@ fun PlaylistDetailScreen(
     val isSmartPlaylist = currentPlaylist?.isSmartPlaylist == true
     val isEditablePlaylist = !isFolderPlaylist && !isSmartPlaylist
     val songsInPlaylist = uiState.currentPlaylistSongs
-    val cloudSongsInPlaylist = remember(songsInPlaylist) {
-        CloudOfflineRepository.downloadCandidates(songsInPlaylist)
-    }
 
     LaunchedEffect(playlistId) {
         playlistViewModel.loadPlaylistDetails(playlistId)
     }
 
     var showAddSongsSheet by remember { mutableStateOf(false) }
-
-    var isReorderModeEnabled by remember { mutableStateOf(false) }
-    var isRemoveModeEnabled by remember { mutableStateOf(false) }
     var showSongInfoBottomSheet by remember { mutableStateOf(false) }
-    var showPlaylistOptionsSheet by remember { mutableStateOf(false) }
     var showEditPlaylistDialog by remember { mutableStateOf(false) }
     var showRuleSheet by remember { mutableStateOf(false) }
-    var showDeleteConfirmation by remember { mutableStateOf(false) }
 
     val m3uExportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("audio/x-mpegurl")
@@ -234,6 +203,379 @@ fun PlaylistDetailScreen(
     val navBarCompactMode by playerViewModel.navBarCompactMode.collectAsStateWithLifecycle()
     val bottomBarHeightDp = resolveNavBarOccupiedHeight(systemNavBarInset, navBarCompactMode)
     var showPlaylistBottomSheet by remember { mutableStateOf(false) }
+
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    val toaster = rememberAppToaster()
+
+    PlaylistDetailScreenContent(
+        uiState = uiState,
+        playerStableState = playerStableState,
+        listState = listState,
+        onBackClick = onBackClick,
+        onShowSortClick = { playerViewModel.showSortingSheet() },
+        onPlayAll = { songs ->
+            if (currentPlaylist != null && songs.isNotEmpty()) {
+                playerViewModel.playSongs(
+                    songs,
+                    songs.first(),
+                    currentPlaylist.name,
+                    currentPlaylist.id,
+                )
+                if (playerStableState.isShuffleEnabled) playerViewModel.toggleShuffle()
+            }
+        },
+        onShuffleAll = { songs ->
+            if (currentPlaylist != null && songs.isNotEmpty()) {
+                playerViewModel.playSongsShuffled(
+                    songsToPlay = songs,
+                    queueName = currentPlaylist.name,
+                    playlistId = currentPlaylist.id,
+                    startAtZero = true,
+                )
+            }
+        },
+        onSongClick = { song, songs ->
+            if (currentPlaylist != null) {
+                playerViewModel.playSongs(
+                    songs,
+                    song,
+                    currentPlaylist.name,
+                    currentPlaylist.id
+                )
+            }
+        },
+        onSongMoreOptionsClick = stableOnMoreOptionsClick,
+        onRemoveSongClick = { songId ->
+            if (isEditablePlaylist && currentPlaylist != null) {
+                playlistViewModel.removeSongFromPlaylist(currentPlaylist.id, songId)
+            }
+        },
+        onReorderSongs = { fromIdx, toIdx ->
+            currentPlaylist?.let {
+                playlistViewModel.reorderSongsInPlaylist(it.id, fromIdx, toIdx)
+            }
+        },
+        onAddSongsClick = { showAddSongsSheet = true },
+        onEditPlaylistClick = { showEditPlaylistDialog = true },
+        onEditSmartRulesClick = { showRuleSheet = true },
+        onDeletePlaylistConfirm = { id ->
+            playlistViewModel.deletePlaylist(id)
+            onDeletePlayListClick()
+        },
+        onSetDefaultTransitionClick = { navController.navigateSafely(Screen.EditTransition(playlistId)) },
+        onDownloadPlaylistClick = { cloudSongs ->
+            cloudDownloadsViewModel.downloadSelected(cloudSongs)
+            scope.launch {
+                toaster.show(
+                    getPluralString(
+                        Res.plurals.cloud_download_selected_started,
+                        cloudSongs.size,
+                        cloudSongs.size,
+                    )
+                )
+            }
+        },
+        onExportPlaylistClick = { fileName -> m3uExportLauncher.launch(fileName) },
+        songPlaybackStateProvider = { song ->
+            val playbackUiState by remember(song.id, playerViewModel) {
+                playerViewModel.stablePlayerState
+                    .map { state ->
+                        val isCurrent = state.currentSong?.id == song.id
+                        LibrarySongPlaybackUiState(
+                            isCurrentSong = isCurrent,
+                            isPlaying = isCurrent && state.isPlaying
+                        )
+                    }
+                    .distinctUntilChanged()
+            }.collectAsStateWithLifecycle(initialValue = LibrarySongPlaybackUiState())
+            playbackUiState
+        },
+        overlaysContent = {
+            if (showAddSongsSheet && currentPlaylist != null && isEditablePlaylist) {
+                SongPickerBottomSheet(
+                    initiallySelectedSongIds = currentPlaylist.songIds.toSet(),
+                    onDismiss = { showAddSongsSheet = false },
+                    onConfirm = { selectedIds ->
+                        playlistViewModel.addSongsToPlaylist(currentPlaylist.id, selectedIds.toList())
+                        showAddSongsSheet = false
+                    },
+                    playerViewModel = playerViewModel
+                )
+            }
+
+            SmartRulePlaylistSheet(
+                visible = showRuleSheet && currentPlaylist != null,
+                editing = currentPlaylist,
+                onDismiss = { showRuleSheet = false }
+            )
+
+            if (showEditPlaylistDialog && currentPlaylist != null) {
+                val initialShapeType = try {
+                    currentPlaylist.coverShapeType?.let { PlaylistShapeType.valueOf(it) } ?: PlaylistShapeType.Circle
+                } catch (e: Exception) {
+                    PlaylistShapeType.Circle
+                }
+
+                EditPlaylistDialog(
+                    visible = showEditPlaylistDialog,
+                    currentName = currentPlaylist.name,
+                    currentImageUri = currentPlaylist.coverImageUri,
+                    currentColor = currentPlaylist.coverColorArgb,
+                    currentIconName = currentPlaylist.coverIconName,
+                    currentShapeType = initialShapeType,
+                    currentShapeDetail1 = currentPlaylist.coverShapeDetail1,
+                    currentShapeDetail2 = currentPlaylist.coverShapeDetail2,
+                    currentShapeDetail3 = currentPlaylist.coverShapeDetail3,
+                    currentShapeDetail4 = currentPlaylist.coverShapeDetail4,
+                    onDismiss = { showEditPlaylistDialog = false },
+                    onSave = { name, imageUri, color, icon, scale, panX, panY, shapeType, d1, d2, d3, d4 ->
+                        playlistViewModel.updatePlaylistParameters(
+                            playlistId = currentPlaylist.id,
+                            name = name,
+                            coverImageUri = imageUri,
+                            coverColor = color,
+                            coverIcon = icon,
+                            cropScale = scale,
+                            cropPanX = panX,
+                            cropPanY = panY,
+                            coverShapeType = shapeType,
+                            coverShapeDetail1 = d1,
+                            coverShapeDetail2 = d2,
+                            coverShapeDetail3 = d3,
+                            coverShapeDetail4 = d4
+                        )
+                        showEditPlaylistDialog = false
+                    }
+                )
+            }
+
+            if (showSongInfoBottomSheet && selectedSongForInfo != null) {
+                val currentSong = selectedSongForInfo
+                val isFavorite = remember(currentSong?.id, favoriteIds) {
+                    derivedStateOf {
+                        currentSong?.let {
+                            favoriteIds.contains(it.id)
+                        }
+                    }
+                }.value ?: false
+
+                if (currentSong != null) {
+                    SongInfoBottomSheet(
+                        song = currentSong,
+                        isFavorite = isFavorite,
+                        onToggleFavorite = {
+                            playerViewModel.toggleFavoriteSpecificSong(currentSong)
+                        },
+                        onDismiss = { showSongInfoBottomSheet = false },
+                        onPlaySong = {
+                            playerViewModel.showAndPlaySong(currentSong)
+                            showSongInfoBottomSheet = false
+                        },
+                        onAddToQueue = {
+                            playerViewModel.queueActions.addSongToQueue(currentSong)
+                            showSongInfoBottomSheet = false
+                            playerViewModel.sendToast(toastAddedToQueue)
+                        },
+                        onAddNextToQueue = {
+                            playerViewModel.queueActions.addSongNextToQueue(currentSong)
+                            showSongInfoBottomSheet = false
+                            playerViewModel.sendToast(toastPlayingNext)
+                        },
+                        onAddToPlayList = {
+                            showPlaylistBottomSheet = true
+                        },
+                        onDeleteFromDevice = playerViewModel.deleteActions::deleteFromDevice,
+                        onNavigateToAlbum = {
+                            navController.navigateSafelyReplacing(
+                                route = Screen.AlbumDetail(currentSong.albumId),
+                                patternToPop = Screen.AlbumDetail::class
+                            )
+                            showSongInfoBottomSheet = false
+                        },
+                        onNavigateToArtist = {
+                            navController.navigateSafelyReplacing(
+                                route = Screen.ArtistDetail(currentSong.artistId),
+                                patternToPop = Screen.ArtistDetail::class
+                            )
+                            showSongInfoBottomSheet = false
+                        },
+                        onNavigateToArtistById = { artistId ->
+                            navController.navigateSafelyReplacing(
+                                route = Screen.ArtistDetail(artistId),
+                                patternToPop = Screen.ArtistDetail::class
+                            )
+                            showSongInfoBottomSheet = false
+                        },
+                        onNavigateToGenre = {
+                            currentSong.genre?.let {
+                                navController.navigateSafelyReplacing(
+                                    route = Screen.GenreDetail(java.net.URLEncoder.encode(it, "UTF-8")),
+                                    patternToPop = Screen.GenreDetail::class
+                                )
+                            }
+                            showSongInfoBottomSheet = false
+                        },
+                        onEditSong = { newTitle, newArtist, newAlbum, newAlbumArtist, newComposer, newGenre, newLyrics, newTrackNumber, newDiscNumber, replayGainTrackGainDb, replayGainAlbumGainDb, coverArtUpdate, customMetadataChanges ->
+                            playerViewModel.metadataEditor.editSongMetadata(
+                                currentSong,
+                                newTitle,
+                                newArtist,
+                                newAlbum,
+                                newAlbumArtist,
+                                newComposer,
+                                newGenre,
+                                newLyrics,
+                                newTrackNumber,
+                                newDiscNumber,
+                                replayGainTrackGainDb,
+                                replayGainAlbumGainDb,
+                                coverArtUpdate,
+                                customMetadataChanges
+                            )
+                        },
+                        removeFromListTrigger = {
+                            playlistViewModel.removeSongFromPlaylist(playlistId, currentSong.id)
+                        }
+                    )
+                    if (showPlaylistBottomSheet) {
+                        val playlistUiState by playlistViewModel.uiState.collectAsStateWithLifecycle()
+
+                        PlaylistBottomSheet(
+                            playlistUiState = playlistUiState,
+                            songs = persistentListOf(currentSong),
+                            onDismiss = {
+                                showPlaylistBottomSheet = false
+                            },
+                            currentPlaylistId = playlistId,
+                            bottomBarHeight = bottomBarHeightDp,
+                            playerViewModel = playerViewModel,
+                        )
+                    }
+                }
+            }
+
+            val isSortSheetVisible by playerViewModel.isSortingSheetVisible.collectAsStateWithLifecycle()
+
+            if (isSortSheetVisible) {
+                val isManualMode = uiState.playlistSongsOrderMode is PlaylistSongsOrderMode.Manual
+                val rawOption = uiState.currentPlaylistSongsSortOption
+                val currentSortOption = if (isManualMode) {
+                    SortOption.SongDefaultOrder
+                } else if (currentPlaylist != null) {
+                    rawOption
+                } else {
+                    SortOption.SongTitleAZ
+                }
+
+                val songSortOptions = persistentListOf(
+                    SortOption.SongDefaultOrder,
+                    SortOption.SongTitleAZ,
+                    SortOption.SongTitleZA,
+                    SortOption.SongArtist,
+                    SortOption.SongArtistDesc,
+                    SortOption.SongAlbum,
+                    SortOption.SongAlbumDesc,
+                    SortOption.SongDateAdded,
+                    SortOption.SongDateAddedAsc,
+                    SortOption.SongDuration,
+                    SortOption.SongDurationAsc
+                )
+
+                LibrarySortBottomSheet(
+                    title = sortSheetTitle,
+                    options = songSortOptions,
+                    selectedOption = currentSortOption,
+                    onDismiss = { playerViewModel.hideSortingSheet() },
+                    onOptionSelected = { option ->
+                        playlistViewModel.sortPlaylistSongs(option)
+                        playerViewModel.hideSortingSheet()
+                        scope.launch {
+                            kotlinx.coroutines.delay(100)
+                            listState.animateScrollToItem(0)
+                        }
+                    },
+                    onDirectionToggle = { option ->
+                        playlistViewModel.sortPlaylistSongs(option)
+                        scope.launch {
+                            kotlinx.coroutines.delay(100)
+                            listState.animateScrollToItem(0)
+                        }
+                    },
+                    showViewToggle = false
+                )
+            }
+        },
+    )
+}
+
+@OptIn(
+    ExperimentalMaterial3ExpressiveApi::class, ExperimentalFoundationApi::class,
+    ExperimentalMaterial3Api::class
+)
+@Composable
+internal fun PlaylistDetailScreenContent(
+    uiState: PlaylistUiState,
+    playerStableState: StablePlayerState = StablePlayerState(),
+    listState: LazyListState = rememberLazyListState(),
+    onBackClick: () -> Unit = {},
+    onShowSortClick: () -> Unit = {},
+    onPlayAll: (List<Song>) -> Unit = {},
+    onShuffleAll: (List<Song>) -> Unit = {},
+    onSongClick: (Song, List<Song>) -> Unit = { _, _ -> },
+    onSongMoreOptionsClick: (Song) -> Unit = {},
+    onRemoveSongClick: (String) -> Unit = {},
+    onReorderSongs: (Int, Int) -> Unit = { _, _ -> },
+    onAddSongsClick: () -> Unit = {},
+    onEditPlaylistClick: () -> Unit = {},
+    onEditSmartRulesClick: () -> Unit = {},
+    onDeletePlaylistConfirm: (String) -> Unit = {},
+    onSetDefaultTransitionClick: () -> Unit = {},
+    onDownloadPlaylistClick: (List<Song>) -> Unit = {},
+    onExportPlaylistClick: (String) -> Unit = {},
+    songPlaybackStateProvider: (@Composable (Song) -> LibrarySongPlaybackUiState)? = null,
+    overlaysContent: @Composable () -> Unit = {},
+) {
+    val hasCurrentSong by remember(playerStableState.currentSong) {
+        derivedStateOf { playerStableState.currentSong != null }
+    }
+    val fallbackPlaylistName = stringResource(Res.string.shortcut_playlist_short)
+    val sortSongsLabel = stringResource(Res.string.presentation_batch_b_sort_songs)
+    val moreOptionsLabel = stringResource(Res.string.presentation_batch_b_more_options)
+    val playItLabel = stringResource(Res.string.presentation_batch_b_play_it)
+    val shuffleLabel = stringResource(Res.string.shortcut_shuffle_short)
+    val addSongsCd = stringResource(Res.string.presentation_batch_b_add_songs)
+    val addLabel = stringResource(Res.string.presentation_batch_b_add)
+    val removeLabel = stringResource(Res.string.cd_remove)
+    val removeSongsCd = stringResource(Res.string.presentation_batch_b_remove_songs)
+    val reorderLabel = stringResource(Res.string.presentation_batch_b_reorder)
+    val reorderSongsCd = stringResource(Res.string.presentation_batch_b_reorder_songs)
+    val reorderSongCd = stringResource(Res.string.presentation_batch_b_reorder_song)
+    val playlistEmptyTitle = stringResource(Res.string.presentation_batch_b_playlist_empty_title)
+    val playlistEmptyFolder = stringResource(Res.string.presentation_batch_b_playlist_empty_folder_body)
+    val playlistEmptyAddHint = stringResource(Res.string.presentation_batch_b_playlist_empty_add_hint)
+    val playlistOptionsTitle = stringResource(Res.string.presentation_batch_b_playlist_options_title)
+    val editPlaylistLabel = stringResource(Res.string.presentation_batch_b_edit_playlist)
+    val deletePlaylistLabel = stringResource(Res.string.presentation_batch_b_delete_playlist)
+    val setDefaultTransitionLabel = stringResource(Res.string.presentation_batch_b_set_default_transition)
+    val exportPlaylistLabel = stringResource(Res.string.presentation_batch_b_export_playlist)
+    val downloadPlaylistLabel = stringResource(Res.string.cloud_playlist_download)
+    val deletePlaylistConfirmTitle = stringResource(Res.string.presentation_batch_b_delete_playlist_confirm_title)
+    val deletePlaylistConfirmBody = stringResource(Res.string.presentation_batch_b_delete_playlist_confirm_body)
+    val currentPlaylist = uiState.currentPlaylistDetails
+    val isFolderPlaylist = currentPlaylist?.id?.startsWith(FOLDER_PLAYLIST_PREFIX) == true
+    val isSmartPlaylist = currentPlaylist?.isSmartPlaylist == true
+    val isEditablePlaylist = !isFolderPlaylist && !isSmartPlaylist
+    val songsInPlaylist = uiState.currentPlaylistSongs
+    val cloudSongsInPlaylist = remember(songsInPlaylist) {
+        CloudOfflineRepository.downloadCandidates(songsInPlaylist)
+    }
+
+    var isReorderModeEnabled by remember { mutableStateOf(false) }
+    var isRemoveModeEnabled by remember { mutableStateOf(false) }
+    var showPlaylistOptionsSheet by remember { mutableStateOf(false) }
+    var showDeleteConfirmation by remember { mutableStateOf(false) }
+
     // The initial position identifies an occurrence, even when the same song appears twice.
     // Move the entry with its key so dragging never changes a row's identity.
     var localReorderableEntries by remember(songsInPlaylist) {
@@ -243,9 +585,6 @@ fun PlaylistDetailScreen(
         localReorderableEntries.map { it.value }
     }
 
-    val listState = rememberLazyListState()
-    val scope = rememberCoroutineScope()
-    val toaster = rememberAppToaster()
     val haptics = rememberAppHapticPerformer()
     val appHapticsConfig = LocalAppHapticsConfig.current
     var lastMovedFrom by remember { mutableStateOf<Int?>(null) }
@@ -266,9 +605,7 @@ fun PlaylistDetailScreen(
 
     LaunchedEffect(reorderableState.isAnyItemDragging, isEditablePlaylist) {
         if (isEditablePlaylist && !reorderableState.isAnyItemDragging && lastMovedFrom != null && lastMovedTo != null) {
-            currentPlaylist?.let {
-                playlistViewModel.reorderSongsInPlaylist(it.id, lastMovedFrom!!, lastMovedTo!!)
-            }
+            onReorderSongs(lastMovedFrom!!, lastMovedTo!!)
             lastMovedFrom = null
             lastMovedTo = null
         } else if (!isEditablePlaylist && !reorderableState.isAnyItemDragging) {
@@ -350,11 +687,7 @@ fun PlaylistDetailScreen(
                     }
                 },
                 actions = {
-                    IconButton(
-                        onClick = {
-                            playerViewModel.showSortingSheet() 
-                        }
-                    ) {
+                    IconButton(onClick = onShowSortClick) {
                         Icon(
                             imageVector = vectorResource(Res.drawable.rounded_sort_24),
                             contentDescription = sortSongsLabel
@@ -410,17 +743,7 @@ fun PlaylistDetailScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Button(
-                        onClick = {
-                            if (localReorderableSongs.isNotEmpty()) {
-                                playerViewModel.playSongs(
-                                    localReorderableSongs,
-                                    localReorderableSongs.first(),
-                                    currentPlaylist.name,
-                                    currentPlaylist.id,
-                                )
-                                if (playerStableState.isShuffleEnabled) playerViewModel.toggleShuffle()
-                            }
-                        },
+                        onClick = { onPlayAll(localReorderableSongs) },
                         modifier = Modifier
                             .weight(1f)
                             .height(76.dp),
@@ -452,16 +775,7 @@ fun PlaylistDetailScreen(
                         )
                     }
                     FilledTonalButton(
-                        onClick = {
-                            if (localReorderableSongs.isNotEmpty()) {
-                                playerViewModel.playSongsShuffled(
-                                    songsToPlay = localReorderableSongs,
-                                    queueName = currentPlaylist.name,
-                                    playlistId = currentPlaylist.id,
-                                    startAtZero = true,
-                                )
-                            }
-                        },
+                        onClick = { onShuffleAll(localReorderableSongs) },
                         modifier = Modifier
                             .weight(1f)
                             .height(76.dp),
@@ -529,7 +843,7 @@ fun PlaylistDetailScreen(
                         )
 
                         Button(
-                            onClick = { showAddSongsSheet = true },
+                            onClick = onAddSongsClick,
                             shape = CircleShape,
                             contentPadding = PaddingValues(horizontal = 12.dp),
                             colors = ButtonDefaults.buttonColors(
@@ -760,17 +1074,15 @@ fun PlaylistDetailScreen(
                                 key = { it.index },
                                 contentType = { "playlist_song" }) { entry ->
                                 val song = entry.value
-                                val playbackUiState by remember(song.id, playerViewModel) {
-                                    playerViewModel.stablePlayerState
-                                        .map { state ->
-                                            val isCurrent = state.currentSong?.id == song.id
-                                            LibrarySongPlaybackUiState(
-                                                isCurrentSong = isCurrent,
-                                                isPlaying = isCurrent && state.isPlaying
-                                            )
-                                        }
-                                        .distinctUntilChanged()
-                                }.collectAsStateWithLifecycle(initialValue = LibrarySongPlaybackUiState())
+                                val playbackUiState = if (songPlaybackStateProvider != null) {
+                                    songPlaybackStateProvider(song)
+                                } else {
+                                    val isCurrent = playerStableState.currentSong?.id == song.id
+                                    LibrarySongPlaybackUiState(
+                                        isCurrentSong = isCurrent,
+                                        isPlaying = isCurrent && playerStableState.isPlaying
+                                    )
+                                }
                                 ReorderableItem(
                                     state = reorderableState,
                                     key = entry.index,
@@ -788,30 +1100,17 @@ fun PlaylistDetailScreen(
                                                 scaleX = scale
                                                 scaleY = scale
                                             },
-                                        onClick = {
-                                            playerViewModel.playSongs(
-                                                localReorderableSongs,
-                                                song,
-                                                currentPlaylist.name,
-                                                currentPlaylist.id
-                                            )
-                                        },
+                                        onClick = { onSongClick(song, localReorderableSongs) },
                                         song = song,
                                         isCurrentSong = playbackUiState.isCurrentSong,
                                         isPlaying = playbackUiState.isPlaying,
                                         isDragging = isDragging,
-                                        onRemoveClick = {
-                                            if (isEditablePlaylist) {
-                                                currentPlaylist.let {
-                                                    playlistViewModel.removeSongFromPlaylist(it.id, song.id)
-                                                }
-                                            }
-                                        },
+                                        onRemoveClick = { onRemoveSongClick(song.id) },
                                         isFromPlaylist = true,
                                         isReorderModeEnabled = isReorderModeEnabled,
                                         isDragHandleVisible = isReorderModeEnabled && isEditablePlaylist,
                                         isRemoveButtonVisible = isRemoveModeEnabled && isEditablePlaylist,
-                                        onMoreOptionsClick = stableOnMoreOptionsClick,
+                                        onMoreOptionsClick = onSongMoreOptionsClick,
                                         dragHandle = {
                                             IconButton(
                                                 onClick = {},
@@ -860,17 +1159,6 @@ fun PlaylistDetailScreen(
         }
     }
 
-    if (showAddSongsSheet && currentPlaylist != null && isEditablePlaylist) {
-        SongPickerBottomSheet(
-            initiallySelectedSongIds = currentPlaylist.songIds.toSet(),
-            onDismiss = { showAddSongsSheet = false },
-            onConfirm = { selectedIds ->
-                playlistViewModel.addSongsToPlaylist(currentPlaylist.id, selectedIds.toList())
-                showAddSongsSheet = false
-            },
-            playerViewModel = playerViewModel
-        )
-    }
     if (showPlaylistOptionsSheet && !isFolderPlaylist) {
         val sheetState = rememberModalSheetState(skipPartiallyExpanded = true)
 
@@ -922,7 +1210,7 @@ fun PlaylistDetailScreen(
                         shape = getSegmentedItemShape(0, optionCount),
                         onClick = {
                             showPlaylistOptionsSheet = false
-                            showEditPlaylistDialog = true
+                            onEditPlaylistClick()
                         }
                     )
                     if (isRulePlaylist) {
@@ -932,7 +1220,7 @@ fun PlaylistDetailScreen(
                             shape = getSegmentedItemShape(1, optionCount),
                             onClick = {
                                 showPlaylistOptionsSheet = false
-                                showRuleSheet = true
+                                onEditSmartRulesClick()
                             }
                         )
                     }
@@ -951,7 +1239,7 @@ fun PlaylistDetailScreen(
                         shape = getSegmentedItemShape(2 + ruleShift, optionCount),
                         onClick = {
                             showPlaylistOptionsSheet = false
-                            navController.navigateSafely(Screen.EditTransition(playlistId))
+                            onSetDefaultTransitionClick()
                         }
                     )
                     if (cloudSongsInPlaylist.isNotEmpty()) {
@@ -961,16 +1249,7 @@ fun PlaylistDetailScreen(
                             shape = getSegmentedItemShape(3 + ruleShift, optionCount),
                             onClick = {
                                 showPlaylistOptionsSheet = false
-                                cloudDownloadsViewModel.downloadSelected(cloudSongsInPlaylist)
-                                scope.launch {
-                                    toaster.show(
-                                        getPluralString(
-                                            Res.plurals.cloud_download_selected_started,
-                                            cloudSongsInPlaylist.size,
-                                            cloudSongsInPlaylist.size,
-                                        )
-                                    )
-                                }
+                                onDownloadPlaylistClick(cloudSongsInPlaylist)
                             },
                         )
                     }
@@ -983,59 +1262,14 @@ fun PlaylistDetailScreen(
                             val sanitizedName = PlaylistViewModel.sanitizeFileName(
                                 currentPlaylist?.name ?: fallbackPlaylistName
                             )
-                            m3uExportLauncher.launch("$sanitizedName.m3u")
+                            onExportPlaylistClick("$sanitizedName.m3u")
                         }
                     )
                 }
             }
         }
     }
-    
-    SmartRulePlaylistSheet(
-        visible = showRuleSheet && currentPlaylist != null,
-        editing = currentPlaylist,
-        onDismiss = { showRuleSheet = false }
-    )
 
-    if (showEditPlaylistDialog && currentPlaylist != null) {
-        val initialShapeType = try {
-            currentPlaylist.coverShapeType?.let { PlaylistShapeType.valueOf(it) } ?: PlaylistShapeType.Circle
-        } catch (e: Exception) {
-            PlaylistShapeType.Circle
-        }
-        
-        EditPlaylistDialog(
-            visible = showEditPlaylistDialog,
-            currentName = currentPlaylist.name,
-            currentImageUri = currentPlaylist.coverImageUri,
-            currentColor = currentPlaylist.coverColorArgb,
-            currentIconName = currentPlaylist.coverIconName,
-            currentShapeType = initialShapeType,
-            currentShapeDetail1 = currentPlaylist.coverShapeDetail1,
-            currentShapeDetail2 = currentPlaylist.coverShapeDetail2,
-            currentShapeDetail3 = currentPlaylist.coverShapeDetail3,
-            currentShapeDetail4 = currentPlaylist.coverShapeDetail4,
-            onDismiss = { showEditPlaylistDialog = false },
-            onSave = { name, imageUri, color, icon, scale, panX, panY, shapeType, d1, d2, d3, d4 ->
-                playlistViewModel.updatePlaylistParameters(
-                    playlistId = currentPlaylist.id,
-                    name = name,
-                    coverImageUri = imageUri,
-                    coverColor = color,
-                    coverIcon = icon,
-                    cropScale = scale,
-                    cropPanX = panX,
-                    cropPanY = panY,
-                    coverShapeType = shapeType,
-                    coverShapeDetail1 = d1,
-                    coverShapeDetail2 = d2,
-                    coverShapeDetail3 = d3,
-                    coverShapeDetail4 = d4
-                )
-                showEditPlaylistDialog = false
-            }
-        )
-    }
     if (showDeleteConfirmation && currentPlaylist != null) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirmation = false },
@@ -1046,8 +1280,7 @@ fun PlaylistDetailScreen(
             confirmButton = {
                 TextButton(
                     onClick = {
-                        playlistViewModel.deletePlaylist(currentPlaylist.id)
-                        onDeletePlayListClick()
+                        onDeletePlaylistConfirm(currentPlaylist.id)
                         showDeleteConfirmation = false
                     }
                 ) {
@@ -1062,163 +1295,7 @@ fun PlaylistDetailScreen(
         )
     }
 
-    if (showSongInfoBottomSheet && selectedSongForInfo != null) {
-        val currentSong = selectedSongForInfo
-        val isFavorite = remember(currentSong?.id, favoriteIds) {
-            derivedStateOf {
-                currentSong?.let {
-                    favoriteIds.contains(
-                        it.id
-                    )
-                }
-            }
-        }.value ?: false
-
-        if (currentSong != null) {
-            SongInfoBottomSheet(
-                song = currentSong,
-                isFavorite = isFavorite,
-                onToggleFavorite = {
-                    playerViewModel.toggleFavoriteSpecificSong(currentSong)
-                },
-                onDismiss = { showSongInfoBottomSheet = false },
-                onPlaySong = {
-                    playerViewModel.showAndPlaySong(currentSong)
-                    showSongInfoBottomSheet = false
-                },
-                onAddToQueue = {
-                    playerViewModel.queueActions.addSongToQueue(currentSong)
-                    showSongInfoBottomSheet = false
-                    playerViewModel.sendToast(toastAddedToQueue)
-                },
-                onAddNextToQueue = {
-                    playerViewModel.queueActions.addSongNextToQueue(currentSong)
-                    showSongInfoBottomSheet = false
-                    playerViewModel.sendToast(toastPlayingNext)
-                },
-                onAddToPlayList = {
-                    showPlaylistBottomSheet = true;
-                },
-                onDeleteFromDevice = playerViewModel.deleteActions::deleteFromDevice,
-                onNavigateToAlbum = {
-                    navController.navigateSafelyReplacing(
-                        route = Screen.AlbumDetail(currentSong.albumId),
-                        patternToPop = Screen.AlbumDetail::class
-                    )
-                    showSongInfoBottomSheet = false
-                },
-                onNavigateToArtist = {
-                    navController.navigateSafelyReplacing(
-                        route = Screen.ArtistDetail(currentSong.artistId),
-                        patternToPop = Screen.ArtistDetail::class
-                    )
-                    showSongInfoBottomSheet = false
-                },
-                onNavigateToArtistById = { artistId ->
-                    navController.navigateSafelyReplacing(
-                        route = Screen.ArtistDetail(artistId),
-                        patternToPop = Screen.ArtistDetail::class
-                    )
-                    showSongInfoBottomSheet = false
-                },
-                onNavigateToGenre = {
-                    currentSong.genre?.let {
-                        navController.navigateSafelyReplacing(
-                            route = Screen.GenreDetail(java.net.URLEncoder.encode(it, "UTF-8")),
-                            patternToPop = Screen.GenreDetail::class
-                        )
-                    }
-                    showSongInfoBottomSheet = false
-                },
-                onEditSong = { newTitle, newArtist, newAlbum, newAlbumArtist, newComposer, newGenre, newLyrics, newTrackNumber, newDiscNumber, replayGainTrackGainDb, replayGainAlbumGainDb, coverArtUpdate, customMetadataChanges ->
-                    playerViewModel.metadataEditor.editSongMetadata(
-                        currentSong,
-                        newTitle,
-                        newArtist,
-                        newAlbum,
-                        newAlbumArtist,
-                        newComposer,
-                        newGenre,
-                        newLyrics,
-                        newTrackNumber,
-                        newDiscNumber,
-                        replayGainTrackGainDb,
-                        replayGainAlbumGainDb,
-                        coverArtUpdate,
-                        customMetadataChanges
-                    )
-                },
-                removeFromListTrigger = {
-                    playlistViewModel.removeSongFromPlaylist(playlistId, currentSong.id)
-                }
-            )
-            if (showPlaylistBottomSheet) {
-                val playlistUiState by playlistViewModel.uiState.collectAsStateWithLifecycle()
-
-                PlaylistBottomSheet(
-                    playlistUiState = playlistUiState,
-                    songs = persistentListOf(currentSong),
-                    onDismiss = {
-                        showPlaylistBottomSheet = false
-                    },
-                    currentPlaylistId = playlistId,
-                    bottomBarHeight = bottomBarHeightDp,
-                    playerViewModel = playerViewModel,
-                )
-            }
-        }
-    }
-
-    val isSortSheetVisible by playerViewModel.isSortingSheetVisible.collectAsStateWithLifecycle()
-
-    if (isSortSheetVisible) {
-        val isManualMode = uiState.playlistSongsOrderMode is PlaylistSongsOrderMode.Manual
-        val rawOption = uiState.currentPlaylistSongsSortOption
-        val currentSortOption = if (isManualMode) {
-            SortOption.SongDefaultOrder
-        } else if (currentPlaylist != null) {
-            rawOption
-        } else {
-            SortOption.SongTitleAZ
-        }
-
-        val songSortOptions = persistentListOf(
-            SortOption.SongDefaultOrder,
-            SortOption.SongTitleAZ,
-            SortOption.SongTitleZA,
-            SortOption.SongArtist,
-            SortOption.SongArtistDesc,
-            SortOption.SongAlbum,
-            SortOption.SongAlbumDesc,
-            SortOption.SongDateAdded,
-            SortOption.SongDateAddedAsc,
-            SortOption.SongDuration,
-            SortOption.SongDurationAsc
-        )
-
-        LibrarySortBottomSheet(
-            title = sortSheetTitle,
-            options = songSortOptions,
-            selectedOption = currentSortOption,
-            onDismiss = { playerViewModel.hideSortingSheet() },
-            onOptionSelected = { option ->
-                 playlistViewModel.sortPlaylistSongs(option)
-                 playerViewModel.hideSortingSheet()
-                 scope.launch {
-                     kotlinx.coroutines.delay(100)
-                     listState.animateScrollToItem(0)
-                 }
-            },
-            onDirectionToggle = { option ->
-                playlistViewModel.sortPlaylistSongs(option)
-                scope.launch {
-                    kotlinx.coroutines.delay(100)
-                    listState.animateScrollToItem(0)
-                }
-            },
-            showViewToggle = false 
-        )
-    }
+    overlaysContent()
 }
 
 

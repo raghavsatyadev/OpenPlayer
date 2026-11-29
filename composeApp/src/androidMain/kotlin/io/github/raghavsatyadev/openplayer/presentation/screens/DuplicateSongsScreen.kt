@@ -46,12 +46,28 @@ fun DuplicateSongsScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val duplicatesQueueName = stringResource(Res.string.duplicates_title)
 
+    DuplicateSongsScreenContent(
+        uiState = uiState,
+        onBackClick = { navController.navigateUp() },
+        onSongClick = { group, song ->
+            playerViewModel.playSongs(group.songs, song, queueName = duplicatesQueueName)
+        },
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun DuplicateSongsScreenContent(
+    uiState: io.github.raghavsatyadev.openplayer.presentation.viewmodel.DuplicateSongsUiState,
+    onBackClick: () -> Unit,
+    onSongClick: (DuplicateFinder.DuplicateGroup, Song) -> Unit,
+) {
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(Res.string.duplicates_title)) },
                 navigationIcon = {
-                    IconButton(onClick = { navController.navigateUp() }) {
+                    IconButton(onClick = onBackClick) {
                         Icon(vectorResource(Res.drawable.rounded_arrow_back_24), stringResource(Res.string.auth_cd_back))
                     }
                 }
@@ -95,9 +111,7 @@ fun DuplicateSongsScreen(
                     items(uiState.groups, key = { it.title + "|" + it.artist + "|" + it.songs.first().id }) { group ->
                         DuplicateGroupCard(
                             group = group,
-                            onSongClick = { song ->
-                                playerViewModel.playSongs(group.songs, song, queueName = duplicatesQueueName)
-                            }
+                            onSongClick = { song -> onSongClick(group, song) }
                         )
                     }
                 }

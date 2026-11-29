@@ -57,6 +57,21 @@ fun CloudDownloadsScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
+    CloudDownloadsScreenContent(
+        state = state,
+        onBack = onBack,
+        onRemove = viewModel::remove,
+        onRetry = viewModel::retry,
+    )
+}
+
+@Composable
+internal fun CloudDownloadsScreenContent(
+    state: io.github.raghavsatyadev.openplayer.presentation.viewmodel.CloudDownloadsUiState,
+    onBack: () -> Unit,
+    onRemove: (OfflineDownload) -> Unit,
+    onRetry: (OfflineDownload) -> Unit,
+) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -117,7 +132,7 @@ fun CloudDownloadsScreen(
                     )
                 }
                 items(state.active, key = OfflineDownload::downloadId) { download ->
-                    DownloadItemCard(download = download, onRemove = { viewModel.remove(download) })
+                    DownloadItemCard(download = download, onRemove = { onRemove(download) })
                 }
             }
 
@@ -131,8 +146,8 @@ fun CloudDownloadsScreen(
                 items(state.failed, key = OfflineDownload::downloadId) { download ->
                     DownloadItemCard(
                         download = download,
-                        onRemove = { viewModel.remove(download) },
-                        onRetry = { viewModel.retry(download) }
+                        onRemove = { onRemove(download) },
+                        onRetry = { onRetry(download) }
                     )
                 }
             }
@@ -145,7 +160,7 @@ fun CloudDownloadsScreen(
                     )
                 }
                 items(state.completed, key = OfflineDownload::downloadId) { download ->
-                    DownloadItemCard(download = download, onRemove = { viewModel.remove(download) })
+                    DownloadItemCard(download = download, onRemove = { onRemove(download) })
                 }
             }
         }

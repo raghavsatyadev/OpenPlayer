@@ -54,6 +54,47 @@ fun JellyfinDashboardScreen(
     val selectedLibraryIds by viewModel.selectedLibraryIds.collectAsStateWithLifecycle()
     val librarySelectionNeedsSync by viewModel.librarySelectionNeedsSync.collectAsStateWithLifecycle()
 
+    JellyfinDashboardScreenContent(
+        playlists = playlists,
+        isSyncing = isSyncing,
+        syncMessage = syncMessage,
+        username = viewModel.username,
+        libraries = libraries,
+        librariesLoadFailed = librariesLoadFailed,
+        selectedLibraryIds = selectedLibraryIds,
+        librarySelectionNeedsSync = librarySelectionNeedsSync,
+        onBack = onBack,
+        onSelectLibraries = { viewModel.setSelectedLibraryIds(it) },
+        onSyncAll = { viewModel.syncAllPlaylistsAndSongs() },
+        onSyncPlaylist = { viewModel.syncPlaylistSongs(it) },
+        onDeletePlaylist = { viewModel.deletePlaylist(it) },
+        onLoadPlaylistSongs = { viewModel.loadPlaylistSongs(it) },
+        onLogout = {
+            viewModel.logout()
+            onBack()
+        },
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun JellyfinDashboardScreenContent(
+    playlists: ImmutableList<JellyfinPlaylistEntity>,
+    isSyncing: Boolean,
+    syncMessage: String?,
+    username: String?,
+    libraries: ImmutableList<JellyfinLibrary>,
+    librariesLoadFailed: Boolean,
+    selectedLibraryIds: Set<String>,
+    librarySelectionNeedsSync: Boolean,
+    onBack: () -> Unit,
+    onSelectLibraries: (Set<String>) -> Unit,
+    onSyncAll: () -> Unit,
+    onSyncPlaylist: (String) -> Unit,
+    onDeletePlaylist: (String) -> Unit,
+    onLoadPlaylistSongs: (String) -> Unit,
+    onLogout: () -> Unit,
+) {
     val cardShape = AbsoluteSmoothCornerShape(
         cornerRadiusTR = 20.dp, cornerRadiusTL = 20.dp,
         cornerRadiusBR = 20.dp, cornerRadiusBL = 20.dp,
@@ -96,20 +137,17 @@ fun JellyfinDashboardScreen(
             playlists = playlists,
             isSyncing = isSyncing,
             syncMessage = syncMessage,
-            username = viewModel.username,
+            username = username,
             libraries = libraries,
             librariesLoadFailed = librariesLoadFailed,
             selectedLibraryIds = selectedLibraryIds,
             librarySelectionNeedsSync = librarySelectionNeedsSync,
-            onSelectLibraries = { viewModel.setSelectedLibraryIds(it) },
-            onSyncAll = { viewModel.syncAllPlaylistsAndSongs() },
-            onSyncPlaylist = { viewModel.syncPlaylistSongs(it) },
-            onDeletePlaylist = { viewModel.deletePlaylist(it) },
-            onLoadPlaylistSongs = { viewModel.loadPlaylistSongs(it) },
-            onLogout = {
-                viewModel.logout()
-                onBack()
-            },
+            onSelectLibraries = onSelectLibraries,
+            onSyncAll = onSyncAll,
+            onSyncPlaylist = onSyncPlaylist,
+            onDeletePlaylist = onDeletePlaylist,
+            onLoadPlaylistSongs = onLoadPlaylistSongs,
+            onLogout = onLogout,
             cardShape = cardShape,
             paddingValues = paddingValues
         )

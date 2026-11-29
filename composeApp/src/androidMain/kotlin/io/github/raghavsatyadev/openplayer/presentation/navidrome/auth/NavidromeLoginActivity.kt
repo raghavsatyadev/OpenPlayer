@@ -172,10 +172,8 @@ fun NavidromeLoginScreen(
     }
 
     val isLoading = loginState is NavidromeLoginState.Loading
-    val inputShape = AbsoluteSmoothCornerShape(18.dp, 60)
-    val connect = {
-        focusManager.clearFocus()
-        val credentials = NavidromeCredentials(serverUrl, username, password)
+    val connect: (String, String, String) -> Unit = { url, user, pass ->
+        val credentials = NavidromeCredentials(url, user, pass)
         val permissionMissing = Build.VERSION.SDK_INT >= 37 &&
             credentials.requiresLocalNetworkAccess &&
             ContextCompat.checkSelfPermission(
@@ -184,12 +182,50 @@ fun NavidromeLoginScreen(
             ) != PackageManager.PERMISSION_GRANTED
 
         if (permissionMissing) {
-            pendingLocalNetworkLogin = Triple(serverUrl, username, password)
+            pendingLocalNetworkLogin = Triple(url, user, pass)
             localNetworkPermissionLauncher.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
         } else {
-            viewModel.login(serverUrl, username, password)
+            viewModel.login(url, user, pass)
         }
     }
+
+    NavidromeLoginScreenContent(
+        serverUrl = serverUrl,
+        onServerUrlChange = { serverUrl = it },
+        username = username,
+        onUsernameChange = { username = it },
+        password = password,
+        onPasswordChange = { password = it },
+        passwordVisible = passwordVisible,
+        onTogglePasswordVisible = { passwordVisible = !passwordVisible },
+        isLoading = isLoading,
+        snackbarHostState = snackbarHostState,
+        onClose = onClose,
+        onConnect = {
+            focusManager.clearFocus()
+            connect(serverUrl, username, password)
+        },
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun NavidromeLoginScreenContent(
+    serverUrl: String = "",
+    onServerUrlChange: (String) -> Unit = {},
+    username: String = "",
+    onUsernameChange: (String) -> Unit = {},
+    password: String = "",
+    onPasswordChange: (String) -> Unit = {},
+    passwordVisible: Boolean = false,
+    onTogglePasswordVisible: () -> Unit = {},
+    isLoading: Boolean = false,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    onClose: () -> Unit = {},
+    onConnect: () -> Unit = {},
+) {
+    val focusManager = LocalFocusManager.current
+    val inputShape = AbsoluteSmoothCornerShape(18.dp, 60)
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -343,7 +379,7 @@ fun NavidromeLoginScreen(
 
                     ExpressiveLoginField(
                         value = serverUrl,
-                        onValueChange = { serverUrl = it },
+                        onValueChange = onServerUrlChange,
                         label = stringResource(Res.string.auth_server_url),
                         placeholder = stringResource(Res.string.auth_navidrome_server_placeholder),
                         supportingText = stringResource(Res.string.auth_navidrome_server_url_hint),
@@ -363,7 +399,7 @@ fun NavidromeLoginScreen(
 
                     ExpressiveLoginField(
                         value = username,
-                        onValueChange = { username = it },
+                        onValueChange = onUsernameChange,
                         label = stringResource(Res.string.auth_username),
                         placeholder = stringResource(Res.string.auth_username_placeholder_admin),
                         supportingText = stringResource(Res.string.auth_navidrome_username_hint),
@@ -383,7 +419,7 @@ fun NavidromeLoginScreen(
 
                     ExpressiveLoginField(
                         value = password,
-                        onValueChange = { password = it },
+                        onValueChange = onPasswordChange,
                         label = stringResource(Res.string.auth_password),
                         placeholder = stringResource(Res.string.auth_password_placeholder),
                         supportingText = stringResource(Res.string.auth_navidrome_password_hint),
@@ -401,13 +437,13 @@ fun NavidromeLoginScreen(
                         keyboardActions = KeyboardActions(
                             onDone = {
                                 if (serverUrl.isNotBlank() && username.isNotBlank() && password.isNotBlank()) {
-                                    connect()
+                                    onConnect()
                                 }
                             }
                         ),
                         trailingContent = {
                             IconButton(
-                                onClick = { passwordVisible = !passwordVisible },
+                                onClick = onTogglePasswordVisible,
                                 enabled = !isLoading
                             ) {
                                 Icon(
@@ -426,7 +462,7 @@ fun NavidromeLoginScreen(
                     FilledTonalButton(
                         onClick = {
                             if (serverUrl.isBlank()) {
-                                serverUrl = "http://"
+                                onServerUrlChange("http://")
                             }
                         },
                         enabled = !isLoading && serverUrl.isBlank(),
@@ -445,7 +481,7 @@ fun NavidromeLoginScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             Button(
-                onClick = connect,
+                onClick = onConnect,
                 enabled = !isLoading && serverUrl.isNotBlank() && username.isNotBlank() && password.isNotBlank(),
                 shape = AbsoluteSmoothCornerShape(18.dp, 60),
                 modifier = Modifier

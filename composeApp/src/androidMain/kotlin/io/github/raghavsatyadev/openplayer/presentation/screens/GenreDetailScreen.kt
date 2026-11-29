@@ -72,6 +72,7 @@ import io.github.raghavsatyadev.openplayer.presentation.selection.dragToSelect
 import io.github.raghavsatyadev.openplayer.presentation.selection.rememberDragToSelectState
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.CloudDownloadsViewModel
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.GenreDetailListItem
+import io.github.raghavsatyadev.openplayer.presentation.viewmodel.GenreDetailUiState
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.GenreDetailViewModel
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.SortOption
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.SectionData
@@ -111,6 +112,12 @@ fun GenreDetailScreen(
     val favoriteSongIds by playerViewModel.favoriteSongIds.collectAsStateWithLifecycle()
     val playlistUiState by playlistViewModel.uiState.collectAsStateWithLifecycle()
     val libraryGenres by playerViewModel.genres.collectAsStateWithLifecycle()
+    val darkMode = LocalOpenPlayerDarkTheme.current
+    val customGenres by playerViewModel.customGenres.collectAsStateWithLifecycle()
+    val customGenreIcons by playerViewModel.customGenreIcons.collectAsStateWithLifecycle()
+    val genrePaletteStyle by playerViewModel.albumArtPaletteStyle.collectAsStateWithLifecycle(
+        initialValue = AlbumArtPaletteStyle.default
+    )
 
     val haptic = LocalHapticFeedback.current
 
@@ -154,7 +161,6 @@ fun GenreDetailScreen(
             multiSelectionState.toggleSelection(song)
         }
     }
-    val dragSelectState = rememberDragToSelectState<Song>()
     // Read the holder directly: the collected selectedSongIds lag a frame behind the long press.
     val currentSelectedSongIds: () -> Set<String> = remember(multiSelectionState) {
         { multiSelectionState.selectedSongIds.value }
@@ -162,119 +168,13 @@ fun GenreDetailScreen(
     val onSongDragSelectionChange: (List<Song>, List<Song>) -> Unit = remember(multiSelectionState) {
         { select, deselect -> multiSelectionState.applyDragSelection(select, deselect) }
     }
-    // Height of the floating selection actions, measured from the bottom of the screen.
-    var selectionActionsOverlayHeight by remember { mutableStateOf(0.dp) }
-
-    var isTransitionFinished by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        kotlinx.coroutines.delay(300)
-        isTransitionFinished = true
-    }
-
-    val density = LocalDensity.current
-    val darkMode = LocalOpenPlayerDarkTheme.current
 
     val coroutineScope = rememberCoroutineScope()
-    val lazyListState = rememberLazyListState()
-
-    val statusBarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-    val systemNavBarInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val minTopBarHeight = 58.dp + statusBarHeight
-    val maxTopBarHeight = 200.dp
-    val minTopBarHeightPx = with(density) { minTopBarHeight.toPx() }
-    val maxTopBarHeightPx = with(density) { maxTopBarHeight.toPx() }
-
-    val topBarHeight = remember { Animatable(maxTopBarHeightPx) }
-    // The status-bar inset can change without recreating the activity (rotation, window
-    // resize; MainActivity handles orientation|screenSize itself). Clamp the bar's height
-    // into the new range so the collapsed bar never sits under the status bar.
-    LaunchedEffect(minTopBarHeightPx, maxTopBarHeightPx) {
-        val clamped = topBarHeight.value.coerceIn(minTopBarHeightPx, maxTopBarHeightPx)
-        if (clamped != topBarHeight.value) topBarHeight.snapTo(clamped)
+    val isUnknownGenre = remember(decodedGenreId) {
+        GenreParser.split(decodedGenreId).isEmpty()
     }
-    val collapseFraction by remember(minTopBarHeightPx, maxTopBarHeightPx) {
-        derivedStateOf {
-            1f - ((topBarHeight.value - minTopBarHeightPx) / (maxTopBarHeightPx - minTopBarHeightPx)).coerceIn(0f, 1f)
-        }
-    }
-    val isScrollbarEnabled = LocalShowScrollbar.current
-    val showScrollBar by remember(isScrollbarEnabled) {
-        derivedStateOf {
-            isScrollbarEnabled &&
-            collapseFraction > 0.95f &&
-                (lazyListState.canScrollForward || lazyListState.canScrollBackward)
-        }
-    }
-
-    val nestedScrollConnection = remember(minTopBarHeightPx, maxTopBarHeightPx) {
-        object : NestedScrollConnection {
-            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                val delta = available.y
-                val isScrollingDown = delta < 0
-
-                if (!isScrollingDown && (lazyListState.firstVisibleItemIndex > 0 || lazyListState.firstVisibleItemScrollOffset > 0)) {
-                    return Offset.Zero
-                }
-
-                val previousHeight = topBarHeight.value
-                val newHeight = (previousHeight + delta).coerceIn(minTopBarHeightPx, maxTopBarHeightPx)
-                val consumed = newHeight - previousHeight
-
-                if (consumed.roundToInt() != 0) {
-                    coroutineScope.launch { topBarHeight.snapTo(newHeight) }
-                }
-
-                val canConsumeScroll = !(isScrollingDown && newHeight == minTopBarHeightPx)
-                return if (canConsumeScroll) Offset(0f, consumed) else Offset.Zero
-            }
-
-            override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
-                val currentHeight = topBarHeight.value
-                if (currentHeight > minTopBarHeightPx && currentHeight < maxTopBarHeightPx) {
-                    val targetHeight = if (available.y > 500f) {
-                        maxTopBarHeightPx
-                    } else if (available.y < -500f) {
-                        minTopBarHeightPx
-                    } else {
-                        if (currentHeight > (minTopBarHeightPx + maxTopBarHeightPx) / 2) maxTopBarHeightPx else minTopBarHeightPx
-                    }
-                    
-                    coroutineScope.launch {
-                        topBarHeight.animateTo(
-                            targetValue = targetHeight,
-                            animationSpec = spring(stiffness = Spring.StiffnessMediumLow) 
-                        )
-                    }
-                }
-                return super.onPostFling(consumed, available)
-            }
-        }
-    }
-
-    val defaultContainer = MaterialTheme.colorScheme.surfaceVariant
-    val defaultOnContainer = MaterialTheme.colorScheme.onSurfaceVariant
     val themeGenre = uiState.genre
-    val themeColor = remember(themeGenre, decodedGenreId, darkMode, defaultContainer, defaultOnContainer) {
-        if (themeGenre != null) {
-            io.github.raghavsatyadev.openplayer.ui.theme.GenreThemeUtils.getGenreThemeColor(
-                genre = themeGenre,
-                isDark = darkMode,
-                fallbackGenreId = decodedGenreId
-            )
-        } else {
-            io.github.raghavsatyadev.openplayer.ui.theme.GenreThemeColor(
-                defaultContainer,
-                defaultOnContainer
-            )
-        }
-    }
-    
-    val startColor = themeColor.container
-    val contentColor = themeColor.onContainer
-    
     val initialDisplayName = remember(decodedGenreId) {
-        // Song info passes the song's whole genre value; the view model opens its first genre, or
-        // the Unknown bucket for a placeholder such as "<unknown>".
         (GenreParser.split(decodedGenreId).firstOrNull() ?: UNKNOWN_GENRE_ID)
             .replace("_", " ")
             .split(" ")
@@ -284,16 +184,6 @@ fun GenreDetailScreen(
     }
     val genreDisplayName = themeGenre?.name ?: uiState.genre?.name ?: initialDisplayName
     val genreShuffleLabel = stringResource(Res.string.presentation_batch_b_genre_shuffle_label, genreDisplayName)
-    val genreFastScrollLabelProvider = remember(uiState.flattenedItems, uiState.sortOption) {
-        { index: Int ->
-            genreFastScrollLabel(
-                items = uiState.flattenedItems,
-                index = index,
-                sortOption = uiState.sortOption
-            )
-        }
-    }
-    
     val toastAddedToQueue = stringResource(Res.string.toast_added_to_queue)
     val toastPlayingNext = stringResource(Res.string.toast_playing_next)
 
@@ -303,23 +193,7 @@ fun GenreDetailScreen(
     var playlistSheetSongs by remember { mutableStateOf<ImmutableList<Song>>(persistentListOf()) }
     var showQuickFillDialog by remember { mutableStateOf(false) }
 
-    val isUnknownGenre = remember(decodedGenreId) {
-        GenreParser.split(decodedGenreId).isEmpty()
-    }
-    
-    val customGenres by playerViewModel.customGenres.collectAsStateWithLifecycle()
-    val customGenreIcons by playerViewModel.customGenreIcons.collectAsStateWithLifecycle()
-    val genrePaletteStyle by playerViewModel.albumArtPaletteStyle.collectAsStateWithLifecycle(
-        initialValue = AlbumArtPaletteStyle.default
-    )
-    val isMiniPlayerVisible = stablePlayerState.currentSong != null
-    val fabBottomPadding by animateDpAsState(
-        targetValue = if (isMiniPlayerVisible) MiniPlayerHeight + systemNavBarInset + 16.dp else systemNavBarInset + 16.dp,
-        label = "fabPadding"
-    )
-
     val baseColorScheme = MaterialTheme.colorScheme
-
     val genreColorScheme = remember(themeGenre, decodedGenreId, darkMode, genrePaletteStyle) {
         io.github.raghavsatyadev.openplayer.ui.theme.GenreThemeUtils.getGenreDetailColorScheme(
             genre = themeGenre,
@@ -329,195 +203,26 @@ fun GenreDetailScreen(
         )
     }
 
-    MaterialTheme(colorScheme = genreColorScheme) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .nestedScroll(nestedScrollConnection)
-                .background(MaterialTheme.colorScheme.background)
-        ) {
-            val currentTopBarHeightDp = with(density) { topBarHeight.value.toDp() }
-            val displayItems = if (isTransitionFinished || uiState.flattenedItems.size < 20) {
-                uiState.flattenedItems
-            } else {
-                uiState.flattenedItems.take(20)
-            }
-            // Headers, spacers and dividers share the list with the songs but are not selectable.
-            val dragSelectSongAt: (Int) -> Song? = remember(displayItems) {
-                { index -> (displayItems.getOrNull(index) as? GenreDetailListItem.SongItem)?.song }
-            }
-
-            LazyColumn(
-                state = lazyListState,
-                contentPadding = PaddingValues(
-                    top = minTopBarHeight + 8.dp,
-                    start = 8.dp,
-                    end = if (showScrollBar) 24.dp else 8.dp,
-                    bottom = fabBottomPadding + 148.dp
-                ),
-                modifier = Modifier
-                    .fillMaxSize()
-                    .offset {
-                        val extraHeight = (topBarHeight.value - minTopBarHeightPx).roundToInt()
-                        IntOffset(0, extraHeight)
-                    }
-                    .dragToSelect(
-                        state = dragSelectState,
-                        listState = lazyListState,
-                        itemAt = dragSelectSongAt,
-                        itemKey = Song::id,
-                        selectedKeys = currentSelectedSongIds,
-                        onSelectionChange = onSongDragSelectionChange,
-                        // The collapsed top bar always covers this much of the list's top.
-                        topInset = minTopBarHeight,
-                        bottomInset = when {
-                            isSelectionMode -> selectionActionsOverlayHeight
-                            isMiniPlayerVisible -> systemNavBarInset + MiniPlayerHeight
-                            else -> systemNavBarInset
-                        }
-                    )
-            ) {
-                items(
-                    items = displayItems,
-                    key = { it.key },
-                    contentType = { it::class }
-                ) { item ->
-                    when (item) {
-                        is GenreDetailListItem.ArtistHeader -> {
-                            GenreArtistHeader(item.artistName, item.artistImageUrl)
-                        }
-                        is GenreDetailListItem.AlbumHeader -> {
-                            GenreAlbumHeader(
-                                album = item.album,
-                                useArtistStyle = item.useArtistStyle,
-                                onSongClick = { song ->
-                                    playerViewModel.showAndPlaySong(song, uiState.sortedSongs, genreDisplayName)
-                                }
-                            )
-                        }
-                        is GenreDetailListItem.SongItem -> {
-                            GenreSongItemWrapper(
-                                item = item,
-                                stablePlayerState = stablePlayerState,
-                                onSongClick = { song ->
-                                    playerViewModel.showAndPlaySong(song, uiState.sortedSongs, genreDisplayName)
-                                },
-                                onMoreOptionsClick = { song -> showSongOptionsSheet = song },
-                                isSelectionMode = isSelectionMode,
-                                isSelected = item.song.id in selectedSongIds,
-                                selectionIndex = multiSelectionState.getSelectionIndex(item.song.id),
-                                onLongPress = {
-                                    onSongLongPress(item.song)
-                                    dragSelectState.onItemLongPressed(item.song)
-                                }
-                            )
-                        }
-                        is GenreDetailListItem.Spacer -> {
-                            Spacer(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(item.heightDp.dp)
-                                    .run {
-                                        if (item.useSurfaceBackground) background(MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.5f))
-                                        else this
-                                    }
-                            )
-                        }
-                        is GenreDetailListItem.Divider -> {
-                             Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .background(MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.5f))
-                                    .padding(horizontal = 16.dp, vertical = 8.dp)
-                            ) {
-                                HorizontalDivider(modifier = Modifier.alpha(0.3f))
-                            }
-                        }
-                    }
-                }
-            }
-
-            if (showScrollBar) {
-                ExpressiveScrollBar(
-                    listState = lazyListState,
-                    modifier = Modifier
-                        .align(Alignment.CenterEnd)
-                        .padding(
-                            top = minTopBarHeight + 12.dp,
-                            bottom = fabBottomPadding + 112.dp
-                        ),
-                    dragLabelProvider = genreFastScrollLabelProvider
-                )
-            }
-
-            GenreCollapsibleTopBar(
-                title = genreDisplayName,
-                collapseFraction = collapseFraction,
-                headerHeight = currentTopBarHeightDp,
-                onBackPressed = { navController.popBackStack() },
-                startColor = startColor,
-                contentColor = contentColor,
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                collapsedContentColor = MaterialTheme.colorScheme.onSurface
-            )
-
-            SelectionCountPill(
-                selectedCount = selectedSongs.size,
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .zIndex(6f)
-                    .padding(top = minTopBarHeight + 24.dp)
-            )
-
-            if (isSelectionMode) {
-                // SelectionActionRow has no background of its own, so give it a surface while it
-                // floats over the list.
-                Surface(
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                    shadowElevation = 8.dp,
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .fillMaxWidth()
-                        .onSizeChanged { size ->
-                            selectionActionsOverlayHeight = with(density) { size.height.toDp() }
-                        }
-                        .padding(start = 16.dp, end = 16.dp, bottom = fabBottomPadding + 16.dp)
-                        .zIndex(10f)
-                ) {
-                    SelectionActionRow(
-                        selectedCount = selectedSongs.size,
-                        onSelectAll = { multiSelectionState.selectAll(uiState.sortedSongs) },
-                        onDeselect = { multiSelectionState.clearSelection() },
-                        onOptionsClick = { showMultiSelectionSheet = true },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(8.dp)
-                    )
-                }
-            } else {
-                // Only reachable outside selection mode, so the sort sheet can't open mid-selection.
-                Box(
-                     modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(bottom = fabBottomPadding + 26.dp, end = 16.dp)
-                        .zIndex(10f)
-                ) {
-                     MediumFloatingActionButton(
-                        onClick = { showSortSheet = true },
-                        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                        shape = AbsoluteSmoothCornerShape(24.dp, 60)
-                    ) {
-                        Icon(
-                            imageVector = vectorResource(Res.drawable.rounded_more_vert_24),
-                            contentDescription = stringResource(Res.string.cd_options),
-                            modifier = Modifier.size(28.dp)
-                        )
-                    }
-                }
-            }
-
+    GenreDetailScreenContent(
+        decodedGenreId = decodedGenreId,
+        uiState = uiState,
+        stablePlayerState = stablePlayerState,
+        genrePaletteStyle = genrePaletteStyle,
+        selectedSongsCount = selectedSongs.size,
+        selectedSongIds = selectedSongIds,
+        isSelectionMode = isSelectionMode,
+        currentSelectedSongIds = currentSelectedSongIds,
+        selectionIndexProvider = multiSelectionState::getSelectionIndex,
+        onBackClick = { navController.popBackStack() },
+        onSongClick = { song -> playerViewModel.showAndPlaySong(song, uiState.sortedSongs, genreDisplayName) },
+        onSongMoreOptionsClick = { song -> showSongOptionsSheet = song },
+        onSongLongPress = onSongLongPress,
+        onSongDragSelectionChange = onSongDragSelectionChange,
+        onSelectAll = { multiSelectionState.selectAll(uiState.sortedSongs) },
+        onDeselectAll = { multiSelectionState.clearSelection() },
+        onShowMultiSelectionSheet = { showMultiSelectionSheet = true },
+        onShowSortSheet = { showSortSheet = true },
+        overlaysContent = {
             if (showSortSheet) {
                 GenreSortBottomSheet(
                     onDismiss = { showSortSheet = false },
@@ -575,7 +280,7 @@ fun GenreDetailScreen(
                     }
                 )
             }
-        
+
             showSongOptionsSheet?.let { song ->
                 val isFavorite = favoriteSongIds.contains(song.id)
 
@@ -764,6 +469,367 @@ fun GenreDetailScreen(
                     }
                 )
             }
+        },
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun GenreDetailScreenContent(
+    decodedGenreId: String,
+    uiState: GenreDetailUiState,
+    stablePlayerState: StablePlayerState = StablePlayerState(),
+    genrePaletteStyle: AlbumArtPaletteStyle = AlbumArtPaletteStyle.default,
+    selectedSongsCount: Int = 0,
+    selectedSongIds: Set<String> = emptySet(),
+    isSelectionMode: Boolean = false,
+    currentSelectedSongIds: () -> Set<String> = { selectedSongIds },
+    selectionIndexProvider: (String) -> Int? = { null },
+    onBackClick: () -> Unit = {},
+    onSongClick: (Song) -> Unit = {},
+    onSongMoreOptionsClick: (Song) -> Unit = {},
+    onSongLongPress: (Song) -> Unit = {},
+    onSongDragSelectionChange: (List<Song>, List<Song>) -> Unit = { _, _ -> },
+    onSelectAll: () -> Unit = {},
+    onDeselectAll: () -> Unit = {},
+    onShowMultiSelectionSheet: () -> Unit = {},
+    onShowSortSheet: () -> Unit = {},
+    overlaysContent: @Composable () -> Unit = {},
+) {
+    val dragSelectState = rememberDragToSelectState<Song>()
+    // Height of the floating selection actions, measured from the bottom of the screen.
+    var selectionActionsOverlayHeight by remember { mutableStateOf(0.dp) }
+
+    val inPreview = androidx.compose.ui.platform.LocalInspectionMode.current
+    var isTransitionFinished by remember { mutableStateOf(inPreview) }
+    LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(300)
+        isTransitionFinished = true
+    }
+
+    val density = LocalDensity.current
+    val darkMode = LocalOpenPlayerDarkTheme.current
+
+    val coroutineScope = rememberCoroutineScope()
+    val lazyListState = rememberLazyListState()
+
+    val statusBarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val systemNavBarInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val minTopBarHeight = 58.dp + statusBarHeight
+    val maxTopBarHeight = 200.dp
+    val minTopBarHeightPx = with(density) { minTopBarHeight.toPx() }
+    val maxTopBarHeightPx = with(density) { maxTopBarHeight.toPx() }
+
+    val topBarHeight = remember { Animatable(maxTopBarHeightPx) }
+    // The status-bar inset can change without recreating the activity (rotation, window
+    // resize; MainActivity handles orientation|screenSize itself). Clamp the bar's height
+    // into the new range so the collapsed bar never sits under the status bar.
+    LaunchedEffect(minTopBarHeightPx, maxTopBarHeightPx) {
+        val clamped = topBarHeight.value.coerceIn(minTopBarHeightPx, maxTopBarHeightPx)
+        if (clamped != topBarHeight.value) topBarHeight.snapTo(clamped)
+    }
+    val collapseFraction by remember(minTopBarHeightPx, maxTopBarHeightPx) {
+        derivedStateOf {
+            1f - ((topBarHeight.value - minTopBarHeightPx) / (maxTopBarHeightPx - minTopBarHeightPx)).coerceIn(0f, 1f)
+        }
+    }
+    val isScrollbarEnabled = LocalShowScrollbar.current
+    val showScrollBar by remember(isScrollbarEnabled) {
+        derivedStateOf {
+            isScrollbarEnabled &&
+            collapseFraction > 0.95f &&
+                (lazyListState.canScrollForward || lazyListState.canScrollBackward)
+        }
+    }
+
+    val nestedScrollConnection = remember(minTopBarHeightPx, maxTopBarHeightPx) {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                val delta = available.y
+                val isScrollingDown = delta < 0
+
+                if (!isScrollingDown && (lazyListState.firstVisibleItemIndex > 0 || lazyListState.firstVisibleItemScrollOffset > 0)) {
+                    return Offset.Zero
+                }
+
+                val previousHeight = topBarHeight.value
+                val newHeight = (previousHeight + delta).coerceIn(minTopBarHeightPx, maxTopBarHeightPx)
+                val consumed = newHeight - previousHeight
+
+                if (consumed.roundToInt() != 0) {
+                    coroutineScope.launch { topBarHeight.snapTo(newHeight) }
+                }
+
+                val canConsumeScroll = !(isScrollingDown && newHeight == minTopBarHeightPx)
+                return if (canConsumeScroll) Offset(0f, consumed) else Offset.Zero
+            }
+
+            override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+                val currentHeight = topBarHeight.value
+                if (currentHeight > minTopBarHeightPx && currentHeight < maxTopBarHeightPx) {
+                    val targetHeight = if (available.y > 500f) {
+                        maxTopBarHeightPx
+                    } else if (available.y < -500f) {
+                        minTopBarHeightPx
+                    } else {
+                        if (currentHeight > (minTopBarHeightPx + maxTopBarHeightPx) / 2) maxTopBarHeightPx else minTopBarHeightPx
+                    }
+
+                    coroutineScope.launch {
+                        topBarHeight.animateTo(
+                            targetValue = targetHeight,
+                            animationSpec = spring(stiffness = Spring.StiffnessMediumLow)
+                        )
+                    }
+                }
+                return super.onPostFling(consumed, available)
+            }
+        }
+    }
+
+    val defaultContainer = MaterialTheme.colorScheme.surfaceVariant
+    val defaultOnContainer = MaterialTheme.colorScheme.onSurfaceVariant
+    val themeGenre = uiState.genre
+    val themeColor = remember(themeGenre, decodedGenreId, darkMode, defaultContainer, defaultOnContainer) {
+        if (themeGenre != null) {
+            io.github.raghavsatyadev.openplayer.ui.theme.GenreThemeUtils.getGenreThemeColor(
+                genre = themeGenre,
+                isDark = darkMode,
+                fallbackGenreId = decodedGenreId
+            )
+        } else {
+            io.github.raghavsatyadev.openplayer.ui.theme.GenreThemeColor(
+                defaultContainer,
+                defaultOnContainer
+            )
+        }
+    }
+
+    val startColor = themeColor.container
+    val contentColor = themeColor.onContainer
+
+    val initialDisplayName = remember(decodedGenreId) {
+        // Song info passes the song's whole genre value; the view model opens its first genre, or
+        // the Unknown bucket for a placeholder such as "<unknown>".
+        (GenreParser.split(decodedGenreId).firstOrNull() ?: UNKNOWN_GENRE_ID)
+            .replace("_", " ")
+            .split(" ")
+            .joinToString(" ") { word ->
+                word.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
+            }
+    }
+    val genreDisplayName = themeGenre?.name ?: uiState.genre?.name ?: initialDisplayName
+    val genreFastScrollLabelProvider = remember(uiState.flattenedItems, uiState.sortOption) {
+        { index: Int ->
+            genreFastScrollLabel(
+                items = uiState.flattenedItems,
+                index = index,
+                sortOption = uiState.sortOption
+            )
+        }
+    }
+
+    val isMiniPlayerVisible = stablePlayerState.currentSong != null
+    val fabBottomPadding by animateDpAsState(
+        targetValue = if (isMiniPlayerVisible) MiniPlayerHeight + systemNavBarInset + 16.dp else systemNavBarInset + 16.dp,
+        label = "fabPadding"
+    )
+
+    val genreColorScheme = remember(themeGenre, decodedGenreId, darkMode, genrePaletteStyle) {
+        io.github.raghavsatyadev.openplayer.ui.theme.GenreThemeUtils.getGenreDetailColorScheme(
+            genre = themeGenre,
+            fallbackGenreId = decodedGenreId,
+            isDark = darkMode,
+            paletteStyle = genrePaletteStyle
+        )
+    }
+
+    MaterialTheme(colorScheme = genreColorScheme) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .nestedScroll(nestedScrollConnection)
+                .background(MaterialTheme.colorScheme.background)
+        ) {
+            val currentTopBarHeightDp = with(density) { topBarHeight.value.toDp() }
+            val displayItems = if (isTransitionFinished || uiState.flattenedItems.size < 20) {
+                uiState.flattenedItems
+            } else {
+                uiState.flattenedItems.take(20)
+            }
+            // Headers, spacers and dividers share the list with the songs but are not selectable.
+            val dragSelectSongAt: (Int) -> Song? = remember(displayItems) {
+                { index -> (displayItems.getOrNull(index) as? GenreDetailListItem.SongItem)?.song }
+            }
+
+            LazyColumn(
+                state = lazyListState,
+                contentPadding = PaddingValues(
+                    top = minTopBarHeight + 8.dp,
+                    start = 8.dp,
+                    end = if (showScrollBar) 24.dp else 8.dp,
+                    bottom = fabBottomPadding + 148.dp
+                ),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .offset {
+                        val extraHeight = (topBarHeight.value - minTopBarHeightPx).roundToInt()
+                        IntOffset(0, extraHeight)
+                    }
+                    .dragToSelect(
+                        state = dragSelectState,
+                        listState = lazyListState,
+                        itemAt = dragSelectSongAt,
+                        itemKey = Song::id,
+                        selectedKeys = currentSelectedSongIds,
+                        onSelectionChange = onSongDragSelectionChange,
+                        // The collapsed top bar always covers this much of the list's top.
+                        topInset = minTopBarHeight,
+                        bottomInset = when {
+                            isSelectionMode -> selectionActionsOverlayHeight
+                            isMiniPlayerVisible -> systemNavBarInset + MiniPlayerHeight
+                            else -> systemNavBarInset
+                        }
+                    )
+            ) {
+                items(
+                    items = displayItems,
+                    key = { it.key },
+                    contentType = { it::class }
+                ) { item ->
+                    when (item) {
+                        is GenreDetailListItem.ArtistHeader -> {
+                            GenreArtistHeader(item.artistName, item.artistImageUrl)
+                        }
+                        is GenreDetailListItem.AlbumHeader -> {
+                            GenreAlbumHeader(
+                                album = item.album,
+                                useArtistStyle = item.useArtistStyle,
+                                onSongClick = onSongClick
+                            )
+                        }
+                        is GenreDetailListItem.SongItem -> {
+                            GenreSongItemWrapper(
+                                item = item,
+                                stablePlayerState = stablePlayerState,
+                                onSongClick = onSongClick,
+                                onMoreOptionsClick = onSongMoreOptionsClick,
+                                isSelectionMode = isSelectionMode,
+                                isSelected = item.song.id in selectedSongIds,
+                                selectionIndex = selectionIndexProvider(item.song.id),
+                                onLongPress = {
+                                    onSongLongPress(item.song)
+                                    dragSelectState.onItemLongPressed(item.song)
+                                }
+                            )
+                        }
+                        is GenreDetailListItem.Spacer -> {
+                            Spacer(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(item.heightDp.dp)
+                                    .run {
+                                        if (item.useSurfaceBackground) background(MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.5f))
+                                        else this
+                                    }
+                            )
+                        }
+                        is GenreDetailListItem.Divider -> {
+                             Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.5f))
+                                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                            ) {
+                                HorizontalDivider(modifier = Modifier.alpha(0.3f))
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (showScrollBar) {
+                ExpressiveScrollBar(
+                    listState = lazyListState,
+                    modifier = Modifier
+                        .align(Alignment.CenterEnd)
+                        .padding(
+                            top = minTopBarHeight + 12.dp,
+                            bottom = fabBottomPadding + 112.dp
+                        ),
+                    dragLabelProvider = genreFastScrollLabelProvider
+                )
+            }
+
+            GenreCollapsibleTopBar(
+                title = genreDisplayName,
+                collapseFraction = collapseFraction,
+                headerHeight = currentTopBarHeightDp,
+                onBackPressed = onBackClick,
+                startColor = startColor,
+                contentColor = contentColor,
+                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                collapsedContentColor = MaterialTheme.colorScheme.onSurface
+            )
+
+            SelectionCountPill(
+                selectedCount = selectedSongsCount,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .zIndex(6f)
+                    .padding(top = minTopBarHeight + 24.dp)
+            )
+
+            if (isSelectionMode) {
+                // SelectionActionRow has no background of its own, so give it a surface while it
+                // floats over the list.
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    shadowElevation = 8.dp,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .onSizeChanged { size ->
+                            selectionActionsOverlayHeight = with(density) { size.height.toDp() }
+                        }
+                        .padding(start = 16.dp, end = 16.dp, bottom = fabBottomPadding + 16.dp)
+                        .zIndex(10f)
+                ) {
+                    SelectionActionRow(
+                        selectedCount = selectedSongsCount,
+                        onSelectAll = onSelectAll,
+                        onDeselect = onDeselectAll,
+                        onOptionsClick = onShowMultiSelectionSheet,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(8.dp)
+                    )
+                }
+            } else {
+                // Only reachable outside selection mode, so the sort sheet can't open mid-selection.
+                Box(
+                     modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(bottom = fabBottomPadding + 26.dp, end = 16.dp)
+                        .zIndex(10f)
+                ) {
+                     MediumFloatingActionButton(
+                        onClick = onShowSortSheet,
+                        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                        shape = AbsoluteSmoothCornerShape(24.dp, 60)
+                    ) {
+                        Icon(
+                            imageVector = vectorResource(Res.drawable.rounded_more_vert_24),
+                            contentDescription = stringResource(Res.string.cd_options),
+                            modifier = Modifier.size(28.dp)
+                        )
+                    }
+                }
+            }
+
+            overlaysContent()
 
             if (uiState.isLoadingSongs) {
                 ContainedLoadingIndicator(modifier = Modifier.align(Alignment.Center))

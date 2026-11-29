@@ -75,9 +75,12 @@ import io.github.raghavsatyadev.openplayer.presentation.components.SmartImage
 import io.github.raghavsatyadev.openplayer.presentation.components.SongInfoBottomSheet
 import io.github.raghavsatyadev.openplayer.presentation.components.resolveNavBarOccupiedHeight
 import io.github.raghavsatyadev.openplayer.presentation.navigation.Screen
+import io.github.raghavsatyadev.openplayer.presentation.viewmodel.ArtistDetailUiState
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.ArtistDetailViewModel
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.ArtistAlbumSection
+import io.github.raghavsatyadev.openplayer.presentation.viewmodel.ColorSchemePair
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlayerViewModel
+import io.github.raghavsatyadev.openplayer.presentation.viewmodel.StablePlayerState
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.collapseKey
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.isAlbumSectionExpanded
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.isAnyAlbumSectionExpanded
@@ -122,33 +125,13 @@ fun ArtistDetailScreen(
     // does not recompose the whole screen.
     val albumExpansionOverrides = viewModel.albumExpansionOverrides.collectAsStateWithLifecycle()
     val stablePlayerState by playerViewModel.stablePlayerState.collectAsStateWithLifecycle()
-    
-    var isTransitionFinished by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        delay(300)
-        isTransitionFinished = true
-    }
-
-    val lazyListState = rememberLazyListState()
     val favoriteIds by playerViewModel.favoriteSongIds.collectAsStateWithLifecycle()
     val navBarCompactMode by playerViewModel.navBarCompactMode.collectAsStateWithLifecycle()
     var showSongInfoBottomSheet by remember { mutableStateOf(false) }
     val selectedSongForInfo by playerViewModel.selectedSongForInfo.collectAsStateWithLifecycle()
-    val systemNavBarInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val bottomBarHeightDp = resolveNavBarOccupiedHeight(systemNavBarInset, navBarCompactMode)
     var showPlaylistBottomSheet by remember { mutableStateOf(false) }
     var showArtistPlaylistSheet by remember { mutableStateOf(false) }
-    val configuration = LocalConfiguration.current
-    val density = LocalDensity.current
-    val coroutineScope = rememberCoroutineScope()
-    val isDarkTheme = LocalOpenPlayerDarkTheme.current
-    val baseColorScheme = MaterialTheme.colorScheme
-
     val artistColorSchemePair by viewModel.artistColorScheme.collectAsStateWithLifecycle()
-    val artistColorScheme = remember(artistColorSchemePair, isDarkTheme) {
-        artistColorSchemePair?.let { pair -> if (isDarkTheme) pair.dark else pair.light }
-            ?: baseColorScheme
-    }
 
     val imagePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
@@ -158,6 +141,215 @@ fun ArtistDetailScreen(
 
     LaunchedEffect(Unit) {
         playerViewModel.collapsePlayerSheet()
+    }
+
+    ArtistDetailScreenContent(
+        uiState = uiState,
+        albumExpansionOverridesState = albumExpansionOverrides,
+        stablePlayerState = stablePlayerState,
+        artistColorSchemePair = artistColorSchemePair,
+        navBarCompactMode = navBarCompactMode,
+        onRetry = { viewModel.retry() },
+        onBackClick = { navController.popBackStack() },
+        onChangeImage = { imagePickerLauncher.launch("image/*") },
+        onClearCustomImage = { viewModel.clearCustomImage() },
+        onPlayNextArtist = { songs ->
+            if (songs.isNotEmpty()) playerViewModel.selectionActions.addSelectedAsNext(songs)
+        },
+        onAddArtistToQueue = { songs ->
+            if (songs.isNotEmpty()) playerViewModel.selectionActions.addSelectedToQueue(songs)
+        },
+        onAddArtistToPlaylistClick = { showArtistPlaylistSheet = true },
+        onHeroShuffle = { artist, songs ->
+            if (songs.isNotEmpty()) {
+                playerViewModel.playSongsShuffled(songs, artist.name, startAtZero = true)
+            }
+        },
+        onHeroPlay = { heroPlayState, songs ->
+            if (heroPlayState == HeroPlayState.Idle) {
+                songs.firstOrNull()?.let { first -> playerViewModel.showAndPlaySong(first, songs) }
+            } else {
+                playerViewModel.transport.playPause()
+            }
+        },
+        onSetAllAlbumSectionsExpanded = { expanded -> viewModel.setAllAlbumSectionsExpanded(expanded) },
+        onToggleAlbumSectionExpanded = { sectionKey, expanded ->
+            viewModel.setAlbumSectionExpanded(sectionKey, expanded)
+        },
+        onPlayAlbumSection = { section ->
+            section.songs.firstOrNull()?.let { firstSong ->
+                playerViewModel.showAndPlaySong(firstSong, section.songs)
+            }
+        },
+        onLegacyTopBarPlayClick = { artist, songs ->
+            if (songs.isNotEmpty()) {
+                playerViewModel.playSongsShuffled(songs, artist.name, startAtZero = true)
+            }
+        },
+        onSongClick = { song, sectionSongs -> playerViewModel.showAndPlaySong(song, sectionSongs) },
+        onSongMoreOptionsClick = { song ->
+            playerViewModel.selectSongForInfo(song)
+            showSongInfoBottomSheet = true
+        },
+        overlaysContent = { bottomBarHeightDp ->
+            if (showArtistPlaylistSheet && uiState.songs.isNotEmpty()) {
+                val playlistUiState by playlistViewModel.uiState.collectAsStateWithLifecycle()
+                val artistSongs = remember(uiState.songs) { uiState.songs.toImmutableList() }
+                PlaylistBottomSheet(
+                    playlistUiState = playlistUiState,
+                    songs = artistSongs,
+                    onDismiss = { showArtistPlaylistSheet = false },
+                    bottomBarHeight = bottomBarHeightDp,
+                    playerViewModel = playerViewModel,
+                )
+            }
+
+            if (showSongInfoBottomSheet && selectedSongForInfo != null) {
+                val currentSong = selectedSongForInfo
+                val isFavorite = remember(currentSong?.id, favoriteIds) {
+                    currentSong?.let { favoriteIds.contains(it.id) } ?: false
+                }
+
+                if (currentSong != null) {
+                    val removeFromListTrigger = remember(uiState.songs) {
+                        {
+                            viewModel.removeSongFromAlbumSection(currentSong.id)
+                        }
+                    }
+                    SongInfoBottomSheet(
+                        song = currentSong,
+                        isFavorite = isFavorite,
+                        onToggleFavorite = {
+                            playerViewModel.toggleFavoriteSpecificSong(currentSong)
+                        },
+                        onDismiss = { showSongInfoBottomSheet = false },
+                        onPlaySong = {
+                            playerViewModel.showAndPlaySong(currentSong)
+                            showSongInfoBottomSheet = false
+                        },
+                        onAddToQueue = {
+                            playerViewModel.queueActions.addSongToQueue(currentSong)
+                            showSongInfoBottomSheet = false
+                        },
+                        onAddNextToQueue = {
+                            playerViewModel.queueActions.addSongNextToQueue(currentSong)
+                            showSongInfoBottomSheet = false
+                        },
+                        onAddToPlayList = {
+                            showPlaylistBottomSheet = true
+                        },
+                        onDeleteFromDevice = playerViewModel.deleteActions::deleteFromDevice,
+                        onNavigateToAlbum = {
+                            navController.navigateSafelyReplacing(
+                                route = Screen.AlbumDetail(currentSong.albumId),
+                                patternToPop = Screen.AlbumDetail::class
+                            )
+                            showSongInfoBottomSheet = false
+                        },
+                        onNavigateToArtist = {
+                            navController.navigateSafelyReplacing(
+                                route = Screen.ArtistDetail(currentSong.artistId),
+                                patternToPop = Screen.ArtistDetail::class
+                            )
+                            showSongInfoBottomSheet = false
+                        },
+                        onNavigateToArtistById = { artistId ->
+                            navController.navigateSafelyReplacing(
+                                route = Screen.ArtistDetail(artistId),
+                                patternToPop = Screen.ArtistDetail::class
+                            )
+                            showSongInfoBottomSheet = false
+                        },
+                        onNavigateToGenre = {
+                            currentSong.genre?.let {
+                                navController.navigateSafelyReplacing(
+                                    route = Screen.GenreDetail(java.net.URLEncoder.encode(it, "UTF-8")),
+                                    patternToPop = Screen.GenreDetail::class
+                                )
+                            }
+                            showSongInfoBottomSheet = false
+                        },
+                        onEditSong = { newTitle, newArtist, newAlbum, newAlbumArtist, newComposer, newGenre, newLyrics, newTrackNumber, newDiscNumber, replayGainTrackGainDb, replayGainAlbumGainDb, coverArtUpdate, customMetadataChanges ->
+                            playerViewModel.metadataEditor.editSongMetadata(
+                                currentSong,
+                                newTitle,
+                                newArtist,
+                                newAlbum,
+                                newAlbumArtist,
+                                newComposer,
+                                newGenre,
+                                newLyrics,
+                                newTrackNumber,
+                                newDiscNumber,
+                                replayGainTrackGainDb,
+                                replayGainAlbumGainDb,
+                                coverArtUpdate,
+                                customMetadataChanges
+                            )
+                        },
+                        removeFromListTrigger = removeFromListTrigger
+                    )
+                    if (showPlaylistBottomSheet) {
+                        val playlistUiState by playlistViewModel.uiState.collectAsStateWithLifecycle()
+
+                        PlaylistBottomSheet(
+                            playlistUiState = playlistUiState,
+                            songs = persistentListOf(currentSong),
+                            onDismiss = { showPlaylistBottomSheet = false },
+                            bottomBarHeight = bottomBarHeightDp,
+                            playerViewModel = playerViewModel,
+                        )
+                    }
+                }
+            }
+        },
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun ArtistDetailScreenContent(
+    uiState: ArtistDetailUiState,
+    albumExpansionOverridesState: androidx.compose.runtime.State<Map<String, Boolean>> = remember { mutableStateOf(emptyMap()) },
+    stablePlayerState: StablePlayerState = StablePlayerState(),
+    artistColorSchemePair: ColorSchemePair? = null,
+    navBarCompactMode: Boolean = false,
+    onRetry: () -> Unit = {},
+    onBackClick: () -> Unit = {},
+    onChangeImage: () -> Unit = {},
+    onClearCustomImage: () -> Unit = {},
+    onPlayNextArtist: (List<Song>) -> Unit = {},
+    onAddArtistToQueue: (List<Song>) -> Unit = {},
+    onAddArtistToPlaylistClick: () -> Unit = {},
+    onHeroShuffle: (Artist, List<Song>) -> Unit = { _, _ -> },
+    onHeroPlay: (HeroPlayState, List<Song>) -> Unit = { _, _ -> },
+    onSetAllAlbumSectionsExpanded: (Boolean) -> Unit = {},
+    onToggleAlbumSectionExpanded: (String, Boolean) -> Unit = { _, _ -> },
+    onPlayAlbumSection: (ArtistAlbumSection) -> Unit = {},
+    onLegacyTopBarPlayClick: (Artist, List<Song>) -> Unit = { _, _ -> },
+    onSongClick: (Song, List<Song>) -> Unit = { _, _ -> },
+    onSongMoreOptionsClick: (Song) -> Unit = {},
+    overlaysContent: @Composable (bottomBarHeightDp: Dp) -> Unit = {},
+) {
+    val inPreview = androidx.compose.ui.platform.LocalInspectionMode.current
+    var isTransitionFinished by remember { mutableStateOf(inPreview) }
+    LaunchedEffect(Unit) {
+        delay(300)
+        isTransitionFinished = true
+    }
+
+    val lazyListState = rememberLazyListState()
+    val systemNavBarInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val bottomBarHeightDp = resolveNavBarOccupiedHeight(systemNavBarInset, navBarCompactMode)
+    val configuration = LocalConfiguration.current
+    val density = LocalDensity.current
+    val coroutineScope = rememberCoroutineScope()
+    val isDarkTheme = LocalOpenPlayerDarkTheme.current
+    val baseColorScheme = MaterialTheme.colorScheme
+
+    val artistColorScheme = remember(artistColorSchemePair, isDarkTheme) {
+        artistColorSchemePair?.let { pair -> if (isDarkTheme) pair.dark else pair.light }
+            ?: baseColorScheme
     }
 
     val statusBarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
@@ -276,7 +468,7 @@ fun ArtistDetailScreen(
                                 color = MaterialTheme.colorScheme.error,
                                 style = MaterialTheme.typography.bodyLarge
                             )
-                            FilledTonalButton(onClick = { viewModel.retry() }) {
+                            FilledTonalButton(onClick = onRetry) {
                                 Text(stringResource(Res.string.library_retry))
                             }
                         }
@@ -316,9 +508,9 @@ fun ArtistDetailScreen(
                         collapsedTitleEndPadding = 88.dp
                     )
                     val artistMenuActions = rememberSongCollectionMenuActions(
-                        onAddToPlaylist = { showArtistPlaylistSheet = true },
-                        onPlayNext = { if (songs.isNotEmpty()) playerViewModel.selectionActions.addSelectedAsNext(songs) },
-                        onAddToQueue = { if (songs.isNotEmpty()) playerViewModel.selectionActions.addSelectedToQueue(songs) }
+                        onAddToPlaylist = onAddArtistToPlaylistClick,
+                        onPlayNext = { onPlayNextArtist(songs) },
+                        onAddToQueue = { onAddArtistToQueue(songs) }
                     )
                     val songIdsInScope = remember(songs) { songs.mapTo(HashSet()) { it.id } }
                     val currentSongId = stablePlayerState.currentSong?.id
@@ -326,18 +518,6 @@ fun ArtistDetailScreen(
                         currentSongId == null || currentSongId !in songIdsInScope -> HeroPlayState.Idle
                         stablePlayerState.isPlaying -> HeroPlayState.Playing
                         else -> HeroPlayState.Paused
-                    }
-                    val onHeroShuffle: () -> Unit = {
-                        if (songs.isNotEmpty()) {
-                            playerViewModel.playSongsShuffled(songs, artist.name, startAtZero = true)
-                        }
-                    }
-                    val onHeroPlay: () -> Unit = {
-                        if (heroPlayState == HeroPlayState.Idle) {
-                            songs.firstOrNull()?.let { first -> playerViewModel.showAndPlaySong(first, songs) }
-                        } else {
-                            playerViewModel.transport.playPause()
-                        }
                     }
                     val barScrimFadePx = with(density) { 24.dp.toPx() }
                     val barContainerAlpha by remember(barScrimFadePx) {
@@ -358,7 +538,7 @@ fun ArtistDetailScreen(
                     val isSectionExpanded: (String) -> Boolean = { sectionKey ->
                         isAlbumSectionExpanded(
                             key = sectionKey,
-                            overrides = albumExpansionOverrides.value,
+                            overrides = albumExpansionOverridesState.value,
                             collapsedByDefault = albumsCollapsedByDefault,
                             sectionCount = albumCount
                         )
@@ -366,14 +546,14 @@ fun ArtistDetailScreen(
                     // Derived and read only by the summary row: this scope recomposes on every
                     // frame of the header collapse, which should not re-check every album.
                     val anySectionExpanded = remember(
-                        albumExpansionOverrides,
+                        albumExpansionOverridesState,
                         visibleSectionKeys,
                         albumsCollapsedByDefault
                     ) {
                         derivedStateOf {
                             isAnyAlbumSectionExpanded(
                                 sectionKeys = visibleSectionKeys,
-                                overrides = albumExpansionOverrides.value,
+                                overrides = albumExpansionOverridesState.value,
                                 collapsedByDefault = albumsCollapsedByDefault
                             )
                         }
@@ -422,8 +602,8 @@ fun ArtistDetailScreen(
                                 title = artist.name,
                                 // Song count and total length live in the summary above the list.
                                 metaLine = albumCountLabel.takeIf { albumCount > 0 },
-                                onShuffle = onHeroShuffle,
-                                onPlay = onHeroPlay,
+                                onShuffle = { onHeroShuffle(artist, songs) },
+                                onPlay = { onHeroPlay(heroPlayState, songs) },
                                 playState = heroPlayState,
                                 menuActions = artistMenuActions,
                                 enabled = songs.isNotEmpty(),
@@ -449,7 +629,7 @@ fun ArtistDetailScreen(
                                         val anyExpanded = anySectionExpanded.value
                                         ArtistAlbumsExpandAllButton(
                                             anyExpanded = anyExpanded,
-                                            onClick = { viewModel.setAllAlbumSectionsExpanded(!anyExpanded) }
+                                            onClick = { onSetAllAlbumSectionsExpanded(!anyExpanded) }
                                         )
                                     }
                                 }
@@ -473,13 +653,9 @@ fun ArtistDetailScreen(
                                     isFirstSection = isFirstSection,
                                     isLastSection = isLastSection,
                                     onToggleExpanded = {
-                                        viewModel.setAlbumSectionExpanded(sectionKey, !isExpanded)
+                                        onToggleAlbumSectionExpanded(sectionKey, !isExpanded)
                                     },
-                                    onPlayAlbum = {
-                                        section.songs.firstOrNull()?.let { firstSong ->
-                                            playerViewModel.showAndPlaySong(firstSong, section.songs)
-                                        }
-                                    }
+                                    onPlayAlbum = { onPlayAlbumSection(section) }
                                 )
                             }
 
@@ -521,13 +697,8 @@ fun ArtistDetailScreen(
                                         isLastSection = isLastSection,
                                         isCurrentSong = stablePlayerState.currentSong?.id == song.id,
                                         isPlaying = stablePlayerState.isPlaying,
-                                        onSongClick = {
-                                            playerViewModel.showAndPlaySong(song, section.songs)
-                                        },
-                                        onMoreOptionsClick = {
-                                            playerViewModel.selectSongForInfo(song)
-                                            showSongInfoBottomSheet = true
-                                        }
+                                        onSongClick = { onSongClick(song, section.songs) },
+                                        onMoreOptionsClick = { onSongMoreOptionsClick(song) }
                                     )
                                 }
                             }
@@ -564,9 +735,9 @@ fun ArtistDetailScreen(
                             containerAlpha = maxOf(barContainerAlpha, heroDock.barContainerAlpha),
                             headerHeight = currentTopBarHeightDp,
                             hasCustomImage = !artist.customImageUri.isNullOrBlank(),
-                            onBackPressed = { navController.popBackStack() },
-                            onChangeImage = { imagePickerLauncher.launch("image/*") },
-                            onClearCustomImage = { viewModel.clearCustomImage() }
+                            onBackPressed = onBackClick,
+                            onChangeImage = onChangeImage,
+                            onClearCustomImage = onClearCustomImage
                         )
                     } else {
                         CustomCollapsingTopBar(
@@ -577,18 +748,10 @@ fun ArtistDetailScreen(
                             collapseFraction = collapseFraction,
                             headerHeight = currentTopBarHeightDp,
                             headerImageRequestSize = headerImageRequestSize,
-                            onBackPressed = { navController.popBackStack() },
-                            onPlayClick = {
-                                if (songs.isNotEmpty()) {
-                                    playerViewModel.playSongsShuffled(
-                                        songs,
-                                        artist.name,
-                                        startAtZero = true
-                                    )
-                                }
-                            },
-                            onChangeImage = { imagePickerLauncher.launch("image/*") },
-                            onClearCustomImage = { viewModel.clearCustomImage() }
+                            onBackPressed = onBackClick,
+                            onPlayClick = { onLegacyTopBarPlayClick(artist, songs) },
+                            onChangeImage = onChangeImage,
+                            onClearCustomImage = onClearCustomImage
                         )
                     }
 
@@ -596,8 +759,8 @@ fun ArtistDetailScreen(
                         title = artist.name,
                         dock = heroDock,
                         listState = lazyListState,
-                        onShuffle = onHeroShuffle,
-                        onPlay = onHeroPlay,
+                        onShuffle = { onHeroShuffle(artist, songs) },
+                        onPlay = { onHeroPlay(heroPlayState, songs) },
                         menuActions = artistMenuActions,
                         playState = heroPlayState,
                         enabled = songs.isNotEmpty(),
@@ -608,116 +771,7 @@ fun ArtistDetailScreen(
         }
     }
 
-    if (showArtistPlaylistSheet && uiState.songs.isNotEmpty()) {
-        val playlistUiState by playlistViewModel.uiState.collectAsStateWithLifecycle()
-        val artistSongs = remember(uiState.songs) { uiState.songs.toImmutableList() }
-        PlaylistBottomSheet(
-            playlistUiState = playlistUiState,
-            songs = artistSongs,
-            onDismiss = { showArtistPlaylistSheet = false },
-            bottomBarHeight = bottomBarHeightDp,
-            playerViewModel = playerViewModel,
-        )
-    }
-
-    if (showSongInfoBottomSheet && selectedSongForInfo != null) {
-        val currentSong = selectedSongForInfo
-        val isFavorite = remember(currentSong?.id, favoriteIds) {
-            currentSong?.let { favoriteIds.contains(it.id) } ?: false
-        }
-
-        if (currentSong != null) {
-            val removeFromListTrigger = remember(uiState.songs) {
-                {
-                    viewModel.removeSongFromAlbumSection(currentSong.id)
-                }
-            }
-            SongInfoBottomSheet(
-                song = currentSong,
-                isFavorite = isFavorite,
-                onToggleFavorite = {
-                    playerViewModel.toggleFavoriteSpecificSong(currentSong)
-                },
-                onDismiss = { showSongInfoBottomSheet = false },
-                onPlaySong = {
-                    playerViewModel.showAndPlaySong(currentSong)
-                    showSongInfoBottomSheet = false
-                },
-                onAddToQueue = {
-                    playerViewModel.queueActions.addSongToQueue(currentSong)
-                    showSongInfoBottomSheet = false
-                },
-                onAddNextToQueue = {
-                    playerViewModel.queueActions.addSongNextToQueue(currentSong)
-                    showSongInfoBottomSheet = false
-                },
-                onAddToPlayList = {
-                    showPlaylistBottomSheet = true
-                },
-                onDeleteFromDevice = playerViewModel.deleteActions::deleteFromDevice,
-                onNavigateToAlbum = {
-                    navController.navigateSafelyReplacing(
-                        route = Screen.AlbumDetail(currentSong.albumId),
-                        patternToPop = Screen.AlbumDetail::class
-                    )
-                    showSongInfoBottomSheet = false
-                },
-                onNavigateToArtist = {
-                    navController.navigateSafelyReplacing(
-                        route = Screen.ArtistDetail(currentSong.artistId),
-                        patternToPop = Screen.ArtistDetail::class
-                    )
-                    showSongInfoBottomSheet = false
-                },
-                onNavigateToArtistById = { artistId ->
-                    navController.navigateSafelyReplacing(
-                        route = Screen.ArtistDetail(artistId),
-                        patternToPop = Screen.ArtistDetail::class
-                    )
-                    showSongInfoBottomSheet = false
-                },
-                onNavigateToGenre = {
-                    currentSong.genre?.let {
-                        navController.navigateSafelyReplacing(
-                            route = Screen.GenreDetail(java.net.URLEncoder.encode(it, "UTF-8")),
-                            patternToPop = Screen.GenreDetail::class
-                        )
-                    }
-                    showSongInfoBottomSheet = false
-                },
-                onEditSong = { newTitle, newArtist, newAlbum, newAlbumArtist, newComposer, newGenre, newLyrics, newTrackNumber, newDiscNumber, replayGainTrackGainDb, replayGainAlbumGainDb, coverArtUpdate, customMetadataChanges ->
-                    playerViewModel.metadataEditor.editSongMetadata(
-                        currentSong,
-                        newTitle,
-                        newArtist,
-                        newAlbum,
-                        newAlbumArtist,
-                        newComposer,
-                        newGenre,
-                        newLyrics,
-                        newTrackNumber,
-                        newDiscNumber,
-                        replayGainTrackGainDb,
-                        replayGainAlbumGainDb,
-                        coverArtUpdate,
-                        customMetadataChanges
-                    )
-                },
-                removeFromListTrigger = removeFromListTrigger
-            )
-            if (showPlaylistBottomSheet) {
-                val playlistUiState by playlistViewModel.uiState.collectAsStateWithLifecycle()
-
-                PlaylistBottomSheet(
-                    playlistUiState = playlistUiState,
-                    songs = persistentListOf(currentSong),
-                    onDismiss = { showPlaylistBottomSheet = false },
-                    bottomBarHeight = bottomBarHeightDp,
-                    playerViewModel = playerViewModel,
-                )
-            }
-        }
-    }
+    overlaysContent(bottomBarHeightDp)
     }
 }
 

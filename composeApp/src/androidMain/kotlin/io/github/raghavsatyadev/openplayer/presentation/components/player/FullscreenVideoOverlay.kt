@@ -81,50 +81,9 @@ fun FullscreenVideoOverlay(viewModel: PlayerVideoViewModel = activityPlayerVideo
     }
 
     val player by viewModel.player.collectAsStateWithLifecycle()
-    var controlsVisible by remember { mutableStateOf(true) }
-    var lastTouch by remember { mutableLongStateOf(0L) }
-    LaunchedEffect(controlsVisible, lastTouch) {
-        if (controlsVisible) {
-            delay(CONTROLS_HIDE_MS)
-            controlsVisible = false
-        }
-    }
-
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(Color.Black)
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
-                controlsVisible = !controlsVisible
-                lastTouch = System.currentTimeMillis()
-            }
-    ) {
-        VideoView(player, Modifier.fillMaxSize(), AspectRatioFrameLayout.RESIZE_MODE_FIT)
-        AnimatedVisibility(
-            visible = controlsVisible,
-            enter = fadeIn(),
-            exit = fadeOut(),
-            modifier = Modifier.fillMaxSize(),
-        ) {
-            FullscreenControls(
-                viewModel = viewModel,
-                onInteract = { lastTouch = System.currentTimeMillis() },
-                onExit = { viewModel.setFullscreen(false) },
-            )
-        }
-    }
-}
-
-@Composable
-private fun FullscreenControls(
-    viewModel: PlayerVideoViewModel,
-    onInteract: () -> Unit,
-    onExit: () -> Unit,
-) {
     val state by viewModel.playerState.collectAsStateWithLifecycle()
     val song = state.currentSong
     val audio = viewModel.audioPlayer
-
     var position by remember { mutableLongStateOf(audio?.currentPosition ?: 0L) }
     var dragging by remember { mutableStateOf(false) }
     var dragValue by remember { mutableFloatStateOf(0f) }
@@ -136,6 +95,123 @@ private fun FullscreenControls(
     }
     val duration = (audio?.duration?.takeIf { it > 0 } ?: state.totalDuration).coerceAtLeast(1L)
 
+    var controlsVisible by remember { mutableStateOf(true) }
+    var lastTouch by remember { mutableLongStateOf(0L) }
+    LaunchedEffect(controlsVisible, lastTouch) {
+        if (controlsVisible) {
+            delay(CONTROLS_HIDE_MS)
+            controlsVisible = false
+        }
+    }
+
+    FullscreenVideoOverlayContent(
+        title = song?.title.orEmpty(),
+        subtitle = song?.displayArtist.orEmpty(),
+        isPlaying = state.isPlaying,
+        positionMs = if (dragging) (dragValue * duration).toLong() else position,
+        durationMs = duration,
+        controlsVisible = controlsVisible,
+        sliderFraction = if (dragging) dragValue else (position.toFloat() / duration).coerceIn(0f, 1f),
+        videoSurface = {
+            VideoView(player, Modifier.fillMaxSize(), AspectRatioFrameLayout.RESIZE_MODE_FIT)
+        },
+        onToggleControls = {
+            controlsVisible = !controlsVisible
+            lastTouch = System.currentTimeMillis()
+        },
+        onExit = { viewModel.setFullscreen(false) },
+        onPrevious = {
+            lastTouch = System.currentTimeMillis()
+            audio?.seekToPrevious()
+        },
+        onPlayPause = {
+            lastTouch = System.currentTimeMillis()
+            audio?.let { if (it.isPlaying) it.pause() else it.play() }
+        },
+        onNext = {
+            lastTouch = System.currentTimeMillis()
+            audio?.seekToNext()
+        },
+        onSliderValueChange = {
+            lastTouch = System.currentTimeMillis()
+            dragging = true
+            dragValue = it
+        },
+        onSliderValueChangeFinished = {
+            val target = (dragValue * duration).toLong()
+            audio?.seekTo(target)
+            position = target
+            dragging = false
+        },
+    )
+}
+
+@Composable
+internal fun FullscreenVideoOverlayContent(
+    title: String,
+    subtitle: String,
+    isPlaying: Boolean,
+    positionMs: Long,
+    durationMs: Long,
+    controlsVisible: Boolean = true,
+    sliderFraction: Float = if (durationMs > 0L) (positionMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f,
+    videoSurface: @Composable () -> Unit = {},
+    onToggleControls: () -> Unit = {},
+    onExit: () -> Unit = {},
+    onPrevious: () -> Unit = {},
+    onPlayPause: () -> Unit = {},
+    onNext: () -> Unit = {},
+    onSliderValueChange: (Float) -> Unit = {},
+    onSliderValueChangeFinished: () -> Unit = {},
+) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Color.Black)
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
+                onToggleControls()
+            }
+    ) {
+        videoSurface()
+        AnimatedVisibility(
+            visible = controlsVisible,
+            enter = fadeIn(),
+            exit = fadeOut(),
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            FullscreenControlsContent(
+                title = title,
+                subtitle = subtitle,
+                isPlaying = isPlaying,
+                positionMs = positionMs,
+                durationMs = durationMs,
+                sliderFraction = sliderFraction,
+                onExit = onExit,
+                onPrevious = onPrevious,
+                onPlayPause = onPlayPause,
+                onNext = onNext,
+                onSliderValueChange = onSliderValueChange,
+                onSliderValueChangeFinished = onSliderValueChangeFinished,
+            )
+        }
+    }
+}
+
+@Composable
+private fun FullscreenControlsContent(
+    title: String,
+    subtitle: String,
+    isPlaying: Boolean,
+    positionMs: Long,
+    durationMs: Long,
+    sliderFraction: Float,
+    onExit: () -> Unit,
+    onPrevious: () -> Unit,
+    onPlayPause: () -> Unit,
+    onNext: () -> Unit,
+    onSliderValueChange: (Float) -> Unit,
+    onSliderValueChangeFinished: () -> Unit,
+) {
     val scrim = Brush.verticalGradient(
         0f to Color.Black.copy(alpha = 0.6f),
         0.3f to Color.Transparent,
@@ -155,7 +231,7 @@ private fun FullscreenControls(
         ) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = song?.title.orEmpty(),
+                    text = title,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = Color.White,
@@ -163,7 +239,7 @@ private fun FullscreenControls(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = song?.displayArtist.orEmpty(),
+                    text = subtitle,
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color.White.copy(alpha = 0.8f),
                     maxLines = 1,
@@ -178,14 +254,9 @@ private fun FullscreenControls(
             horizontalArrangement = Arrangement.spacedBy(28.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            OverlayIcon(Res.drawable.rounded_skip_previous_24, stringResource(Res.string.video_previous)) {
-                onInteract(); audio?.seekToPrevious()
-            }
+            OverlayIcon(Res.drawable.rounded_skip_previous_24, stringResource(Res.string.video_previous), onPrevious)
             FilledIconButton(
-                onClick = {
-                    onInteract()
-                    audio?.let { if (it.isPlaying) it.pause() else it.play() }
-                },
+                onClick = onPlayPause,
                 modifier = Modifier.size(72.dp),
                 colors = IconButtonDefaults.filledIconButtonColors(
                     containerColor = Color.White.copy(alpha = 0.9f),
@@ -193,30 +264,19 @@ private fun FullscreenControls(
                 ),
             ) {
                 Icon(
-                    painterResource(if (state.isPlaying) Res.drawable.rounded_pause_24 else Res.drawable.rounded_play_arrow_24),
-                    contentDescription = stringResource(if (state.isPlaying) Res.string.video_pause else Res.string.video_play),
+                    painterResource(if (isPlaying) Res.drawable.rounded_pause_24 else Res.drawable.rounded_play_arrow_24),
+                    contentDescription = stringResource(if (isPlaying) Res.string.video_pause else Res.string.video_play),
                     modifier = Modifier.size(36.dp),
                 )
             }
-            OverlayIcon(Res.drawable.rounded_skip_next_24, stringResource(Res.string.video_next)) {
-                onInteract(); audio?.seekToNext()
-            }
+            OverlayIcon(Res.drawable.rounded_skip_next_24, stringResource(Res.string.video_next), onNext)
         }
 
         Column(Modifier.fillMaxWidth().align(Alignment.BottomStart)) {
             Slider(
-                value = if (dragging) dragValue else (position.toFloat() / duration).coerceIn(0f, 1f),
-                onValueChange = {
-                    onInteract()
-                    dragging = true
-                    dragValue = it
-                },
-                onValueChangeFinished = {
-                    val target = (dragValue * duration).toLong()
-                    audio?.seekTo(target)
-                    position = target
-                    dragging = false
-                },
+                value = sliderFraction.coerceIn(0f, 1f),
+                onValueChange = onSliderValueChange,
+                onValueChangeFinished = onSliderValueChangeFinished,
                 colors = SliderDefaults.colors(
                     thumbColor = Color.White,
                     activeTrackColor = Color.White,
@@ -224,10 +284,9 @@ private fun FullscreenControls(
                 ),
             )
             Row(Modifier.fillMaxWidth()) {
-                val shown = if (dragging) (dragValue * duration).toLong() else position
-                Text(formatTime(shown), color = Color.White, style = MaterialTheme.typography.labelMedium)
+                Text(formatTime(positionMs), color = Color.White, style = MaterialTheme.typography.labelMedium)
                 Spacer(Modifier.weight(1f))
-                Text(formatTime(duration), color = Color.White, style = MaterialTheme.typography.labelMedium)
+                Text(formatTime(durationMs), color = Color.White, style = MaterialTheme.typography.labelMedium)
             }
         }
     }

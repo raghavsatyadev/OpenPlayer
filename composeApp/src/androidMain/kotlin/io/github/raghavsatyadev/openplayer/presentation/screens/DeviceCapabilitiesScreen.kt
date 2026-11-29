@@ -114,6 +114,24 @@ fun DeviceCapabilitiesScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
+    DeviceCapabilitiesScreenContent(
+        state = state,
+        onBackClick = { navController.popBackStack() },
+        onGenerateReport = viewModel::generatePerformanceReport,
+        onAdvancedDiagnosticsChange = viewModel::setAdvancedPerformanceDiagnosticsEnabled,
+        onMarkLagNow = viewModel::markLagNow,
+    )
+}
+
+@kotlin.OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun DeviceCapabilitiesScreenContent(
+    state: DeviceCapabilitiesState,
+    onBackClick: () -> Unit = {},
+    onGenerateReport: () -> Unit = {},
+    onAdvancedDiagnosticsChange: (Boolean) -> Unit = {},
+    onMarkLagNow: () -> Unit = {},
+) {
     val density = LocalDensity.current
     val coroutineScope = rememberCoroutineScope()
     val lazyListState = rememberLazyListState()
@@ -188,9 +206,9 @@ fun DeviceCapabilitiesScreen(
                 state = state,
                 lazyListState = lazyListState,
                 topPadding = currentTopBarHeightDp,
-                onGenerateReport = viewModel::generatePerformanceReport,
-                onAdvancedDiagnosticsChange = viewModel::setAdvancedPerformanceDiagnosticsEnabled,
-                onMarkLagNow = viewModel::markLagNow,
+                onGenerateReport = onGenerateReport,
+                onAdvancedDiagnosticsChange = onAdvancedDiagnosticsChange,
+                onMarkLagNow = onMarkLagNow,
                 modifier = Modifier.fillMaxSize()
             )
         }
@@ -199,7 +217,7 @@ fun DeviceCapabilitiesScreen(
             title = stringResource(Res.string.settings_category_device_capabilities_title),
             collapseFraction = collapseFraction,
             headerHeight = currentTopBarHeightDp,
-            onBackClick = { navController.popBackStack() },
+            onBackClick = onBackClick,
             expandedTitleStartPadding = 20.dp,
             collapsedTitleStartPadding = 68.dp,
             maxLines = 2

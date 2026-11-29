@@ -101,6 +101,59 @@ fun GenreCategoriesGrid(
     val isGridView by playerViewModel.isGenreGridView.collectAsStateWithLifecycle()
     val navBarCompactMode by playerViewModel.navBarCompactMode.collectAsStateWithLifecycle()
 
+    GenreCategoriesGridContent(
+        genres = genres,
+        onGenreClick = onGenreClick,
+        customGenreIcons = customGenreIcons,
+        isGridView = isGridView,
+        navBarCompactMode = navBarCompactMode,
+        onToggleGridView = { playerViewModel.toggleGenreViewMode() },
+        modifier = modifier,
+        isSelectionMode = isSelectionMode,
+        selectedGenreIds = selectedGenreIds,
+        onGenreLongPress = onGenreLongPress,
+        onGenreSelectionToggle = onGenreSelectionToggle,
+        getSelectionIndex = getSelectionIndex,
+        showHeader = showHeader,
+        showSongCount = showSongCount,
+        horizontalPadding = horizontalPadding,
+        contentPadding = contentPadding,
+        gridState = gridState,
+    )
+}
+
+@Composable
+internal fun GenreCategoriesGridContent(
+    genres: ImmutableList<Genre>,
+    onGenreClick: (Genre) -> Unit,
+    customGenreIcons: Map<String, Int> = emptyMap(),
+    isGridView: Boolean = true,
+    navBarCompactMode: Boolean = false,
+    onToggleGridView: () -> Unit = {},
+    modifier: Modifier = Modifier,
+    isSelectionMode: Boolean = false,
+    selectedGenreIds: Set<String> = emptySet(),
+    onGenreLongPress: (Genre) -> Unit = {},
+    onGenreSelectionToggle: (Genre) -> Unit = {},
+    getSelectionIndex: (String) -> Int? = { null },
+    showHeader: Boolean = true,
+    showSongCount: Boolean = false,
+    horizontalPadding: Dp = 18.dp,
+    contentPadding: PaddingValues? = null,
+    gridState: LazyGridState = rememberLazyGridState()
+) {
+    if (genres.isEmpty()) {
+        Box(
+            modifier = modifier.fillMaxSize().padding(16.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(stringResource(Res.string.no_genres_available), style = MaterialTheme.typography.bodyLarge)
+        }
+        return
+    }
+
+    val systemNavBarHeight = getNavigationBarHeight()
+
     LazyVerticalGrid(
         columns = if (isGridView) GridCells.Fixed(2) else GridCells.Fixed(1),
         state = gridState,
@@ -143,7 +196,7 @@ fun GenreCategoriesGrid(
                 )
                 
                 androidx.compose.material3.FilledIconButton(
-                    onClick = { playerViewModel.toggleGenreViewMode() },
+                    onClick = onToggleGridView,
                     colors = androidx.compose.material3.IconButtonDefaults.filledIconButtonColors(
                         containerColor = MaterialTheme.colorScheme.secondaryContainer,
                         contentColor = MaterialTheme.colorScheme.onSecondaryContainer

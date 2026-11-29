@@ -59,6 +59,7 @@ import io.github.raghavsatyadev.openplayer.resources.gflex_variable
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import org.koin.compose.viewmodel.koinViewModel
@@ -99,11 +100,7 @@ fun RecentlyPlayedScreen(
     playlistViewModel: PlaylistViewModel = koinViewModel(),
     navController: AppNavigator
 ) = traceSection("RecentlyPlayedScreen.Composition") {
-    val is24Hour = rememberIs24HourFormat()
-    val dateTodayLabel = stringResource(Res.string.presentation_batch_b_date_today)
-    val dateYesterdayLabel = stringResource(Res.string.presentation_batch_b_date_yesterday)
     val queueRecentlyPlayed = stringResource(Res.string.presentation_batch_b_queue_recently_played)
-    val shuffleLabel = stringResource(Res.string.shortcut_shuffle_short)
     val playbackHistory by playerViewModel.playbackHistory.collectAsStateWithLifecycle()
     val currentSongId by remember(playerViewModel.stablePlayerState) {
         playerViewModel.stablePlayerState.map { it.currentSong?.id }.distinctUntilChanged()
@@ -116,10 +113,8 @@ fun RecentlyPlayedScreen(
     val playlistUiState by playlistViewModel.uiState.collectAsStateWithLifecycle()
 
     var selectedRange by rememberSaveable { mutableStateOf(StatsTimeRange.WEEK) }
-    val lazyListState = rememberLazyListState()
     var showSongInfoBottomSheet by remember { mutableStateOf(false) }
     var showPlaylistBottomSheet by remember { mutableStateOf(false) }
-    val bottomBarHeightDp = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     val recentSongIds = remember(playbackHistory, selectedRange) {
         collectRecentlyPlayedSongIds(
@@ -136,8 +131,8 @@ fun RecentlyPlayedScreen(
             .map<List<Song>, List<Song>?> { it }
     }.collectAsStateWithLifecycle(initialValue = recentSongsInitialValue)
 
-    val recentlyPlayedSongs = remember(playbackHistory, recentlyPlayedSourceSongs, selectedRange) {
-        val sourceSongs = recentlyPlayedSourceSongs ?: return@remember persistentListOf()
+    val recentlyPlayedSongs: ImmutableList<RecentlyPlayedSongUiModel>? = remember(playbackHistory, recentlyPlayedSourceSongs, selectedRange) {
+        val sourceSongs = recentlyPlayedSourceSongs ?: return@remember null
         mapRecentlyPlayedSongs(
             playbackHistory = playbackHistory,
             songs = sourceSongs,
@@ -145,142 +140,53 @@ fun RecentlyPlayedScreen(
             maxItems = Int.MAX_VALUE
         ).toImmutableList()
     }
-    val groupedSongs = remember(recentlyPlayedSongs, selectedRange, is24Hour, dateTodayLabel, dateYesterdayLabel) {
-        groupRecentlyPlayedSongs(
-            is24Hour = is24Hour,
-            todayLabel = dateTodayLabel,
-            yesterdayLabel = dateYesterdayLabel,
-            songs = recentlyPlayedSongs,
-            range = selectedRange
-        )
-    }
     val queueSongs = remember(recentlyPlayedSongs) {
-        recentlyPlayedSongs.map { it.song }.toImmutableList()
+        recentlyPlayedSongs.orEmpty().map { it.song }.toImmutableList()
     }
 
-    val bgColors = listOf(
-        MaterialTheme.colorScheme.secondary.copy(alpha = 0.24f),
-        MaterialTheme.colorScheme.surface.copy(alpha = 0.55f),
-        MaterialTheme.colorScheme.surface
-    )
-
-    val backgroundBrush = remember {
-        Brush.verticalGradient(
-            colors = bgColors,
-            endY = 1200f
-        )
-    }
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(backgroundBrush)
-    ) {
-        if (recentlyPlayedSourceSongs == null) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                ContainedLoadingIndicator()
-            }
-        } else {
-            LazyColumn(
-                state = lazyListState,
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(
-                    bottom = MiniPlayerHeight + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 16.dp
-                ),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                item(key = "recently_played_header") {
-                    ExpressiveRecentlyPlayedHeader(
-                        title = stringResource(Res.string.presentation_batch_b_recently_played_title),
-                        songs = recentlyPlayedSongs,
-                        selectedRange = selectedRange,
-                        scrollState = lazyListState
-                    )
-                }
-
-                item(key = "recently_played_range_selector") {
-                    RecentlyPlayedRangeSelector(
-                        selected = selectedRange,
-                        onRangeSelected = { selectedRange = it },
-                        modifier = Modifier.padding(horizontal = 0.dp)
-                    )
-                }
-
-                if (recentlyPlayedSongs.isNotEmpty()) {
-                    item(key = "recently_played_actions") {
-                        RecentlyPlayedActions(
-                            onPlay = {
-                                val firstSong = queueSongs.firstOrNull() ?: return@RecentlyPlayedActions
-                                playerViewModel.playSongs(queueSongs, firstSong, queueRecentlyPlayed)
-                            },
-                            onShuffle = {
-                                playerViewModel.playSongsShuffled(
-                                    songsToPlay = queueSongs,
-                                    queueName = queueRecentlyPlayed,
-                                    startAtZero = true,
-                                )
-                            },
-                            shuffleLabel = shuffleLabel,
-                            modifier = Modifier.padding(horizontal = 16.dp)
-                        )
-                    }
-                }
-
-                if (recentlyPlayedSongs.isEmpty()) {
-                    item(key = "recently_played_empty") {
-                        RecentlyPlayedEmptyState(
-                            range = selectedRange,
-                            modifier = Modifier.padding(horizontal = 16.dp)
-                        )
-                    }
-                } else {
-                    groupedSongs.forEachIndexed { groupIndex, group ->
-                        item(key = "recently_played_time_${groupIndex}_${group.key}") {
-                            RecentlyPlayedTimestampDivider(
-                                label = group.label,
-                                isHourBucket = group.isHourBucket,
-                                modifier = Modifier.padding(horizontal = 16.dp)
-                            )
-                        }
-                        items(group.songs, key = { songUi -> songUi.song.id }, contentType = { "recently_played_song" }) { item ->
-                            EnhancedSongListItem(
-                                modifier = Modifier.padding(horizontal = 16.dp),
-                                song = item.song,
-                                isCurrentSong = currentSongId == item.song.id,
-                                isPlaying = currentSongId == item.song.id && isPlaying,
-                                onClick = {
-                                    playerViewModel.playSongs(
-                                        songsToPlay = queueSongs,
-                                        startSong = item.song,
-                                        queueName = queueRecentlyPlayed
-                                    )
-                                },
-                                onMoreOptionsClick = { song ->
-                                    playerViewModel.selectSongForInfo(song)
-                                    showSongInfoBottomSheet = true
-                                }
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        if (showSongInfoBottomSheet && selectedSongForInfo != null) {
-            val song = selectedSongForInfo!!
+    RecentlyPlayedScreenContent(
+        recentlyPlayedSongs = recentlyPlayedSongs,
+        selectedRange = selectedRange,
+        onRangeSelected = { selectedRange = it },
+        currentSongId = currentSongId,
+        isPlaying = isPlaying,
+        selectedSongForInfo = selectedSongForInfo,
+        showSongInfoBottomSheet = showSongInfoBottomSheet,
+        onDismissSongInfo = {
+            showSongInfoBottomSheet = false
+            showPlaylistBottomSheet = false
+        },
+        onBackClick = { navController.popBackStack() },
+        onPlayAll = {
+            val firstSong = queueSongs.firstOrNull() ?: return@RecentlyPlayedScreenContent
+            playerViewModel.playSongs(queueSongs, firstSong, queueRecentlyPlayed)
+        },
+        onShuffleAll = {
+            playerViewModel.playSongsShuffled(
+                songsToPlay = queueSongs,
+                queueName = queueRecentlyPlayed,
+                startAtZero = true,
+            )
+        },
+        onSongClick = { song ->
+            playerViewModel.playSongs(
+                songsToPlay = queueSongs,
+                startSong = song,
+                queueName = queueRecentlyPlayed
+            )
+        },
+        onSongMoreOptions = { song ->
+            playerViewModel.selectSongForInfo(song)
+            showSongInfoBottomSheet = true
+        },
+        songInfoSheetContent = { song, bottomBarHeightDp, onDismiss ->
             SongInfoBottomSheet(
                 song = song,
                 isFavorite = favoriteSongIds.contains(song.id),
                 onToggleFavorite = {
                     playerViewModel.toggleFavoriteSpecificSong(song)
                 },
-                onDismiss = {
-                    showSongInfoBottomSheet = false
-                    showPlaylistBottomSheet = false
-                },
+                onDismiss = onDismiss,
                 onPlaySong = {
                     if (queueSongs.isNotEmpty()) {
                         playerViewModel.playSongs(queueSongs, song, queueRecentlyPlayed)
@@ -347,10 +253,145 @@ fun RecentlyPlayedScreen(
                     playerViewModel = playerViewModel,
                 )
             }
+        },
+    )
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun RecentlyPlayedScreenContent(
+    recentlyPlayedSongs: ImmutableList<RecentlyPlayedSongUiModel>?,
+    selectedRange: StatsTimeRange = StatsTimeRange.WEEK,
+    onRangeSelected: (StatsTimeRange) -> Unit = {},
+    currentSongId: String? = null,
+    isPlaying: Boolean = false,
+    selectedSongForInfo: Song? = null,
+    showSongInfoBottomSheet: Boolean = false,
+    onDismissSongInfo: () -> Unit = {},
+    onBackClick: () -> Unit = {},
+    onPlayAll: () -> Unit = {},
+    onShuffleAll: () -> Unit = {},
+    onSongClick: (Song) -> Unit = {},
+    onSongMoreOptions: (Song) -> Unit = {},
+    songInfoSheetContent: @Composable (song: Song, bottomBarHeight: Dp, onDismiss: () -> Unit) -> Unit = { _, _, _ -> },
+) {
+    val is24Hour = rememberIs24HourFormat()
+    val dateTodayLabel = stringResource(Res.string.presentation_batch_b_date_today)
+    val dateYesterdayLabel = stringResource(Res.string.presentation_batch_b_date_yesterday)
+    val shuffleLabel = stringResource(Res.string.shortcut_shuffle_short)
+    val lazyListState = rememberLazyListState()
+    val bottomBarHeightDp = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
+    val resolvedSongs = recentlyPlayedSongs ?: persistentListOf()
+    val groupedSongs = remember(resolvedSongs, selectedRange, is24Hour, dateTodayLabel, dateYesterdayLabel) {
+        groupRecentlyPlayedSongs(
+            is24Hour = is24Hour,
+            todayLabel = dateTodayLabel,
+            yesterdayLabel = dateYesterdayLabel,
+            songs = resolvedSongs,
+            range = selectedRange
+        )
+    }
+
+    val bgColors = listOf(
+        MaterialTheme.colorScheme.secondary.copy(alpha = 0.24f),
+        MaterialTheme.colorScheme.surface.copy(alpha = 0.55f),
+        MaterialTheme.colorScheme.surface
+    )
+
+    val backgroundBrush = remember {
+        Brush.verticalGradient(
+            colors = bgColors,
+            endY = 1200f
+        )
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(backgroundBrush)
+    ) {
+        if (recentlyPlayedSongs == null) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                ContainedLoadingIndicator()
+            }
+        } else {
+            LazyColumn(
+                state = lazyListState,
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    bottom = MiniPlayerHeight + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 16.dp
+                ),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                item(key = "recently_played_header") {
+                    ExpressiveRecentlyPlayedHeader(
+                        title = stringResource(Res.string.presentation_batch_b_recently_played_title),
+                        songs = recentlyPlayedSongs,
+                        selectedRange = selectedRange,
+                        scrollState = lazyListState
+                    )
+                }
+
+                item(key = "recently_played_range_selector") {
+                    RecentlyPlayedRangeSelector(
+                        selected = selectedRange,
+                        onRangeSelected = onRangeSelected,
+                        modifier = Modifier.padding(horizontal = 0.dp)
+                    )
+                }
+
+                if (recentlyPlayedSongs.isNotEmpty()) {
+                    item(key = "recently_played_actions") {
+                        RecentlyPlayedActions(
+                            onPlay = onPlayAll,
+                            onShuffle = onShuffleAll,
+                            shuffleLabel = shuffleLabel,
+                            modifier = Modifier.padding(horizontal = 16.dp)
+                        )
+                    }
+                }
+
+                if (recentlyPlayedSongs.isEmpty()) {
+                    item(key = "recently_played_empty") {
+                        RecentlyPlayedEmptyState(
+                            range = selectedRange,
+                            modifier = Modifier.padding(horizontal = 16.dp)
+                        )
+                    }
+                } else {
+                    groupedSongs.forEachIndexed { groupIndex, group ->
+                        item(key = "recently_played_time_${groupIndex}_${group.key}") {
+                            RecentlyPlayedTimestampDivider(
+                                label = group.label,
+                                isHourBucket = group.isHourBucket,
+                                modifier = Modifier.padding(horizontal = 16.dp)
+                            )
+                        }
+                        items(group.songs, key = { songUi -> songUi.song.id }, contentType = { "recently_played_song" }) { item ->
+                            EnhancedSongListItem(
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                                song = item.song,
+                                isCurrentSong = currentSongId == item.song.id,
+                                isPlaying = currentSongId == item.song.id && isPlaying,
+                                onClick = { onSongClick(item.song) },
+                                onMoreOptionsClick = onSongMoreOptions
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        if (showSongInfoBottomSheet && selectedSongForInfo != null) {
+            songInfoSheetContent(selectedSongForInfo, bottomBarHeightDp, onDismissSongInfo)
         }
 
         FilledIconButton(
-            onClick = { navController.popBackStack() },
+            onClick = onBackClick,
             colors = IconButtonDefaults.filledIconButtonColors(
                 containerColor = MaterialTheme.colorScheme.surface,
                 contentColor = MaterialTheme.colorScheme.onSurface

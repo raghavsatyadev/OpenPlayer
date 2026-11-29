@@ -76,6 +76,60 @@ fun UpdatesScreen(
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onResume() }
 
+    UpdatesScreenContent(
+        state = state,
+        onBack = onBack,
+        onCheck = viewModel::checkNow,
+        onInstall = viewModel::downloadAndInstall,
+        onCancel = viewModel::cancel,
+        onDismiss = viewModel::dismissError,
+        onAllowInstalls = {
+            context.startActivitySafely(
+                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, "package:${context.packageName}".toUri())
+            )
+        },
+        onOpenPrompt = { intent -> context.startActivitySafely(Intent(intent as Intent)) },
+        onOpenUrl = { url -> context.openUrl(url) },
+        onShowSwitch = { switchRelease = it.versionName },
+        onChannelSelected = { key -> UpdateChannel.fromStorageKey(key)?.let(viewModel::setChannel) },
+        onAutoCheckChanged = viewModel::setAutoCheck,
+    )
+
+    val pendingSwitch = (state.status as? UpdateStatus.Available)?.release
+        ?.takeIf { switchRelease != null && it.versionName == switchRelease }
+    if (pendingSwitch != null) {
+        ChannelSwitchDialog(
+            release = pendingSwitch,
+            onBackup = {
+                switchRelease = null
+                onOpenBackup()
+            },
+            onDownload = {
+                context.openUrl(pendingSwitch.apkUrl)
+            },
+            onUninstall = {
+                context.startActivitySafely(Intent(Intent.ACTION_DELETE, "package:${context.packageName}".toUri()))
+            },
+            onDismiss = { switchRelease = null }
+        )
+    }
+}
+
+@Composable
+internal fun UpdatesScreenContent(
+    state: UpdatesUiState,
+    onBack: () -> Unit,
+    onCheck: () -> Unit,
+    onInstall: () -> Unit,
+    onCancel: () -> Unit,
+    onDismiss: () -> Unit,
+    onAllowInstalls: () -> Unit,
+    onOpenPrompt: (Any) -> Unit,
+    onOpenUrl: (String) -> Unit,
+    onShowSwitch: (AppRelease) -> Unit,
+    onChannelSelected: (String) -> Unit,
+    onAutoCheckChanged: (Boolean) -> Unit,
+) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -109,18 +163,14 @@ fun UpdatesScreen(
             item(key = "status") {
                 UpdateStatusCard(
                     state = state,
-                    onCheck = viewModel::checkNow,
-                    onInstall = viewModel::downloadAndInstall,
-                    onCancel = viewModel::cancel,
-                    onDismiss = viewModel::dismissError,
-                    onAllowInstalls = {
-                        context.startActivitySafely(
-                            Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, "package:${context.packageName}".toUri())
-                        )
-                    },
-                    onOpenPrompt = { intent -> context.startActivitySafely(Intent(intent as Intent)) },
-                    onOpenUrl = { url -> context.openUrl(url) },
-                    onShowSwitch = { switchRelease = it.versionName },
+                    onCheck = onCheck,
+                    onInstall = onInstall,
+                    onCancel = onCancel,
+                    onDismiss = onDismiss,
+                    onAllowInstalls = onAllowInstalls,
+                    onOpenPrompt = onOpenPrompt,
+                    onOpenUrl = onOpenUrl,
+                    onShowSwitch = onShowSwitch,
                 )
             }
             item(key = "settings") {
@@ -142,9 +192,7 @@ fun UpdatesScreen(
                             UpdateChannel.ALPHA.storageKey to stringResource(Res.string.updates_channel_alpha_description),
                         ),
                         selectedKey = state.selectedChannel.storageKey,
-                        onSelectionChanged = { key ->
-                            UpdateChannel.fromStorageKey(key)?.let(viewModel::setChannel)
-                        },
+                        onSelectionChanged = onChannelSelected,
                         leadingIcon = {
                             Icon(vectorResource(Res.drawable.rounded_new_releases_filled_24), contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
                         }
@@ -154,7 +202,7 @@ fun UpdatesScreen(
                         title = stringResource(Res.string.updates_auto_check_title),
                         subtitle = stringResource(Res.string.updates_auto_check_subtitle),
                         checked = state.autoCheckEnabled,
-                        onCheckedChange = viewModel::setAutoCheck,
+                        onCheckedChange = onAutoCheckChanged,
                         leadingIcon = {
                             Icon(vectorResource(Res.drawable.rounded_schedule_filled_24), contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
                         }
@@ -162,25 +210,6 @@ fun UpdatesScreen(
                 }
             }
         }
-    }
-
-    val pendingSwitch = (state.status as? UpdateStatus.Available)?.release
-        ?.takeIf { switchRelease != null && it.versionName == switchRelease }
-    if (pendingSwitch != null) {
-        ChannelSwitchDialog(
-            release = pendingSwitch,
-            onBackup = {
-                switchRelease = null
-                onOpenBackup()
-            },
-            onDownload = {
-                context.openUrl(pendingSwitch.apkUrl)
-            },
-            onUninstall = {
-                context.startActivitySafely(Intent(Intent.ACTION_DELETE, "package:${context.packageName}".toUri()))
-            },
-            onDismiss = { switchRelease = null }
-        )
     }
 }
 

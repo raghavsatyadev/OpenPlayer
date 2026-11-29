@@ -34,11 +34,21 @@ fun PipVideoOverlay(viewModel: PlayerVideoViewModel = activityPlayerVideoViewMod
         onStopOrDispose { viewModel.detach() }
     }
     val player by viewModel.player.collectAsStateWithLifecycle()
+    PipVideoOverlayContent {
+        VideoView(player, Modifier.fillMaxSize())
+    }
+}
+
+@Composable
+internal fun PipVideoOverlayContent(
+    modifier: Modifier = Modifier,
+    videoContent: @Composable () -> Unit = {},
+) {
     Box(
-        Modifier
+        modifier
             .fillMaxSize()
             .background(Color.Black)
     ) {
-        VideoView(player, Modifier.fillMaxSize())
+        videoContent()
     }
 }

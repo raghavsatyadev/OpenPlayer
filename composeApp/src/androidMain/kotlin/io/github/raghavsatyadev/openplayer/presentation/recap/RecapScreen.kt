@@ -139,7 +139,51 @@ fun RecapScreen(
     val context = LocalContext.current
     val toaster = rememberAppToaster()
     val onClose: () -> Unit = { navController.popBackStack() }
+    val shareFailed = stringResource(Res.string.recap_share_failed)
+    val scope = rememberCoroutineScope()
+    val readyYear = (uiState as? RecapUiState.Ready)?.model?.year
+    val queueName = if (readyYear != null) {
+        stringResource(Res.string.recap_top_songs_queue_name, readyYear)
+    } else {
+        ""
+    }
 
+    RecapScreenContent(
+        uiState = uiState,
+        onClose = onClose,
+        onShare = { layer ->
+            val currentYear = readyYear ?: return@RecapScreenContent
+            scope.launch {
+                try {
+                    if (!layer.hasContent) error("Summary card has not been drawn yet")
+                    shareRecapImage(context, layer, currentYear)
+                } catch (cancellation: CancellationException) {
+                    throw cancellation
+                } catch (throwable: Exception) {
+                    Logger.e(throwable) { String.format("Failed to share the %d recap", currentYear) }
+                    toaster.show(shareFailed)
+                }
+            }
+        },
+        onPlayTopSongs = {
+            val queue = recapViewModel.topSongsQueue
+            if (queue.isNotEmpty()) {
+                playerViewModel.playSongs(queue, queue.first(), queueName = queueName)
+                // The mini player is hidden while the story is open; closing it shows
+                // what just started.
+                onClose()
+            }
+        },
+    )
+}
+
+@Composable
+internal fun RecapScreenContent(
+    uiState: RecapUiState,
+    onClose: () -> Unit = {},
+    onShare: (GraphicsLayer) -> Unit = {},
+    onPlayTopSongs: () -> Unit = {},
+) {
     when (val state = uiState) {
         RecapUiState.Loading -> RecapStatusPage(onClose = onClose) {
             ContainedLoadingIndicator()
@@ -150,34 +194,11 @@ fun RecapScreen(
         }
 
         is RecapUiState.Ready -> {
-            val queueName = stringResource(Res.string.recap_top_songs_queue_name, state.model.year)
-            val shareFailed = stringResource(Res.string.recap_share_failed)
-            val scope = rememberCoroutineScope()
             RecapStory(
                 model = state.model,
                 onClose = onClose,
-                onShare = { layer ->
-                    scope.launch {
-                        try {
-                            if (!layer.hasContent) error("Summary card has not been drawn yet")
-                            shareRecapImage(context, layer, state.model.year)
-                        } catch (cancellation: CancellationException) {
-                            throw cancellation
-                        } catch (throwable: Exception) {
-                            Logger.e(throwable) { String.format("Failed to share the %d recap", state.model.year) }
-                            toaster.show(shareFailed)
-                        }
-                    }
-                },
-                onPlayTopSongs = {
-                    val queue = recapViewModel.topSongsQueue
-                    if (queue.isNotEmpty()) {
-                        playerViewModel.playSongs(queue, queue.first(), queueName = queueName)
-                        // The mini player is hidden while the story is open; closing it shows
-                        // what just started.
-                        onClose()
-                    }
-                }
+                onShare = onShare,
+                onPlayTopSongs = onPlayTopSongs,
             )
         }
     }

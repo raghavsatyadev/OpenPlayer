@@ -98,6 +98,37 @@ fun ArtistSettingsScreen(
     viewModel: ArtistSettingsViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    ArtistSettingsScreenContent(
+        uiState = uiState,
+        highlightKey = highlightKey,
+        onBackClick = { navController.popBackStack() },
+        onRescanClick = { viewModel.rescanLibrary() },
+        onOpenCharDelimiters = {
+            navController.navigateSafely(io.github.raghavsatyadev.openplayer.presentation.navigation.Screen.DelimiterConfig)
+        },
+        onOpenWordDelimiters = {
+            navController.navigateSafely(io.github.raghavsatyadev.openplayer.presentation.navigation.Screen.WordDelimiterConfig)
+        },
+        onExtractFromTitleChange = { viewModel.setExtractArtistsFromTitle(it) },
+        onGroupByAlbumArtistChange = { viewModel.setGroupByAlbumArtist(it) },
+        onAlbumsCollapsedChange = { viewModel.setAlbumsCollapsedByDefault(it) },
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+internal fun ArtistSettingsScreenContent(
+    uiState: io.github.raghavsatyadev.openplayer.presentation.viewmodel.ArtistSettingsUiState,
+    highlightKey: String? = null,
+    onBackClick: () -> Unit = {},
+    onRescanClick: () -> Unit = {},
+    onOpenCharDelimiters: () -> Unit = {},
+    onOpenWordDelimiters: () -> Unit = {},
+    onExtractFromTitleChange: (Boolean) -> Unit = {},
+    onGroupByAlbumArtistChange: (Boolean) -> Unit = {},
+    onAlbumsCollapsedChange: (Boolean) -> Unit = {},
+) {
     val density = LocalDensity.current
     val coroutineScope = rememberCoroutineScope()
     val lazyListState = rememberLazyListState()
@@ -194,7 +225,7 @@ fun ArtistSettingsScreen(
                 ) {
                     RescanRequiredBanner(
                         isResyncing = uiState.isResyncing,
-                        onRescanClick = { viewModel.rescanLibrary() }
+                        onRescanClick = onRescanClick
                     )
                 }
             }
@@ -234,9 +265,7 @@ fun ArtistSettingsScreen(
                                 )
                             },
                             modifier = Modifier.settingHighlight("item_artist_char_delimiters", highlightKey),
-                            onClick = {
-                                navController.navigateSafely(io.github.raghavsatyadev.openplayer.presentation.navigation.Screen.DelimiterConfig)
-                            }
+                            onClick = onOpenCharDelimiters
                         )
 
                         SettingsItem(
@@ -265,16 +294,14 @@ fun ArtistSettingsScreen(
                                 )
                             },
                             modifier = Modifier.settingHighlight("item_artist_word_delimiters", highlightKey),
-                            onClick = {
-                                navController.navigateSafely(io.github.raghavsatyadev.openplayer.presentation.navigation.Screen.WordDelimiterConfig)
-                            }
+                            onClick = onOpenWordDelimiters
                         )
 
                         SwitchSettingItem(
                             title = stringResource(Res.string.presentation_batch_g_artist_extract_from_title),
                             subtitle = stringResource(Res.string.presentation_batch_g_artist_extract_from_title_sub),
                             checked = uiState.extractArtistsFromTitle,
-                            onCheckedChange = { viewModel.setExtractArtistsFromTitle(it) },
+                            onCheckedChange = onExtractFromTitleChange,
                             leadingIcon = {
                                 Icon(
                                     imageVector = vectorResource(Res.drawable.rounded_library_music_filled_24),
@@ -304,7 +331,7 @@ fun ArtistSettingsScreen(
                             title = stringResource(Res.string.presentation_batch_g_artist_group_by_album_artist),
                             subtitle = stringResource(Res.string.presentation_batch_g_artist_group_by_album_artist_sub),
                             checked = uiState.groupByAlbumArtist,
-                            onCheckedChange = { viewModel.setGroupByAlbumArtist(it) },
+                            onCheckedChange = onGroupByAlbumArtistChange,
                             leadingIcon = {
                                 Icon(
                                     imageVector = vectorResource(Res.drawable.rounded_album_filled_24),
@@ -335,7 +362,7 @@ fun ArtistSettingsScreen(
                             title = stringResource(Res.string.artist_page_albums_collapsed_by_default),
                             subtitle = stringResource(Res.string.artist_page_albums_collapsed_by_default_sub),
                             checked = uiState.albumsCollapsedByDefault,
-                            onCheckedChange = { viewModel.setAlbumsCollapsedByDefault(it) },
+                            onCheckedChange = onAlbumsCollapsedChange,
                             leadingIcon = {
                                 Icon(
                                     imageVector = vectorResource(Res.drawable.rounded_unfold_less_24),
@@ -372,7 +399,7 @@ fun ArtistSettingsScreen(
             title = stringResource(Res.string.setcat_artists_title),
             collapseFraction = collapseFraction,
             headerHeight = currentTopBarHeightDp,
-            onBackClick = { navController.popBackStack() },
+            onBackClick = onBackClick,
             expandedTitleStartPadding = 20.dp
         )
     }

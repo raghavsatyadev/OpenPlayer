@@ -120,11 +120,12 @@ fun OpenPlayerSplash(
     }
     val scratch = remember { android.graphics.Path() }
 
-    val blend = remember { Animatable(0f) }
-    val enter = remember { Animatable(0f) }
-    val settle = remember { Animatable(0f) }
+    val inPreview = androidx.compose.ui.platform.LocalInspectionMode.current
+    val blend = remember { Animatable(if (inPreview) 1f else 0f) }
+    val enter = remember { Animatable(if (inPreview) 1f else 0f) }
+    val settle = remember { Animatable(if (inPreview) 1f else 0f) }
     val spin = remember { Animatable(0f) }
-    val morph = remember { Animatable(0f) }
+    val morph = remember { Animatable(if (inPreview) 1f else 0f) }
     val noteBeat = remember { Animatable(0f) }
     val emblemBeat = remember { Animatable(0f) }
     val reveal = remember { Animatable(0f) }
@@ -133,7 +134,8 @@ fun OpenPlayerSplash(
     // animating underneath it shows two marks for the length of that fade. The timeout
     // covers launches where the system never calls the exit listener.
     val currentSystemSplashGone by rememberUpdatedState(systemSplashGone)
-    LaunchedEffect(Unit) {
+    if (!inPreview) {
+        LaunchedEffect(Unit) {
         withTimeoutOrNull(SystemSplashWaitTimeoutMs) {
             snapshotFlow { currentSystemSplashGone }.first { it }
         }
@@ -165,6 +167,7 @@ fun OpenPlayerSplash(
             reveal.animateTo(1f, tween(RevealDurationMs, easing = EmphasizedAccelerate))
         }
         currentOnFinished()
+        }
     }
 
     Canvas(

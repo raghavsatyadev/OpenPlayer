@@ -77,28 +77,31 @@ fun DailyMixSection(
     val selectedSongForInfo by playerViewModel.selectedSongForInfo.collectAsStateWithLifecycle()
     val playlistUiState by playlistViewModel.uiState.collectAsStateWithLifecycle()
     val navBarCompactMode by playerViewModel.navBarCompactMode.collectAsStateWithLifecycle()
+    val stablePlayerState by playerViewModel.stablePlayerState.collectAsStateWithLifecycle()
     val systemNavBarInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val bottomBarHeightDp = resolveNavBarOccupiedHeight(systemNavBarInset, navBarCompactMode)
     var showSongInfoSheet by remember { mutableStateOf(false) }
     var showPlaylistBottomSheet by remember { mutableStateOf(false) }
     val dailyMixQueueName = stringResource(Res.string.presentation_batch_g_daily_mix_queue_name)
 
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-    ) {
-        Spacer(Modifier.height(16.dp))
-        DailyMixCard(
-            songs = songs,
-            playerViewModel = playerViewModel,
-            onClickOpen = onClickOpen,
-            onMoreOptionsClick = { song ->
-                playerViewModel.selectSongForInfo(song)
-                showSongInfoSheet = true
-            }
-        )
-    }
+    DailyMixSectionContent(
+        songs = songs,
+        currentSongId = stablePlayerState.currentSong?.id,
+        isPlaying = stablePlayerState.isPlaying,
+        onClickOpen = onClickOpen,
+        onSongClick = { song ->
+            playerViewModel.showAndPlaySong(
+                song = song,
+                contextSongs = songs,
+                queueName = dailyMixQueueName,
+                isVoluntaryPlay = false
+            )
+        },
+        onSongMoreOptions = { song ->
+            playerViewModel.selectSongForInfo(song)
+            showSongInfoSheet = true
+        }
+    )
 
     if (showSongInfoSheet && selectedSongForInfo != null) {
         val song = selectedSongForInfo!!
@@ -177,10 +180,38 @@ fun DailyMixSection(
 }
 
 @Composable
+internal fun DailyMixSectionContent(
+    songs: ImmutableList<Song>,
+    currentSongId: String? = null,
+    isPlaying: Boolean = false,
+    onClickOpen: () -> Unit = {},
+    onSongClick: (Song) -> Unit = {},
+    onSongMoreOptions: (Song) -> Unit = {},
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+    ) {
+        Spacer(Modifier.height(16.dp))
+        DailyMixCard(
+            songs = songs,
+            currentSongId = currentSongId,
+            isPlaying = isPlaying,
+            onClickOpen = onClickOpen,
+            onSongClick = onSongClick,
+            onMoreOptionsClick = onSongMoreOptions
+        )
+    }
+}
+
+@Composable
 private fun DailyMixCard(
     songs: ImmutableList<Song>,
+    currentSongId: String?,
+    isPlaying: Boolean,
     onClickOpen: () -> Unit,
-    playerViewModel: PlayerViewModel,
+    onSongClick: (Song) -> Unit,
     onMoreOptionsClick: (Song) -> Unit
 ) {
     val headerSongs = remember(songs) { songs.take(3).toImmutableList() }
@@ -205,8 +236,9 @@ private fun DailyMixCard(
             DailyMixHeader(thumbnails = headerSongs)
             DailyMixSongList(
                 songs = visibleSongs,
-                playbackQueue = songs,
-                playerViewModel = playerViewModel,
+                currentSongId = currentSongId,
+                isPlaying = isPlaying,
+                onSongClick = onSongClick,
                 onMoreOptionsClick = onMoreOptionsClick
             )
             ViewAllDailyMixButton(
@@ -325,12 +357,11 @@ fun threeShapeSwitch(index: Int, thirdShapeCornerRadius: Dp = 16.dp): Shape {
 @Composable
 private fun DailyMixSongList(
     songs: ImmutableList<Song>,
-    playbackQueue: ImmutableList<Song>,
-    playerViewModel: PlayerViewModel,
+    currentSongId: String?,
+    isPlaying: Boolean,
+    onSongClick: (Song) -> Unit,
     onMoreOptionsClick: (Song) -> Unit
 ) {
-    val dailyMixQueueName = stringResource(Res.string.presentation_batch_g_daily_mix_queue_name)
-    val stablePlayerState by playerViewModel.stablePlayerState.collectAsStateWithLifecycle()
     val itemContainerColor = MaterialTheme.colorScheme.surfaceContainerLow
 
     Column(
@@ -343,20 +374,13 @@ private fun DailyMixSongList(
         songs.forEach { song ->
             EnhancedSongListItem(
                 song = song,
-                isCurrentSong = stablePlayerState.currentSong?.id == song.id,
-                isPlaying = stablePlayerState.isPlaying && stablePlayerState.currentSong?.id == song.id,
+                isCurrentSong = currentSongId == song.id,
+                isPlaying = isPlaying && currentSongId == song.id,
                 containerColorOverride = itemContainerColor,
                 onMoreOptionsClick = onMoreOptionsClick,
                 customShape = RoundedCornerShape(10.dp),
                 showAlbumArt = false,
-                onClick = {
-                    playerViewModel.showAndPlaySong(
-                        song = song,
-                        contextSongs = playbackQueue,
-                        queueName = dailyMixQueueName,
-                        isVoluntaryPlay = false
-                    )
-                },
+                onClick = { onSongClick(song) },
                 modifier = Modifier.fillMaxWidth()
             )
         }

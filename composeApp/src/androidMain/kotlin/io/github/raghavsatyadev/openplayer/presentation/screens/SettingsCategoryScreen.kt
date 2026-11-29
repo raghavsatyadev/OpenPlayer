@@ -172,6 +172,75 @@ import io.github.raghavsatyadev.openplayer.resources.stringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.vectorResource
 
+internal class SettingsCategoryCallbacks(
+    val onBackClick: () -> Unit = {},
+    val onNavigate: (Screen) -> Unit = {},
+    val onMinSongDurationChange: (Int) -> Unit = {},
+    val onMinTracksPerAlbumChange: (Int) -> Unit = {},
+    val onAlbumArtCacheLimitChange: (Int) -> Unit = {},
+    val onFullSyncLibrary: () -> Unit = {},
+    val onRequestRebuildDatabase: () -> Unit = {},
+    val onAutoScanLrcFilesChange: (Boolean) -> Unit = {},
+    val onFolderAlbumArtToggle: (Boolean) -> Unit = {},
+    val onOnlineCoversEnabledChange: (Boolean) -> Unit = {},
+    val onOnlineCoversWifiOnlyChange: (Boolean) -> Unit = {},
+    val onOnlineGenresEnabledChange: (Boolean) -> Unit = {},
+    val onOnlineGenresWifiOnlyChange: (Boolean) -> Unit = {},
+    val onM3uSyncToggle: (Boolean) -> Unit = {},
+    val onM3uSyncNow: () -> Unit = {},
+    val onClearSmartMixHistory: () -> Unit = {},
+    val onExternalLyricsChange: (Boolean) -> Unit = {},
+    val onExternalArtistImagesChange: (Boolean) -> Unit = {},
+    val onAppLanguageChange: (String) -> Unit = {},
+    val onAppThemeModeChange: (String) -> Unit = {},
+    val onThemePresetChange: (String) -> Unit = {},
+    val onGlobalNowPlayingThemeChange: (Boolean) -> Unit = {},
+    val onUseSmoothCornersChange: (Boolean) -> Unit = {},
+    val onShowScrollbarChange: (Boolean) -> Unit = {},
+    val onPlayerThemePreferenceChange: (String) -> Unit = {},
+    val onShowPlayerFileInfoChange: (Boolean) -> Unit = {},
+    val onCarouselStyleChange: (String) -> Unit = {},
+    val onCollagePatternChange: (CollagePattern) -> Unit = {},
+    val onCollageAutoRotateChange: (Boolean) -> Unit = {},
+    val onNavBarStyleChange: (String) -> Unit = {},
+    val onNavBarCompactModeChange: (Boolean) -> Unit = {},
+    val onImmersiveLyricsChange: (Boolean) -> Unit = {},
+    val onImmersiveLyricsTimeoutChange: (Long) -> Unit = {},
+    val onLaunchTabChange: (String) -> Unit = {},
+    val onLibraryNavigationModeChange: (String) -> Unit = {},
+    val onKeepPlayingInBackgroundChange: (Boolean) -> Unit = {},
+    val onBatteryOptimizationClick: () -> Unit = {},
+    val onKeepScreenAwakeChange: (Boolean) -> Unit = {},
+    val onReplayGainEnabledChange: (Boolean) -> Unit = {},
+    val onReplayGainUseAlbumGainChange: (Boolean) -> Unit = {},
+    val onResumeOnHeadsetReconnectChange: (Boolean) -> Unit = {},
+    val onListenCountMinSecondsChange: (Int) -> Unit = {},
+    val onListenCountMinPercentageChange: (Int) -> Unit = {},
+    val onCrossfadeEnabledChange: (Boolean) -> Unit = {},
+    val onCrossfadeDurationChange: (Int) -> Unit = {},
+    val onSmartCrossfadeEnabledChange: (Boolean) -> Unit = {},
+    val onPlaybackSpeedChange: (Float) -> Unit = {},
+    val onAudioOutputModeChange: (AudioOutputMode) -> Unit = {},
+    val onPersistentShuffleChange: (Boolean) -> Unit = {},
+    val onShowQueueHistoryChange: (Boolean) -> Unit = {},
+    val onFolderBackGestureChange: (Boolean) -> Unit = {},
+    val onTapBackgroundClosesPlayerChange: (Boolean) -> Unit = {},
+    val onMiniPlayerSwipeToSkipChange: (Boolean) -> Unit = {},
+    val onAutoplayOnSkipChange: (Boolean) -> Unit = {},
+    val onInsertAfterLatestChange: (Boolean) -> Unit = {},
+    val onPreviousButtonBehaviorChange: (PreviousButtonBehavior) -> Unit = {},
+    val onHapticsEnabledChange: (Boolean) -> Unit = {},
+    val onDismissBackupInfo: () -> Unit = {},
+    val onOpenExportDialog: () -> Unit = {},
+    val onOpenImportFlow: () -> Unit = {},
+    val onResetSetupFlow: () -> Unit = {},
+    val onOpenRegenerateDailyMixDialog: () -> Unit = {},
+    val onOpenRegenerateStatsDialog: () -> Unit = {},
+    val onOpenRegenerateAllPalettesDialog: () -> Unit = {},
+    val onOpenPaletteRegenerateSheet: () -> Unit = {},
+    val onTriggerTestCrash: () -> Unit = {},
+)
+
 @OptIn(
     ExperimentalMaterial3Api::class,
     ExperimentalMaterial3ExpressiveApi::class,
@@ -222,15 +291,6 @@ fun SettingsCategoryScreen(
     var importFileUri by remember { mutableStateOf<Uri?>(null) }
     var showExportEncryptionDialog by remember { mutableStateOf(false) }
     var exportPassphrase by remember { mutableStateOf<String?>(null) }
-    var minSongDurationDraft by remember(uiState.minSongDuration) {
-        mutableStateOf(uiState.minSongDuration.toFloat())
-    }
-    var minTracksPerAlbumDraft by remember(uiState.minTracksPerAlbum) {
-        mutableStateOf(uiState.minTracksPerAlbum.toFloat())
-    }
-    var albumArtCacheLimitDraft by remember(uiState.albumArtCacheLimitMb) {
-        mutableStateOf(uiState.albumArtCacheLimitMb.toFloat())
-    }
 
     val useFolderAlbumArt by settingsViewModel.useFolderAlbumArt.collectAsStateWithLifecycle()
     val onlineCoversEnabled by settingsViewModel.onlineCoversEnabled.collectAsStateWithLifecycle()
@@ -354,1061 +414,139 @@ fun SettingsCategoryScreen(
         }.toImmutableList()
     }
 
-    val density = LocalDensity.current
-    val coroutineScope = rememberCoroutineScope()
-    val lazyListState = rememberLazyListState()
-    
-    val categoryTitle = stringResource(category.titleRes)
-    val isLongTitle = categoryTitle.length > 13
-    
-    val statusBarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-    val minTopBarHeight = 64.dp + statusBarHeight
-    val maxTopBarHeight = if (isLongTitle) 200.dp else 180.dp
-
-    val minTopBarHeightPx = with(density) { minTopBarHeight.toPx() }
-    val maxTopBarHeightPx = with(density) { maxTopBarHeight.toPx() }
-    
-    val titleMaxLines = if (isLongTitle) 2 else 1
-
-    val topBarHeight = remember(maxTopBarHeightPx) { Animatable(maxTopBarHeightPx) }
-    var collapseFraction by remember { mutableStateOf(0f) }
-
-    LaunchedEffect(topBarHeight.value, maxTopBarHeightPx) {
-        collapseFraction =
-                1f -
-                        ((topBarHeight.value - minTopBarHeightPx) /
-                                        (maxTopBarHeightPx - minTopBarHeightPx))
-                                .coerceIn(0f, 1f)
-    }
-
-    val nestedScrollConnection = remember {
-        object : NestedScrollConnection {
-            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                val delta = available.y
-                val isScrollingDown = delta < 0
-
-                if (!isScrollingDown &&
-                                (lazyListState.firstVisibleItemIndex > 0 ||
-                                        lazyListState.firstVisibleItemScrollOffset > 0)
-                ) {
-                    return Offset.Zero
-                }
-
-                val previousHeight = topBarHeight.value
-                val newHeight =
-                        (previousHeight + delta).coerceIn(minTopBarHeightPx, maxTopBarHeightPx)
-                val consumed = newHeight - previousHeight
-
-                if (consumed.roundToInt() != 0) {
-                    coroutineScope.launch { topBarHeight.snapTo(newHeight) }
-                }
-
-                val canConsumeScroll = !(isScrollingDown && newHeight == minTopBarHeightPx)
-                return if (canConsumeScroll) Offset(0f, consumed) else Offset.Zero
-            }
-        }
-    }
-
-    LaunchedEffect(lazyListState.isScrollInProgress) {
-        if (!lazyListState.isScrollInProgress) {
-            val shouldExpand = topBarHeight.value > (minTopBarHeightPx + maxTopBarHeightPx) / 2
-            val canExpand =
-                    lazyListState.firstVisibleItemIndex == 0 &&
-                            lazyListState.firstVisibleItemScrollOffset == 0
-
-            val targetValue =
-                    if (shouldExpand && canExpand) maxTopBarHeightPx else minTopBarHeightPx
-
-            if (topBarHeight.value != targetValue) {
-                coroutineScope.launch {
-                    topBarHeight.animateTo(targetValue, spring(stiffness = Spring.StiffnessMedium))
-                }
-            }
-        }
-    }
-
-    Box(
-        modifier =
-            Modifier.nestedScroll(nestedScrollConnection).fillMaxSize()
+    val useSmoothCorners by settingsViewModel.useSmoothCorners.collectAsStateWithLifecycle()
+    val smartMixHistoryCleared = stringResource(Res.string.setcat_smart_mix_history_cleared)
+    val callbacks = remember(
+        settingsViewModel,
+        m3uSyncViewModel,
+        smartMixViewModel,
+        navController,
+        context,
+        onBackClick,
     ) {
-        val currentTopBarHeightDp = with(density) { topBarHeight.value.toDp() }
-        
-        LazyColumn(
-            state = lazyListState,
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(
-                top = currentTopBarHeightDp + 8.dp,
-                start = 16.dp,
-                end = 16.dp,
-                bottom = MiniPlayerHeight + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 16.dp
-            )
-        ) {
-            item {
-               Column(
-                    modifier = Modifier.background(Color.Transparent)
-               ) {
-                    when (category) {
-                        SettingsCategory.LIBRARY -> {
-                            SettingsSubsection(title = stringResource(Res.string.setcat_library_structure)) {
-                                SettingsItem(
-                                    title = stringResource(Res.string.setcat_excluded_directories_title),
-                                    subtitle = stringResource(Res.string.setcat_excluded_directories_subtitle),
-                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_folder_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    trailingIcon = { Icon(vectorResource(Res.drawable.rounded_chevron_right_24), stringResource(Res.string.cd_open), tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-                                    modifier = Modifier.settingHighlight("item_library_excluded_directories", highlightKey),
-                                    onClick = { navController.navigateSafely(Screen.ExcludedDirectories) }
-                                )
-                                SettingsItem(
-                                    title = stringResource(Res.string.setcat_artists_title),
-                                    subtitle = stringResource(Res.string.setcat_artists_subtitle),
-                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_person_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    trailingIcon = { Icon(vectorResource(Res.drawable.rounded_chevron_right_24), stringResource(Res.string.cd_open), tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-                                    modifier = Modifier.settingHighlight("item_library_artists", highlightKey),
-                                    onClick = { navController.navigateSafely(Screen.ArtistSettings()) }
-                                )
-                            }
-
-                            SettingsSubsection(title = stringResource(Res.string.setting_videos_section)) {
-                                VideoLibrarySettings(highlightKey = highlightKey)
-                            }
-
-                            SettingsSubsection(title = stringResource(Res.string.setcat_filtering)) {
-                                SliderSettingsItem(
-                                    label = stringResource(Res.string.setcat_min_song_duration),
-                                    value = minSongDurationDraft,
-                                    valueRange = 0f..120000f,
-                                    steps = 23,
-                                    onValueChange = { minSongDurationDraft = it },
-                                    onValueChangeFinished = {
-                                        val selectedDuration = minSongDurationDraft.toInt()
-                                        if (selectedDuration != uiState.minSongDuration) {
-                                            settingsViewModel.setMinSongDuration(selectedDuration)
-                                        }
-                                    },
-                                    valueText = { value -> "${(value / 1000).toInt()}s" },
-                                    modifier = Modifier.settingHighlight("item_library_min_duration", highlightKey)
-                                )
-                                SliderSettingsItem(
-                                    label = stringResource(Res.string.setcat_min_tracks_per_album),
-                                    value = minTracksPerAlbumDraft,
-                                    valueRange = 1f..5f,
-                                    steps = 3,
-                                    onValueChange = { minTracksPerAlbumDraft = it },
-                                    onValueChangeFinished = {
-                                        val selectedTracks = minTracksPerAlbumDraft.toInt()
-                                        if (selectedTracks != uiState.minTracksPerAlbum) {
-                                            settingsViewModel.setMinTracksPerAlbum(selectedTracks)
-                                        }
-                                    },
-                                    valueText = { value -> "${value.toInt()}" },
-                                    modifier = Modifier.settingHighlight("item_library_min_tracks", highlightKey)
-                                )
-                                SliderSettingsItem(
-                                    label = stringResource(Res.string.setcat_album_art_cache_limit),
-                                    value = albumArtCacheLimitDraft,
-                                    valueRange = 50f..1500f,
-                                    steps = 28,
-                                    onValueChange = { albumArtCacheLimitDraft = it },
-                                    onValueChangeFinished = {
-                                        val selectedLimit = albumArtCacheLimitDraft.toInt()
-                                        if (selectedLimit != uiState.albumArtCacheLimitMb) {
-                                            settingsViewModel.setAlbumArtCacheLimitMb(selectedLimit)
-                                        }
-                                    },
-                                    valueText = { value -> "${value.toInt()} MB" },
-                                    modifier = Modifier.settingHighlight("item_library_album_art_cache", highlightKey)
-                                )
-                            }
-
-                            SettingsSubsection(title = stringResource(Res.string.setcat_sync_scanning)) {
-                                Box(modifier = Modifier.settingHighlight("item_library_refresh", highlightKey)) {
-                                RefreshLibraryItem(
-                                    isSyncing = isSyncing,
-                                    syncProgress = syncProgress,
-                                    activeOperationLabel = if (isSyncing) syncIndicatorLabel else null,
-                                    onFullSync = {
-                                        if (isSyncing) return@RefreshLibraryItem
-                                        refreshRequested = true
-                                        syncRequestObservedRunning = false
-                                        syncIndicatorLabel = syncFullRescanLabel
-                                        toaster.show(msgFullRescanStarted)
-                                        settingsViewModel.fullSyncLibrary()
-                                    },
-                                    onRebuild = {
-                                        if (isSyncing) return@RefreshLibraryItem
-                                        showRebuildDatabaseWarning = true
-                                    }
-                                )
-                                }
-                                SwitchSettingItem(
-                                    title = stringResource(Res.string.setcat_auto_scan_lrc_title),
-                                    subtitle = stringResource(Res.string.setcat_auto_scan_lrc_subtitle),
-                                    checked = uiState.autoScanLrcFiles,
-                                    onCheckedChange = { settingsViewModel.setAutoScanLrcFiles(it) },
-                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_folder_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    modifier = Modifier.settingHighlight("item_library_auto_scan_lrc", highlightKey)
-                                )
-                                SwitchSettingItem(
-                                    title = stringResource(Res.string.setcat_folder_album_art_title),
-                                    subtitle = stringResource(Res.string.setcat_folder_album_art_subtitle),
-                                    checked = useFolderAlbumArt && hasImagesPermission,
-                                    onCheckedChange = onFolderAlbumArtToggled,
-                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_image_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    modifier = Modifier.settingHighlight("item_library_folder_album_art", highlightKey)
-                                )
-                                SwitchSettingItem(
-                                    title = stringResource(Res.string.setcat_online_covers_title),
-                                    subtitle = stringResource(Res.string.setcat_online_covers_subtitle),
-                                    checked = onlineCoversEnabled,
-                                    onCheckedChange = { settingsViewModel.setOnlineCoversEnabled(it) },
-                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_public_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    modifier = Modifier.settingHighlight("item_library_online_covers", highlightKey)
-                                )
-                                if (onlineCoversEnabled) {
-                                    SwitchSettingItem(
-                                        title = stringResource(Res.string.setcat_online_covers_wifi_title),
-                                        subtitle = stringResource(Res.string.setcat_online_covers_wifi_subtitle),
-                                        checked = onlineCoversWifiOnly,
-                                        onCheckedChange = { settingsViewModel.setOnlineCoversWifiOnly(it) },
-                                        leadingIcon = { Icon(vectorResource(Res.drawable.rounded_public_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                        modifier = Modifier.settingHighlight("item_library_online_covers_wifi", highlightKey)
-                                    )
-                                }
-                                SwitchSettingItem(
-                                    title = stringResource(Res.string.setcat_online_genres_title),
-                                    subtitle = stringResource(Res.string.setcat_online_genres_subtitle),
-                                    checked = onlineGenresEnabled,
-                                    onCheckedChange = { settingsViewModel.setOnlineGenresEnabled(it) },
-                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_public_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    modifier = Modifier.settingHighlight("item_library_online_genres", highlightKey)
-                                )
-                                if (onlineGenresEnabled) {
-                                    SwitchSettingItem(
-                                        title = stringResource(Res.string.setcat_online_covers_wifi_title),
-                                        subtitle = stringResource(Res.string.setcat_online_genres_wifi_subtitle),
-                                        checked = onlineGenresWifiOnly,
-                                        onCheckedChange = { settingsViewModel.setOnlineGenresWifiOnly(it) },
-                                        leadingIcon = { Icon(vectorResource(Res.drawable.rounded_public_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                        modifier = Modifier.settingHighlight("item_library_online_genres_wifi", highlightKey)
-                                    )
-                                }
-                                SettingsItem(
-                                    title = stringResource(Res.string.setcat_find_duplicates_title),
-                                    subtitle = stringResource(Res.string.setcat_find_duplicates_subtitle),
-                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_folder_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    trailingIcon = { Icon(vectorResource(Res.drawable.rounded_chevron_right_24), stringResource(Res.string.cd_open), tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-                                    modifier = Modifier.settingHighlight("item_library_find_duplicates", highlightKey),
-                                    onClick = { navController.navigateSafely(Screen.Duplicates()) }
-                                )
-                            }
-
-                            SettingsSubsection(title = stringResource(Res.string.setcat_m3u_sync_section)) {
-                                SwitchSettingItem(
-                                    title = stringResource(Res.string.setcat_m3u_sync_title),
-                                    subtitle = if (m3uSyncState.enabled) {
-                                        val folder = remember(m3uSyncState.treeUri) {
-                                            m3uSyncState.treeUri
-                                                ?.let(Uri::parse)
-                                                ?.lastPathSegment
-                                                ?.substringAfterLast(':')
-                                                .orEmpty()
-                                        }
-                                        stringResource(Res.string.setcat_m3u_sync_enabled_subtitle,
-                                            folder.ifBlank { stringResource(Res.string.setcat_m3u_sync_selected_folder) },
-                                        )
-                                    } else {
-                                        stringResource(Res.string.setcat_m3u_sync_disabled_subtitle)
-                                    },
-                                    checked = m3uSyncState.enabled,
-                                    onCheckedChange = { enabled ->
-                                        if (enabled) m3uFolderPicker.launch(null) else m3uSyncViewModel.disable()
-                                    },
-                                    leadingIcon = {
-                                        Icon(
-                                            vectorResource(Res.drawable.rounded_folder_24),
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.secondary,
-                                        )
-                                    },
-                                    modifier = Modifier.settingHighlight("item_library_m3u_sync", highlightKey),
-                                )
-                                if (m3uSyncState.enabled) {
-                                    SettingsItem(
-                                        title = stringResource(Res.string.setcat_m3u_sync_now_title),
-                                        subtitle = when {
-                                            m3uSyncState.error != null -> m3uSyncState.error.orEmpty()
-                                            m3uSyncState.lastReport != null -> {
-                                                val report = m3uSyncState.lastReport!!
-                                                stringResource(Res.string.setcat_m3u_sync_result,
-                                                    report.changed,
-                                                    report.conflicts.size,
-                                                    report.unresolvedEntries,
-                                                )
-                                            }
-                                            else -> stringResource(Res.string.setcat_m3u_sync_now_subtitle)
-                                        },
-                                        leadingIcon = {
-                                            Icon(
-                                                vectorResource(Res.drawable.rounded_history_24),
-                                                contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.secondary,
-                                            )
-                                        },
-                                        trailingIcon = {
-                                            if (m3uSyncState.isSyncing) {
-                                                LoadingIndicator(modifier = Modifier.size(20.dp))
-                                            }
-                                        },
-                                        modifier = Modifier.settingHighlight(
-                                            "item_library_m3u_sync_now",
-                                            highlightKey,
-                                        ),
-                                        onClick = {
-                                            if (!m3uSyncState.isSyncing) m3uSyncViewModel.syncNow()
-                                        },
-                                    )
-                                }
-                            }
-
-                            SettingsSubsection(title = stringResource(Res.string.mix_title)) {
-                                val smartMixHistoryCleared = stringResource(Res.string.setcat_smart_mix_history_cleared)
-                                ActionSettingsItem(
-                                    title = stringResource(Res.string.setcat_smart_mix_history_title),
-                                    subtitle = stringResource(Res.string.setcat_smart_mix_history_subtitle),
-                                    icon = { Icon(vectorResource(Res.drawable.rounded_history_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    primaryActionLabel = stringResource(Res.string.setcat_smart_mix_history_action),
-                                    onPrimaryAction = {
-                                        smartMixViewModel.clearHistory {
-                                            toaster.show(smartMixHistoryCleared)
-                                        }
-                                    },
-                                    modifier = Modifier.settingHighlight("item_library_smart_mix_history", highlightKey)
-                                )
-                            }
-
-                            SettingsSubsection(
-                                title = stringResource(Res.string.setcat_online_services),
-                                addBottomSpace = false
-                            ) {
-                                SwitchSettingItem(
-                                    title = stringResource(Res.string.setcat_external_lyrics_title),
-                                    subtitle = stringResource(Res.string.setcat_external_lyrics_subtitle),
-                                    checked = uiState.externalLyricsEnabled,
-                                    onCheckedChange = { settingsViewModel.setExternalLyricsEnabled(it) },
-                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_lyrics_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    modifier = Modifier.settingHighlight("item_library_external_lyrics", highlightKey)
-                                )
-                                SwitchSettingItem(
-                                    title = stringResource(Res.string.setcat_external_artist_images_title),
-                                    subtitle = stringResource(Res.string.setcat_external_artist_images_subtitle),
-                                    checked = uiState.externalArtistImagesEnabled,
-                                    onCheckedChange = { settingsViewModel.setExternalArtistImagesEnabled(it) },
-                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_artist_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    modifier = Modifier.settingHighlight("item_library_external_artist_images", highlightKey)
-                                )
-                            }
-
-                        }
-                        SettingsCategory.APPEARANCE -> {
-                            val useSmoothCorners by settingsViewModel.useSmoothCorners.collectAsStateWithLifecycle()
-
-                            SettingsSubsection(title = stringResource(Res.string.setcat_global_theme)) {
-                                ThemeSelectorItem(
-                                    label = stringResource(Res.string.setcat_app_language_label),
-                                    description = stringResource(Res.string.setcat_app_language_desc),
-                                    options = AppLanguage.getLanguageOptions(),
-                                    selectedKey = uiState.appLanguageTag,
-                                    onSelectionChanged = {
-                                        settingsViewModel.setAppLanguage(it)
-                                        (context as? Activity)?.recreate()
-                                    },
-                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_language_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    modifier = Modifier.settingHighlight("item_appearance_app_language", highlightKey)
-                                )
-                                ThemeSelectorItem(
-                                    label = stringResource(Res.string.setcat_app_theme_label),
-                                    description = stringResource(Res.string.setcat_app_theme_desc),
-                                    options = mapOf(
-                                        AppThemeMode.LIGHT to stringResource(Res.string.setcat_theme_light),
-                                        AppThemeMode.DARK to stringResource(Res.string.setcat_theme_dark),
-                                        AppThemeMode.FOLLOW_SYSTEM to stringResource(Res.string.setcat_theme_follow_system)
-                                    ),
-                                    selectedKey = uiState.appThemeMode,
-                                    onSelectionChanged = { settingsViewModel.setAppThemeMode(it) },
-                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_light_mode_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    modifier = Modifier.settingHighlight("item_appearance_app_theme", highlightKey)
-                                )
-                                ThemeSelectorItem(
-                                    label = stringResource(Res.string.setcat_theme_preset_label),
-                                    description = stringResource(Res.string.setcat_theme_preset_desc),
-                                    options = mapOf(
-                                        ThemePreset.DEFAULT to stringResource(Res.string.setcat_theme_preset_default),
-                                        ThemePreset.AMOLED to stringResource(Res.string.setcat_theme_preset_amoled)
-                                    ),
-                                    selectedKey = uiState.themePreset,
-                                    onSelectionChanged = { settingsViewModel.setThemePreset(it) },
-                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_contrast_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    modifier = Modifier.settingHighlight("item_appearance_theme_preset", highlightKey)
-                                )
-                                SwitchSettingItem(
-                                    title = stringResource(Res.string.setcat_global_now_playing_theme_title),
-                                    subtitle = stringResource(Res.string.setcat_global_now_playing_theme_subtitle),
-                                    checked = uiState.globalNowPlayingThemeEnabled,
-                                    onCheckedChange = settingsViewModel::setGlobalNowPlayingThemeEnabled,
-                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_play_circle_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    modifier = Modifier.settingHighlight("item_appearance_global_now_playing_theme", highlightKey)
-                                )
-                                SwitchSettingItem(
-                                    title = stringResource(Res.string.setcat_smooth_corners_title),
-                                    subtitle = stringResource(Res.string.setcat_smooth_corners_subtitle),
-                                    checked = useSmoothCorners,
-                                    onCheckedChange = settingsViewModel::setUseSmoothCorners,
-                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_rounded_corner_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    modifier = Modifier.settingHighlight("item_appearance_smooth_corners", highlightKey)
-                                )
-                                SwitchSettingItem(
-                                    title = stringResource(Res.string.setcat_show_scrollbar_title),
-                                    subtitle = stringResource(Res.string.setcat_show_scrollbar_subtitle),
-                                    checked = uiState.showScrollbar,
-                                    onCheckedChange = { settingsViewModel.setShowScrollbar(it) },
-                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_unfold_more_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    modifier = Modifier.settingHighlight("item_appearance_show_scrollbar", highlightKey)
-                                )
-                            }
-
-                            SettingsSubsection(title = stringResource(Res.string.setcat_now_playing)) {
-                                ThemeSelectorItem(
-                                    label = stringResource(Res.string.setcat_player_theme_label),
-                                    description = stringResource(Res.string.setcat_player_theme_desc),
-                                    options = mapOf(
-                                        ThemePreference.ALBUM_ART to stringResource(Res.string.setcat_player_theme_album_art),
-                                        ThemePreference.DYNAMIC to stringResource(Res.string.setcat_player_theme_dynamic)
-                                    ),
-                                    selectedKey = uiState.playerThemePreference,
-                                    onSelectionChanged = { settingsViewModel.setPlayerThemePreference(it) },
-                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_play_circle_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    modifier = Modifier.settingHighlight("item_appearance_player_theme", highlightKey)
-                                )
-                                SwitchSettingItem(
-                                    title = stringResource(Res.string.setcat_show_player_file_info_title),
-                                    subtitle = stringResource(Res.string.setcat_show_player_file_info_subtitle),
-                                    checked = uiState.showPlayerFileInfo,
-                                    onCheckedChange = { settingsViewModel.setShowPlayerFileInfo(it) },
-                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_attach_file_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    modifier = Modifier.settingHighlight("item_appearance_show_player_file_info", highlightKey)
-                                )
-                                SettingsItem(
-                                    title = stringResource(Res.string.setcat_album_art_palette_title),
-                                    subtitle = stringResource(Res.string.setcat_album_art_palette_subtitle, uiState.albumArtPaletteStyle.label),
-                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_style_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    trailingIcon = { Icon(vectorResource(Res.drawable.rounded_chevron_right_24), null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-                                    onClick = { navController.navigateSafely(Screen.PaletteStyle()) }
-                                )
-                                ThemeSelectorItem(
-                                    label = stringResource(Res.string.setcat_carousel_style_label),
-                                    description = stringResource(Res.string.setcat_carousel_style_desc),
-                                    options = mapOf(
-                                        CarouselStyle.NO_PEEK to stringResource(Res.string.setcat_carousel_no_peek),
-                                        CarouselStyle.ONE_PEEK to stringResource(Res.string.setcat_carousel_one_peek)
-                                    ),
-                                    selectedKey = uiState.carouselStyle,
-                                    onSelectionChanged = { settingsViewModel.setCarouselStyle(it) },
-                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_view_carousel_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    modifier = Modifier.settingHighlight("item_appearance_carousel_style", highlightKey)
-                                )
-                                SeekbarStyleSetting(highlightKey)
-                            }
-
-                            SettingsSubsection(title = stringResource(Res.string.setcat_home_collage)) {
-                                ThemeSelectorItem(
-                                    label = stringResource(Res.string.setcat_collage_pattern_label),
-                                    description = stringResource(Res.string.setcat_collage_pattern_desc),
-                                    options = CollagePattern.entries.associate { it.storageKey to stringResource(it.labelRes) },
-                                    selectedKey = uiState.collagePattern.storageKey,
-                                    onSelectionChanged = { key ->
-                                        settingsViewModel.setCollagePattern(CollagePattern.fromStorageKey(key))
-                                    },
-                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_view_column_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    modifier = Modifier.settingHighlight("item_appearance_collage_pattern", highlightKey)
-                                )
-                                SwitchSettingItem(
-                                    title = stringResource(Res.string.setcat_auto_rotate_patterns_title),
-                                    subtitle = stringResource(Res.string.setcat_auto_rotate_patterns_subtitle),
-                                    checked = uiState.collageAutoRotate,
-                                    onCheckedChange = { settingsViewModel.setCollageAutoRotate(it) },
-                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_shuffle_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    modifier = Modifier.settingHighlight("item_appearance_collage_auto_rotate", highlightKey)
-                                )
-                            }
-
-                            SettingsSubsection(title = stringResource(Res.string.setcat_navigation_bar)) {
-                                ThemeSelectorItem(
-                                    label = stringResource(Res.string.setcat_navbar_style_label),
-                                    description = stringResource(Res.string.setcat_navbar_style_desc),
-                                    options = mapOf(
-                                        NavBarStyle.DEFAULT to stringResource(Res.string.setcat_navbar_style_default),
-                                        NavBarStyle.FULL_WIDTH to stringResource(Res.string.setcat_navbar_style_full_width)
-                                    ),
-                                    selectedKey = uiState.navBarStyle,
-                                    onSelectionChanged = { settingsViewModel.setNavBarStyle(it) },
-                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_style_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    modifier = Modifier.settingHighlight("item_appearance_navbar_style", highlightKey)
-                                )
-                                SwitchSettingItem(
-                                    title = stringResource(Res.string.setcat_compact_mode_title),
-                                    subtitle = stringResource(Res.string.setcat_compact_mode_subtitle),
-                                    checked = uiState.navBarCompactMode,
-                                    onCheckedChange = { settingsViewModel.setNavBarCompactMode(it) },
-                                    leadingIcon = {
-                                        Icon(
-                                            painterResource(Res.drawable.rounded_view_week_24),
-                                            null,
-                                            tint = MaterialTheme.colorScheme.secondary
-                                        )
-                                    },
-                                    modifier = Modifier.settingHighlight("item_appearance_navbar_compact", highlightKey)
-                                )
-                                SettingsItem(
-                                    title = stringResource(Res.string.setcat_navbar_corner_title),
-                                    subtitle = stringResource(Res.string.setcat_navbar_corner_subtitle),
-                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_rounded_corner_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    trailingIcon = { Icon(vectorResource(Res.drawable.rounded_chevron_right_24), null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-                                    onClick = { navController.navigateSafely(Screen.NavBarCrRad()) }
-                                )
-                            }
-
-                            SettingsSubsection(title = stringResource(Res.string.setcat_lyrics_screen)) {
-                                SwitchSettingItem(
-                                    title = stringResource(Res.string.setcat_immersive_lyrics_title),
-                                    subtitle = stringResource(Res.string.setcat_immersive_lyrics_subtitle),
-                                    checked = uiState.immersiveLyricsEnabled,
-                                    onCheckedChange = { settingsViewModel.setImmersiveLyricsEnabled(it) },
-                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_lyrics_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    modifier = Modifier.settingHighlight("item_appearance_immersive_lyrics", highlightKey)
-                                )
-
-                                if (uiState.immersiveLyricsEnabled) {
-                                    ThemeSelectorItem(
-                                        label = stringResource(Res.string.setcat_auto_hide_delay_label),
-                                        description = stringResource(Res.string.setcat_auto_hide_delay_desc),
-                                        options = mapOf(
-                                            "3000" to stringResource(Res.string.setcat_lyrics_delay_3s),
-                                            "4000" to stringResource(Res.string.setcat_lyrics_delay_4s),
-                                            "5000" to stringResource(Res.string.setcat_lyrics_delay_5s),
-                                            "6000" to stringResource(Res.string.setcat_lyrics_delay_6s)
-                                        ),
-                                        selectedKey = uiState.immersiveLyricsTimeout.toString(),
-                                        onSelectionChanged = { settingsViewModel.setImmersiveLyricsTimeout(it.toLong()) },
-                                        leadingIcon = { Icon(vectorResource(Res.drawable.rounded_timer_filled_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                        modifier = Modifier.settingHighlight("item_appearance_lyrics_auto_hide_delay", highlightKey)
-                                    )
-                                }
-                            }
-
-                            SettingsSubsection(
-                                title = stringResource(Res.string.setcat_app_navigation_section),
-                                addBottomSpace = false
-                            ) {
-                                ThemeSelectorItem(
-                                    label = stringResource(Res.string.setcat_default_tab_label),
-                                    description = stringResource(Res.string.setcat_default_tab_desc),
-                                    options = mapOf(
-                                        LaunchTab.HOME to stringResource(Res.string.tab_home),
-                                        LaunchTab.SEARCH to stringResource(Res.string.search),
-                                        LaunchTab.LIBRARY to stringResource(Res.string.tab_library),
-                                    ),
-                                    selectedKey = uiState.launchTab,
-                                    onSelectionChanged = { settingsViewModel.setLaunchTab(it) },
-                                    leadingIcon = { Icon(androidx.compose.ui.res.painterResource(R.drawable.tab_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    modifier = Modifier.settingHighlight("item_appearance_default_tab", highlightKey)
-                                )
-                                ThemeSelectorItem(
-                                    label = stringResource(Res.string.setcat_library_navigation_label),
-                                    description = stringResource(Res.string.setcat_library_navigation_desc),
-                                    options = mapOf(
-                                        LibraryNavigationMode.TAB_ROW to stringResource(Res.string.setcat_library_nav_tab_row),
-                                        LibraryNavigationMode.COMPACT_PILL to stringResource(Res.string.setcat_library_nav_compact_pill)
-                                    ),
-                                    selectedKey = uiState.libraryNavigationMode,
-                                    onSelectionChanged = { settingsViewModel.setLibraryNavigationMode(it) },
-                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_library_music_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    modifier = Modifier.settingHighlight("item_appearance_library_navigation", highlightKey)
-                                )
-                            }
-                        }
-                        SettingsCategory.PLAYBACK -> {
-                            SettingsSubsection(title = stringResource(Res.string.setcat_background_playback)) {
-                                ThemeSelectorItem(
-                                    label = stringResource(Res.string.setcat_keep_playing_label),
-                                    description = stringResource(Res.string.setcat_keep_playing_desc),
-                                    options = mapOf("true" to stringResource(Res.string.label_on), "false" to stringResource(Res.string.label_off)),
-                                    selectedKey = if (uiState.keepPlayingInBackground) "true" else "false",
-                                    onSelectionChanged = { settingsViewModel.setKeepPlayingInBackground(it.toBoolean()) },
-                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_music_note_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    modifier = Modifier.settingHighlight("item_playback_keep_playing", highlightKey)
-                                )
-                                SettingsItem(
-                                    title = stringResource(Res.string.setcat_battery_optimization_title),
-                                    subtitle = stringResource(Res.string.setcat_battery_optimization_subtitle),
-                                    onClick = {
-                                        when {
-                                            isIgnoringBatteryOptimizations(context) -> toaster.show(msgBatteryAlreadyDisabled)
-                                            !openBatteryOptimizationSettings(context) -> toaster.show(msgBatterySettingsUnavailable)
-                                        }
-                                    },
-                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_all_inclusive_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    modifier = Modifier.settingHighlight("item_playback_battery_optimization", highlightKey)
-                                )
-                                SwitchSettingItem(
-                                    title = stringResource(Res.string.setcat_keep_screen_awake_title),
-                                    subtitle = stringResource(Res.string.setcat_keep_screen_awake_subtitle),
-                                    checked = uiState.keepScreenAwakeWhilePlaying,
-                                    onCheckedChange = {
-                                        settingsViewModel.setKeepScreenAwakeWhilePlaying(it)
-                                    },
-                                    leadingIcon = {
-                                        Icon(
-                                            vectorResource(Res.drawable.rounded_light_mode_24),
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.secondary,
-                                        )
-                                    },
-                                    modifier = Modifier.settingHighlight(
-                                        "item_playback_keep_screen_awake",
-                                        highlightKey,
-                                    ),
-                                )
-                            }
-
-                            SettingsSubsection(title = stringResource(Res.string.setcat_replaygain_section)) {
-                                SwitchSettingItem(
-                                    title = stringResource(Res.string.setcat_replaygain_enable_title),
-                                    subtitle = stringResource(Res.string.setcat_replaygain_enable_subtitle),
-                                    checked = uiState.replayGainEnabled,
-                                    onCheckedChange = { settingsViewModel.setReplayGainEnabled(it) },
-                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_volume_down_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    modifier = Modifier.settingHighlight("item_playback_replaygain", highlightKey)
-                                )
-                                AnimatedVisibility(
-                                    visible = uiState.replayGainEnabled,
-                                    enter = expandVertically(animationSpec = spring(dampingRatio = 0.8f, stiffness = 400f)) + fadeIn(animationSpec = spring(stiffness = 400f)),
-                                    exit = shrinkVertically(animationSpec = spring(stiffness = 500f)) + fadeOut(animationSpec = spring(stiffness = 500f))
-                                ) {
-                                    ThemeSelectorItem(
-                                        label = stringResource(Res.string.setcat_gain_mode_label),
-                                        description = stringResource(Res.string.setcat_gain_mode_desc),
-                                        options = mapOf("track" to stringResource(Res.string.setcat_gain_mode_track), "album" to stringResource(Res.string.setcat_gain_mode_album)),
-                                        selectedKey = if (uiState.replayGainUseAlbumGain) "album" else "track",
-                                        onSelectionChanged = { settingsViewModel.setReplayGainUseAlbumGain(it == "album") },
-                                        leadingIcon = { Icon(painterResource(Res.drawable.rounded_volume_down_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                        modifier = Modifier.settingHighlight("item_playback_gain_mode", highlightKey)
-                                    )
-                                }
-                            }
-
-                            SettingsSubsection(title = stringResource(Res.string.setcat_headphones)) {
-                                SwitchSettingItem(
-                                    title = stringResource(Res.string.setcat_headphones_resume_title),
-                                    subtitle = stringResource(Res.string.setcat_headphones_resume_subtitle),
-                                    checked = uiState.resumeOnHeadsetReconnect,
-                                    onCheckedChange = { settingsViewModel.setResumeOnHeadsetReconnect(it) },
-                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_headphones_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    modifier = Modifier.settingHighlight("item_playback_headset_resume", highlightKey)
-                                )
-                            }
-
-                            SettingsSubsection(title = stringResource(Res.string.setcat_listen_count_section)) {
-                                ListenCountSettings(
-                                    rule = listenCountRule,
-                                    onMinSecondsChange = settingsViewModel::setListenCountMinSeconds,
-                                    onMinPercentageChange = settingsViewModel::setListenCountMinPercentage,
-                                    modifier = Modifier.settingHighlight("item_playback_listen_count", highlightKey)
-                                )
-                                io.github.raghavsatyadev.openplayer.presentation.screens.historyimport.HistoryImportSettingsItem(
-                                    modifier = Modifier.settingHighlight("item_playback_history_import", highlightKey)
-                                )
-                            }
-
-                            SettingsSubsection(title = stringResource(Res.string.setting_videos_section)) {
-                                VideoPlayerSettings(highlightKey = highlightKey)
-                            }
-
-                            SettingsSubsection(title = stringResource(Res.string.setcat_queue_transitions)) {
-                                ThemeSelectorItem(
-                                    label = stringResource(Res.string.setcat_crossfade_label),
-                                    description = stringResource(Res.string.setcat_crossfade_desc),
-                                    options = mapOf("true" to stringResource(Res.string.label_enabled), "false" to stringResource(Res.string.label_disabled)),
-                                    selectedKey = if (uiState.isCrossfadeEnabled) "true" else "false",
-                                    onSelectionChanged = { settingsViewModel.setCrossfadeEnabled(it.toBoolean()) },
-                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_align_justify_space_even_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    modifier = Modifier.settingHighlight("item_playback_crossfade", highlightKey)
-                                )
-                                if (uiState.isCrossfadeEnabled) {
-                                    SliderSettingsItem(
-                                        label = stringResource(Res.string.setcat_crossfade_duration),
-                                        value = uiState.crossfadeDuration.toFloat(),
-                                        valueRange = 1000f..12000f,
-                                        steps= 10,
-                                        onValueChange = { settingsViewModel.setCrossfadeDuration(it.toInt()) },
-                                        valueText = { value -> "${(value / 1000).toInt()}s" },
-                                        modifier = Modifier.settingHighlight("item_playback_crossfade_duration", highlightKey)
-                                    )
-                                    SwitchSettingItem(
-                                        title = stringResource(Res.string.setcat_smart_crossfade_title),
-                                        subtitle = stringResource(Res.string.setcat_smart_crossfade_subtitle),
-                                        checked = uiState.smartCrossfadeEnabled,
-                                        onCheckedChange = { settingsViewModel.setSmartCrossfadeEnabled(it) },
-                                        leadingIcon = { Icon(painterResource(Res.drawable.rounded_align_justify_space_even_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                        modifier = Modifier.settingHighlight("item_playback_smart_crossfade", highlightKey)
-                                    )
-                                }
-                                Surface(
-                                    color = MaterialTheme.colorScheme.surfaceContainer,
-                                    modifier = Modifier
-                                        .settingHighlight("item_playback_speed", highlightKey)
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(10.dp))
-                                ) {
-                                    PlaybackSpeedControls(
-                                        speed = playbackSpeed,
-                                        onSpeedChange = settingsViewModel::setPlaybackSpeed,
-                                        modifier = Modifier.padding(16.dp)
-                                    )
-                                }
-                                ThemeSelectorItem(
-                                    label = stringResource(Res.string.setcat_audio_output_mode_title),
-                                    description = stringResource(Res.string.setcat_audio_output_mode_description),
-                                    options = linkedMapOf(
-                                        AudioOutputMode.SYSTEM_DEFAULT.storageKey to
-                                            stringResource(Res.string.setcat_audio_output_mode_system_default),
-                                        AudioOutputMode.DIRECT.storageKey to
-                                            stringResource(Res.string.setcat_audio_output_mode_direct),
-                                        AudioOutputMode.PCM_FLOAT.storageKey to
-                                            stringResource(Res.string.setcat_audio_output_mode_pcm_float)
-                                    ),
-                                    optionDescriptions = mapOf(
-                                        AudioOutputMode.SYSTEM_DEFAULT.storageKey to
-                                            stringResource(Res.string.setcat_audio_output_mode_system_default_description),
-                                        AudioOutputMode.DIRECT.storageKey to
-                                            stringResource(Res.string.setcat_audio_output_mode_direct_description),
-                                        AudioOutputMode.PCM_FLOAT.storageKey to if (uiState.pcmFloatOutputSupported) {
-                                            stringResource(Res.string.setcat_audio_output_mode_pcm_float_description)
-                                        } else {
-                                            stringResource(Res.string.setcat_audio_output_mode_pcm_float_unsupported)
-                                        }
-                                    ),
-                                    disabledOptionKeys = if (uiState.pcmFloatOutputSupported) {
-                                        emptySet()
-                                    } else {
-                                        setOf(AudioOutputMode.PCM_FLOAT.storageKey)
-                                    },
-                                    selectedKey = uiState.audioOutputMode.storageKey,
-                                    onSelectionChanged = { key ->
-                                        settingsViewModel.setAudioOutputMode(
-                                            AudioOutputMode.fromStorageKey(key)
-                                        )
-                                    },
-                                    leadingIcon = { Icon(painterResource(Res.drawable.outline_high_quality_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    modifier = Modifier.settingHighlight("item_playback_audio_output_mode", highlightKey)
-                                )
-                                SwitchSettingItem(
-                                    title = stringResource(Res.string.setcat_persistent_shuffle_title),
-                                    subtitle = stringResource(Res.string.setcat_persistent_shuffle_subtitle),
-                                    checked = uiState.persistentShuffleEnabled,
-                                    onCheckedChange = { settingsViewModel.setPersistentShuffleEnabled(it) },
-                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_shuffle_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    modifier = Modifier.settingHighlight("item_playback_persistent_shuffle", highlightKey)
-                                )
-                                SwitchSettingItem(
-                                    title = stringResource(Res.string.setcat_show_queue_history_title),
-                                    subtitle = stringResource(Res.string.setcat_show_queue_history_subtitle),
-                                    checked = uiState.showQueueHistory,
-                                    onCheckedChange = { settingsViewModel.setShowQueueHistory(it) },
-                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_queue_music_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    modifier = Modifier.settingHighlight("item_playback_show_queue_history", highlightKey)
-                                )
-                            }
-
-                        }
-                        SettingsCategory.BEHAVIOR -> {
-                            SettingsSubsection(
-                                title = stringResource(Res.string.setcat_folders)
-                            ) {
-                                SwitchSettingItem(
-                                    title = stringResource(Res.string.setcat_folder_back_gesture_title),
-                                    subtitle = stringResource(Res.string.setcat_folder_back_gesture_subtitle),
-                                    checked = uiState.folderBackGestureNavigation,
-                                    onCheckedChange = { settingsViewModel.setFolderBackGestureNavigation(it) },
-                                    leadingIcon = {
-                                        Icon(
-                                            painterResource(Res.drawable.rounded_touch_app_24),
-                                            null,
-                                            tint = MaterialTheme.colorScheme.secondary
-                                        )
-                                    },
-                                    modifier = Modifier.settingHighlight("item_behavior_folder_back_gesture", highlightKey)
-                                )
-                            }
-                            SettingsSubsection(
-                                title = stringResource(Res.string.setcat_player_gestures)
-                            ) {
-                                SwitchSettingItem(
-                                    title = stringResource(Res.string.setcat_tap_bg_closes_title),
-                                    subtitle = stringResource(Res.string.setcat_tap_bg_closes_subtitle),
-                                    checked = uiState.tapBackgroundClosesPlayer,
-                                    onCheckedChange = { settingsViewModel.setTapBackgroundClosesPlayer(it) },
-                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_touch_app_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    modifier = Modifier.settingHighlight("item_behavior_tap_bg_closes", highlightKey)
-                                )
-                                SwitchSettingItem(
-                                    title = stringResource(Res.string.setcat_mini_player_swipe_to_skip_title),
-                                    subtitle = stringResource(Res.string.setcat_mini_player_swipe_to_skip_subtitle),
-                                    checked = uiState.miniPlayerSwipeToSkip,
-                                    onCheckedChange = { settingsViewModel.setMiniPlayerSwipeToSkip(it) },
-                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_skip_next_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    modifier = Modifier.settingHighlight("item_behavior_mini_swipe_skip", highlightKey)
-                                )
-                            }
-                            SettingsSubsection(
-                                title = stringResource(Res.string.setcat_playback_behavior)
-                            ) {
-                                SwitchSettingItem(
-                                    title = stringResource(Res.string.setcat_autoplay_on_skip_title),
-                                    subtitle = stringResource(Res.string.setcat_autoplay_on_skip_subtitle),
-                                    checked = uiState.autoplayOnSkip,
-                                    onCheckedChange = { settingsViewModel.setAutoplayOnSkip(it) },
-                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_play_arrow_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    modifier = Modifier.settingHighlight("item_behavior_autoplay_skip", highlightKey)
-                                )
-                                SwitchSettingItem(
-                                    title = stringResource(Res.string.setcat_insert_after_latest_title),
-                                    subtitle = stringResource(Res.string.setcat_insert_after_latest_subtitle),
-                                    checked = uiState.insertAfterLatest,
-                                    onCheckedChange = { settingsViewModel.setInsertAfterLatest(it) },
-                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_playlist_add_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    modifier = Modifier.settingHighlight("item_behavior_insert_after_latest", highlightKey)
-                                )
-                                SearchTapModeSetting(highlightKey)
-                                ThemeSelectorItem(
-                                    label = stringResource(Res.string.setcat_previous_button_title),
-                                    description = stringResource(Res.string.setcat_previous_button_description),
-                                    options = linkedMapOf(
-                                        PreviousButtonBehavior.RESTART_TRACK.storageKey to
-                                            stringResource(Res.string.setcat_previous_button_restart_track),
-                                        PreviousButtonBehavior.PREVIOUS_TRACK.storageKey to
-                                            stringResource(Res.string.setcat_previous_button_previous_track)
-                                    ),
-                                    optionDescriptions = mapOf(
-                                        PreviousButtonBehavior.RESTART_TRACK.storageKey to
-                                            stringResource(Res.string.setcat_previous_button_restart_track_description),
-                                        PreviousButtonBehavior.PREVIOUS_TRACK.storageKey to
-                                            stringResource(Res.string.setcat_previous_button_previous_track_description)
-                                    ),
-                                    selectedKey = uiState.previousButtonBehavior.storageKey,
-                                    onSelectionChanged = { key ->
-                                        settingsViewModel.setPreviousButtonBehavior(
-                                            PreviousButtonBehavior.fromStorageKey(key)
-                                        )
-                                    },
-                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_skip_previous_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    modifier = Modifier.settingHighlight("item_behavior_previous_button", highlightKey)
-                                )
-                            }
-                            SettingsSubsection(
-                                title = stringResource(Res.string.setcat_haptics),
-                                addBottomSpace = false
-                            ) {
-                                SwitchSettingItem(
-                                    title = stringResource(Res.string.setcat_haptic_feedback_title),
-                                    subtitle = stringResource(Res.string.setcat_haptic_feedback_subtitle),
-                                    checked = uiState.hapticsEnabled,
-                                    onCheckedChange = { settingsViewModel.setHapticsEnabled(it) },
-                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_touch_app_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    modifier = Modifier.settingHighlight("item_behavior_haptics", highlightKey)
-                                )
-                            }
-                        }
-                        SettingsCategory.BACKUP_RESTORE -> {
-                            if (!uiState.backupInfoDismissed) {
-                                BackupInfoNoticeCard(
-                                    onDismiss = { settingsViewModel.setBackupInfoDismissed(true) }
-                                )
-                                Spacer(modifier = Modifier.height(10.dp))
-                            }
-
-                            SettingsSubsection(title = stringResource(Res.string.setcat_create_backup)) {
-                                ActionSettingsItem(
-                                    title = stringResource(Res.string.setcat_export_backup_title),
-                                    subtitle = stringResource(Res.string.setcat_export_backup_subtitle,
-                                        buildBackupSelectionSummary(exportSections)
-                                    ),
-                                    icon = {
-                                        Icon(
-                                            painter = painterResource(Res.drawable.outline_save_24),
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.secondary
-                                        )
-                                    },
-                                    primaryActionLabel = stringResource(Res.string.setcat_select_export),
-                                    onPrimaryAction = { showExportDataDialog = true },
-                                    enabled = !uiState.isDataTransferInProgress,
-                                    modifier = Modifier.settingHighlight("item_backup_export", highlightKey)
-                                )
-                            }
-
-                            SettingsSubsection(
-                                title = stringResource(Res.string.setcat_restore_backup_section),
-                                addBottomSpace = false
-                            ) {
-                                ActionSettingsItem(
-                                    title = stringResource(Res.string.setcat_import_backup_title),
-                                    subtitle = stringResource(Res.string.setcat_import_backup_subtitle),
-                                    icon = {
-                                        Icon(
-                                            imageVector = vectorResource(Res.drawable.rounded_history_24),
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.secondary
-                                        )
-                                    },
-                                    primaryActionLabel = stringResource(Res.string.setcat_select_restore),
-                                    onPrimaryAction = { showImportFlow = true },
-                                    enabled = !uiState.isDataTransferInProgress,
-                                    modifier = Modifier.settingHighlight("item_backup_import", highlightKey)
-                                )
-                            }
-                        }
-                        SettingsCategory.DEVELOPER -> {
-                            SettingsSubsection(title = stringResource(Res.string.setcat_experiments)) {
-                                SettingsItem(
-                                    title = stringResource(Res.string.setcat_experimental_title),
-                                    subtitle = stringResource(Res.string.setcat_experimental_subtitle),
-                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_science_filled_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    trailingIcon = { Icon(vectorResource(Res.drawable.rounded_chevron_right_24), stringResource(Res.string.cd_open), tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-                                    onClick = { navController.navigateSafely(Screen.Experimental()) }
-                                )
-                                SettingsItem(
-                                    title = stringResource(Res.string.setcat_test_setup_title),
-                                    subtitle = stringResource(Res.string.setcat_test_setup_subtitle),
-                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_science_filled_24), null, tint = MaterialTheme.colorScheme.tertiary) },
-                                    modifier = Modifier.settingHighlight("item_developer_test_setup", highlightKey),
-                                    onClick = {
-                                        settingsViewModel.resetSetupFlow()
-                                    }
-                                )
-                            }
-
-                            SettingsSubsection(title = stringResource(Res.string.setcat_maintenance)) {
-                                ActionSettingsItem(
-                                    title = stringResource(Res.string.setcat_force_daily_mix_title),
-                                    subtitle = stringResource(Res.string.setcat_force_daily_mix_subtitle),
-                                    icon = { Icon(painterResource(Res.drawable.rounded_instant_mix_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    primaryActionLabel = stringResource(Res.string.setcat_regenerate_daily_mix_action),
-                                    onPrimaryAction = { showRegenerateDailyMixDialog = true },
-                                    modifier = Modifier.settingHighlight("item_developer_daily_mix", highlightKey)
-                                )
-                                ActionSettingsItem(
-                                    title = stringResource(Res.string.setcat_force_stats_title),
-                                    subtitle = stringResource(Res.string.setcat_force_stats_subtitle),
-                                    icon = { Icon(painterResource(Res.drawable.rounded_monitoring_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    primaryActionLabel = stringResource(Res.string.setcat_regenerate_stats_action),
-                                    onPrimaryAction = { showRegenerateStatsDialog = true },
-                                    modifier = Modifier.settingHighlight("item_developer_stats_regen", highlightKey)
-                                )
-                                ActionSettingsItem(
-                                    title = stringResource(Res.string.setcat_force_palette_title),
-                                    subtitle = if (paletteRegenerateTargets.isEmpty()) {
-                                        stringResource(Res.string.setcat_force_palette_empty)
-                                    } else {
-                                        stringResource(Res.string.setcat_force_palette_subtitle)
-                                    },
-                                    icon = { Icon(vectorResource(Res.drawable.rounded_style_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    primaryActionLabel = if (isPaletteBulkRegenerateRunning) stringResource(Res.string.setcat_regenerating) else stringResource(Res.string.setcat_regenerate_all),
-                                    onPrimaryAction = { showRegenerateAllPalettesDialog = true },
-                                    secondaryActionLabel = stringResource(Res.string.setcat_choose_song),
-                                    onSecondaryAction = { showPaletteRegenerateSheet = true },
-                                    enabled = paletteRegenerateTargets.isNotEmpty() && !isAnyPaletteRegenerateRunning,
-                                    modifier = Modifier.settingHighlight("item_developer_palette_regen", highlightKey)
-                                )
-                            }
-
-                            SettingsSubsection(
-                                title = stringResource(Res.string.setcat_diagnostics),
-                                addBottomSpace = false
-                            ) {
-                                SettingsItem(
-                                    title = stringResource(Res.string.setcat_trigger_crash_title),
-                                    subtitle = stringResource(Res.string.setcat_trigger_crash_subtitle),
-                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_warning_24), null, tint = MaterialTheme.colorScheme.error) },
-                                    modifier = Modifier.settingHighlight("item_developer_test_crash", highlightKey),
-                                    onClick = { settingsViewModel.triggerTestCrash() }
-                                )
-                            }
-                        }
-                        SettingsCategory.ABOUT -> {
-                            SettingsSubsection(
-                                title = stringResource(Res.string.setcat_application),
-                                addBottomSpace = false
-                            ) {
-                                SettingsItem(
-                                    title = stringResource(Res.string.setcat_about_openplayer_title),
-                                    subtitle = stringResource(Res.string.setcat_about_openplayer_subtitle),
-                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_info_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    trailingIcon = { Icon(vectorResource(Res.drawable.rounded_chevron_right_24), null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-                                    modifier = Modifier.settingHighlight("item_about_app", highlightKey),
-                                    onClick = { navController.navigateSafely(io.github.raghavsatyadev.openplayer.presentation.navigation.Screen.About) }
-                                )
-                                SettingsItem(
-                                    title = stringResource(Res.string.updates_check_row_title),
-                                    subtitle = stringResource(Res.string.updates_settings_subtitle),
-                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_system_update_filled_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    trailingIcon = { Icon(vectorResource(Res.drawable.rounded_chevron_right_24), null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-                                    modifier = Modifier.settingHighlight("item_updates", highlightKey),
-                                    onClick = { navController.navigateSafely(Screen.Updates) }
-                                )
-                            }
-                        }
-                        SettingsCategory.EQUALIZER -> {
-                        }
-                        SettingsCategory.DEVICE_CAPABILITIES -> {
-                        }
-
-                    }
-               }
-            }
-
-            item {
-                Spacer(Modifier.height(1.dp))
-            }
-        }
-
-        CollapsibleCommonTopBar(
-            collapseFraction = collapseFraction,
-            headerHeight = currentTopBarHeightDp,
+        SettingsCategoryCallbacks(
             onBackClick = onBackClick,
-            title = categoryTitle,
-            maxLines = titleMaxLines
-        )
-
-        var isTransitioning by remember { mutableStateOf(true) }
-        LaunchedEffect(Unit) {
-            kotlinx.coroutines.delay(io.github.raghavsatyadev.openplayer.presentation.navigation.TRANSITION_DURATION.toLong())
-            isTransitioning = false
-        }
-        
-        if (isTransitioning) {
-            Box(modifier = Modifier
-                .fillMaxSize()
-                .pointerInput(Unit) {
-                   awaitPointerEventScope {
-                        while (true) {
-                            awaitPointerEvent()
-                        }
-                    }
+            onNavigate = { navController.navigateSafely(it) },
+            onMinSongDurationChange = settingsViewModel::setMinSongDuration,
+            onMinTracksPerAlbumChange = settingsViewModel::setMinTracksPerAlbum,
+            onAlbumArtCacheLimitChange = settingsViewModel::setAlbumArtCacheLimitMb,
+            onFullSyncLibrary = {
+                if (!isSyncing) {
+                    refreshRequested = true
+                    syncRequestObservedRunning = false
+                    syncIndicatorLabel = syncFullRescanLabel
+                    toaster.show(msgFullRescanStarted)
+                    settingsViewModel.fullSyncLibrary()
                 }
-            )
-        }
+            },
+            onRequestRebuildDatabase = {
+                if (!isSyncing) showRebuildDatabaseWarning = true
+            },
+            onAutoScanLrcFilesChange = settingsViewModel::setAutoScanLrcFiles,
+            onFolderAlbumArtToggle = onFolderAlbumArtToggled,
+            onOnlineCoversEnabledChange = settingsViewModel::setOnlineCoversEnabled,
+            onOnlineCoversWifiOnlyChange = settingsViewModel::setOnlineCoversWifiOnly,
+            onOnlineGenresEnabledChange = settingsViewModel::setOnlineGenresEnabled,
+            onOnlineGenresWifiOnlyChange = settingsViewModel::setOnlineGenresWifiOnly,
+            onM3uSyncToggle = { enabled ->
+                if (enabled) m3uFolderPicker.launch(null) else m3uSyncViewModel.disable()
+            },
+            onM3uSyncNow = {
+                if (!m3uSyncState.isSyncing) m3uSyncViewModel.syncNow()
+            },
+            onClearSmartMixHistory = {
+                smartMixViewModel.clearHistory { toaster.show(smartMixHistoryCleared) }
+            },
+            onExternalLyricsChange = settingsViewModel::setExternalLyricsEnabled,
+            onExternalArtistImagesChange = settingsViewModel::setExternalArtistImagesEnabled,
+            onAppLanguageChange = {
+                settingsViewModel.setAppLanguage(it)
+                (context as? Activity)?.recreate()
+            },
+            onAppThemeModeChange = settingsViewModel::setAppThemeMode,
+            onThemePresetChange = settingsViewModel::setThemePreset,
+            onGlobalNowPlayingThemeChange = settingsViewModel::setGlobalNowPlayingThemeEnabled,
+            onUseSmoothCornersChange = settingsViewModel::setUseSmoothCorners,
+            onShowScrollbarChange = settingsViewModel::setShowScrollbar,
+            onPlayerThemePreferenceChange = settingsViewModel::setPlayerThemePreference,
+            onShowPlayerFileInfoChange = settingsViewModel::setShowPlayerFileInfo,
+            onCarouselStyleChange = settingsViewModel::setCarouselStyle,
+            onCollagePatternChange = settingsViewModel::setCollagePattern,
+            onCollageAutoRotateChange = settingsViewModel::setCollageAutoRotate,
+            onNavBarStyleChange = settingsViewModel::setNavBarStyle,
+            onNavBarCompactModeChange = settingsViewModel::setNavBarCompactMode,
+            onImmersiveLyricsChange = settingsViewModel::setImmersiveLyricsEnabled,
+            onImmersiveLyricsTimeoutChange = settingsViewModel::setImmersiveLyricsTimeout,
+            onLaunchTabChange = settingsViewModel::setLaunchTab,
+            onLibraryNavigationModeChange = settingsViewModel::setLibraryNavigationMode,
+            onKeepPlayingInBackgroundChange = settingsViewModel::setKeepPlayingInBackground,
+            onBatteryOptimizationClick = {
+                when {
+                    isIgnoringBatteryOptimizations(context) -> toaster.show(msgBatteryAlreadyDisabled)
+                    !openBatteryOptimizationSettings(context) -> toaster.show(msgBatterySettingsUnavailable)
+                }
+            },
+            onKeepScreenAwakeChange = settingsViewModel::setKeepScreenAwakeWhilePlaying,
+            onReplayGainEnabledChange = settingsViewModel::setReplayGainEnabled,
+            onReplayGainUseAlbumGainChange = settingsViewModel::setReplayGainUseAlbumGain,
+            onResumeOnHeadsetReconnectChange = settingsViewModel::setResumeOnHeadsetReconnect,
+            onListenCountMinSecondsChange = settingsViewModel::setListenCountMinSeconds,
+            onListenCountMinPercentageChange = settingsViewModel::setListenCountMinPercentage,
+            onCrossfadeEnabledChange = settingsViewModel::setCrossfadeEnabled,
+            onCrossfadeDurationChange = settingsViewModel::setCrossfadeDuration,
+            onSmartCrossfadeEnabledChange = settingsViewModel::setSmartCrossfadeEnabled,
+            onPlaybackSpeedChange = settingsViewModel::setPlaybackSpeed,
+            onAudioOutputModeChange = settingsViewModel::setAudioOutputMode,
+            onPersistentShuffleChange = settingsViewModel::setPersistentShuffleEnabled,
+            onShowQueueHistoryChange = settingsViewModel::setShowQueueHistory,
+            onFolderBackGestureChange = settingsViewModel::setFolderBackGestureNavigation,
+            onTapBackgroundClosesPlayerChange = settingsViewModel::setTapBackgroundClosesPlayer,
+            onMiniPlayerSwipeToSkipChange = settingsViewModel::setMiniPlayerSwipeToSkip,
+            onAutoplayOnSkipChange = settingsViewModel::setAutoplayOnSkip,
+            onInsertAfterLatestChange = settingsViewModel::setInsertAfterLatest,
+            onPreviousButtonBehaviorChange = settingsViewModel::setPreviousButtonBehavior,
+            onHapticsEnabledChange = settingsViewModel::setHapticsEnabled,
+            onDismissBackupInfo = { settingsViewModel.setBackupInfoDismissed(true) },
+            onOpenExportDialog = { showExportDataDialog = true },
+            onOpenImportFlow = { showImportFlow = true },
+            onResetSetupFlow = { settingsViewModel.resetSetupFlow() },
+            onOpenRegenerateDailyMixDialog = { showRegenerateDailyMixDialog = true },
+            onOpenRegenerateStatsDialog = { showRegenerateStatsDialog = true },
+            onOpenRegenerateAllPalettesDialog = { showRegenerateAllPalettesDialog = true },
+            onOpenPaletteRegenerateSheet = { showPaletteRegenerateSheet = true },
+            onTriggerTestCrash = { settingsViewModel.triggerTestCrash() },
+        )
     }
 
+    SettingsCategoryScreenContent(
+        category = category,
+        highlightKey = highlightKey,
+        uiState = uiState,
+        useSmoothCorners = useSmoothCorners,
+        playbackSpeed = playbackSpeed,
+        listenCountRule = listenCountRule,
+        isSyncing = isSyncing,
+        syncProgress = syncProgress,
+        syncIndicatorLabel = syncIndicatorLabel,
+        m3uSyncState = m3uSyncState,
+        useFolderAlbumArt = useFolderAlbumArt,
+        hasImagesPermission = hasImagesPermission,
+        onlineCoversEnabled = onlineCoversEnabled,
+        onlineCoversWifiOnly = onlineCoversWifiOnly,
+        onlineGenresEnabled = onlineGenresEnabled,
+        onlineGenresWifiOnly = onlineGenresWifiOnly,
+        exportSections = exportSections,
+        paletteRegenerateTargetsCount = paletteRegenerateTargets.size,
+        isPaletteBulkRegenerateRunning = isPaletteBulkRegenerateRunning,
+        isAnyPaletteRegenerateRunning = isAnyPaletteRegenerateRunning,
+        callbacks = callbacks,
+        videoLibrarySettingsContent = { VideoLibrarySettings(highlightKey = it) },
+        videoPlayerSettingsContent = { VideoPlayerSettings(highlightKey = it) },
+        seekbarStyleSettingContent = { SeekbarStyleSetting(it) },
+        searchTapModeSettingContent = { SearchTapModeSetting(it) },
+    )
+
+    val coroutineScope = rememberCoroutineScope()
     BackupTransferProgressDialogHost(progress = dataTransferProgress)
 
     if (showPaletteRegenerateSheet) {
@@ -1565,27 +703,26 @@ fun SettingsCategoryScreen(
         )
     }
 
-    
     if (showRebuildDatabaseWarning) {
         AlertDialog(
             icon = { Icon(vectorResource(Res.drawable.rounded_warning_24), null, tint = MaterialTheme.colorScheme.error) },
             title = { Text(stringResource(Res.string.dialog_rebuild_database_title)) },
             text = { Text(stringResource(Res.string.dialog_rebuild_database_message)) },
             onDismissRequest = { showRebuildDatabaseWarning = false },
-            confirmButton = { 
+            confirmButton = {
                 TextButton(
-                    onClick = { 
+                    onClick = {
                         showRebuildDatabaseWarning = false
                         refreshRequested = true
                         syncRequestObservedRunning = false
                         syncIndicatorLabel = syncRebuildingLabel
                         toaster.show(msgRebuildingDatabase)
-                        settingsViewModel.rebuildDatabase() 
+                        settingsViewModel.rebuildDatabase()
                     },
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
-                ) { 
-                    Text(stringResource(Res.string.rebuild)) 
-                } 
+                ) {
+                    Text(stringResource(Res.string.rebuild))
+                }
             },
             dismissButton = { TextButton(onClick = { showRebuildDatabaseWarning = false }) { Text(stringResource(Res.string.cancel), maxLines = 1, overflow = TextOverflow.Ellipsis) } }
         )
@@ -1716,6 +853,1051 @@ fun SettingsCategoryScreen(
                 onRemoveHistoryEntry = { settingsViewModel.removeBackupHistoryEntry(it) }
             )
         }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun SettingsCategoryScreenContent(
+    category: SettingsCategory,
+    highlightKey: String? = null,
+    uiState: io.github.raghavsatyadev.openplayer.presentation.viewmodel.SettingsUiState,
+    useSmoothCorners: Boolean = true,
+    playbackSpeed: Float = 1f,
+    listenCountRule: io.github.raghavsatyadev.openplayer.data.history.ListenCountRule =
+        io.github.raghavsatyadev.openplayer.data.history.ListenCountRule(),
+    isSyncing: Boolean = false,
+    syncProgress: io.github.raghavsatyadev.openplayer.data.worker.SyncProgress =
+        io.github.raghavsatyadev.openplayer.data.worker.SyncProgress(),
+    syncIndicatorLabel: String? = null,
+    m3uSyncState: io.github.raghavsatyadev.openplayer.data.playlist.M3uSyncState =
+        io.github.raghavsatyadev.openplayer.data.playlist.M3uSyncState(),
+    useFolderAlbumArt: Boolean = false,
+    hasImagesPermission: Boolean = true,
+    onlineCoversEnabled: Boolean = false,
+    onlineCoversWifiOnly: Boolean = true,
+    onlineGenresEnabled: Boolean = false,
+    onlineGenresWifiOnly: Boolean = true,
+    exportSections: Set<BackupSection> = BackupSection.defaultSelection,
+    paletteRegenerateTargetsCount: Int = 0,
+    isPaletteBulkRegenerateRunning: Boolean = false,
+    isAnyPaletteRegenerateRunning: Boolean = false,
+    callbacks: SettingsCategoryCallbacks = SettingsCategoryCallbacks(),
+    videoLibrarySettingsContent: @Composable (highlightKey: String?) -> Unit = {},
+    videoPlayerSettingsContent: @Composable (highlightKey: String?) -> Unit = {},
+    seekbarStyleSettingContent: @Composable (highlightKey: String?) -> Unit = {},
+    searchTapModeSettingContent: @Composable (highlightKey: String?) -> Unit = {},
+) {
+    var minSongDurationDraft by remember(uiState.minSongDuration) {
+        mutableStateOf(uiState.minSongDuration.toFloat())
+    }
+    var minTracksPerAlbumDraft by remember(uiState.minTracksPerAlbum) {
+        mutableStateOf(uiState.minTracksPerAlbum.toFloat())
+    }
+    var albumArtCacheLimitDraft by remember(uiState.albumArtCacheLimitMb) {
+        mutableStateOf(uiState.albumArtCacheLimitMb.toFloat())
+    }
+    val density = LocalDensity.current
+    val coroutineScope = rememberCoroutineScope()
+    val lazyListState = rememberLazyListState()
+    
+    val categoryTitle = stringResource(category.titleRes)
+    val isLongTitle = categoryTitle.length > 13
+    
+    val statusBarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val minTopBarHeight = 64.dp + statusBarHeight
+    val maxTopBarHeight = if (isLongTitle) 200.dp else 180.dp
+
+    val minTopBarHeightPx = with(density) { minTopBarHeight.toPx() }
+    val maxTopBarHeightPx = with(density) { maxTopBarHeight.toPx() }
+    
+    val titleMaxLines = if (isLongTitle) 2 else 1
+
+    val topBarHeight = remember(maxTopBarHeightPx) { Animatable(maxTopBarHeightPx) }
+    var collapseFraction by remember { mutableStateOf(0f) }
+
+    LaunchedEffect(topBarHeight.value, maxTopBarHeightPx) {
+        collapseFraction =
+                1f -
+                        ((topBarHeight.value - minTopBarHeightPx) /
+                                        (maxTopBarHeightPx - minTopBarHeightPx))
+                                .coerceIn(0f, 1f)
+    }
+
+    val nestedScrollConnection = remember {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                val delta = available.y
+                val isScrollingDown = delta < 0
+
+                if (!isScrollingDown &&
+                                (lazyListState.firstVisibleItemIndex > 0 ||
+                                        lazyListState.firstVisibleItemScrollOffset > 0)
+                ) {
+                    return Offset.Zero
+                }
+
+                val previousHeight = topBarHeight.value
+                val newHeight =
+                        (previousHeight + delta).coerceIn(minTopBarHeightPx, maxTopBarHeightPx)
+                val consumed = newHeight - previousHeight
+
+                if (consumed.roundToInt() != 0) {
+                    coroutineScope.launch { topBarHeight.snapTo(newHeight) }
+                }
+
+                val canConsumeScroll = !(isScrollingDown && newHeight == minTopBarHeightPx)
+                return if (canConsumeScroll) Offset(0f, consumed) else Offset.Zero
+            }
+        }
+    }
+
+    LaunchedEffect(lazyListState.isScrollInProgress) {
+        if (!lazyListState.isScrollInProgress) {
+            val shouldExpand = topBarHeight.value > (minTopBarHeightPx + maxTopBarHeightPx) / 2
+            val canExpand =
+                    lazyListState.firstVisibleItemIndex == 0 &&
+                            lazyListState.firstVisibleItemScrollOffset == 0
+
+            val targetValue =
+                    if (shouldExpand && canExpand) maxTopBarHeightPx else minTopBarHeightPx
+
+            if (topBarHeight.value != targetValue) {
+                coroutineScope.launch {
+                    topBarHeight.animateTo(targetValue, spring(stiffness = Spring.StiffnessMedium))
+                }
+            }
+        }
+    }
+
+    Box(
+        modifier =
+            Modifier.nestedScroll(nestedScrollConnection).fillMaxSize()
+    ) {
+        val currentTopBarHeightDp = with(density) { topBarHeight.value.toDp() }
+        
+        LazyColumn(
+            state = lazyListState,
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                top = currentTopBarHeightDp + 8.dp,
+                start = 16.dp,
+                end = 16.dp,
+                bottom = MiniPlayerHeight + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 16.dp
+            )
+        ) {
+            item {
+               Column(
+                    modifier = Modifier.background(Color.Transparent)
+               ) {
+                    when (category) {
+                        SettingsCategory.LIBRARY -> {
+                            SettingsSubsection(title = stringResource(Res.string.setcat_library_structure)) {
+                                SettingsItem(
+                                    title = stringResource(Res.string.setcat_excluded_directories_title),
+                                    subtitle = stringResource(Res.string.setcat_excluded_directories_subtitle),
+                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_folder_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    trailingIcon = { Icon(vectorResource(Res.drawable.rounded_chevron_right_24), stringResource(Res.string.cd_open), tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+                                    modifier = Modifier.settingHighlight("item_library_excluded_directories", highlightKey),
+                                    onClick = { callbacks.onNavigate(Screen.ExcludedDirectories) }
+                                )
+                                SettingsItem(
+                                    title = stringResource(Res.string.setcat_artists_title),
+                                    subtitle = stringResource(Res.string.setcat_artists_subtitle),
+                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_person_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    trailingIcon = { Icon(vectorResource(Res.drawable.rounded_chevron_right_24), stringResource(Res.string.cd_open), tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+                                    modifier = Modifier.settingHighlight("item_library_artists", highlightKey),
+                                    onClick = { callbacks.onNavigate(Screen.ArtistSettings()) }
+                                )
+                            }
+
+                            SettingsSubsection(title = stringResource(Res.string.setting_videos_section)) {
+                                videoLibrarySettingsContent(highlightKey)
+                            }
+
+                            SettingsSubsection(title = stringResource(Res.string.setcat_filtering)) {
+                                SliderSettingsItem(
+                                    label = stringResource(Res.string.setcat_min_song_duration),
+                                    value = minSongDurationDraft,
+                                    valueRange = 0f..120000f,
+                                    steps = 23,
+                                    onValueChange = { minSongDurationDraft = it },
+                                    onValueChangeFinished = {
+                                        val selectedDuration = minSongDurationDraft.toInt()
+                                        if (selectedDuration != uiState.minSongDuration) {
+                                            callbacks.onMinSongDurationChange(selectedDuration)
+                                        }
+                                    },
+                                    valueText = { value -> "${(value / 1000).toInt()}s" },
+                                    modifier = Modifier.settingHighlight("item_library_min_duration", highlightKey)
+                                )
+                                SliderSettingsItem(
+                                    label = stringResource(Res.string.setcat_min_tracks_per_album),
+                                    value = minTracksPerAlbumDraft,
+                                    valueRange = 1f..5f,
+                                    steps = 3,
+                                    onValueChange = { minTracksPerAlbumDraft = it },
+                                    onValueChangeFinished = {
+                                        val selectedTracks = minTracksPerAlbumDraft.toInt()
+                                        if (selectedTracks != uiState.minTracksPerAlbum) {
+                                            callbacks.onMinTracksPerAlbumChange(selectedTracks)
+                                        }
+                                    },
+                                    valueText = { value -> "${value.toInt()}" },
+                                    modifier = Modifier.settingHighlight("item_library_min_tracks", highlightKey)
+                                )
+                                SliderSettingsItem(
+                                    label = stringResource(Res.string.setcat_album_art_cache_limit),
+                                    value = albumArtCacheLimitDraft,
+                                    valueRange = 50f..1500f,
+                                    steps = 28,
+                                    onValueChange = { albumArtCacheLimitDraft = it },
+                                    onValueChangeFinished = {
+                                        val selectedLimit = albumArtCacheLimitDraft.toInt()
+                                        if (selectedLimit != uiState.albumArtCacheLimitMb) {
+                                            callbacks.onAlbumArtCacheLimitChange(selectedLimit)
+                                        }
+                                    },
+                                    valueText = { value -> "${value.toInt()} MB" },
+                                    modifier = Modifier.settingHighlight("item_library_album_art_cache", highlightKey)
+                                )
+                            }
+
+                            SettingsSubsection(title = stringResource(Res.string.setcat_sync_scanning)) {
+                                Box(modifier = Modifier.settingHighlight("item_library_refresh", highlightKey)) {
+                                RefreshLibraryItem(
+                                    isSyncing = isSyncing,
+                                    syncProgress = syncProgress,
+                                    activeOperationLabel = if (isSyncing) syncIndicatorLabel else null,
+                                    onFullSync = callbacks.onFullSyncLibrary,
+                                    onRebuild = callbacks.onRequestRebuildDatabase
+                                )
+                                }
+                                SwitchSettingItem(
+                                    title = stringResource(Res.string.setcat_auto_scan_lrc_title),
+                                    subtitle = stringResource(Res.string.setcat_auto_scan_lrc_subtitle),
+                                    checked = uiState.autoScanLrcFiles,
+                                    onCheckedChange = callbacks.onAutoScanLrcFilesChange,
+                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_folder_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    modifier = Modifier.settingHighlight("item_library_auto_scan_lrc", highlightKey)
+                                )
+                                SwitchSettingItem(
+                                    title = stringResource(Res.string.setcat_folder_album_art_title),
+                                    subtitle = stringResource(Res.string.setcat_folder_album_art_subtitle),
+                                    checked = useFolderAlbumArt && hasImagesPermission,
+                                    onCheckedChange = callbacks.onFolderAlbumArtToggle,
+                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_image_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    modifier = Modifier.settingHighlight("item_library_folder_album_art", highlightKey)
+                                )
+                                SwitchSettingItem(
+                                    title = stringResource(Res.string.setcat_online_covers_title),
+                                    subtitle = stringResource(Res.string.setcat_online_covers_subtitle),
+                                    checked = onlineCoversEnabled,
+                                    onCheckedChange = callbacks.onOnlineCoversEnabledChange,
+                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_public_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    modifier = Modifier.settingHighlight("item_library_online_covers", highlightKey)
+                                )
+                                if (onlineCoversEnabled) {
+                                    SwitchSettingItem(
+                                        title = stringResource(Res.string.setcat_online_covers_wifi_title),
+                                        subtitle = stringResource(Res.string.setcat_online_covers_wifi_subtitle),
+                                        checked = onlineCoversWifiOnly,
+                                        onCheckedChange = callbacks.onOnlineCoversWifiOnlyChange,
+                                        leadingIcon = { Icon(vectorResource(Res.drawable.rounded_public_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                        modifier = Modifier.settingHighlight("item_library_online_covers_wifi", highlightKey)
+                                    )
+                                }
+                                SwitchSettingItem(
+                                    title = stringResource(Res.string.setcat_online_genres_title),
+                                    subtitle = stringResource(Res.string.setcat_online_genres_subtitle),
+                                    checked = onlineGenresEnabled,
+                                    onCheckedChange = callbacks.onOnlineGenresEnabledChange,
+                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_public_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    modifier = Modifier.settingHighlight("item_library_online_genres", highlightKey)
+                                )
+                                if (onlineGenresEnabled) {
+                                    SwitchSettingItem(
+                                        title = stringResource(Res.string.setcat_online_covers_wifi_title),
+                                        subtitle = stringResource(Res.string.setcat_online_genres_wifi_subtitle),
+                                        checked = onlineGenresWifiOnly,
+                                        onCheckedChange = callbacks.onOnlineGenresWifiOnlyChange,
+                                        leadingIcon = { Icon(vectorResource(Res.drawable.rounded_public_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                        modifier = Modifier.settingHighlight("item_library_online_genres_wifi", highlightKey)
+                                    )
+                                }
+                                SettingsItem(
+                                    title = stringResource(Res.string.setcat_find_duplicates_title),
+                                    subtitle = stringResource(Res.string.setcat_find_duplicates_subtitle),
+                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_folder_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    trailingIcon = { Icon(vectorResource(Res.drawable.rounded_chevron_right_24), stringResource(Res.string.cd_open), tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+                                    modifier = Modifier.settingHighlight("item_library_find_duplicates", highlightKey),
+                                    onClick = { callbacks.onNavigate(Screen.Duplicates()) }
+                                )
+                            }
+
+                            SettingsSubsection(title = stringResource(Res.string.setcat_m3u_sync_section)) {
+                                SwitchSettingItem(
+                                    title = stringResource(Res.string.setcat_m3u_sync_title),
+                                    subtitle = if (m3uSyncState.enabled) {
+                                        val folder = remember(m3uSyncState.treeUri) {
+                                            m3uSyncState.treeUri
+                                                ?.let(Uri::parse)
+                                                ?.lastPathSegment
+                                                ?.substringAfterLast(':')
+                                                .orEmpty()
+                                        }
+                                        stringResource(Res.string.setcat_m3u_sync_enabled_subtitle,
+                                            folder.ifBlank { stringResource(Res.string.setcat_m3u_sync_selected_folder) },
+                                        )
+                                    } else {
+                                        stringResource(Res.string.setcat_m3u_sync_disabled_subtitle)
+                                    },
+                                    checked = m3uSyncState.enabled,
+                                    onCheckedChange = callbacks.onM3uSyncToggle,
+                                    leadingIcon = {
+                                        Icon(
+                                            vectorResource(Res.drawable.rounded_folder_24),
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.secondary,
+                                        )
+                                    },
+                                    modifier = Modifier.settingHighlight("item_library_m3u_sync", highlightKey),
+                                )
+                                if (m3uSyncState.enabled) {
+                                    SettingsItem(
+                                        title = stringResource(Res.string.setcat_m3u_sync_now_title),
+                                        subtitle = when {
+                                            m3uSyncState.error != null -> m3uSyncState.error.orEmpty()
+                                            m3uSyncState.lastReport != null -> {
+                                                val report = m3uSyncState.lastReport!!
+                                                stringResource(Res.string.setcat_m3u_sync_result,
+                                                    report.changed,
+                                                    report.conflicts.size,
+                                                    report.unresolvedEntries,
+                                                )
+                                            }
+                                            else -> stringResource(Res.string.setcat_m3u_sync_now_subtitle)
+                                        },
+                                        leadingIcon = {
+                                            Icon(
+                                                vectorResource(Res.drawable.rounded_history_24),
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.secondary,
+                                            )
+                                        },
+                                        trailingIcon = {
+                                            if (m3uSyncState.isSyncing) {
+                                                LoadingIndicator(modifier = Modifier.size(20.dp))
+                                            }
+                                        },
+                                        modifier = Modifier.settingHighlight(
+                                            "item_library_m3u_sync_now",
+                                            highlightKey,
+                                        ),
+                                        onClick = callbacks.onM3uSyncNow,
+                                    )
+                                }
+                            }
+
+                            SettingsSubsection(title = stringResource(Res.string.mix_title)) {
+                                ActionSettingsItem(
+                                    title = stringResource(Res.string.setcat_smart_mix_history_title),
+                                    subtitle = stringResource(Res.string.setcat_smart_mix_history_subtitle),
+                                    icon = { Icon(vectorResource(Res.drawable.rounded_history_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    primaryActionLabel = stringResource(Res.string.setcat_smart_mix_history_action),
+                                    onPrimaryAction = callbacks.onClearSmartMixHistory,
+                                    modifier = Modifier.settingHighlight("item_library_smart_mix_history", highlightKey)
+                                )
+                            }
+
+                            SettingsSubsection(
+                                title = stringResource(Res.string.setcat_online_services),
+                                addBottomSpace = false
+                            ) {
+                                SwitchSettingItem(
+                                    title = stringResource(Res.string.setcat_external_lyrics_title),
+                                    subtitle = stringResource(Res.string.setcat_external_lyrics_subtitle),
+                                    checked = uiState.externalLyricsEnabled,
+                                    onCheckedChange = callbacks.onExternalLyricsChange,
+                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_lyrics_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    modifier = Modifier.settingHighlight("item_library_external_lyrics", highlightKey)
+                                )
+                                SwitchSettingItem(
+                                    title = stringResource(Res.string.setcat_external_artist_images_title),
+                                    subtitle = stringResource(Res.string.setcat_external_artist_images_subtitle),
+                                    checked = uiState.externalArtistImagesEnabled,
+                                    onCheckedChange = callbacks.onExternalArtistImagesChange,
+                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_artist_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    modifier = Modifier.settingHighlight("item_library_external_artist_images", highlightKey)
+                                )
+                            }
+
+                        }
+                        SettingsCategory.APPEARANCE -> {
+                            SettingsSubsection(title = stringResource(Res.string.setcat_global_theme)) {
+                                ThemeSelectorItem(
+                                    label = stringResource(Res.string.setcat_app_language_label),
+                                    description = stringResource(Res.string.setcat_app_language_desc),
+                                    options = AppLanguage.getLanguageOptions(),
+                                    selectedKey = uiState.appLanguageTag,
+                                    onSelectionChanged = callbacks.onAppLanguageChange,
+                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_language_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    modifier = Modifier.settingHighlight("item_appearance_app_language", highlightKey)
+                                )
+                                ThemeSelectorItem(
+                                    label = stringResource(Res.string.setcat_app_theme_label),
+                                    description = stringResource(Res.string.setcat_app_theme_desc),
+                                    options = mapOf(
+                                        AppThemeMode.LIGHT to stringResource(Res.string.setcat_theme_light),
+                                        AppThemeMode.DARK to stringResource(Res.string.setcat_theme_dark),
+                                        AppThemeMode.FOLLOW_SYSTEM to stringResource(Res.string.setcat_theme_follow_system)
+                                    ),
+                                    selectedKey = uiState.appThemeMode,
+                                    onSelectionChanged = callbacks.onAppThemeModeChange,
+                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_light_mode_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    modifier = Modifier.settingHighlight("item_appearance_app_theme", highlightKey)
+                                )
+                                ThemeSelectorItem(
+                                    label = stringResource(Res.string.setcat_theme_preset_label),
+                                    description = stringResource(Res.string.setcat_theme_preset_desc),
+                                    options = mapOf(
+                                        ThemePreset.DEFAULT to stringResource(Res.string.setcat_theme_preset_default),
+                                        ThemePreset.AMOLED to stringResource(Res.string.setcat_theme_preset_amoled)
+                                    ),
+                                    selectedKey = uiState.themePreset,
+                                    onSelectionChanged = callbacks.onThemePresetChange,
+                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_contrast_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    modifier = Modifier.settingHighlight("item_appearance_theme_preset", highlightKey)
+                                )
+                                SwitchSettingItem(
+                                    title = stringResource(Res.string.setcat_global_now_playing_theme_title),
+                                    subtitle = stringResource(Res.string.setcat_global_now_playing_theme_subtitle),
+                                    checked = uiState.globalNowPlayingThemeEnabled,
+                                    onCheckedChange = callbacks.onGlobalNowPlayingThemeChange,
+                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_play_circle_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    modifier = Modifier.settingHighlight("item_appearance_global_now_playing_theme", highlightKey)
+                                )
+                                SwitchSettingItem(
+                                    title = stringResource(Res.string.setcat_smooth_corners_title),
+                                    subtitle = stringResource(Res.string.setcat_smooth_corners_subtitle),
+                                    checked = useSmoothCorners,
+                                    onCheckedChange = callbacks.onUseSmoothCornersChange,
+                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_rounded_corner_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    modifier = Modifier.settingHighlight("item_appearance_smooth_corners", highlightKey)
+                                )
+                                SwitchSettingItem(
+                                    title = stringResource(Res.string.setcat_show_scrollbar_title),
+                                    subtitle = stringResource(Res.string.setcat_show_scrollbar_subtitle),
+                                    checked = uiState.showScrollbar,
+                                    onCheckedChange = callbacks.onShowScrollbarChange,
+                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_unfold_more_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    modifier = Modifier.settingHighlight("item_appearance_show_scrollbar", highlightKey)
+                                )
+                            }
+
+                            SettingsSubsection(title = stringResource(Res.string.setcat_now_playing)) {
+                                ThemeSelectorItem(
+                                    label = stringResource(Res.string.setcat_player_theme_label),
+                                    description = stringResource(Res.string.setcat_player_theme_desc),
+                                    options = mapOf(
+                                        ThemePreference.ALBUM_ART to stringResource(Res.string.setcat_player_theme_album_art),
+                                        ThemePreference.DYNAMIC to stringResource(Res.string.setcat_player_theme_dynamic)
+                                    ),
+                                    selectedKey = uiState.playerThemePreference,
+                                    onSelectionChanged = callbacks.onPlayerThemePreferenceChange,
+                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_play_circle_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    modifier = Modifier.settingHighlight("item_appearance_player_theme", highlightKey)
+                                )
+                                SwitchSettingItem(
+                                    title = stringResource(Res.string.setcat_show_player_file_info_title),
+                                    subtitle = stringResource(Res.string.setcat_show_player_file_info_subtitle),
+                                    checked = uiState.showPlayerFileInfo,
+                                    onCheckedChange = callbacks.onShowPlayerFileInfoChange,
+                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_attach_file_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    modifier = Modifier.settingHighlight("item_appearance_show_player_file_info", highlightKey)
+                                )
+                                SettingsItem(
+                                    title = stringResource(Res.string.setcat_album_art_palette_title),
+                                    subtitle = stringResource(Res.string.setcat_album_art_palette_subtitle, uiState.albumArtPaletteStyle.label),
+                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_style_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    trailingIcon = { Icon(vectorResource(Res.drawable.rounded_chevron_right_24), null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+                                    onClick = { callbacks.onNavigate(Screen.PaletteStyle()) }
+                                )
+                                ThemeSelectorItem(
+                                    label = stringResource(Res.string.setcat_carousel_style_label),
+                                    description = stringResource(Res.string.setcat_carousel_style_desc),
+                                    options = mapOf(
+                                        CarouselStyle.NO_PEEK to stringResource(Res.string.setcat_carousel_no_peek),
+                                        CarouselStyle.ONE_PEEK to stringResource(Res.string.setcat_carousel_one_peek)
+                                    ),
+                                    selectedKey = uiState.carouselStyle,
+                                    onSelectionChanged = callbacks.onCarouselStyleChange,
+                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_view_carousel_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    modifier = Modifier.settingHighlight("item_appearance_carousel_style", highlightKey)
+                                )
+                                seekbarStyleSettingContent(highlightKey)
+                            }
+
+                            SettingsSubsection(title = stringResource(Res.string.setcat_home_collage)) {
+                                ThemeSelectorItem(
+                                    label = stringResource(Res.string.setcat_collage_pattern_label),
+                                    description = stringResource(Res.string.setcat_collage_pattern_desc),
+                                    options = CollagePattern.entries.associate { it.storageKey to stringResource(it.labelRes) },
+                                    selectedKey = uiState.collagePattern.storageKey,
+                                    onSelectionChanged = { key ->
+                                        callbacks.onCollagePatternChange(CollagePattern.fromStorageKey(key))
+                                    },
+                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_view_column_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    modifier = Modifier.settingHighlight("item_appearance_collage_pattern", highlightKey)
+                                )
+                                SwitchSettingItem(
+                                    title = stringResource(Res.string.setcat_auto_rotate_patterns_title),
+                                    subtitle = stringResource(Res.string.setcat_auto_rotate_patterns_subtitle),
+                                    checked = uiState.collageAutoRotate,
+                                    onCheckedChange = callbacks.onCollageAutoRotateChange,
+                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_shuffle_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    modifier = Modifier.settingHighlight("item_appearance_collage_auto_rotate", highlightKey)
+                                )
+                            }
+
+                            SettingsSubsection(title = stringResource(Res.string.setcat_navigation_bar)) {
+                                ThemeSelectorItem(
+                                    label = stringResource(Res.string.setcat_navbar_style_label),
+                                    description = stringResource(Res.string.setcat_navbar_style_desc),
+                                    options = mapOf(
+                                        NavBarStyle.DEFAULT to stringResource(Res.string.setcat_navbar_style_default),
+                                        NavBarStyle.FULL_WIDTH to stringResource(Res.string.setcat_navbar_style_full_width)
+                                    ),
+                                    selectedKey = uiState.navBarStyle,
+                                    onSelectionChanged = callbacks.onNavBarStyleChange,
+                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_style_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    modifier = Modifier.settingHighlight("item_appearance_navbar_style", highlightKey)
+                                )
+                                SwitchSettingItem(
+                                    title = stringResource(Res.string.setcat_compact_mode_title),
+                                    subtitle = stringResource(Res.string.setcat_compact_mode_subtitle),
+                                    checked = uiState.navBarCompactMode,
+                                    onCheckedChange = callbacks.onNavBarCompactModeChange,
+                                    leadingIcon = {
+                                        Icon(
+                                            painterResource(Res.drawable.rounded_view_week_24),
+                                            null,
+                                            tint = MaterialTheme.colorScheme.secondary
+                                        )
+                                    },
+                                    modifier = Modifier.settingHighlight("item_appearance_navbar_compact", highlightKey)
+                                )
+                                SettingsItem(
+                                    title = stringResource(Res.string.setcat_navbar_corner_title),
+                                    subtitle = stringResource(Res.string.setcat_navbar_corner_subtitle),
+                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_rounded_corner_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    trailingIcon = { Icon(vectorResource(Res.drawable.rounded_chevron_right_24), null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+                                    onClick = { callbacks.onNavigate(Screen.NavBarCrRad()) }
+                                )
+                            }
+
+                            SettingsSubsection(title = stringResource(Res.string.setcat_lyrics_screen)) {
+                                SwitchSettingItem(
+                                    title = stringResource(Res.string.setcat_immersive_lyrics_title),
+                                    subtitle = stringResource(Res.string.setcat_immersive_lyrics_subtitle),
+                                    checked = uiState.immersiveLyricsEnabled,
+                                    onCheckedChange = callbacks.onImmersiveLyricsChange,
+                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_lyrics_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    modifier = Modifier.settingHighlight("item_appearance_immersive_lyrics", highlightKey)
+                                )
+
+                                if (uiState.immersiveLyricsEnabled) {
+                                    ThemeSelectorItem(
+                                        label = stringResource(Res.string.setcat_auto_hide_delay_label),
+                                        description = stringResource(Res.string.setcat_auto_hide_delay_desc),
+                                        options = mapOf(
+                                            "3000" to stringResource(Res.string.setcat_lyrics_delay_3s),
+                                            "4000" to stringResource(Res.string.setcat_lyrics_delay_4s),
+                                            "5000" to stringResource(Res.string.setcat_lyrics_delay_5s),
+                                            "6000" to stringResource(Res.string.setcat_lyrics_delay_6s)
+                                        ),
+                                        selectedKey = uiState.immersiveLyricsTimeout.toString(),
+                                        onSelectionChanged = { callbacks.onImmersiveLyricsTimeoutChange(it.toLong()) },
+                                        leadingIcon = { Icon(vectorResource(Res.drawable.rounded_timer_filled_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                        modifier = Modifier.settingHighlight("item_appearance_lyrics_auto_hide_delay", highlightKey)
+                                    )
+                                }
+                            }
+
+                            SettingsSubsection(
+                                title = stringResource(Res.string.setcat_app_navigation_section),
+                                addBottomSpace = false
+                            ) {
+                                ThemeSelectorItem(
+                                    label = stringResource(Res.string.setcat_default_tab_label),
+                                    description = stringResource(Res.string.setcat_default_tab_desc),
+                                    options = mapOf(
+                                        LaunchTab.HOME to stringResource(Res.string.tab_home),
+                                        LaunchTab.SEARCH to stringResource(Res.string.search),
+                                        LaunchTab.LIBRARY to stringResource(Res.string.tab_library),
+                                    ),
+                                    selectedKey = uiState.launchTab,
+                                    onSelectionChanged = callbacks.onLaunchTabChange,
+                                    leadingIcon = { Icon(androidx.compose.ui.res.painterResource(R.drawable.tab_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    modifier = Modifier.settingHighlight("item_appearance_default_tab", highlightKey)
+                                )
+                                ThemeSelectorItem(
+                                    label = stringResource(Res.string.setcat_library_navigation_label),
+                                    description = stringResource(Res.string.setcat_library_navigation_desc),
+                                    options = mapOf(
+                                        LibraryNavigationMode.TAB_ROW to stringResource(Res.string.setcat_library_nav_tab_row),
+                                        LibraryNavigationMode.COMPACT_PILL to stringResource(Res.string.setcat_library_nav_compact_pill)
+                                    ),
+                                    selectedKey = uiState.libraryNavigationMode,
+                                    onSelectionChanged = callbacks.onLibraryNavigationModeChange,
+                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_library_music_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    modifier = Modifier.settingHighlight("item_appearance_library_navigation", highlightKey)
+                                )
+                            }
+                        }
+                        SettingsCategory.PLAYBACK -> {
+                            SettingsSubsection(title = stringResource(Res.string.setcat_background_playback)) {
+                                ThemeSelectorItem(
+                                    label = stringResource(Res.string.setcat_keep_playing_label),
+                                    description = stringResource(Res.string.setcat_keep_playing_desc),
+                                    options = mapOf("true" to stringResource(Res.string.label_on), "false" to stringResource(Res.string.label_off)),
+                                    selectedKey = if (uiState.keepPlayingInBackground) "true" else "false",
+                                    onSelectionChanged = { callbacks.onKeepPlayingInBackgroundChange(it.toBoolean()) },
+                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_music_note_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    modifier = Modifier.settingHighlight("item_playback_keep_playing", highlightKey)
+                                )
+                                SettingsItem(
+                                    title = stringResource(Res.string.setcat_battery_optimization_title),
+                                    subtitle = stringResource(Res.string.setcat_battery_optimization_subtitle),
+                                    onClick = callbacks.onBatteryOptimizationClick,
+                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_all_inclusive_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    modifier = Modifier.settingHighlight("item_playback_battery_optimization", highlightKey)
+                                )
+                                SwitchSettingItem(
+                                    title = stringResource(Res.string.setcat_keep_screen_awake_title),
+                                    subtitle = stringResource(Res.string.setcat_keep_screen_awake_subtitle),
+                                    checked = uiState.keepScreenAwakeWhilePlaying,
+                                    onCheckedChange = callbacks.onKeepScreenAwakeChange,
+                                    leadingIcon = {
+                                        Icon(
+                                            vectorResource(Res.drawable.rounded_light_mode_24),
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.secondary,
+                                        )
+                                    },
+                                    modifier = Modifier.settingHighlight(
+                                        "item_playback_keep_screen_awake",
+                                        highlightKey,
+                                    ),
+                                )
+                            }
+
+                            SettingsSubsection(title = stringResource(Res.string.setcat_replaygain_section)) {
+                                SwitchSettingItem(
+                                    title = stringResource(Res.string.setcat_replaygain_enable_title),
+                                    subtitle = stringResource(Res.string.setcat_replaygain_enable_subtitle),
+                                    checked = uiState.replayGainEnabled,
+                                    onCheckedChange = callbacks.onReplayGainEnabledChange,
+                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_volume_down_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    modifier = Modifier.settingHighlight("item_playback_replaygain", highlightKey)
+                                )
+                                AnimatedVisibility(
+                                    visible = uiState.replayGainEnabled,
+                                    enter = expandVertically(animationSpec = spring(dampingRatio = 0.8f, stiffness = 400f)) + fadeIn(animationSpec = spring(stiffness = 400f)),
+                                    exit = shrinkVertically(animationSpec = spring(stiffness = 500f)) + fadeOut(animationSpec = spring(stiffness = 500f))
+                                ) {
+                                    ThemeSelectorItem(
+                                        label = stringResource(Res.string.setcat_gain_mode_label),
+                                        description = stringResource(Res.string.setcat_gain_mode_desc),
+                                        options = mapOf("track" to stringResource(Res.string.setcat_gain_mode_track), "album" to stringResource(Res.string.setcat_gain_mode_album)),
+                                        selectedKey = if (uiState.replayGainUseAlbumGain) "album" else "track",
+                                        onSelectionChanged = { callbacks.onReplayGainUseAlbumGainChange(it == "album") },
+                                        leadingIcon = { Icon(painterResource(Res.drawable.rounded_volume_down_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                        modifier = Modifier.settingHighlight("item_playback_gain_mode", highlightKey)
+                                    )
+                                }
+                            }
+
+                            SettingsSubsection(title = stringResource(Res.string.setcat_headphones)) {
+                                SwitchSettingItem(
+                                    title = stringResource(Res.string.setcat_headphones_resume_title),
+                                    subtitle = stringResource(Res.string.setcat_headphones_resume_subtitle),
+                                    checked = uiState.resumeOnHeadsetReconnect,
+                                    onCheckedChange = callbacks.onResumeOnHeadsetReconnectChange,
+                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_headphones_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    modifier = Modifier.settingHighlight("item_playback_headset_resume", highlightKey)
+                                )
+                            }
+
+                            SettingsSubsection(title = stringResource(Res.string.setcat_listen_count_section)) {
+                                ListenCountSettings(
+                                    rule = listenCountRule,
+                                    onMinSecondsChange = callbacks.onListenCountMinSecondsChange,
+                                    onMinPercentageChange = callbacks.onListenCountMinPercentageChange,
+                                    modifier = Modifier.settingHighlight("item_playback_listen_count", highlightKey)
+                                )
+                                io.github.raghavsatyadev.openplayer.presentation.screens.historyimport.HistoryImportSettingsItem(
+                                    modifier = Modifier.settingHighlight("item_playback_history_import", highlightKey)
+                                )
+                            }
+
+                            SettingsSubsection(title = stringResource(Res.string.setting_videos_section)) {
+                                videoPlayerSettingsContent(highlightKey)
+                            }
+
+                            SettingsSubsection(title = stringResource(Res.string.setcat_queue_transitions)) {
+                                ThemeSelectorItem(
+                                    label = stringResource(Res.string.setcat_crossfade_label),
+                                    description = stringResource(Res.string.setcat_crossfade_desc),
+                                    options = mapOf("true" to stringResource(Res.string.label_enabled), "false" to stringResource(Res.string.label_disabled)),
+                                    selectedKey = if (uiState.isCrossfadeEnabled) "true" else "false",
+                                    onSelectionChanged = { callbacks.onCrossfadeEnabledChange(it.toBoolean()) },
+                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_align_justify_space_even_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    modifier = Modifier.settingHighlight("item_playback_crossfade", highlightKey)
+                                )
+                                if (uiState.isCrossfadeEnabled) {
+                                    SliderSettingsItem(
+                                        label = stringResource(Res.string.setcat_crossfade_duration),
+                                        value = uiState.crossfadeDuration.toFloat(),
+                                        valueRange = 1000f..12000f,
+                                        steps= 10,
+                                        onValueChange = { callbacks.onCrossfadeDurationChange(it.toInt()) },
+                                        valueText = { value -> "${(value / 1000).toInt()}s" },
+                                        modifier = Modifier.settingHighlight("item_playback_crossfade_duration", highlightKey)
+                                    )
+                                    SwitchSettingItem(
+                                        title = stringResource(Res.string.setcat_smart_crossfade_title),
+                                        subtitle = stringResource(Res.string.setcat_smart_crossfade_subtitle),
+                                        checked = uiState.smartCrossfadeEnabled,
+                                        onCheckedChange = callbacks.onSmartCrossfadeEnabledChange,
+                                        leadingIcon = { Icon(painterResource(Res.drawable.rounded_align_justify_space_even_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                        modifier = Modifier.settingHighlight("item_playback_smart_crossfade", highlightKey)
+                                    )
+                                }
+                                Surface(
+                                    color = MaterialTheme.colorScheme.surfaceContainer,
+                                    modifier = Modifier
+                                        .settingHighlight("item_playback_speed", highlightKey)
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(10.dp))
+                                ) {
+                                    PlaybackSpeedControls(
+                                        speed = playbackSpeed,
+                                        onSpeedChange = callbacks.onPlaybackSpeedChange,
+                                        modifier = Modifier.padding(16.dp)
+                                    )
+                                }
+                                ThemeSelectorItem(
+                                    label = stringResource(Res.string.setcat_audio_output_mode_title),
+                                    description = stringResource(Res.string.setcat_audio_output_mode_description),
+                                    options = linkedMapOf(
+                                        AudioOutputMode.SYSTEM_DEFAULT.storageKey to
+                                            stringResource(Res.string.setcat_audio_output_mode_system_default),
+                                        AudioOutputMode.DIRECT.storageKey to
+                                            stringResource(Res.string.setcat_audio_output_mode_direct),
+                                        AudioOutputMode.PCM_FLOAT.storageKey to
+                                            stringResource(Res.string.setcat_audio_output_mode_pcm_float)
+                                    ),
+                                    optionDescriptions = mapOf(
+                                        AudioOutputMode.SYSTEM_DEFAULT.storageKey to
+                                            stringResource(Res.string.setcat_audio_output_mode_system_default_description),
+                                        AudioOutputMode.DIRECT.storageKey to
+                                            stringResource(Res.string.setcat_audio_output_mode_direct_description),
+                                        AudioOutputMode.PCM_FLOAT.storageKey to if (uiState.pcmFloatOutputSupported) {
+                                            stringResource(Res.string.setcat_audio_output_mode_pcm_float_description)
+                                        } else {
+                                            stringResource(Res.string.setcat_audio_output_mode_pcm_float_unsupported)
+                                        }
+                                    ),
+                                    disabledOptionKeys = if (uiState.pcmFloatOutputSupported) {
+                                        emptySet()
+                                    } else {
+                                        setOf(AudioOutputMode.PCM_FLOAT.storageKey)
+                                    },
+                                    selectedKey = uiState.audioOutputMode.storageKey,
+                                    onSelectionChanged = { key ->
+                                        callbacks.onAudioOutputModeChange(
+                                            AudioOutputMode.fromStorageKey(key)
+                                        )
+                                    },
+                                    leadingIcon = { Icon(painterResource(Res.drawable.outline_high_quality_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    modifier = Modifier.settingHighlight("item_playback_audio_output_mode", highlightKey)
+                                )
+                                SwitchSettingItem(
+                                    title = stringResource(Res.string.setcat_persistent_shuffle_title),
+                                    subtitle = stringResource(Res.string.setcat_persistent_shuffle_subtitle),
+                                    checked = uiState.persistentShuffleEnabled,
+                                    onCheckedChange = callbacks.onPersistentShuffleChange,
+                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_shuffle_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    modifier = Modifier.settingHighlight("item_playback_persistent_shuffle", highlightKey)
+                                )
+                                SwitchSettingItem(
+                                    title = stringResource(Res.string.setcat_show_queue_history_title),
+                                    subtitle = stringResource(Res.string.setcat_show_queue_history_subtitle),
+                                    checked = uiState.showQueueHistory,
+                                    onCheckedChange = callbacks.onShowQueueHistoryChange,
+                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_queue_music_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    modifier = Modifier.settingHighlight("item_playback_show_queue_history", highlightKey)
+                                )
+                            }
+
+                        }
+                        SettingsCategory.BEHAVIOR -> {
+                            SettingsSubsection(
+                                title = stringResource(Res.string.setcat_folders)
+                            ) {
+                                SwitchSettingItem(
+                                    title = stringResource(Res.string.setcat_folder_back_gesture_title),
+                                    subtitle = stringResource(Res.string.setcat_folder_back_gesture_subtitle),
+                                    checked = uiState.folderBackGestureNavigation,
+                                    onCheckedChange = callbacks.onFolderBackGestureChange,
+                                    leadingIcon = {
+                                        Icon(
+                                            painterResource(Res.drawable.rounded_touch_app_24),
+                                            null,
+                                            tint = MaterialTheme.colorScheme.secondary
+                                        )
+                                    },
+                                    modifier = Modifier.settingHighlight("item_behavior_folder_back_gesture", highlightKey)
+                                )
+                            }
+                            SettingsSubsection(
+                                title = stringResource(Res.string.setcat_player_gestures)
+                            ) {
+                                SwitchSettingItem(
+                                    title = stringResource(Res.string.setcat_tap_bg_closes_title),
+                                    subtitle = stringResource(Res.string.setcat_tap_bg_closes_subtitle),
+                                    checked = uiState.tapBackgroundClosesPlayer,
+                                    onCheckedChange = callbacks.onTapBackgroundClosesPlayerChange,
+                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_touch_app_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    modifier = Modifier.settingHighlight("item_behavior_tap_bg_closes", highlightKey)
+                                )
+                                SwitchSettingItem(
+                                    title = stringResource(Res.string.setcat_mini_player_swipe_to_skip_title),
+                                    subtitle = stringResource(Res.string.setcat_mini_player_swipe_to_skip_subtitle),
+                                    checked = uiState.miniPlayerSwipeToSkip,
+                                    onCheckedChange = callbacks.onMiniPlayerSwipeToSkipChange,
+                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_skip_next_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    modifier = Modifier.settingHighlight("item_behavior_mini_swipe_skip", highlightKey)
+                                )
+                            }
+                            SettingsSubsection(
+                                title = stringResource(Res.string.setcat_playback_behavior)
+                            ) {
+                                SwitchSettingItem(
+                                    title = stringResource(Res.string.setcat_autoplay_on_skip_title),
+                                    subtitle = stringResource(Res.string.setcat_autoplay_on_skip_subtitle),
+                                    checked = uiState.autoplayOnSkip,
+                                    onCheckedChange = callbacks.onAutoplayOnSkipChange,
+                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_play_arrow_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    modifier = Modifier.settingHighlight("item_behavior_autoplay_skip", highlightKey)
+                                )
+                                SwitchSettingItem(
+                                    title = stringResource(Res.string.setcat_insert_after_latest_title),
+                                    subtitle = stringResource(Res.string.setcat_insert_after_latest_subtitle),
+                                    checked = uiState.insertAfterLatest,
+                                    onCheckedChange = callbacks.onInsertAfterLatestChange,
+                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_playlist_add_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    modifier = Modifier.settingHighlight("item_behavior_insert_after_latest", highlightKey)
+                                )
+                                searchTapModeSettingContent(highlightKey)
+                                ThemeSelectorItem(
+                                    label = stringResource(Res.string.setcat_previous_button_title),
+                                    description = stringResource(Res.string.setcat_previous_button_description),
+                                    options = linkedMapOf(
+                                        PreviousButtonBehavior.RESTART_TRACK.storageKey to
+                                            stringResource(Res.string.setcat_previous_button_restart_track),
+                                        PreviousButtonBehavior.PREVIOUS_TRACK.storageKey to
+                                            stringResource(Res.string.setcat_previous_button_previous_track)
+                                    ),
+                                    optionDescriptions = mapOf(
+                                        PreviousButtonBehavior.RESTART_TRACK.storageKey to
+                                            stringResource(Res.string.setcat_previous_button_restart_track_description),
+                                        PreviousButtonBehavior.PREVIOUS_TRACK.storageKey to
+                                            stringResource(Res.string.setcat_previous_button_previous_track_description)
+                                    ),
+                                    selectedKey = uiState.previousButtonBehavior.storageKey,
+                                    onSelectionChanged = { key ->
+                                        callbacks.onPreviousButtonBehaviorChange(
+                                            PreviousButtonBehavior.fromStorageKey(key)
+                                        )
+                                    },
+                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_skip_previous_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    modifier = Modifier.settingHighlight("item_behavior_previous_button", highlightKey)
+                                )
+                            }
+                            SettingsSubsection(
+                                title = stringResource(Res.string.setcat_haptics),
+                                addBottomSpace = false
+                            ) {
+                                SwitchSettingItem(
+                                    title = stringResource(Res.string.setcat_haptic_feedback_title),
+                                    subtitle = stringResource(Res.string.setcat_haptic_feedback_subtitle),
+                                    checked = uiState.hapticsEnabled,
+                                    onCheckedChange = callbacks.onHapticsEnabledChange,
+                                    leadingIcon = { Icon(painterResource(Res.drawable.rounded_touch_app_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    modifier = Modifier.settingHighlight("item_behavior_haptics", highlightKey)
+                                )
+                            }
+                        }
+                        SettingsCategory.BACKUP_RESTORE -> {
+                            if (!uiState.backupInfoDismissed) {
+                                BackupInfoNoticeCard(
+                                    onDismiss = callbacks.onDismissBackupInfo
+                                )
+                                Spacer(modifier = Modifier.height(10.dp))
+                            }
+
+                            SettingsSubsection(title = stringResource(Res.string.setcat_create_backup)) {
+                                ActionSettingsItem(
+                                    title = stringResource(Res.string.setcat_export_backup_title),
+                                    subtitle = stringResource(Res.string.setcat_export_backup_subtitle,
+                                        buildBackupSelectionSummary(exportSections)
+                                    ),
+                                    icon = {
+                                        Icon(
+                                            painter = painterResource(Res.drawable.outline_save_24),
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.secondary
+                                        )
+                                    },
+                                    primaryActionLabel = stringResource(Res.string.setcat_select_export),
+                                    onPrimaryAction = callbacks.onOpenExportDialog,
+                                    enabled = !uiState.isDataTransferInProgress,
+                                    modifier = Modifier.settingHighlight("item_backup_export", highlightKey)
+                                )
+                            }
+
+                            SettingsSubsection(
+                                title = stringResource(Res.string.setcat_restore_backup_section),
+                                addBottomSpace = false
+                            ) {
+                                ActionSettingsItem(
+                                    title = stringResource(Res.string.setcat_import_backup_title),
+                                    subtitle = stringResource(Res.string.setcat_import_backup_subtitle),
+                                    icon = {
+                                        Icon(
+                                            imageVector = vectorResource(Res.drawable.rounded_history_24),
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.secondary
+                                        )
+                                    },
+                                    primaryActionLabel = stringResource(Res.string.setcat_select_restore),
+                                    onPrimaryAction = callbacks.onOpenImportFlow,
+                                    enabled = !uiState.isDataTransferInProgress,
+                                    modifier = Modifier.settingHighlight("item_backup_import", highlightKey)
+                                )
+                            }
+                        }
+                        SettingsCategory.DEVELOPER -> {
+                            SettingsSubsection(title = stringResource(Res.string.setcat_experiments)) {
+                                SettingsItem(
+                                    title = stringResource(Res.string.setcat_experimental_title),
+                                    subtitle = stringResource(Res.string.setcat_experimental_subtitle),
+                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_science_filled_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    trailingIcon = { Icon(vectorResource(Res.drawable.rounded_chevron_right_24), stringResource(Res.string.cd_open), tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+                                    onClick = { callbacks.onNavigate(Screen.Experimental()) }
+                                )
+                                SettingsItem(
+                                    title = stringResource(Res.string.setcat_test_setup_title),
+                                    subtitle = stringResource(Res.string.setcat_test_setup_subtitle),
+                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_science_filled_24), null, tint = MaterialTheme.colorScheme.tertiary) },
+                                    modifier = Modifier.settingHighlight("item_developer_test_setup", highlightKey),
+                                    onClick = callbacks.onResetSetupFlow
+                                )
+                            }
+
+                            SettingsSubsection(title = stringResource(Res.string.setcat_maintenance)) {
+                                ActionSettingsItem(
+                                    title = stringResource(Res.string.setcat_force_daily_mix_title),
+                                    subtitle = stringResource(Res.string.setcat_force_daily_mix_subtitle),
+                                    icon = { Icon(painterResource(Res.drawable.rounded_instant_mix_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    primaryActionLabel = stringResource(Res.string.setcat_regenerate_daily_mix_action),
+                                    onPrimaryAction = callbacks.onOpenRegenerateDailyMixDialog,
+                                    modifier = Modifier.settingHighlight("item_developer_daily_mix", highlightKey)
+                                )
+                                ActionSettingsItem(
+                                    title = stringResource(Res.string.setcat_force_stats_title),
+                                    subtitle = stringResource(Res.string.setcat_force_stats_subtitle),
+                                    icon = { Icon(painterResource(Res.drawable.rounded_monitoring_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    primaryActionLabel = stringResource(Res.string.setcat_regenerate_stats_action),
+                                    onPrimaryAction = callbacks.onOpenRegenerateStatsDialog,
+                                    modifier = Modifier.settingHighlight("item_developer_stats_regen", highlightKey)
+                                )
+                                ActionSettingsItem(
+                                    title = stringResource(Res.string.setcat_force_palette_title),
+                                    subtitle = if (paletteRegenerateTargetsCount == 0) {
+                                        stringResource(Res.string.setcat_force_palette_empty)
+                                    } else {
+                                        stringResource(Res.string.setcat_force_palette_subtitle)
+                                    },
+                                    icon = { Icon(vectorResource(Res.drawable.rounded_style_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    primaryActionLabel = if (isPaletteBulkRegenerateRunning) stringResource(Res.string.setcat_regenerating) else stringResource(Res.string.setcat_regenerate_all),
+                                    onPrimaryAction = callbacks.onOpenRegenerateAllPalettesDialog,
+                                    secondaryActionLabel = stringResource(Res.string.setcat_choose_song),
+                                    onSecondaryAction = callbacks.onOpenPaletteRegenerateSheet,
+                                    enabled = paletteRegenerateTargetsCount > 0 && !isAnyPaletteRegenerateRunning,
+                                    modifier = Modifier.settingHighlight("item_developer_palette_regen", highlightKey)
+                                )
+                            }
+
+                            SettingsSubsection(
+                                title = stringResource(Res.string.setcat_diagnostics),
+                                addBottomSpace = false
+                            ) {
+                                SettingsItem(
+                                    title = stringResource(Res.string.setcat_trigger_crash_title),
+                                    subtitle = stringResource(Res.string.setcat_trigger_crash_subtitle),
+                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_warning_24), null, tint = MaterialTheme.colorScheme.error) },
+                                    modifier = Modifier.settingHighlight("item_developer_test_crash", highlightKey),
+                                    onClick = callbacks.onTriggerTestCrash
+                                )
+                            }
+                        }
+                        SettingsCategory.ABOUT -> {
+                            SettingsSubsection(
+                                title = stringResource(Res.string.setcat_application),
+                                addBottomSpace = false
+                            ) {
+                                SettingsItem(
+                                    title = stringResource(Res.string.setcat_about_openplayer_title),
+                                    subtitle = stringResource(Res.string.setcat_about_openplayer_subtitle),
+                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_info_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    trailingIcon = { Icon(vectorResource(Res.drawable.rounded_chevron_right_24), null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+                                    modifier = Modifier.settingHighlight("item_about_app", highlightKey),
+                                    onClick = { callbacks.onNavigate(io.github.raghavsatyadev.openplayer.presentation.navigation.Screen.About) }
+                                )
+                                SettingsItem(
+                                    title = stringResource(Res.string.updates_check_row_title),
+                                    subtitle = stringResource(Res.string.updates_settings_subtitle),
+                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_system_update_filled_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    trailingIcon = { Icon(vectorResource(Res.drawable.rounded_chevron_right_24), null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+                                    modifier = Modifier.settingHighlight("item_updates", highlightKey),
+                                    onClick = { callbacks.onNavigate(Screen.Updates) }
+                                )
+                            }
+                        }
+                        SettingsCategory.EQUALIZER -> {
+                        }
+                        SettingsCategory.DEVICE_CAPABILITIES -> {
+                        }
+
+                    }
+               }
+            }
+
+            item {
+                Spacer(Modifier.height(1.dp))
+            }
+        }
+
+        CollapsibleCommonTopBar(
+            collapseFraction = collapseFraction,
+            headerHeight = currentTopBarHeightDp,
+            onBackClick = callbacks.onBackClick,
+            title = categoryTitle,
+            maxLines = titleMaxLines
+        )
     }
 }
 
