@@ -39,9 +39,6 @@ fun exitTransition() = slideOutHorizontally(
 fun popEnterTransition() = slideInHorizontally(
     animationSpec = tween(TRANSITION_DURATION, easing = EmphasizedDecelerateEasing),
     initialOffsetX = { -(it * 0.25f).toInt() }
-) + scaleIn(
-    animationSpec = tween(TRANSITION_DURATION, easing = EmphasizedDecelerateEasing),
-    initialScale = 0.95f
 ) + fadeIn(
     animationSpec = tween(TRANSITION_DURATION / 2, easing = EmphasizedDecelerateEasing)
 )

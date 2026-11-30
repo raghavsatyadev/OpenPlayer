@@ -46,7 +46,7 @@ fun AppNavigation(
         ),
         transitionSpec = { pushTransform(initialState, targetState) },
         popTransitionSpec = { popTransform(initialState, targetState) },
-        predictivePopTransitionSpec = { swipeEdge -> predictivePopTransform(swipeEdge) },
+        predictivePopTransitionSpec = { predictivePopTransform(initialState, targetState) },
         entryProvider = entryProvider {
             mainEntries(deps)
             settingsEntries(deps)

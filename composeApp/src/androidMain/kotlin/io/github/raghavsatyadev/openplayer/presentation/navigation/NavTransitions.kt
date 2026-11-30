@@ -6,7 +6,6 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
@@ -15,7 +14,6 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.unit.IntOffset
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.scene.Scene
-import androidx.navigationevent.NavigationEvent
 
 /** Entry metadata key holding a main tab's index, set by [screen]. */
 internal const val MAIN_TAB_INDEX = "openplayer.mainTabIndex"
@@ -59,37 +57,25 @@ internal fun popTransform(from: Scene<NavKey>, to: Scene<NavKey>): ContentTransf
 private const val PREDICTIVE_BACK_MS = 300
 
 /**
- * Edge-aware linear predictive back: NavDisplay scrubs this with swipe progress (`0f..1f`), so
- * every enter/exit spec uses [LinearEasing] of equal length and fades out only in the final third.
+ * Predictive back: exact reverse of [pushTransform], scrubbed linearly (`0f..1f`) by NavDisplay
+ * with swipe progress.
  */
-internal fun predictivePopTransform(swipeEdge: Int): ContentTransform {
-    val slideDir = when (swipeEdge) {
-        NavigationEvent.EDGE_LEFT -> 1
-        NavigationEvent.EDGE_RIGHT -> -1
-        else -> 0
-    }
-    val pivotX = when (swipeEdge) {
-        NavigationEvent.EDGE_LEFT -> 0.75f
-        NavigationEvent.EDGE_RIGHT -> 0.25f
-        else -> 0.5f
-    }
+internal fun predictivePopTransform(from: Scene<NavKey>, to: Scene<NavKey>): ContentTransform {
     val linearFloat = tween<Float>(PREDICTIVE_BACK_MS, easing = LinearEasing)
     val linearOffset = tween<IntOffset>(PREDICTIVE_BACK_MS, easing = LinearEasing)
-    val enter = scaleIn(linearFloat, initialScale = 0.94f) +
-        slideInHorizontally(linearOffset) { -slideDir * (it / 12) } +
-        fadeIn(linearFloat, initialAlpha = 0.85f)
-    val exit = scaleOut(
-        linearFloat,
-        targetScale = 0.88f,
-        transformOrigin = TransformOrigin(pivotX, 0.5f),
-    ) +
-        slideOutHorizontally(linearOffset) { slideDir * (it / 8) } +
-        fadeOut(
-            tween(
-                durationMillis = PREDICTIVE_BACK_MS / 3,
-                delayMillis = PREDICTIVE_BACK_MS * 2 / 3,
-                easing = LinearEasing,
-            )
-        )
+    tabDirection(from, to)?.let { direction ->
+        return (slideInHorizontally(linearOffset) { (it * 0.5f).toInt() * direction } +
+            fadeIn(linearFloat)) togetherWith
+            (slideOutHorizontally(linearOffset) { -(it * 0.5f).toInt() * direction } +
+                fadeOut(linearFloat))
+    }
+    val enter = slideInHorizontally(linearOffset) { -(it * 0.25f).toInt() } + fadeIn(linearFloat)
+    val exit = slideOutHorizontally(linearOffset) { (it * 0.5f).toInt() } +
+        scaleOut(
+            linearFloat,
+            targetScale = 0.92f,
+            transformOrigin = TransformOrigin.Center,
+        ) +
+        fadeOut(linearFloat)
     return enter togetherWith exit
 }
