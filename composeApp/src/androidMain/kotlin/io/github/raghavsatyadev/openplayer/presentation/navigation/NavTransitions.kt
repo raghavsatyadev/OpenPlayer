@@ -2,15 +2,12 @@ package io.github.raghavsatyadev.openplayer.presentation.navigation
 
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.unit.IntOffset
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.scene.Scene
@@ -53,29 +50,3 @@ internal fun pushTransform(from: Scene<NavKey>, to: Scene<NavKey>): ContentTrans
 
 internal fun popTransform(from: Scene<NavKey>, to: Scene<NavKey>): ContentTransform =
     tabDirection(from, to)?.let(::tabSlide) ?: (popEnterTransition() togetherWith popExitTransition())
-
-private const val PREDICTIVE_BACK_MS = 300
-
-/**
- * Predictive back: exact reverse of [pushTransform], scrubbed linearly (`0f..1f`) by NavDisplay
- * with swipe progress.
- */
-internal fun predictivePopTransform(from: Scene<NavKey>, to: Scene<NavKey>): ContentTransform {
-    val linearFloat = tween<Float>(PREDICTIVE_BACK_MS, easing = LinearEasing)
-    val linearOffset = tween<IntOffset>(PREDICTIVE_BACK_MS, easing = LinearEasing)
-    tabDirection(from, to)?.let { direction ->
-        return (slideInHorizontally(linearOffset) { (it * 0.5f).toInt() * direction } +
-            fadeIn(linearFloat)) togetherWith
-            (slideOutHorizontally(linearOffset) { -(it * 0.5f).toInt() * direction } +
-                fadeOut(linearFloat))
-    }
-    val enter = slideInHorizontally(linearOffset) { -(it * 0.25f).toInt() } + fadeIn(linearFloat)
-    val exit = slideOutHorizontally(linearOffset) { (it * 0.5f).toInt() } +
-        scaleOut(
-            linearFloat,
-            targetScale = 0.92f,
-            transformOrigin = TransformOrigin.Center,
-        ) +
-        fadeOut(linearFloat)
-    return enter togetherWith exit
-}
