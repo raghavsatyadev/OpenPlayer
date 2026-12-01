@@ -14,6 +14,8 @@ dependencies {
     implementation(projects.composeApp)
 }
 
+val isDevVariant = providers.gradleProperty("appVariant").orNull.equals("dev", ignoreCase = true)
+
 compose.desktop {
     application {
         mainClass = "io.github.raghavsatyadev.openplayer.desktop.MainKt"
@@ -24,8 +26,25 @@ compose.desktop {
         }
         nativeDistributions {
             targetFormats(TargetFormat.Msi, TargetFormat.Dmg, TargetFormat.Deb)
-            packageName = "OpenPlayer"
+            packageName = if (isDevVariant) "OpenPlayer [D]" else "OpenPlayer"
             packageVersion = "1.0.0"
+            macOS {
+                bundleID =
+                    if (isDevVariant) "io.github.raghavsatyadev.openplayer.debug"
+                    else "io.github.raghavsatyadev.openplayer"
+            }
+            linux {
+                packageName = if (isDevVariant) "openplayer-debug" else "openplayer"
+            }
+            windows {
+                menu = true
+                menuGroup = if (isDevVariant) "OpenPlayer [D]" else "OpenPlayer"
+                shortcut = true
+                perUserInstall = true
+                upgradeUuid =
+                    if (isDevVariant) "c5e8a3d6-2f7b-4c1e-b05d-6b0f9c2e7a05"
+                    else "b4d7f2c5-1e6a-4b0d-af4c-5a9e8b1d6f04"
+            }
         }
     }
 }
