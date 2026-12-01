@@ -30,6 +30,12 @@ android {
 
     targetProjectPath = ":androidCMP"
 
+    flavorDimensions += "isPlayStoreVersion"
+    productFlavors {
+        create("Prod") { dimension = "isPlayStoreVersion" }
+        create("Dev") { dimension = "isPlayStoreVersion" }
+    }
+
 }
 
 baselineProfile {

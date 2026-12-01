@@ -77,13 +77,24 @@ android {
     }
 
     defaultConfig {
-        applicationId = "io.github.raghavsatyadev.openplayer"
         minSdk = 30
         targetSdk = 37
         versionCode = (project.findProperty("APP_VERSION_CODE") as? String)?.toInt() ?: 1
         versionName = (project.findProperty("APP_VERSION_NAME") as? String) ?: "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    flavorDimensions += "isPlayStoreVersion"
+    productFlavors {
+        create("Prod") {
+            dimension = "isPlayStoreVersion"
+            applicationId = "io.github.raghavsatyadev.openplayer"
+        }
+        create("Dev") {
+            dimension = "isPlayStoreVersion"
+            applicationId = "io.github.raghavsatyadev.openplayer.debug"
+        }
     }
 
     signingConfigs {
@@ -99,7 +110,6 @@ android {
 
     buildTypes {
         debug {
-            applicationIdSuffix = ".debug"
         }
 
         release {
@@ -151,6 +161,17 @@ android {
         abi.enableSplit = true
         density.enableSplit = true
         language.enableSplit = true
+    }
+}
+
+androidComponents {
+    beforeVariants { variant ->
+        if (
+            (variant.flavorName == "Dev" && variant.buildType != "debug") ||
+                (variant.flavorName == "Prod" && variant.buildType == "debug")
+        ) {
+            variant.enable = false
+        }
     }
 }
 
