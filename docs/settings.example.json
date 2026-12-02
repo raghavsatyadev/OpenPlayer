@@ -1,0 +1,21 @@
+{
+  "$schema": "https://raw.githubusercontent.com/raghavsatyadev/OpenPlayer/main/docs/settings.schema.json",
+  "schemaVersion": 1,
+  "app": "openplayer",
+  "preferences": {
+    "is_crossfade_enabled": true,
+    "crossfade_duration": 6000,
+    "playback_speed": 1.0,
+    "allowed_directories": [
+      "/storage/emulated/0/Music"
+    ]
+  },
+  "servers": {
+    "navidrome": {
+      "serverUrl": "https://music.example.com",
+      "username": "me",
+      "password": "secret"
+    },
+    "jellyfin": null
+  }
+}

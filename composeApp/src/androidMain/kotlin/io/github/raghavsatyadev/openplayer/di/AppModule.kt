@@ -42,6 +42,7 @@ val appModule = module {
         )
     }
     single<DataStore<Preferences>> { androidContext().dataStore }
+    single { io.github.raghavsatyadev.openplayer.data.settings.SettingsTransfer(get(), get(), get(), get()) }
     single {
         Json {
             isLenient = true

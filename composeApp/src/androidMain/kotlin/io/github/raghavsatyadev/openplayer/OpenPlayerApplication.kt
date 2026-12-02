@@ -72,6 +72,8 @@ open class OpenPlayerApplication : Application(), SingletonImageLoader.Factory, 
 
     private val songMetadataEditor: SongMetadataEditor by inject()
 
+    private val settingsTransfer: io.github.raghavsatyadev.openplayer.data.settings.SettingsTransfer by inject()
+
     private val startupScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     companion object {
@@ -137,6 +139,12 @@ open class OpenPlayerApplication : Application(), SingletonImageLoader.Factory, 
         ProcessLifecycleOwner.get().lifecycle.addObserver(appLifecycleObserver)
 
         registerActivityLifecycleCallbacks(PhoneOrientationPolicy)
+
+        registerActivityLifecycleCallbacks(
+            io.github.raghavsatyadev.openplayer.data.settings.AgentSettingsDrop(
+                this, startupScope, { settingsTransfer.exportJson() }, { settingsTransfer.importJson(it) }
+            )
+        )
 
         syncManager.start()
 

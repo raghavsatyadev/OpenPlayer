@@ -44,6 +44,7 @@ Cloud playback is limited to self-hosted sources: Navidrome/Subsonic and Jellyfi
 | Metadata | On-demand MusicBrainz matching for recording, release, and artist identifiers |
 | UI | Jetpack Compose, Material 3, dynamic color, light/dark themes, Glance widgets, animated player surfaces |
 | Backup | Preferences, playlists, favorites, lyrics, stats, and app state backup/restore |
+| AI agents | Read or set every setting as one JSON file over adb; see [docs/agent-settings.md](docs/agent-settings.md) |
 
 ## Online Services
 

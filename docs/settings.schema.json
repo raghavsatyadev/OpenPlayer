@@ -1,0 +1,1118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/raghavsatyadev/OpenPlayer/main/docs/settings.schema.json",
+  "title": "OpenPlayer settings",
+  "description": "Every OpenPlayer setting. Import is a patch: only the keys present change. In preferences, a missing key uses the app default and null resets it. Unknown keys are ignored.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "app": {
+      "const": "openplayer"
+    },
+    "preferences": {
+      "type": "object",
+      "description": "The settings store, key by key. Enum-like strings use the app's stored names; export from the app to see current values.",
+      "properties": {
+        "advanced_performance_diagnostics_enabled": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "advanced_performance_diagnostics_expires_at_epoch_ms": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "advanced_performance_diagnostics_started_at_epoch_ms": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "album_art_cache_limit_mb": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "album_art_color_accuracy_v1": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "album_art_palette_style_v1": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "album_art_quality": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "albums_sort_option": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "allowed_directories": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "animated_lyrics_blur_enabled": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "animated_lyrics_blur_strength": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "app_rebrand_dialog_shown": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "app_theme_mode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "artist_albums_collapsed_by_default": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "artist_delimiters": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "artist_settings_rescan_required": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "artist_word_delimiters": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "artists_sort_option": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "audio_output_mode_v1": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "auto_scan_lrc_files": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "autoplay_on_skip": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "backup_info_dismissed": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "bass_boost_dismissed": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "bass_boost_enabled": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "bass_boost_strength": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "blocked_directories": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "carousel_style": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "collage_auto_rotate": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "collage_pattern": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "crossfade_duration": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "custom_genre_icons": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "custom_genres": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "custom_presets_json": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "daily_mix_replaced_at": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "daily_mix_song_ids": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "directory_rules_version": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "equalizer_custom_bands": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "equalizer_enabled": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "equalizer_preset": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "equalizer_view_mode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "external_artist_images_enabled": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "external_lyrics_enabled": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "extract_artists_from_title": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "favorite_song_ids": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "folder_back_gesture_navigation": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "folder_songs_sort_option": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "folders_sort_option": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "folders_source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "full_player_close_threshold_percent": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "full_player_delay_album": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "full_player_delay_all": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "full_player_delay_controls": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "full_player_delay_metadata": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "full_player_delay_progress": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "full_player_delay_threshold_percent": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "full_player_placeholder_transparent": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "full_player_placeholders": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "full_player_placeholders_on_close": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "full_player_show_file_info": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "full_player_switch_on_drag_release": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "genres_sort_option": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "global_now_playing_theme_enabled_v1": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "global_transition_settings_json": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "group_by_album_artist": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "haptics_enabled": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "hi_fi_mode_enabled": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "hide_local_media": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "immersive_lyrics_enabled": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "immersive_lyrics_timeout": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "initial_setup_done": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "insert_after_latest": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "is_albums_list_view": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "is_crossfade_enabled": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "is_folder_filter_active": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "is_folders_playlist_view": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "is_genre_grid_view": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "is_graph_view": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "is_playlists_grid_view": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "is_shuffle_on": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "jellyfin_selected_library_ids": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "keep_playing_in_background": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "keep_screen_awake_while_playing": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "keep_screen_on_lyrics": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "last_applied_directory_rules_version": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "last_daily_mix_update": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "last_library_tab_index": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "last_playlist_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "last_playlist_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "last_storage_filter": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "last_sync_timestamp": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "launch_tab": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "library_navigation_mode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "library_tabs_folders_migrated": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "library_tabs_genres_migrated": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "library_tabs_order": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "liked_songs_sort_option": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "listen_count_min_percentage": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "listen_count_min_seconds": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "listen_history_imported_v1": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "listenbrainz_scrobble_jellyfin": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "listenbrainz_scrobble_local": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "listenbrainz_scrobble_navidrome": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "loudness_dismissed": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "loudness_enhancer_enabled": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "loudness_enhancer_strength": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "lyrics_alignment": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lyrics_duet_layout_enabled": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "lyrics_font_size_sp": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "lyrics_source_preference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lyrics_sync_offsets_json": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lyrics_word_highlight_style": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "m3u_sync_config_v1": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "min_song_duration_ms": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "min_tracks_per_album": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "mini_player_swipe_to_skip": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "mock_genres_enabled": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "nav_bar_compact_mode": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "nav_bar_corner_radius": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "nav_bar_style": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "navidrome_selected_music_folder_ids": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "parametric_eq_enabled": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "parametric_eq_profile_json": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "persistent_shuffle_enabled": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "pinned_presets_json": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "playback_queue_snapshot_v1": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "playback_speed": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "player_theme_preference_v2": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "playlist_song_order_modes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "playlists_sort_option": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "previous_button_behavior": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "recap_home_card_dismissed_year": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "repeat_mode": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "replaygain_enabled": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "replaygain_use_album_gain": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "resume_on_headset_reconnect": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "search_tap_mode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "seekbar_style": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "show_lyrics_background_vocals": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "show_lyrics_romanization": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "show_lyrics_translation": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "show_queue_history": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "show_scrollbar": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "sidebar_shortcuts": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "smart_crossfade_enabled": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "songs_sort_option": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "songs_sort_option_migrated_v2": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "tap_background_closes_player": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "theme_preset": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "update_auto_check": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "update_channel": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "update_last_notified_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "use_animated_lyrics": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "use_folder_album_art": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "use_player_sheet_v2": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "use_smooth_corners": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "user_playlists_json_v1": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "video_add_to_library": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "video_excluded_folders": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "video_included_folders": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "video_matching_mode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "video_own_shows_art": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "video_same_folder_only": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "video_show_in_player": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "virtualizer_dismissed": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "virtualizer_enabled": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "virtualizer_strength": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "your_mix_song_ids": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "servers": {
+      "type": "object",
+      "properties": {
+        "navidrome": {
+          "description": "Navidrome sign-in. Import signs in (needs network); null signs out.",
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "serverUrl": {
+                  "type": "string"
+                },
+                "username": {
+                  "type": "string"
+                },
+                "password": {
+                  "type": "string",
+                  "description": "Stored and exported in plain text."
+                }
+              },
+              "required": [
+                "serverUrl",
+                "username",
+                "password"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "jellyfin": {
+          "description": "Jellyfin sign-in. Import signs in (needs network); null signs out.",
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "serverUrl": {
+                  "type": "string"
+                },
+                "username": {
+                  "type": "string"
+                },
+                "password": {
+                  "type": "string",
+                  "description": "Needed to import. Jellyfin keeps only a token, so export has serverUrl and username only."
+                }
+              },
+              "required": [
+                "serverUrl",
+                "username",
+                "password"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
