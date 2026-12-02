@@ -5,6 +5,7 @@ name: Release
 on:
   push:
     tags: ['v*']
+    branches: ['ci/exe-msix']
 
 permissions:
   contents: write
@@ -36,9 +37,17 @@ jobs:
           mkdir out
           for f in $(find artifacts/apk -name "*.apk"); do abi=$(basename "$f" .apk | grep -oE "(arm64-v8a|armeabi-v7a|x86_64|x86)" || true); cp "$f" "out/OpenPlayer-$ver${abi:+-$abi}.apk"; done
           cp "$(find artifacts/msi -name "*.msi" | head -1)" "out/OpenPlayer-$ver.msi"
+          cp "$(find artifacts/exe -name "*.exe" | head -1)" "out/OpenPlayer-$ver.exe"
           cp "$(find artifacts/deb -name "*.deb" | head -1)" "out/OpenPlayer-$ver-amd64.deb"
+          cp "$(find artifacts/msix -name "*.msix" | head -1)" "out/OpenPlayer-$ver.msix"
           (cd out && sha256sum * > SHA256SUMS.txt)
           ls -l out
+
+      - name: Upload the named files (test run)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-out
+          path: out/*
 
       - name: Draft the release
         if: github.ref_type == 'tag'

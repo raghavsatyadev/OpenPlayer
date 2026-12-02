@@ -25,18 +25,21 @@ compose.desktop {
             optimize.set(false)
         }
         nativeDistributions {
-            targetFormats(TargetFormat.Msi, TargetFormat.Dmg, TargetFormat.Deb)
+            targetFormats(TargetFormat.Msi, TargetFormat.Exe, TargetFormat.Dmg, TargetFormat.Deb)
             packageName = if (isDevVariant) "OpenPlayer [D]" else "OpenPlayer"
             packageVersion = "1.0.0"
             macOS {
                 bundleID =
                     if (isDevVariant) "io.github.raghavsatyadev.openplayer.debug"
                     else "io.github.raghavsatyadev.openplayer"
+                iconFile.set(project.file("icons/app.icns"))
             }
             linux {
                 packageName = if (isDevVariant) "openplayer-debug" else "openplayer"
+                iconFile.set(project.file("icons/app.png"))
             }
             windows {
+                iconFile.set(project.file("icons/app.ico"))
                 menu = true
                 menuGroup = if (isDevVariant) "OpenPlayer [D]" else "OpenPlayer"
                 shortcut = true
@@ -48,3 +51,7 @@ compose.desktop {
         }
     }
 }
+
+extra["msixAppName"] = if (isDevVariant) "OpenPlayer [D]" else "OpenPlayer"
+extra["msixVersion"] = providers.gradleProperty("APP_VERSION_NAME").get()
+apply(from = "msix.gradle.kts")
