@@ -6,67 +6,79 @@
   "type": "object",
   "properties": {
     "$schema": {
+      "description": "Optional link to this schema; the app ignores it.",
       "type": "string"
     },
     "schemaVersion": {
+      "description": "Format version of this file; 1.",
       "const": 1
     },
     "app": {
+      "description": "Which app the file is for; must be \"openplayer\" when present.",
       "const": "openplayer"
     },
     "preferences": {
+      "description": "The settings store, key by key. A key left out keeps its current value; null resets it to the default. Keys marked \"Set by the app\" are state the app keeps for itself.",
       "type": "object",
-      "description": "The settings store, key by key. Enum-like strings use the app's stored names; export from the app to see current values.",
       "properties": {
         "advanced_performance_diagnostics_enabled": {
+          "description": "Record extra performance data for bug reports; turns itself off after a while. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "advanced_performance_diagnostics_expires_at_epoch_ms": {
+          "description": "Set by the app; leave out.",
           "type": [
             "integer",
             "null"
           ]
         },
         "advanced_performance_diagnostics_started_at_epoch_ms": {
+          "description": "Set by the app; leave out.",
           "type": [
             "integer",
             "null"
           ]
         },
         "album_art_cache_limit_mb": {
+          "description": "Disk space for cached album art, in MB. Default 200.",
           "type": [
             "integer",
             "null"
           ]
         },
         "album_art_color_accuracy_v1": {
+          "description": "How closely theme colours follow the album art, 0 (loose) to 10 (exact). Default 0.",
           "type": [
             "integer",
             "null"
           ]
         },
         "album_art_palette_style_v1": {
+          "description": "Colour scheme style made from album art: tonal_spot, vibrant, expressive or fruit_salad. Default tonal_spot.",
           "type": [
             "string",
             "null"
           ]
         },
         "album_art_quality": {
+          "description": "Album art size loaded: LOW (256 px), MEDIUM (512), HIGH (800) or ORIGINAL. Default MEDIUM.",
           "type": [
             "string",
             "null"
           ]
         },
         "albums_sort_option": {
+          "description": "Albums tab order: album_title_az, album_title_za, album_artist, album_artist_desc, album_release_year, album_release_year_asc, album_date_added, album_size_asc, album_size_desc. Default album_title_az.",
           "type": [
             "string",
             "null"
           ]
         },
         "allowed_directories": {
+          "description": "Folders scanned for music (full paths); empty = all. Default [].",
           "type": [
             "array",
             "null"
@@ -76,102 +88,119 @@
           }
         },
         "animated_lyrics_blur_enabled": {
+          "description": "Blur lyric lines away from the current one. Default true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "animated_lyrics_blur_strength": {
+          "description": "Blur amount for those lines. Default 2.5.",
           "type": [
             "number",
             "null"
           ]
         },
         "app_rebrand_dialog_shown": {
+          "description": "Set by the app; leave out.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "app_theme_mode": {
+          "description": "follow_system, light or dark. Default follow_system.",
           "type": [
             "string",
             "null"
           ]
         },
         "artist_albums_collapsed_by_default": {
+          "description": "Start an artist's album list collapsed. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "artist_delimiters": {
+          "description": "JSON list of strings that split one artist field into several, e.g. [\"/\", \";\", \"&\"]; left out = the app's list.",
           "type": [
             "string",
             "null"
           ]
         },
         "artist_settings_rescan_required": {
+          "description": "Set by the app; leave out.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "artist_word_delimiters": {
+          "description": "JSON list of words that split artists, e.g. [\"feat.\", \"ft.\"]; left out = the app's list.",
           "type": [
             "string",
             "null"
           ]
         },
         "artists_sort_option": {
+          "description": "Artists tab order: artist_name_az, artist_name_za, artist_num_songs_desc, artist_num_songs_asc. Default artist_name_az.",
           "type": [
             "string",
             "null"
           ]
         },
         "audio_output_mode_v1": {
+          "description": "system_default, direct (bit-perfect where the device allows) or pcm_float (high-resolution). Default system_default.",
           "type": [
             "string",
             "null"
           ]
         },
         "auto_scan_lrc_files": {
+          "description": "Pick up .lrc lyrics files next to songs during scans. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "autoplay_on_skip": {
+          "description": "Start playing when next/previous is pressed while paused. Default true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "backup_info_dismissed": {
+          "description": "Set by the app; leave out.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "bass_boost_dismissed": {
+          "description": "Set by the app; leave out.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "bass_boost_enabled": {
+          "description": "Bass boost on. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "bass_boost_strength": {
+          "description": "Bass boost amount, 0-1000. Default 0.",
           "type": [
             "integer",
             "null"
           ]
         },
         "blocked_directories": {
+          "description": "Folders never scanned (full paths). Default [].",
           "type": [
             "array",
             "null"
@@ -181,36 +210,42 @@
           }
         },
         "carousel_style": {
+          "description": "Album art carousel in the player: no_peek, one_peek or two_peek (neighbouring covers showing). Default no_peek.",
           "type": [
             "string",
             "null"
           ]
         },
         "collage_auto_rotate": {
+          "description": "Rotate the home collage pattern by itself. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "collage_pattern": {
+          "description": "Home collage pattern: cosmic_swirl, honeycomb_groove, vinyl_stack, pixel_mosaic, stardust_scatter, soft_orbit, arrow_fanfare, sunny_bloom, pixel_cookie or heart_garden. Default cosmic_swirl.",
           "type": [
             "string",
             "null"
           ]
         },
         "crossfade_duration": {
+          "description": "Crossfade length in ms. Default 2000.",
           "type": [
             "integer",
             "null"
           ]
         },
         "custom_genre_icons": {
+          "description": "Icons the user picked per genre. JSON text the app writes from its own screen; change it there, not by hand.",
           "type": [
             "string",
             "null"
           ]
         },
         "custom_genres": {
+          "description": "Genre names the user added. Default [].",
           "type": [
             "array",
             "null"
@@ -220,72 +255,84 @@
           }
         },
         "custom_presets_json": {
+          "description": "Saved custom equalizer presets. JSON text the app writes from its own screen; change it there, not by hand.",
           "type": [
             "string",
             "null"
           ]
         },
         "daily_mix_replaced_at": {
+          "description": "Set by the app; leave out.",
           "type": [
             "integer",
             "null"
           ]
         },
         "daily_mix_song_ids": {
+          "description": "Set by the app; leave out.",
           "type": [
             "string",
             "null"
           ]
         },
         "directory_rules_version": {
+          "description": "Set by the app; leave out.",
           "type": [
             "integer",
             "null"
           ]
         },
         "equalizer_custom_bands": {
+          "description": "Band levels of the custom equalizer preset. JSON text the app writes from its own screen; change it there, not by hand.",
           "type": [
             "string",
             "null"
           ]
         },
         "equalizer_enabled": {
+          "description": "Equalizer on. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "equalizer_preset": {
+          "description": "Equalizer preset name, e.g. \"flat\" or \"custom\". Default \"flat\".",
           "type": [
             "string",
             "null"
           ]
         },
         "equalizer_view_mode": {
+          "description": "Equalizer screen layout: SLIDERS, GRAPH or HYBRID. Default SLIDERS.",
           "type": [
             "string",
             "null"
           ]
         },
         "external_artist_images_enabled": {
+          "description": "Download artist pictures from the internet. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "external_lyrics_enabled": {
+          "description": "Look up lyrics online when a song has none. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "extract_artists_from_title": {
+          "description": "Read featured artists from titles like \"Song (feat. X)\". Default true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "favorite_song_ids": {
+          "description": "Liked songs, by the app's song id; easier to like songs in the app. Default [].",
           "type": [
             "array",
             "null"
@@ -295,216 +342,252 @@
           }
         },
         "folder_back_gesture_navigation": {
+          "description": "Back gesture goes up one folder in the Folders tab. Default true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "folder_songs_sort_option": {
+          "description": "Song order inside a folder: folder_song_title_az, folder_song_title_za, folder_song_artist, folder_song_artist_desc, folder_song_album, folder_song_album_desc, folder_song_album_artist, folder_song_album_artist_desc, folder_song_date_added, folder_song_date_added_asc, folder_song_duration, folder_song_duration_asc.",
           "type": [
             "string",
             "null"
           ]
         },
         "folders_sort_option": {
+          "description": "Folders tab order: folder_name_az, folder_name_za, folder_song_count_asc, folder_song_count_desc, folder_subdir_count_asc, folder_subdir_count_desc. Default folder_name_az.",
           "type": [
             "string",
             "null"
           ]
         },
         "folders_source": {
+          "description": "Storage the Folders tab shows: internal or sd_card. Default internal.",
           "type": [
             "string",
             "null"
           ]
         },
         "full_player_close_threshold_percent": {
+          "description": "How far (percent) the player must be dragged down before it closes. Default 0.",
           "type": [
             "integer",
             "null"
           ]
         },
         "full_player_delay_album": {
+          "description": "Load the full player's album art after the open animation. Default true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "full_player_delay_all": {
+          "description": "Old setting, no longer used; leave out.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "full_player_delay_controls": {
+          "description": "Load the full player's controls after the open animation. Default true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "full_player_delay_metadata": {
+          "description": "Load the full player's title and artist after the open animation. Default true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "full_player_delay_progress": {
+          "description": "Load the full player's progress bar after the open animation. Default true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "full_player_delay_threshold_percent": {
+          "description": "Percent of the open animation after which delayed parts load. Default 98.",
           "type": [
             "integer",
             "null"
           ]
         },
         "full_player_placeholder_transparent": {
+          "description": "Make placeholders for delayed parts transparent. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "full_player_placeholders": {
+          "description": "Show placeholders while delayed parts load. Default true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "full_player_placeholders_on_close": {
+          "description": "Show the placeholders while the player closes too. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "full_player_show_file_info": {
+          "description": "Show format, bitrate and sample rate in the full player. Default true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "full_player_switch_on_drag_release": {
+          "description": "Change song only when a swiped cover is let go. Default true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "genres_sort_option": {
+          "description": "Genres tab order: genre_name_az, genre_name_za, genre_song_count_desc, genre_song_count_asc. Default genre_name_az.",
           "type": [
             "string",
             "null"
           ]
         },
         "global_now_playing_theme_enabled_v1": {
+          "description": "Colour the whole app from the playing song's album art. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "global_transition_settings_json": {
+          "description": "Song transition settings used unless a playlist has its own. JSON text the app writes from its own screen; change it there, not by hand.",
           "type": [
             "string",
             "null"
           ]
         },
         "group_by_album_artist": {
+          "description": "Group albums by album artist instead of track artist. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "haptics_enabled": {
+          "description": "Vibrate on taps. Default true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "hi_fi_mode_enabled": {
+          "description": "Old high-resolution switch; use audio_output_mode_v1. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "hide_local_media": {
+          "description": "Hide songs on the phone and show only server music. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "immersive_lyrics_enabled": {
+          "description": "Hide the player controls while lyrics play. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "immersive_lyrics_timeout": {
+          "description": "Ms of no touch before controls hide in immersive lyrics. Default 4000.",
           "type": [
             "integer",
             "null"
           ]
         },
         "initial_setup_done": {
+          "description": "true once first-run setup is finished; true skips it. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "insert_after_latest": {
+          "description": "Play next adds after songs already added with play next, not right after the current one. Default true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "is_albums_list_view": {
+          "description": "Albums tab as a list instead of a grid. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "is_crossfade_enabled": {
+          "description": "Crossfade between songs. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "is_folder_filter_active": {
+          "description": "Show only allowed folders in the library. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "is_folders_playlist_view": {
+          "description": "Folders tab shows folders as playlists. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "is_genre_grid_view": {
+          "description": "Genres tab as a grid. Default true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "is_graph_view": {
+          "description": "Old equalizer layout switch; use equalizer_view_mode. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "is_playlists_grid_view": {
+          "description": "Playlists tab as a grid. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "is_shuffle_on": {
+          "description": "Shuffle is on. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "jellyfin_selected_library_ids": {
+          "description": "Jellyfin libraries to use, by id; empty = all. Set after signing in. Default [].",
           "type": [
             "array",
             "null"
@@ -514,240 +597,280 @@
           }
         },
         "keep_playing_in_background": {
+          "description": "Keep playing when the app is swiped away. Default true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "keep_screen_awake_while_playing": {
+          "description": "Keep the screen on while music plays and the app is open. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "keep_screen_on_lyrics": {
+          "description": "Keep the screen on while lyrics are open. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "last_applied_directory_rules_version": {
+          "description": "Set by the app; leave out.",
           "type": [
             "integer",
             "null"
           ]
         },
         "last_daily_mix_update": {
+          "description": "Set by the app; leave out.",
           "type": [
             "integer",
             "null"
           ]
         },
         "last_library_tab_index": {
+          "description": "Set by the app; leave out.",
           "type": [
             "integer",
             "null"
           ]
         },
         "last_playlist_id": {
+          "description": "Set by the app; leave out.",
           "type": [
             "string",
             "null"
           ]
         },
         "last_playlist_name": {
+          "description": "Set by the app; leave out.",
           "type": [
             "string",
             "null"
           ]
         },
         "last_storage_filter": {
+          "description": "Set by the app; leave out.",
           "type": [
             "string",
             "null"
           ]
         },
         "last_sync_timestamp": {
+          "description": "Set by the app; leave out.",
           "type": [
             "integer",
             "null"
           ]
         },
         "launch_tab": {
+          "description": "Tab the app opens on: Home, Search or Library. Default Home.",
           "type": [
             "string",
             "null"
           ]
         },
         "library_navigation_mode": {
+          "description": "Library tab switcher: tab_row or compact_pill. Default tab_row.",
           "type": [
             "string",
             "null"
           ]
         },
         "library_tabs_folders_migrated": {
+          "description": "Set by the app; leave out.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "library_tabs_genres_migrated": {
+          "description": "Set by the app; leave out.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "library_tabs_order": {
+          "description": "JSON list of library tab ids in order: SONGS, ALBUMS, ARTIST, PLAYLISTS, FOLDERS, LIKED, GENRES, VIDEOS; left out = that order with VIDEOS hidden.",
           "type": [
             "string",
             "null"
           ]
         },
         "liked_songs_sort_option": {
+          "description": "Liked tab order: liked_title_az, liked_title_za, liked_artist, liked_artist_desc, liked_album, liked_album_desc, liked_date_liked, liked_date_liked_asc. Default liked_date_liked.",
           "type": [
             "string",
             "null"
           ]
         },
         "listen_count_min_percentage": {
+          "description": "Percent of a song that must play to count as a listen. Default 40.",
           "type": [
             "integer",
             "null"
           ]
         },
         "listen_count_min_seconds": {
+          "description": "Seconds that must play to count as a listen (whichever of the two comes first). Default 40.",
           "type": [
             "integer",
             "null"
           ]
         },
         "listen_history_imported_v1": {
+          "description": "Set by the app; leave out.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "listenbrainz_scrobble_jellyfin": {
+          "description": "Send Jellyfin plays to ListenBrainz. Default true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "listenbrainz_scrobble_local": {
+          "description": "Send plays of songs on the phone to ListenBrainz. Default true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "listenbrainz_scrobble_navidrome": {
+          "description": "Send Navidrome plays to ListenBrainz. Default true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "loudness_dismissed": {
+          "description": "Set by the app; leave out.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "loudness_enhancer_enabled": {
+          "description": "Loudness boost on. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "loudness_enhancer_strength": {
+          "description": "Loudness boost amount in millibels. Default 0.",
           "type": [
             "integer",
             "null"
           ]
         },
         "lyrics_alignment": {
+          "description": "left, center or right. Default left.",
           "type": [
             "string",
             "null"
           ]
         },
         "lyrics_duet_layout_enabled": {
+          "description": "Put lines for different singers on opposite sides. Default true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "lyrics_font_size_sp": {
+          "description": "Lyrics text size in sp. Default 22.",
           "type": [
             "number",
             "null"
           ]
         },
         "lyrics_source_preference": {
+          "description": "Where lyrics come from first: API_FIRST (online), EMBEDDED_FIRST (in the file) or LOCAL_FIRST (.lrc file). Default EMBEDDED_FIRST.",
           "type": [
             "string",
             "null"
           ]
         },
         "lyrics_sync_offsets_json": {
+          "description": "Per-song lyrics timing fixes. JSON text the app writes from its own screen; change it there, not by hand.",
           "type": [
             "string",
             "null"
           ]
         },
         "lyrics_word_highlight_style": {
+          "description": "How word-synced lyrics light up: wipe, fade or classic. Default wipe.",
           "type": [
             "string",
             "null"
           ]
         },
         "m3u_sync_config_v1": {
+          "description": "M3U playlist folder sync settings. JSON text the app writes from its own screen; change it there, not by hand.",
           "type": [
             "string",
             "null"
           ]
         },
         "min_song_duration_ms": {
+          "description": "Songs shorter than this (ms) are left out of the library. Default 10000.",
           "type": [
             "integer",
             "null"
           ]
         },
         "min_tracks_per_album": {
+          "description": "Albums with fewer songs than this are not listed. Default 1.",
           "type": [
             "integer",
             "null"
           ]
         },
         "mini_player_swipe_to_skip": {
+          "description": "Swipe the mini player sideways to change song. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "mock_genres_enabled": {
+          "description": "Developer test genres; leave false. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "nav_bar_compact_mode": {
+          "description": "Smaller bottom bar. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "nav_bar_corner_radius": {
+          "description": "Bottom bar corner radius in dp, 0-60. Default 32.",
           "type": [
             "integer",
             "null"
           ]
         },
         "nav_bar_style": {
+          "description": "default (floating) or full_width. Default default.",
           "type": [
             "string",
             "null"
           ]
         },
         "navidrome_selected_music_folder_ids": {
+          "description": "Navidrome music folders to use, by id; empty = all. Set after signing in. Default [].",
           "type": [
             "array",
             "null"
@@ -757,138 +880,161 @@
           }
         },
         "parametric_eq_enabled": {
+          "description": "Parametric equalizer on. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "parametric_eq_profile_json": {
+          "description": "Parametric equalizer bands. JSON text the app writes from its own screen; change it there, not by hand.",
           "type": [
             "string",
             "null"
           ]
         },
         "persistent_shuffle_enabled": {
+          "description": "Keep shuffle on for new queues. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "pinned_presets_json": {
+          "description": "Equalizer presets pinned to the top. JSON text the app writes from its own screen; change it there, not by hand.",
           "type": [
             "string",
             "null"
           ]
         },
         "playback_queue_snapshot_v1": {
+          "description": "Set by the app; leave out.",
           "type": [
             "string",
             "null"
           ]
         },
         "playback_speed": {
+          "description": "Playback speed, 1.0 = normal. Default 1.0.",
           "type": [
             "number",
             "null"
           ]
         },
         "player_theme_preference_v2": {
+          "description": "Player colours: album_art, dynamic (wallpaper), default or global. Default album_art.",
           "type": [
             "string",
             "null"
           ]
         },
         "playlist_song_order_modes": {
+          "description": "Sort order per playlist. JSON text the app writes from its own screen; change it there, not by hand.",
           "type": [
             "string",
             "null"
           ]
         },
         "playlists_sort_option": {
+          "description": "Playlists tab order: playlist_name_az, playlist_name_za, playlist_date_created, playlist_date_created_asc. Default playlist_name_az.",
           "type": [
             "string",
             "null"
           ]
         },
         "previous_button_behavior": {
+          "description": "Previous after 10 s of a song: restart_track or previous_track. Default restart_track.",
           "type": [
             "string",
             "null"
           ]
         },
         "recap_home_card_dismissed_year": {
+          "description": "Set by the app; leave out.",
           "type": [
             "integer",
             "null"
           ]
         },
         "repeat_mode": {
+          "description": "0 off, 1 repeat song, 2 repeat queue. Default 0.",
           "type": [
             "integer",
             "null"
           ]
         },
         "replaygain_enabled": {
+          "description": "Even out volume using ReplayGain tags. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "replaygain_use_album_gain": {
+          "description": "Use album gain instead of track gain. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "resume_on_headset_reconnect": {
+          "description": "Resume when headphones connect again. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "search_tap_mode": {
+          "description": "Tapping a search result: play_only_this, play_results, play_next, add_to_queue or play_album. Default play_results.",
           "type": [
             "string",
             "null"
           ]
         },
         "seekbar_style": {
+          "description": "wavy or waveform. Default wavy.",
           "type": [
             "string",
             "null"
           ]
         },
         "show_lyrics_background_vocals": {
+          "description": "Show backing vocals under their line. Default true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "show_lyrics_romanization": {
+          "description": "Show romanized lyrics when present. Default true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "show_lyrics_translation": {
+          "description": "Show translated lyrics when present. Default true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "show_queue_history": {
+          "description": "Show songs already played in the queue. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "show_scrollbar": {
+          "description": "Show a fast-scroll bar in long lists. Default true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "sidebar_shortcuts": {
+          "description": "Side menu shortcuts: home, stats, equalizer, audio_bookmarks. Default all four.",
           "type": [
             "array",
             "null"
@@ -898,90 +1044,105 @@
           }
         },
         "smart_crossfade_enabled": {
+          "description": "Shorten crossfade around quiet song endings. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "songs_sort_option": {
+          "description": "Songs tab order: song_default_order, song_title_az, song_title_za, song_artist, song_artist_desc, song_album, song_album_desc, song_date_added, song_date_added_asc, song_duration, song_duration_asc. Default song_title_az.",
           "type": [
             "string",
             "null"
           ]
         },
         "songs_sort_option_migrated_v2": {
+          "description": "Set by the app; leave out.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "tap_background_closes_player": {
+          "description": "Tap outside the player card to close it. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "theme_preset": {
+          "description": "default or amoled (pure black). Default default.",
           "type": [
             "string",
             "null"
           ]
         },
         "update_auto_check": {
+          "description": "Check for app updates by itself; left out = ask the user.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "update_channel": {
+          "description": "Update channel: stable or alpha; left out = ask the user.",
           "type": [
             "string",
             "null"
           ]
         },
         "update_last_notified_version": {
+          "description": "Set by the app; leave out.",
           "type": [
             "string",
             "null"
           ]
         },
         "use_animated_lyrics": {
+          "description": "Animated lyrics view. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "use_folder_album_art": {
+          "description": "Use cover.jpg or folder.jpg from the song's folder. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "use_player_sheet_v2": {
+          "description": "Old setting, no longer used; leave out.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "use_smooth_corners": {
+          "description": "Smoother (squircle) corners. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "user_playlists_json_v1": {
+          "description": "Set by the app; leave out.",
           "type": [
             "string",
             "null"
           ]
         },
         "video_add_to_library": {
+          "description": "Show local music videos as their own library tab. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "video_excluded_folders": {
+          "description": "Folders never searched for music videos. Default [].",
           "type": [
             "array",
             "null"
@@ -991,6 +1152,7 @@
           }
         },
         "video_included_folders": {
+          "description": "Folders searched for music videos; empty = all. Default [].",
           "type": [
             "array",
             "null"
@@ -1000,48 +1162,56 @@
           }
         },
         "video_matching_mode": {
+          "description": "How a video is matched to a song: auto, filename or title_artist. Default auto.",
           "type": [
             "string",
             "null"
           ]
         },
         "video_own_shows_art": {
+          "description": "Show the matched video in place of album art. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "video_same_folder_only": {
+          "description": "Match videos only from the song's own folder. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "video_show_in_player": {
+          "description": "Play a song's matched music video in the player. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "virtualizer_dismissed": {
+          "description": "Set by the app; leave out.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "virtualizer_enabled": {
+          "description": "Surround (virtualizer) effect on. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "virtualizer_strength": {
+          "description": "Virtualizer amount, 0-1000. Default 0.",
           "type": [
             "integer",
             "null"
           ]
         },
         "your_mix_song_ids": {
+          "description": "Set by the app; leave out.",
           "type": [
             "string",
             "null"
@@ -1051,6 +1221,7 @@
       "additionalProperties": true
     },
     "servers": {
+      "description": "Music server sign-ins. Left out = unchanged.",
       "type": "object",
       "properties": {
         "navidrome": {
@@ -1063,9 +1234,11 @@
               "type": "object",
               "properties": {
                 "serverUrl": {
+                  "description": "Server address with scheme, e.g. https://music.example.com.",
                   "type": "string"
                 },
                 "username": {
+                  "description": "Account user name.",
                   "type": "string"
                 },
                 "password": {
@@ -1092,9 +1265,11 @@
               "type": "object",
               "properties": {
                 "serverUrl": {
+                  "description": "Server address with scheme, e.g. https://music.example.com.",
                   "type": "string"
                 },
                 "username": {
+                  "description": "Account user name.",
                   "type": "string"
                 },
                 "password": {
