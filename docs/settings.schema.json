@@ -165,7 +165,7 @@
           ]
         },
         "autoplay_on_skip": {
-          "description": "Start playing when next/previous is pressed while paused. Default true.",
+          "description": "Start playing when you skip to another song while paused. Default true.",
           "type": [
             "boolean",
             "null"
@@ -217,7 +217,7 @@
           ]
         },
         "collage_auto_rotate": {
-          "description": "Rotate the home collage pattern by itself. Default false.",
+          "description": "Switch to another collage pattern each time Home opens. Default false.",
           "type": [
             "boolean",
             "null"
@@ -370,70 +370,70 @@
           ]
         },
         "full_player_close_threshold_percent": {
-          "description": "How far (percent) the player must be dragged down before it closes. Default 0.",
+          "description": "How much (percent) the player must collapse before placeholders take over again; used with full_player_placeholders_on_close. Default 0.",
           "type": [
             "integer",
             "null"
           ]
         },
         "full_player_delay_album": {
-          "description": "Load the full player's album art after the open animation. Default true.",
+          "description": "Wait to show the full player's album art and carousel until the sheet is expanded. Default true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "full_player_delay_all": {
-          "description": "Old setting, no longer used; leave out.",
+          "description": "Written by the \"Delay everything\" switch, which sets the four full_player_delay_* settings together; nothing reads it. Set those four instead; leave out.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "full_player_delay_controls": {
-          "description": "Load the full player's controls after the open animation. Default true.",
+          "description": "Wait to show the full player's play/pause, seek and favorite buttons until the sheet is expanded. Default true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "full_player_delay_metadata": {
-          "description": "Load the full player's title and artist after the open animation. Default true.",
+          "description": "Wait to show the full player's title, artist and lyrics/queue buttons until the sheet is expanded. Default true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "full_player_delay_progress": {
-          "description": "Load the full player's progress bar after the open animation. Default true.",
+          "description": "Wait to show the full player's progress bar and times until the sheet is expanded. Default true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "full_player_delay_threshold_percent": {
-          "description": "Percent of the open animation after which delayed parts load. Default 98.",
+          "description": "How expanded (percent) the player sheet must be before delayed parts appear. Default 98.",
           "type": [
             "integer",
             "null"
           ]
         },
         "full_player_placeholder_transparent": {
-          "description": "Make placeholders for delayed parts transparent. Default false.",
+          "description": "Placeholders keep their space but are invisible. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "full_player_placeholders": {
-          "description": "Show placeholders while delayed parts load. Default true.",
+          "description": "Show lightweight placeholders in place of delayed parts so the layout stays stable. Default true.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "full_player_placeholders_on_close": {
-          "description": "Show the placeholders while the player closes too. Default false.",
+          "description": "Switch back to placeholders while the player closes, using full_player_close_threshold_percent. Default false.",
           "type": [
             "boolean",
             "null"
@@ -447,7 +447,7 @@
           ]
         },
         "full_player_switch_on_drag_release": {
-          "description": "Change song only when a swiped cover is let go. Default true.",
+          "description": "Swap placeholders for real content only when the drag gesture ends, ignoring the thresholds. Default true.",
           "type": [
             "boolean",
             "null"
@@ -496,7 +496,7 @@
           ]
         },
         "hide_local_media": {
-          "description": "Hide songs on the phone and show only server music. Default false.",
+          "description": "Cloud only: hide songs stored on the phone and show only Navidrome/Jellyfin music. Default false.",
           "type": [
             "boolean",
             "null"
@@ -524,7 +524,7 @@
           ]
         },
         "insert_after_latest": {
-          "description": "Play next adds after songs already added with play next, not right after the current one. Default true.",
+          "description": "Play next puts each song after the last play-next song, so they play in the order added; off puts it right after the current song. Default true.",
           "type": [
             "boolean",
             "null"
@@ -545,14 +545,14 @@
           ]
         },
         "is_folder_filter_active": {
-          "description": "Show only allowed folders in the library. Default false.",
+          "description": "Hide songs in blocked folders from the Folders tab. Default false.",
           "type": [
             "boolean",
             "null"
           ]
         },
         "is_folders_playlist_view": {
-          "description": "Folders tab shows folders as playlists. Default false.",
+          "description": "Folders tab uses its Playlist View layout. Default false.",
           "type": [
             "boolean",
             "null"
@@ -597,7 +597,7 @@
           }
         },
         "keep_playing_in_background": {
-          "description": "Keep playing when the app is swiped away. Default true.",
+          "description": "Keep playing after the app is removed from recents; off stops playback. Default true.",
           "type": [
             "boolean",
             "null"
@@ -880,7 +880,7 @@
           }
         },
         "parametric_eq_enabled": {
-          "description": "Parametric equalizer on. Default false.",
+          "description": "Turn the parametric equalizer on. Default false.",
           "type": [
             "boolean",
             "null"
@@ -894,7 +894,7 @@
           ]
         },
         "persistent_shuffle_enabled": {
-          "description": "Keep shuffle on for new queues. Default false.",
+          "description": "Remember whether shuffle is on after the app is closed. Default false.",
           "type": [
             "boolean",
             "null"
@@ -1044,7 +1044,7 @@
           }
         },
         "smart_crossfade_enabled": {
-          "description": "Shorten crossfade around quiet song endings. Default false.",
+          "description": "Match the crossfade length to the songs' tempo when their BPM tags are compatible. Default false.",
           "type": [
             "boolean",
             "null"
@@ -1169,7 +1169,7 @@
           ]
         },
         "video_own_shows_art": {
-          "description": "Show the matched video in place of album art. Default false.",
+          "description": "When the playing track is itself a video file, show album art instead of the video. Default false.",
           "type": [
             "boolean",
             "null"
