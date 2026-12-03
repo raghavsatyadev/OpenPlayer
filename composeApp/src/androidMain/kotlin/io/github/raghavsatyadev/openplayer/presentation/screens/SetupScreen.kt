@@ -2734,6 +2734,32 @@ fun NavBarLayoutPage(
     }
 }
 
+@Preview
+@Composable
+private fun NavBarLayoutPageLightPreview() {
+    OpenPlayerPreview(darkTheme = false) {
+        NavBarLayoutPage(
+            uiState = SetupUiState(navBarStyle = "default"),
+            onModeSelected = {},
+            onCustomizeRadius = {},
+            onSkip = {}
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun NavBarLayoutPageDarkFullWidthPreview() {
+    OpenPlayerPreview(darkTheme = true) {
+        NavBarLayoutPage(
+            uiState = SetupUiState(navBarStyle = "full_width"),
+            onModeSelected = {},
+            onCustomizeRadius = {},
+            onSkip = {}
+        )
+    }
+}
+
 @Composable
 fun NavBarPreview(isDefault: Boolean, previewHeight: Dp = 200.dp) {
     val gradientColors = listOf(

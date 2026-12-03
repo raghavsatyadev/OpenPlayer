@@ -126,6 +126,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import androidx.constraintlayout.compose.ConstraintLayout
+import androidx.constraintlayout.compose.Dimension
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.openplayer.presentation.navigation.AppNavigator
@@ -1503,13 +1505,18 @@ private fun VerticalTimelineBarChart(
                         val isPeak = hasNonZeroValues && (maxMetricValue - value) <= maxMetricValue * 0.01
                         val label = formatTimelineLabelForRange(entry.label, range, blankLabel, use24Hour)
 
-                        Column(
-                            modifier = Modifier.width(itemWidth),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ConstraintLayout(
+                            modifier = Modifier
+                                .width(itemWidth)
+                                .fillMaxHeight()
                         ) {
+                            val (valueRef, barRef, labelRef) = createRefs()
                             Text(
                                 text = metric.formatEntryValue(entry),
+                                modifier = Modifier.constrainAs(valueRef) {
+                                    top.linkTo(parent.top)
+                                    centerHorizontallyTo(parent)
+                                },
                                 style = metricValueStyle,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
@@ -1517,8 +1524,14 @@ private fun VerticalTimelineBarChart(
                             )
                             Box(
                                 modifier = Modifier
-                                    .fillMaxWidth()
-                                    .weight(1f)
+                                    .constrainAs(barRef) {
+                                        top.linkTo(valueRef.bottom, 8.dp)
+                                        bottom.linkTo(labelRef.top, 8.dp)
+                                        start.linkTo(parent.start)
+                                        end.linkTo(parent.end)
+                                        width = Dimension.fillToConstraints
+                                        height = Dimension.fillToConstraints
+                                    }
                                     .clip(CircleShape)
                                     .background(trackColor),
                                 contentAlignment = Alignment.BottomCenter
@@ -1533,6 +1546,10 @@ private fun VerticalTimelineBarChart(
                             }
                             Text(
                                 text = label,
+                                modifier = Modifier.constrainAs(labelRef) {
+                                    bottom.linkTo(parent.bottom)
+                                    centerHorizontallyTo(parent)
+                                },
                                 style = axisLabelStyle,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = spec.labelMaxLines,
@@ -1544,6 +1561,34 @@ private fun VerticalTimelineBarChart(
                 }
             }
         }
+    }
+}
+
+@Preview
+@Composable
+private fun VerticalTimelineBarChartLightPreview() {
+    OpenPlayerPreview(darkTheme = false) {
+        VerticalTimelineBarChart(
+            entries = AndroidPreviewFixtures.sampleStatsSummary.timeline.toImmutableList(),
+            metric = TimelineMetric.ListeningTime,
+            range = StatsTimeRange.WEEK,
+            spec = timelineChartSpecFor(range = StatsTimeRange.WEEK, entryCount = 7),
+            blankLabel = "—",
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun VerticalTimelineBarChartDarkPreview() {
+    OpenPlayerPreview(darkTheme = true) {
+        VerticalTimelineBarChart(
+            entries = AndroidPreviewFixtures.sampleStatsSummary.timeline.toImmutableList(),
+            metric = TimelineMetric.PlayCount,
+            range = StatsTimeRange.WEEK,
+            spec = timelineChartSpecFor(range = StatsTimeRange.WEEK, entryCount = 7),
+            blankLabel = "—",
+        )
     }
 }
 
