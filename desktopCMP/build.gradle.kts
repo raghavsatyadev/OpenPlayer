@@ -27,8 +27,11 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Msi, TargetFormat.Exe, TargetFormat.Dmg, TargetFormat.Deb)
             packageName = if (isDevVariant) "OpenPlayer [D]" else "OpenPlayer"
-            packageVersion = "1.0.0"
+            // One version everywhere (.msi, .exe, .deb, .msix): the app's own version name.
+            packageVersion = providers.gradleProperty("APP_VERSION_NAME").get()
             macOS {
+                // A .dmg needs MAJOR > 0, which 0.x versions don't meet.
+                packageVersion = "1.0.0"
                 bundleID =
                     if (isDevVariant) "io.github.raghavsatyadev.openplayer.debug"
                     else "io.github.raghavsatyadev.openplayer"
@@ -53,5 +56,5 @@ compose.desktop {
 }
 
 extra["msixAppName"] = if (isDevVariant) "OpenPlayer [D]" else "OpenPlayer"
-extra["msixVersion"] = providers.gradleProperty("APP_VERSION_NAME").get()
+extra["msixVersion"] = compose.desktop.application.nativeDistributions.packageVersion!!
 apply(from = "msix.gradle.kts")
