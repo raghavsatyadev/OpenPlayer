@@ -7,7 +7,12 @@ import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDe
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.scene.NavigationBackHandler
+import androidx.navigation3.scene.SinglePaneSceneStrategy
+import androidx.navigation3.scene.rememberNavigationEventState
+import androidx.navigation3.scene.rememberSceneState
 import androidx.navigation3.ui.NavDisplay
 import io.github.raghavsatyadev.openplayer.presentation.components.LocalScreenKey
 import io.github.raghavsatyadev.openplayer.presentation.components.ScreenWrapper
@@ -37,20 +42,32 @@ fun AppNavigation(
         onSearchBarActiveChange = onSearchBarActiveChange,
         onOpenSidebar = onOpenSidebar,
     )
-    NavDisplay(
+    val onBack: () -> Unit = { navController.popBackStack() }
+    val decoratedEntries = rememberDecoratedNavEntries(
         backStack = navController.backStack,
-        onBack = { navController.popBackStack() },
         entryDecorators = listOf(
             rememberSaveableStateHolderNavEntryDecorator(),
             rememberViewModelStoreNavEntryDecorator(),
         ),
-        transitionSpec = { pushTransform(initialState, targetState) },
-        popTransitionSpec = { popTransform(initialState, targetState) },
-        predictivePopTransitionSpec = { popTransform(initialState, targetState) },
         entryProvider = entryProvider {
             mainEntries(deps)
             settingsEntries(deps)
         },
+    )
+    val sceneState = rememberSceneState(
+        entries = decoratedEntries,
+        sceneStrategies = listOf(SinglePaneSceneStrategy()),
+        onBack = onBack,
+    )
+    val backEventState = rememberNavigationEventState(sceneState)
+    val idleNavEventState = rememberNavigationEventState(sceneState)
+    NavigationBackHandler(sceneState, backEventState, onBackCompleted = onBack)
+    NavDisplay(
+        sceneState = sceneState,
+        navigationEventState = idleNavEventState,
+        transitionSpec = { pushTransform(initialState, targetState) },
+        popTransitionSpec = { popTransform(initialState, targetState) },
+        predictivePopTransitionSpec = { popTransform(initialState, targetState) },
     )
 }
 
