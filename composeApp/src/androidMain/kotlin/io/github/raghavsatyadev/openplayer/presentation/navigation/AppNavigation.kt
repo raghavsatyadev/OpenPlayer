@@ -14,6 +14,8 @@ import androidx.navigation3.scene.SinglePaneSceneStrategy
 import androidx.navigation3.scene.rememberNavigationEventState
 import androidx.navigation3.scene.rememberSceneState
 import androidx.navigation3.ui.NavDisplay
+import androidx.navigationevent.NavigationEvent
+import androidx.navigationevent.NavigationEventTransitionState
 import io.github.raghavsatyadev.openplayer.presentation.components.LocalScreenKey
 import io.github.raghavsatyadev.openplayer.presentation.components.ScreenWrapper
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlayerViewModel
@@ -62,9 +64,14 @@ fun AppNavigation(
     val backEventState = rememberNavigationEventState(sceneState)
     val idleNavEventState = rememberNavigationEventState(sceneState)
     NavigationBackHandler(sceneState, backEventState, onBackCompleted = onBack)
+    val isEdgeSwipe =
+        (backEventState.transitionState as? NavigationEventTransitionState.InProgress)
+            ?.latestEvent
+            ?.swipeEdge
+            ?.let { it != NavigationEvent.EDGE_NONE } == true
     NavDisplay(
         sceneState = sceneState,
-        navigationEventState = idleNavEventState,
+        navigationEventState = if (isEdgeSwipe) backEventState else idleNavEventState,
         transitionSpec = { pushTransform(initialState, targetState) },
         popTransitionSpec = { popTransform(initialState, targetState) },
         predictivePopTransitionSpec = { popTransform(initialState, targetState) },
