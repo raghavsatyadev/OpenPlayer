@@ -20,6 +20,7 @@ import io.github.raghavsatyadev.openplayer.data.model.Song
 import io.github.raghavsatyadev.openplayer.data.preferences.ThemePreference
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.ColorSchemePair
 import io.github.raghavsatyadev.openplayer.ui.theme.withAmoledSurfaces
+import io.github.raghavsatyadev.openplayer.ui.theme.withAtmosphericNowPlayingDusk
 
 /**
  * Theme state for the player sheet.
@@ -45,14 +46,21 @@ internal fun resolvePlayerSheetTargetScheme(
     lastAlbumScheme: ColorScheme?,
     systemColorScheme: ColorScheme,
     isAmoledTheme: Boolean = false,
+    isDarkTheme: Boolean = false,
 ): ColorScheme {
+    val isUsingAlbumScheme = isAlbumArtTheme && hasAlbumArt &&
+        (currentSongActiveScheme != null || lastAlbumScheme != null)
     val base = when {
         !isAlbumArtTheme || !hasAlbumArt -> systemColorScheme
         currentSongActiveScheme != null -> currentSongActiveScheme
         lastAlbumScheme != null -> lastAlbumScheme
         else -> systemColorScheme
     }
-    return if (isAmoledTheme) base.withAmoledSurfaces() else base
+    return when {
+        isAmoledTheme -> base.withAmoledSurfaces()
+        isUsingAlbumScheme && isDarkTheme -> base.withAtmosphericNowPlayingDusk()
+        else -> base
+    }
 }
 
 @Composable
@@ -116,7 +124,8 @@ internal fun rememberSheetThemeState(
         currentSongActiveScheme,
         lastAlbumSchemeSnapshot,
         systemColorScheme,
-        isAmoledTheme
+        isAmoledTheme,
+        isDarkTheme
     ) {
         resolvePlayerSheetTargetScheme(
             isAlbumArtTheme = isAlbumArtTheme,
@@ -124,7 +133,8 @@ internal fun rememberSheetThemeState(
             currentSongActiveScheme = currentSongActiveScheme,
             lastAlbumScheme = lastAlbumSchemeSnapshot,
             systemColorScheme = systemColorScheme,
-            isAmoledTheme = isAmoledTheme
+            isAmoledTheme = isAmoledTheme,
+            isDarkTheme = isDarkTheme
         )
     }
 

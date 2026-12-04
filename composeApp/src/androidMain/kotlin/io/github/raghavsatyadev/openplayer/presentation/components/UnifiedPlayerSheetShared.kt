@@ -44,12 +44,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.size.Size
 import io.github.raghavsatyadev.openplayer.data.model.Song
+import io.github.raghavsatyadev.openplayer.ui.theme.DarkColorScheme
 import io.github.raghavsatyadev.openplayer.ui.theme.RoundedSans
 import io.github.raghavsatyadev.openplayer.resources.*
 import io.github.raghavsatyadev.openplayer.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 
-internal val LocalMaterialTheme = staticCompositionLocalOf<ColorScheme> { error("No ColorScheme provided") }
+internal val LocalMaterialTheme = staticCompositionLocalOf<ColorScheme> { DarkColorScheme }
 
 val MiniPlayerHeight = 64.dp
 const val ANIMATION_DURATION_MS = 255
@@ -152,9 +153,9 @@ internal fun MiniPlayerContentInternal(
 
         Box(
             modifier = Modifier
-                .size(36.dp)
+                .size(34.dp)
                 .clip(CircleShape)
-                .background(LocalMaterialTheme.current.onPrimary)
+                .background(LocalMaterialTheme.current.secondaryContainer)
                 .clickable(
                     interactionSource = previousInteraction,
                     indication = miniPlayerIndication,
@@ -168,21 +169,21 @@ internal fun MiniPlayerContentInternal(
             Icon(
                 imageVector = vectorResource(Res.drawable.rounded_skip_previous_filled_24),
                 contentDescription = stringResource(Res.string.previous_track),
-                tint = LocalMaterialTheme.current.primary,
-                modifier = Modifier.size(22.dp)
+                tint = LocalMaterialTheme.current.onSecondaryContainer,
+                modifier = Modifier.size(20.dp)
             )
         }
 
         Spacer(modifier = Modifier.width(8.dp))
 
         val playPauseCorner by animateDpAsState(
-            targetValue = if (isPlaying) 10.dp else 18.dp,
+            targetValue = if (isPlaying) 12.dp else 20.dp,
             animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
             label = "MiniPlayerPlayPauseCorner"
         )
         Box(
             modifier = Modifier
-                .size(36.dp)
+                .size(40.dp)
                 .clip(RoundedCornerShape(playPauseCorner))
                 .background(LocalMaterialTheme.current.primary)
                 .clickable(
@@ -206,9 +207,9 @@ internal fun MiniPlayerContentInternal(
 
         Box(
             modifier = Modifier
-                .size(36.dp)
+                .size(34.dp)
                 .clip(CircleShape)
-                .background(LocalMaterialTheme.current.onPrimary)
+                .background(LocalMaterialTheme.current.secondaryContainer)
                 .clickable(
                     interactionSource = nextInteraction,
                     indication = miniPlayerIndication,
@@ -219,8 +220,8 @@ internal fun MiniPlayerContentInternal(
             Icon(
                 imageVector = vectorResource(Res.drawable.rounded_skip_next_filled_24),
                 contentDescription = stringResource(Res.string.next_track),
-                tint = LocalMaterialTheme.current.primary,
-                modifier = Modifier.size(22.dp)
+                tint = LocalMaterialTheme.current.onSecondaryContainer,
+                modifier = Modifier.size(20.dp)
             )
         }
     }

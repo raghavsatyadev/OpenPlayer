@@ -1,113 +1,106 @@
+<div align="center">
+
 # OpenPlayer
 
-<p align="center">
-  <a href="https://github.com/raghavsatyadev/OpenPlayer/releases/latest">
-    <img src="https://img.shields.io/github/v/release/raghavsatyadev/OpenPlayer?include_prereleases&logo=github&style=for-the-badge&label=Latest%20Release" alt="Latest release">
-  </a>
-  <a href="https://github.com/raghavsatyadev/OpenPlayer/releases">
-    <img src="https://img.shields.io/github/downloads/raghavsatyadev/OpenPlayer/total?logo=github&style=for-the-badge" alt="Total downloads">
-  </a>
-  <img src="https://img.shields.io/badge/Android-11%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 11+">
-  <img src="https://img.shields.io/badge/License-GPLv3-blue?style=for-the-badge" alt="GPLv3 license">
-</p>
+**An offline-first Android music player for local files and self-hosted libraries.**
 
-## What It Is
+[![Latest Release](https://img.shields.io/github/v/release/raghavsatyadev/OpenPlayer?include_prereleases&style=flat-square&label=Release&color=3b4cca)](https://github.com/raghavsatyadev/OpenPlayer/releases/latest)
+[![Android 11+](https://img.shields.io/badge/Platform-Android%2011%2B-1b6b46?style=flat-square)](#download)
+[![License: GPLv3](https://img.shields.io/badge/License-GPLv3-d97706?style=flat-square)](LICENSE)
 
-OpenPlayer is an Android music player focused on local playback, self-hosted music libraries, an expressive Material 3 UI, and user-controlled online lookups.
+[Download APK](https://github.com/raghavsatyadev/OpenPlayer/releases/latest) · [All Releases](https://github.com/raghavsatyadev/OpenPlayer/releases)
 
-The app works offline by default. Optional online services stay disabled until you enable them in setup or settings.
-
-Package name: `io.github.raghavsatyadev.openplayer`
+</div>
 
 <p align="center">
-  <img src="docs/screenshots/songs.png" width="24%" alt="Songs list with album covers and the mini player">
-  <img src="docs/screenshots/albums.png" width="24%" alt="Albums grid with cover colors behind each album name">
-  <img src="docs/screenshots/now-playing.png" width="24%" alt="Now Playing screen with large cover, seek bar and playback controls">
-  <img src="docs/screenshots/online-services.png" width="24%" alt="Music Management settings with online cover and genre lookups switched off">
+  <img src="docs/screenshots/songs.png" width="23%" alt="Songs list with album covers and the mini player">
+  <img src="docs/screenshots/albums.png" width="23%" alt="Albums grid with cover colors behind each album name">
+  <img src="docs/screenshots/now-playing.png" width="23%" alt="Now Playing screen with large cover, seek bar, and playback controls">
+  <img src="docs/screenshots/online-services.png" width="23%" alt="Music Management settings with online cover and genre lookups switched off">
 </p>
 
-## Why This Exists
+## What It Does
 
-OpenPlayer stays FOSS-oriented and leaves out integrations that don't fit that direction: Telegram, NetEase, QQ Music, Google Drive, Gemini, Cast, Wear OS, Play Store billing, Firebase, Crashlytics, and Google Play Services runtime dependencies.
+OpenPlayer plays music stored on your phone and connects to your own Navidrome, Subsonic, or Jellyfin server when you want to stream or download tracks for offline listening. Online metadata lookups stay turned off until you switch them on in setup or settings.
 
-Cloud playback is limited to self-hosted sources: Navidrome/Subsonic and Jellyfin.
+OpenPlayer keeps to open-source components and leaves out proprietary cloud, tracking, and billing SDKs (such as Telegram, NetEase, QQ Music, Google Drive, Gemini, Cast, Play Store billing, Firebase, Crashlytics, and Google Play Services).
 
-## Features
-
-| Area | Highlights |
+| Area | Details |
 | --- | --- |
-| Playback | Media3 playback engine, FFmpeg support, gapless playback, crossfade, custom transitions, queue controls, shuffle, repeat, sleep timer, external file playback |
-| Library | Local scanning for MP3, FLAC, AAC, OGG, WAV, M4A, albums, artists, genres, folders, favorites, playlists, stats, metadata editing |
-| Self-hosted | Navidrome/Subsonic and Jellyfin login, sync, streaming, artwork, and app-private offline downloads |
-| Lyrics | Embedded lyrics, local `.lrc` files, lyrics import/editing, optional LRCLIB lookup |
-| Artwork | Local artwork, album-art palette extraction, optional Deezer artist image lookup |
-| Metadata | On-demand MusicBrainz matching for recording, release, and artist identifiers |
-| UI | Jetpack Compose, Material 3, dynamic color, light/dark themes, Glance widgets, animated player surfaces |
-| Backup | Preferences, playlists, favorites, lyrics, stats, and app state backup/restore |
-| AI agents | Read or set every setting as one JSON file over adb; see [docs/agent-settings.md](docs/agent-settings.md) |
+| Playback | Media3 and FFmpeg engine, gapless playback, crossfade, queue controls, shuffle, repeat, sleep timer, external file playback |
+| Library | Scans MP3, FLAC, AAC, OGG, WAV, and M4A by song, album, artist, genre, or folder, with playlists, favorites, listening stats, and tag editing |
+| Self-hosted | Navidrome/Subsonic and Jellyfin login, sync, streaming, cover art, and app-private offline downloads |
+| Lyrics | Reads embedded lyrics and local `.lrc` files, imports or edits lyrics, and optionally searches LRCLIB |
+| Artwork and tags | Extracts colors from album covers, fetches artist photos from Deezer when enabled, and matches track IDs on MusicBrainz on request |
+| Backup | Exports and restores settings, playlists, favorites, lyrics, and listening history |
 
 ## Online Services
 
-OpenPlayer separates offline playback from network lookups.
+Network features are separated from local playback so the app never contacts outside servers unasked.
 
 | Service | Purpose | Default |
 | --- | --- | --- |
-| Navidrome/Subsonic | Self-hosted library sync, streaming, and offline downloads | User login required |
-| Jellyfin | Self-hosted library sync, streaming, and offline downloads | User login required |
-| MusicBrainz | On-demand metadata matching and identifier enrichment | Only when requested |
+| Navidrome / Subsonic | Sync, stream, and download from your own server | Off until you sign in |
+| Jellyfin | Sync, stream, and download from your own server | Off until you sign in |
+| MusicBrainz | Match recording, release, and artist IDs for a track | Runs only when you tap Lookup |
 | LRCLIB | Search online lyrics when local or embedded lyrics are missing | Off |
-| Deezer | Fetch missing artist artwork and cache it locally | Off |
+| Deezer | Download missing artist photos and cache them on your phone | Off |
 
-LRCLIB and Deezer can be enabled during first-run setup or later from `Settings > Music Management > Optional online services`. MusicBrainz searches run only when you choose the lookup action for a track.
-
-## Requirements
-
-Android 11 or newer (API 30+).
+You can turn LRCLIB and Deezer on or off anytime under `Settings > Music Management > Optional online services`.
 
 ## Download
 
-OpenPlayer is available only through GitHub releases:
+Requires **Android 11 or newer** (API 30+).
 
-https://github.com/raghavsatyadev/OpenPlayer/releases
+1. Open [GitHub Releases](https://github.com/raghavsatyadev/OpenPlayer/releases/latest) and download the APK for your phone:
+   - **`arm64-v8a`**: fits almost all modern phones.
+   - **`armeabi-v7a`**: for older 32-bit phones.
+2. Open the downloaded APK on your phone to install it.
 
-Download the APK for your device from the release assets and sideload it: `arm64-v8a` fits most modern devices, `armeabi-v7a` is for older 32-bit ones.
+Stable releases use tags like `v1.2.3`, while preview builds use `v1.2.3-alpha.N`. Both share the same signing key, so you can switch between them in `Settings > Updates` without uninstalling.
 
-Stable releases are tagged like `v1.2.3`; pre-releases tagged like `v1.2.3-alpha.N` carry newer, less tested changes. Both are signed with the same key, so you can move between them without reinstalling. The app's built-in updater (`Settings > Updates`) checks either channel.
+- **Package name / Obtainium ID:** `io.github.raghavsatyadev.openplayer` (turn on "Include prereleases" in Obtainium if you want alpha updates).
 
-Obtainium app id: `io.github.raghavsatyadev.openplayer` (enable "Include prereleases" to get alpha builds).
+<details>
+<summary>For developers</summary>
 
-## Project Structure
+### Project Structure
 
 ```text
-composeApp/          Shared code (KMP library; Android code in androidMain for now)
-androidCMP/          Android app: manifest entry, signing, build types, baseline profiles
-desktopCMP/          Desktop app (placeholder window)
-
-composeApp/src/androidMain/kotlin/io/github/raghavsatyadev/openplayer/
-- data/             Room 3, repositories, preferences, services, workers
-- di/               Koin modules and qualifiers
-- presentation/     Compose screens, components, navigation, ViewModels
-- ui/               Theme and Glance widgets
-- utils/            Shared utilities
-
-baselineprofile/      Macrobenchmark and baseline profile generation
+composeApp/          Shared Compose Multiplatform module (commonMain, androidMain, jvmMain)
+androidCMP/          Android app entry point, signing, build types, baseline profiles
+desktopCMP/          Desktop app entry point
+baselineprofile/     Macrobenchmark and baseline profile generation
 ```
 
-## Tech Stack
+Inside `composeApp/src/`:
+- `data/`: Room 3 database, repositories, DataStore preferences, Media3 services, workers
+- `di/`: Koin dependency injection modules
+- `presentation/`: Compose screens, player sheets, navigation, ViewModels
+- `ui/`: Material 3 Expressive theme, variable typography, and Glance home-screen widgets
+- `utils/`: Audio metadata, artwork, and platform helpers
+
+### Tech Stack
 
 | Area | Technology |
 | --- | --- |
-| Language | Kotlin |
-| UI | Jetpack Compose |
-| Design | Material 3 |
+| Language | Kotlin Multiplatform |
+| UI & Design | Compose Multiplatform, Material 3 Expressive, Google Sans Flex |
 | Playback | AndroidX Media3, ExoPlayer, FFmpeg |
-| Database | Room |
-| Dependency Injection | Hilt |
-| Preferences | DataStore |
-| Background Work | WorkManager |
-| Networking | Retrofit, OkHttp |
-| Images | Coil |
+| Storage | Room 3, DataStore |
+| DI & Async | Koin, Coroutines, WorkManager |
+| Networking & Images | Ktor / Retrofit, OkHttp, Coil 3 |
 | Metadata | TagLib |
+
+### AI Agent Settings
+
+Every app setting can be read or updated as a single JSON file over `adb`. See [docs/agent-settings.md](docs/agent-settings.md).
+
+</details>
+
+## Credits
+
+OpenPlayer is a fork of [PixelPlayerOSS](https://github.com/PixelPlayerHQ/PixelPlayerOSS) by [lostf1sh](https://github.com/lostf1sh), originally created by Theo Vilardo, with the logo designed by [Aureal](https://github.com/NPSummers).
 
 ## Support
 
@@ -138,7 +131,7 @@ Outside India:
 
 OpenPlayer is licensed under the [GNU General Public License v3.0](LICENSE) (`SPDX-License-Identifier: GPL-3.0-or-later`).
 
-```
+```text
 OpenPlayer
 Copyright (C) 2026 Theo Vilardo
 
@@ -156,8 +149,4 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ```
 
-Distributed APKs include third-party components under their own licenses. In particular, the optional FFmpeg decoder dependency `org.jellyfin.media3:media3-ffmpeg-decoder` is GPL-3.0; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-
-## Credits
-
-OpenPlayer is a fork of [PixelPlayerOSS](https://github.com/PixelPlayerHQ/PixelPlayerOSS) by [lostf1sh](https://github.com/lostf1sh), originally created by Theo Vilardo, with the logo designed by [Aureal](https://github.com/NPSummers).
+Distributed APKs include third-party components under their own licenses. In particular, the FFmpeg decoder dependency `org.jellyfin.media3:media3-ffmpeg-decoder` is GPL-3.0; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

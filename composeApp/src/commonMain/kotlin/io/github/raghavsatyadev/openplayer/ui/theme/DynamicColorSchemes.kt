@@ -29,23 +29,26 @@ fun generateColorSchemeFromSeed(
         val sourceHct = Hct.fromInt(seedArgb)
         val shouldForceNeutral = shouldUseNeutralArtworkScheme(seedArgb, sourceHct)
 
-        val lightScheme = createDynamicScheme(
+        val rawLightScheme = createDynamicScheme(
             sourceHct = sourceHct,
             paletteStyle = paletteStyle,
             isDark = false
         ).toComposeColorScheme()
-        val darkScheme = createDynamicScheme(
+        val rawDarkScheme = createDynamicScheme(
             sourceHct = sourceHct,
             paletteStyle = paletteStyle,
             isDark = true
         ).toComposeColorScheme()
         if (shouldForceNeutral) {
             ColorSchemePair(
-                light = lightScheme.toGrayscaleColorScheme(),
-                dark = darkScheme.toGrayscaleColorScheme()
+                light = rawLightScheme.toGrayscaleColorScheme().refineNeutralSurfaces(isDark = false),
+                dark = rawDarkScheme.toGrayscaleColorScheme().refineNeutralSurfaces(isDark = true)
             )
         } else {
-            ColorSchemePair(lightScheme, darkScheme)
+            ColorSchemePair(
+                light = rawLightScheme.refineArtworkLightScheme(sourceHct),
+                dark = rawDarkScheme.refineArtworkDarkScheme(sourceHct)
+            )
         }
     }.getOrElse {
         ColorSchemePair(LightColorScheme, DarkColorScheme)
@@ -62,14 +65,14 @@ fun generateMonochromeColorSchemeFromSeed(seedColor: Color): ColorSchemePair {
                 contrastLevel = 0.0,
                 specVersion = ColorSpec.SpecVersion.SPEC_2021,
                 platform = DynamicScheme.Platform.PHONE
-            ).toComposeColorScheme(),
+            ).toComposeColorScheme().refineNeutralSurfaces(isDark = false),
             dark = SchemeMonochrome(
                 sourceColorHct = sourceHct,
                 isDark = true,
                 contrastLevel = 0.0,
                 specVersion = ColorSpec.SpecVersion.SPEC_2021,
                 platform = DynamicScheme.Platform.PHONE
-            ).toComposeColorScheme()
+            ).toComposeColorScheme().refineNeutralSurfaces(isDark = true)
         )
     }.getOrElse {
         ColorSchemePair(LightColorScheme, DarkColorScheme)
@@ -339,4 +342,116 @@ private fun DynamicScheme.toComposeColorScheme(): ColorScheme {
         onTertiaryFixed = Color(getArgb(c.onTertiaryFixed)),
         onTertiaryFixedVariant = Color(getArgb(c.onTertiaryFixedVariant))
     )
+}
+
+private fun isCyanTealHue(hue: Double): Boolean = hue in 145.0..220.0
+
+private fun hctColor(hue: Double, chroma: Double, tone: Double): Color =
+    Color(Hct.from(hue, chroma, tone).toInt())
+
+private fun ColorScheme.refineNeutralSurfaces(isDark: Boolean): ColorScheme =
+    if (isDark) {
+        copy(
+            background = Color(0xFF141314),
+            surface = Color(0xFF141314),
+            surfaceDim = Color(0xFF100F10),
+            surfaceContainerLowest = Color(0xFF0E0D0E),
+            surfaceContainerLow = Color(0xFF1C1B1C),
+            surfaceContainer = Color(0xFF212021),
+            surfaceContainerHigh = Color(0xFF282628),
+            surfaceContainerHighest = Color(0xFF302E30),
+            primaryContainer = Color(0xFF1F1D20),
+            onPrimaryContainer = Color(0xFFECE9EC),
+            secondaryContainer = Color(0xFF2B292B),
+            onSecondaryContainer = Color(0xFFE6E2E6),
+        )
+    } else {
+        copy(
+            background = Color(0xFFFAF8F6),
+            surface = Color(0xFFFAF8F6),
+            surfaceContainerLowest = Color.White,
+            surfaceContainerLow = Color(0xFFF4F2F0),
+            surfaceContainer = Color(0xFFEEECE9),
+            surfaceContainerHigh = Color(0xFFE8E5E2),
+            surfaceContainerHighest = Color(0xFFE1DEDB),
+        )
+    }
+
+private fun ColorScheme.refineArtworkLightScheme(sourceHct: Hct): ColorScheme {
+    val hue = sourceHct.hue
+    val cyanTeal = isCyanTealHue(hue)
+    val neutralChroma = sourceHct.chroma.coerceAtMost(if (cyanTeal) 3.5 else 5.0)
+    val containerNeutralChroma = sourceHct.chroma.coerceAtMost(if (cyanTeal) 5.5 else 8.0)
+    val primaryHct = Hct.fromInt(primary.toArgb())
+    val secondaryHct = Hct.fromInt(secondary.toArgb())
+    val primaryContChroma = primaryHct.chroma.coerceAtMost(if (cyanTeal) 18.0 else 26.0)
+    val secondaryContChroma = secondaryHct.chroma.coerceAtMost(if (cyanTeal) 10.0 else 15.0)
+
+    return copy(
+        background = hctColor(hue, neutralChroma, 98.2),
+        surface = hctColor(hue, neutralChroma, 98.2),
+        surfaceBright = hctColor(hue, neutralChroma * 0.6, 99.0),
+        surfaceContainerLowest = Color.White,
+        surfaceContainerLow = hctColor(hue, containerNeutralChroma, 95.5),
+        surfaceContainer = hctColor(hue, containerNeutralChroma, 93.5),
+        surfaceContainerHigh = hctColor(hue, containerNeutralChroma, 91.5),
+        surfaceContainerHighest = hctColor(hue, containerNeutralChroma, 89.2),
+        surfaceDim = hctColor(hue, containerNeutralChroma, 87.0),
+        primaryContainer = hctColor(primaryHct.hue, primaryContChroma, 90.5),
+        onPrimaryContainer = hctColor(primaryHct.hue, primaryContChroma.coerceAtMost(20.0), 17.0),
+        secondaryContainer = hctColor(secondaryHct.hue, secondaryContChroma, 85.5),
+        onSecondaryContainer = hctColor(secondaryHct.hue, secondaryContChroma, 20.0),
+    )
+}
+
+/**
+ * Damps harsh mid-teal/neon saturation on dark surfaces so album covers produce a deep
+ * atmospheric dusk (OKLCH L ~0.16..0.20) rather than flooding Now Playing in #03444B, while
+ * keeping #000000 strictly behind the explicit AMOLED toggle.
+ */
+private fun ColorScheme.refineArtworkDarkScheme(sourceHct: Hct): ColorScheme {
+    val hue = sourceHct.hue
+    val cyanTeal = isCyanTealHue(hue)
+    val surfaceChroma = sourceHct.chroma.coerceAtMost(if (cyanTeal) 7.5 else 11.5)
+    val primaryHct = Hct.fromInt(primary.toArgb())
+    val secondaryHct = Hct.fromInt(secondary.toArgb())
+    val primaryCyan = isCyanTealHue(primaryHct.hue)
+    val primaryContChroma = primaryHct.chroma.coerceAtMost(if (primaryCyan) 13.0 else 20.0)
+    val primaryContTone = if (primaryCyan) 8.2 else 10.5
+    val secondaryContChroma = secondaryHct.chroma.coerceAtMost(if (primaryCyan) 10.5 else 15.0)
+    val primaryAccentChroma = primaryHct.chroma.coerceIn(26.0, if (primaryCyan) 40.0 else 50.0)
+
+    return copy(
+        primary = hctColor(primaryHct.hue, primaryAccentChroma, 82.0),
+        onPrimary = hctColor(primaryHct.hue, primaryAccentChroma.coerceAtMost(28.0), 18.0),
+        primaryContainer = hctColor(primaryHct.hue, primaryContChroma, primaryContTone),
+        onPrimaryContainer = hctColor(primaryHct.hue, primaryContChroma.coerceAtMost(16.0), 92.0),
+        secondaryContainer = hctColor(secondaryHct.hue, secondaryContChroma, 17.5),
+        onSecondaryContainer = hctColor(secondaryHct.hue, secondaryContChroma.coerceAtMost(14.0), 90.0),
+        background = hctColor(hue, surfaceChroma, 6.2),
+        surface = hctColor(hue, surfaceChroma, 6.2),
+        surfaceDim = hctColor(hue, surfaceChroma, 5.0),
+        surfaceContainerLowest = hctColor(hue, surfaceChroma * 0.75, 4.0),
+        surfaceContainerLow = hctColor(hue, surfaceChroma, 9.5),
+        surfaceContainer = hctColor(hue, surfaceChroma, 12.0),
+        surfaceContainerHigh = hctColor(hue, surfaceChroma, 14.8),
+        surfaceContainerHighest = hctColor(hue, surfaceChroma, 17.8),
+        surfaceBright = hctColor(hue, surfaceChroma, 22.5),
+    )
+}
+
+/** Ensures Room-cached dark artwork schemes also use atmospheric dusk in Now Playing. */
+internal fun ColorScheme.withAtmosphericNowPlayingDusk(): ColorScheme {
+    val primaryContHct = Hct.fromInt(primaryContainer.toArgb())
+    val primaryCyan = isCyanTealHue(primaryContHct.hue)
+    val maxTone = if (primaryCyan) 9.0 else 11.5
+    val maxChroma = if (primaryCyan) 13.5 else 21.0
+    if (
+        primaryContHct.tone <= maxTone &&
+        primaryContHct.chroma <= maxChroma &&
+        surfaceContainerLowest != Color.Black
+    ) {
+        return this
+    }
+    return refineArtworkDarkScheme(Hct.fromInt(primary.toArgb()))
 }

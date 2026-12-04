@@ -196,10 +196,10 @@ internal fun ExternalPlayerOverlayContent(
                     val position = playbackPosition.coerceIn(0L, totalDuration)
                     val progressFraction = if (totalDuration > 0) position.toFloat() / totalDuration else 0f
                     val colorScheme = MaterialTheme.colorScheme
-                    val skipContainer = colorScheme.secondaryFixedDim
-                    val skipContent = colorScheme.onSecondaryFixed
-                    val playPauseContainer = colorScheme.tertiaryFixedDim
-                    val playPauseContent = colorScheme.onTertiaryFixed
+                    val skipContainer = colorScheme.surfaceContainerHigh
+                    val skipContent = colorScheme.onSurface
+                    val playPauseContainer = colorScheme.primary
+                    val playPauseContent = colorScheme.onPrimary
                     val progressColor = colorScheme.primary
 
                     // Keep this state identity stable: WavySliderExpressive tracks the value it is

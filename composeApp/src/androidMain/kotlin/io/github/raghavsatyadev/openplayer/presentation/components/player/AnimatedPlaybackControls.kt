@@ -52,9 +52,11 @@ fun AnimatedPlaybackControls(
     onNext: () -> Unit,
     modifier: Modifier = Modifier,
     height: Dp = 90.dp,
-    baseWeight: Float = 1f,
-    expansionWeight: Float = 1.1f,
-    compressionWeight: Float = 0.65f,
+    baseWeight: Float = 0.86f,
+    playPauseBaseWeight: Float = 1.48f,
+    expansionWeight: Float = 1.15f,
+    compressionWeight: Float = 0.68f,
+    skipHeightFraction: Float = 0.84f,
     pressAnimationSpec: AnimationSpec<Float>,
     releaseDelay: Long = 220L,
     playPauseCornerPlaying: Dp = 60.dp,
@@ -68,8 +70,18 @@ fun AnimatedPlaybackControls(
     tintPreviousIcon: Color = tintOtherIcons,
     tintNextIcon: Color = tintOtherIcons,
     playPauseIconSize: Dp = 36.dp,
-    iconSize: Dp = 32.dp,
+    iconSize: Dp = 28.dp,
 ) {
+    val activeScheme = LocalMaterialTheme.current
+    val usesLegacyCompetingPastels =
+        colorPlayPause == activeScheme.tertiaryFixedDim &&
+            colorPreviousButton == activeScheme.secondaryFixedDim
+    val resolvedPlayPauseBg = if (usesLegacyCompetingPastels) activeScheme.primary else colorPlayPause
+    val resolvedPlayPauseTint = if (usesLegacyCompetingPastels) activeScheme.onPrimary else tintPlayPauseIcon
+    val resolvedPrevBg = if (usesLegacyCompetingPastels) activeScheme.secondaryContainer else colorPreviousButton
+    val resolvedNextBg = if (usesLegacyCompetingPastels) activeScheme.secondaryContainer else colorNextButton
+    val resolvedPrevTint = if (usesLegacyCompetingPastels) activeScheme.onSecondaryContainer else tintPreviousIcon
+    val resolvedNextTint = if (usesLegacyCompetingPastels) activeScheme.onSecondaryContainer else tintNextIcon
     val isPlaying = isPlayingProvider()
     var lastClicked by remember { mutableStateOf<PlaybackButtonType?>(null) }
     val latestIsPlayingProvider by rememberUpdatedState(newValue = isPlayingProvider)
@@ -122,10 +134,13 @@ fun AnimatedPlaybackControls(
         playPauseVisualState = latestIsPlayingProvider()
     }
 
+    fun restingWeight(button: PlaybackButtonType): Float =
+        if (button == PlaybackButtonType.PLAY_PAUSE) playPauseBaseWeight else baseWeight
+
     fun weightFor(button: PlaybackButtonType): Float = when (lastClicked) {
-        button -> expansionWeight
-        null -> baseWeight
-        else -> compressionWeight
+        button -> restingWeight(button) * expansionWeight
+        null -> restingWeight(button)
+        else -> restingWeight(button) * compressionWeight
     }
 
     val prevWeight = animateFloatAsState(
@@ -152,7 +167,7 @@ fun AnimatedPlaybackControls(
             Box(
                 modifier = Modifier
                     .clip(CircleShape)
-                    .background(colorPreviousButton)
+                    .background(resolvedPrevBg)
                     .clickable {
                         lastClicked = PlaybackButtonType.PREVIOUS
                         onPrevious()
@@ -162,7 +177,7 @@ fun AnimatedPlaybackControls(
                 Icon(
                     imageVector = vectorResource(Res.drawable.rounded_skip_previous_filled_24),
                     contentDescription = stringResource(Res.string.previous_track),
-                    tint = tintPreviousIcon,
+                    tint = resolvedPrevTint,
                     modifier = Modifier.size(iconSize)
                 )
             }
@@ -189,7 +204,7 @@ fun AnimatedPlaybackControls(
                             smoothnessAsPercentBR = 60
                         )
                     }
-                    .background(colorPlayPause)
+                    .background(resolvedPlayPauseBg)
                     .clickable {
                         lastClicked = PlaybackButtonType.PLAY_PAUSE
                         playPauseVisualState = !playPauseVisualState
@@ -203,7 +218,7 @@ fun AnimatedPlaybackControls(
             ) {
                 MorphingPlayPauseIcon(
                     isPlaying = playPauseVisualState,
-                    tint = tintPlayPauseIcon,
+                    tint = resolvedPlayPauseTint,
                     size = playPauseIconSize
                 )
             }
@@ -211,7 +226,7 @@ fun AnimatedPlaybackControls(
             Box(
                 modifier = Modifier
                     .clip(CircleShape)
-                    .background(colorNextButton)
+                    .background(resolvedNextBg)
                     .clickable {
                         lastClicked = PlaybackButtonType.NEXT
                         onNext()
@@ -221,7 +236,7 @@ fun AnimatedPlaybackControls(
                 Icon(
                     imageVector = vectorResource(Res.drawable.rounded_skip_next_filled_24),
                     contentDescription = stringResource(Res.string.next_track),
-                    tint = tintNextIcon,
+                    tint = resolvedNextTint,
                     modifier = Modifier.size(iconSize)
                 )
             }
@@ -233,24 +248,27 @@ fun AnimatedPlaybackControls(
         val gap = ButtonGap.roundToPx()
         val available = (constraints.maxWidth - gap * (measurables.size - 1)).coerceAtLeast(0)
         val totalWeight = weights.sum()
+        val skipHeightPx = (constraints.maxHeight * skipHeightFraction.coerceIn(0.6f, 1f)).roundToInt()
         var cumulativeWeight = 0f
         var start = 0
         val placeables = measurables.mapIndexed { index, measurable ->
             cumulativeWeight += weights[index]
             val end = (available * cumulativeWeight / totalWeight).roundToInt()
-            measurable.measure(Constraints.fixed(end - start, constraints.maxHeight))
+            val itemHeight = if (index == 1) constraints.maxHeight else skipHeightPx
+            measurable.measure(Constraints.fixed(end - start, itemHeight))
                 .also { start = end }
         }
         layout(constraints.maxWidth, constraints.maxHeight) {
             var x = 0
             placeables.forEach { placeable ->
-                placeable.placeRelative(x, 0)
+                val y = (constraints.maxHeight - placeable.height) / 2
+                placeable.placeRelative(x, y)
                 x += placeable.width + gap
             }
         }
     }
 }
 
-private val ButtonGap = 6.dp
+private val ButtonGap = 10.dp
 private const val PLAY_PAUSE_CONFIRM_TIMEOUT_MS = 1_000L
 
