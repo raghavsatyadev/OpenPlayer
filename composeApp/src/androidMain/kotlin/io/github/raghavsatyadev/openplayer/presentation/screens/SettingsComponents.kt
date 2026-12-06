@@ -237,7 +237,8 @@ fun ThemeSelectorItem(
         selectedKey: String,
         onSelectionChanged: (String) -> Unit,
         leadingIcon: @Composable () -> Unit,
-        modifier: Modifier = Modifier
+        modifier: Modifier = Modifier,
+        optionModifier: @Composable (String) -> Modifier = { Modifier }
 ) {
     var showSheet by remember { mutableStateOf(false) }
     val selectedOption = options[selectedKey] ?: selectedKey
@@ -303,7 +304,8 @@ fun ThemeSelectorItem(
             },
             onDismiss = { showSheet = false },
             optionDescriptions = optionDescriptions,
-            disabledOptionKeys = disabledOptionKeys
+            disabledOptionKeys = disabledOptionKeys,
+            optionModifier = optionModifier
         )
     }
 }
@@ -322,7 +324,8 @@ fun OptionSelectionSheet(
         onSelect: (String) -> Unit,
         onDismiss: () -> Unit,
         optionDescriptions: Map<String, String> = emptyMap(),
-        disabledOptionKeys: Set<String> = emptySet()
+        disabledOptionKeys: Set<String> = emptySet(),
+        optionModifier: @Composable (String) -> Modifier = { Modifier }
 ) {
     androidx.compose.material3.ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -366,6 +369,7 @@ fun OptionSelectionSheet(
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 72.dp)
+                            .then(optionModifier(key))
                             .semantics(mergeDescendants = true) {
                                 role = Role.RadioButton
                                 selected = isSelected

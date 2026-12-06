@@ -1249,7 +1249,9 @@ internal fun SettingsCategoryScreenContent(
                                     leadingIcon = { Icon(vectorResource(Res.drawable.rounded_language_24), null, tint = MaterialTheme.colorScheme.secondary) },
                                     modifier = Modifier.settingHighlight("item_appearance_app_language", highlightKey)
                                 )
-                                val themeReveal = rememberThemeRevealTrigger()
+                                // One trigger per option, so the circle starts at the option picked in the sheet.
+                                val themeReveals = listOf(AppThemeMode.LIGHT, AppThemeMode.DARK, AppThemeMode.FOLLOW_SYSTEM)
+                                    .associateWith { rememberThemeRevealTrigger() }
                                 val systemDark = isSystemInDarkTheme()
                                 ThemeSelectorItem(
                                     label = stringResource(Res.string.setcat_app_theme_label),
@@ -1266,10 +1268,11 @@ internal fun SettingsCategoryScreenContent(
                                             AppThemeMode.LIGHT -> false
                                             else -> systemDark
                                         }
-                                        themeReveal.run(targetDark) { callbacks.onAppThemeModeChange(mode) }
+                                        themeReveals.getValue(mode).run(targetDark) { callbacks.onAppThemeModeChange(mode) }
                                     },
                                     leadingIcon = { Icon(vectorResource(Res.drawable.rounded_light_mode_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    modifier = Modifier.settingHighlight("item_appearance_app_theme", highlightKey).then(themeReveal.modifier)
+                                    modifier = Modifier.settingHighlight("item_appearance_app_theme", highlightKey),
+                                    optionModifier = { themeReveals.getValue(it).modifier }
                                 )
                                 ThemeSelectorItem(
                                     label = stringResource(Res.string.setcat_theme_preset_label),
