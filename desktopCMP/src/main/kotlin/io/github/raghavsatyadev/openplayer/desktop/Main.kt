@@ -19,6 +19,7 @@ fun main() = application {
   Window(onCloseRequest = ::exitApplication, title = "OpenPlayer") {
     // Set through AWT inside the window: Compose painters aren't ready in `application {}`.
     LaunchedEffect(Unit) {
+      StartupLog.firstContentComposed()
       val logo =
         Thread.currentThread().contextClassLoader.getResource("app_icon.png")?.let(ImageIO::read)
       if (logo != null) {

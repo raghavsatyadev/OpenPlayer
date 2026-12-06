@@ -179,6 +179,9 @@ androidComponents {
 baselineProfile {
     automaticGenerationDuringBuild = false
     saveInSrc = true
+    // Profiles go to src/main so every variant (ProdRelease included) packages them; the
+    // per-variant src/release path left the Prod release with no app rules.
+    mergeIntoMain = true
     dexLayoutOptimization = true
 }
 

@@ -34,6 +34,7 @@ class BaselineProfileGenerator {
             try {
                 setupBenchmarkPermissions(packageName)
                 runStep("Startup", requireAppBefore = false) { startBenchmarkActivity(packageName) }
+                runStep("Entry points", requireAppBefore = false) { launchEntryPoints(packageName) }
 
                 Log.d(TAG, "--- STARTUP FLOW FINISHED ---")
             } catch (e: Exception) {

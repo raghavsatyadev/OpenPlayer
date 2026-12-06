@@ -36,10 +36,28 @@ android {
         create("Dev") { dimension = "isPlayStoreVersion" }
     }
 
+    testOptions.managedDevices.localDevices {
+        // The device the baseline-profile CI workflow generates on. Rooted AOSP image (profile
+        // collection needs root); the Google APIs images are not rootable.
+        create("pixel6Api34") {
+            device = "Pixel 6"
+            apiLevel = 34
+            systemImageSource = "aosp"
+        }
+    }
 }
 
+// CI passes -Pbaselineprofile.managedDevice=true (see .github/workflows/baseline-profile.yml);
+// local runs keep using the attached phone.
+val useManagedDevice = providers.gradleProperty("baselineprofile.managedDevice").isPresent
+
 baselineProfile {
-    useConnectedDevices = true
+    if (useManagedDevice) {
+        managedDevices += "pixel6Api34"
+        useConnectedDevices = false
+    } else {
+        useConnectedDevices = true
+    }
 }
 
 dependencies {
