@@ -37,6 +37,7 @@ import io.github.raghavsatyadev.openplayer.ui.theme.RoundedSans
 import io.github.raghavsatyadev.openplayer.ui.theme.OpenPlayerStatusBarStyle
 import io.github.raghavsatyadev.openplayer.resources.*
 import io.github.raghavsatyadev.openplayer.resources.stringResource
+import io.github.raghavsatyadev.openplayer.ui.theme.ambientHeaderWash
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.vectorResource
 
@@ -117,7 +118,9 @@ fun HomeGradientTopBar(
     )
 
     TopAppBar(
-        modifier = Modifier.background(surfaceContainerHigh.copy(alpha = animatedAlpha)),
+        modifier = Modifier
+            .ambientHeaderWash(intensity = if (isScrolled) 0.5f else 1f)
+            .background(surfaceContainerHigh.copy(alpha = animatedAlpha)),
         title = { },
         navigationIcon = {
             Row(

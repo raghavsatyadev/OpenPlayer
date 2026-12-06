@@ -1,6 +1,12 @@
 package io.github.raghavsatyadev.openplayer.presentation.components.player
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -10,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asComposePath
 import androidx.compose.ui.graphics.drawscope.scale
@@ -22,6 +29,7 @@ import androidx.graphics.shapes.RoundedPolygon
 import androidx.graphics.shapes.toPath
 import io.github.raghavsatyadev.openplayer.resources.*
 import io.github.raghavsatyadev.openplayer.resources.stringResource
+import io.github.raghavsatyadev.openplayer.ui.theme.shiftHueLuminance
 
 private val ICON_CORNER = CornerRounding(radius = 0.07f)
 private val SEAM_CORNER = CornerRounding.Unrounded
@@ -62,12 +70,32 @@ fun MorphingPlayPauseIcon(
     tint: Color,
     size: Dp,
     modifier: Modifier = Modifier,
+    isLoading: Boolean = false,
+    animationsEnabled: Boolean = true,
 ) {
     val progress by animateFloatAsState(
         targetValue = if (isPlaying) 1f else 0f,
         animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "playPauseMorph"
     )
+    val glowPulse = if ((isPlaying || isLoading) && animationsEnabled) {
+        val transition = rememberInfiniteTransition(label = "transportGlow")
+        val v by transition.animateFloat(
+            initialValue = 0.14f,
+            targetValue = 0.28f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(if (isLoading) 850 else 1800, easing = LinearEasing),
+                repeatMode = RepeatMode.Reverse,
+            ),
+            label = "glowAlpha",
+        )
+        v
+    } else if (isPlaying || isLoading) {
+        0.18f
+    } else {
+        0f
+    }
+    val warmGlow = remember(tint) { tint.shiftHueLuminance(hueDeltaDegrees = 16f, lightnessDelta = 0.10f) }
     val leftAndroidPath = remember { android.graphics.Path() }
     val rightAndroidPath = remember { android.graphics.Path() }
     val leftPath = remember { leftAndroidPath.asComposePath() }
@@ -84,6 +112,17 @@ fun MorphingPlayPauseIcon(
             .size(size)
             .semantics { contentDescription = contentDesc }
     ) {
+        if (glowPulse > 0f) {
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(warmGlow.copy(alpha = glowPulse), Color.Transparent),
+                    center = center,
+                    radius = this.size.minDimension * 0.62f,
+                ),
+                radius = this.size.minDimension * 0.62f,
+                center = center,
+            )
+        }
         val fraction = progress.coerceIn(0f, 1f)
         LEFT_MORPH.toPath(fraction, leftAndroidPath)
         RIGHT_MORPH.toPath(fraction, rightAndroidPath)
