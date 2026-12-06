@@ -118,24 +118,35 @@ class LibraryQueryResolver(
     // Browsing (Android Auto and other media browsers): stable keys and sorted lists.
 
     /** Artist keys ([normalize]d names) with display names, sorted by name. */
-    fun artistKeys(): List<Pair<String, String>> =
+    fun artistKeys(): List<Pair<String, String>> = sortedArtistKeys
+
+    private val sortedArtistKeys: List<Pair<String, String>> by lazy {
         artistGroups.map { (key, entry) -> key to entry.first }.sortedBy { it.first.removePrefix("the ") }
+    }
 
     fun artistSongs(key: String): Pair<String, List<Song>>? = artistGroups[key]
 
     /** Album keys with their tracks, sorted by album title. */
-    fun albumKeys(): List<Pair<String, List<Song>>> =
+    fun albumKeys(): List<Pair<String, List<Song>>> = sortedAlbumKeys
+
+    private val sortedAlbumKeys: List<Pair<String, List<Song>>> by lazy {
         albumGroups.entries.map { it.key to it.value }.sortedBy { normalize(it.second.first().album) }
+    }
 
     fun albumTracks(key: String): List<Song>? = albumGroups[key]
 
     /** Every song, sorted by title. */
-    fun allSongs(): List<Song> = songs.sortedBy { normalize(it.title) }
+    fun allSongs(): List<Song> = sortedSongs
+
+    // Sorted once per resolver: the browse tree reuses one resolver across paged requests.
+    private val sortedSongs: List<Song> by lazy { songs.sortedBy { normalize(it.title) } }
 
     fun song(id: String): Song? = songsById[id]
 
     /** Playlists that have at least one song in the library, in saved order. */
-    fun playablePlaylists(): List<Playlist> = playlists.filter { playlistSongs(it).isNotEmpty() }
+    fun playablePlaylists(): List<Playlist> = playablePlaylistList
+
+    private val playablePlaylistList: List<Playlist> by lazy { playlists.filter { playlistSongs(it).isNotEmpty() } }
 
     fun playlist(id: String): Playlist? = playlists.firstOrNull { it.id == id }
 

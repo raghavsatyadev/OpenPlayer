@@ -8,6 +8,7 @@ import io.github.raghavsatyadev.openplayer.data.database.MusicDao
 import io.github.raghavsatyadev.openplayer.data.network.deezer.DeezerApiService
 import io.github.raghavsatyadev.openplayer.data.network.itunes.ITunesSearchClient
 import io.github.raghavsatyadev.openplayer.data.preferences.OnlineCoverPreferences
+import io.github.raghavsatyadev.openplayer.data.text.YouTubeTitles
 import io.github.raghavsatyadev.openplayer.utils.LocalArtworkUri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -43,6 +44,8 @@ class OnlineCoverRepository(
             runCatching { stamp.createNewFile() }
         }
     }
+    private val folderMissStamp = File(dir, FOLDER_MISS_STAMP)
+    private val folderMissPurge = Mutex()
     private val perSongMutexes = ConcurrentHashMap<Long, Mutex>()
     private val networkSemaphore = Semaphore(MAX_CONCURRENT_LOOKUPS)
 
@@ -59,6 +62,7 @@ class OnlineCoverRepository(
         /** After a rate limit or network failure, wait this long before asking again. */
         private const val BACKOFF_MS = 2L * 60 * 1000
         private const val MISS_FORMAT = "misses-v3.stamp"
+        private const val FOLDER_MISS_STAMP = "folder-artist-misses-v1.stamp"
     }
 
     @Volatile
@@ -97,6 +101,7 @@ class OnlineCoverRepository(
         // Fast paths before acquiring any locks
         cachedCover(songId)?.let { return it }
         if (!canUseNetwork()) return null
+        purgeFolderArtistMissesOnce()
         if (isRecentMiss(songId)) return null
 
         val song = musicDao.getSongByIdOnce(songId)
@@ -266,6 +271,28 @@ class OnlineCoverRepository(
             if (tmpFile.exists()) {
                 tmpFile.delete()
             }
+        }
+    }
+
+    /**
+     * Misses saved when a folder name ("Download", "WhatsApp Audio") was still searched as the
+     * artist can't be trusted: lookups now treat that artist as unknown, so those songs deserve a
+     * fresh try. Removes those markers (and ones for songs no longer in the library) once.
+     */
+    private suspend fun purgeFolderArtistMissesOnce() {
+        if (folderMissStamp.exists()) return
+        folderMissPurge.withLock {
+            if (folderMissStamp.exists()) return
+            var removed = 0
+            dir.listFiles { _, name -> name.endsWith(".none") }?.forEach { marker ->
+                val songId = marker.nameWithoutExtension.toLongOrNull() ?: return@forEach
+                val artist = musicDao.getSongByIdOnce(songId)?.artistName
+                if (artist == null || FolderArtists.isFolderName(YouTubeTitles.cleanChannel(artist))) {
+                    if (marker.delete()) removed++
+                }
+            }
+            runCatching { folderMissStamp.createNewFile() }
+            Logger.withTag(TAG).d { "Dropped $removed stale folder-artist cover misses" }
         }
     }
 

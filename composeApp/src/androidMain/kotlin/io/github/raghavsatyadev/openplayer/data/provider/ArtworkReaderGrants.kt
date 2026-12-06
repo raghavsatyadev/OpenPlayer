@@ -16,14 +16,19 @@ internal object ArtworkReaderGrants {
     private const val MAX_KEYS_PER_READER = 4096
     private val keysByReader = HashMap<String, LinkedHashSet<String>>()
 
-    /** Lets [readerPackage] open [artworkUri], an artwork URI of the app [ownPackage]. */
-    fun allow(readerPackage: String, ownPackage: String, artworkUri: String) {
-        val key = SharedArtworkContentProvider.artworkKey(artworkUri, ownPackage) ?: return
-        synchronized(keysByReader) {
+    /**
+     * Lets [readerPackage] open [artworkUri], an artwork URI of the app [ownPackage]. Returns
+     * true when this reader had no grant for it yet (or the URI has no key to track), so
+     * callers can skip re-granting unchanged items.
+     */
+    fun allow(readerPackage: String, ownPackage: String, artworkUri: String): Boolean {
+        val key = SharedArtworkContentProvider.artworkKey(artworkUri, ownPackage) ?: return true
+        return synchronized(keysByReader) {
             val keys = keysByReader.getOrPut(readerPackage) { LinkedHashSet() }
-            keys.remove(key)
+            val existed = keys.remove(key)
             keys.add(key)
             if (keys.size > MAX_KEYS_PER_READER) keys.remove(keys.first())
+            !existed
         }
     }
 

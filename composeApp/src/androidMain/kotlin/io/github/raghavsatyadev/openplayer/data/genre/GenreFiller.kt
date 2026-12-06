@@ -2,6 +2,7 @@ package io.github.raghavsatyadev.openplayer.data.genre
 
 import io.github.raghavsatyadev.openplayer.data.database.GenreFillDao
 import io.github.raghavsatyadev.openplayer.data.database.GenreLookupCacheEntity
+import io.github.raghavsatyadev.openplayer.data.image.online.FolderArtists
 import io.github.raghavsatyadev.openplayer.data.playlist.ArtistGenreLoader
 import io.github.raghavsatyadev.openplayer.data.preferences.OnlineGenrePreferences
 import io.github.raghavsatyadev.openplayer.utils.GenreParser
@@ -37,6 +38,7 @@ class GenreFiller(
      * many songs got a genre and how many were missing one.
      */
     suspend fun fillOffline(): Pair<Int, Int> = withContext(Dispatchers.IO) {
+        purgeFolderArtistLookups()
         val songs = missingGenreSongs()
         if (songs.isEmpty()) return@withContext 0 to 0
 
@@ -51,6 +53,18 @@ class GenreFiller(
         dao.setInferredGenres(genres)
         Logger.withTag(TAG).d { "Filled ${genres.size} of ${songs.size} songs with no genre" }
         genres.size to songs.size
+    }
+
+    /**
+     * Drops cached lookups keyed under a folder name ("download|album"). Those rows were saved
+     * before [FolderArtists] existed, so their genre (or miss) belongs to no real artist and would
+     * otherwise be served to every song in that folder. Returns how many rows went.
+     */
+    suspend fun purgeFolderArtistLookups(): Int {
+        val stale = dao.getCachedLookupKeys().filter { FolderArtists.isFolderName(it.substringBefore('|')) }
+        stale.chunked(SQL_CHUNK).forEach { dao.deleteCachedLookups(it) }
+        if (stale.isNotEmpty()) Logger.withTag(TAG).d { "Dropped ${stale.size} folder-name genre lookups" }
+        return stale.size
     }
 
     /** Local, never-edited songs that still have no genre and have an artist and title to look up. */

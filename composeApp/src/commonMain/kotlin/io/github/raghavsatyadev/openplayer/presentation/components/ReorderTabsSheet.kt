@@ -221,33 +221,36 @@ fun ReorderTabsSheet(
                                     // The library needs at least one page to show.
                                     canHide = localTabs.size > 1,
                                     dragHandle = {
-                                        FilledIconButton(
-                                            onClick = {},
-                                            modifier = Modifier
-                                                .draggableHandle(
-                                                    onDragStarted = {
-                                                        haptics.performApp(
-                                                            appHapticsConfig,
-                                                            AppHapticType.GestureStart
-                                                        )
-                                                    },
-                                                    onDragStopped = {
-                                                        haptics.performApp(
-                                                            appHapticsConfig,
-                                                            AppHapticType.GestureEnd
-                                                        )
-                                                    }
+                                        val dragLabel = stringResource(Res.string.cd_drag_handle)
+                                        IconTooltip(dragLabel) {
+                                            FilledIconButton(
+                                                onClick = {},
+                                                modifier = Modifier
+                                                    .draggableHandle(
+                                                        onDragStarted = {
+                                                            haptics.performApp(
+                                                                appHapticsConfig,
+                                                                AppHapticType.GestureStart
+                                                            )
+                                                        },
+                                                        onDragStopped = {
+                                                            haptics.performApp(
+                                                                appHapticsConfig,
+                                                                AppHapticType.GestureEnd
+                                                            )
+                                                        }
+                                                    )
+                                                    .size(44.dp),
+                                                colors = IconButtonDefaults.filledIconButtonColors(
+                                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
-                                                .size(44.dp),
-                                            colors = IconButtonDefaults.filledIconButtonColors(
-                                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                        ) {
-                                            Icon(
-                                                imageVector = vectorResource(Res.drawable.rounded_drag_indicator_24),
-                                                contentDescription = stringResource(Res.string.cd_drag_handle)
-                                            )
+                                            ) {
+                                                Icon(
+                                                    imageVector = vectorResource(Res.drawable.rounded_drag_indicator_24),
+                                                    contentDescription = dragLabel
+                                                )
+                                            }
                                         }
                                     },
                                     onHide = {

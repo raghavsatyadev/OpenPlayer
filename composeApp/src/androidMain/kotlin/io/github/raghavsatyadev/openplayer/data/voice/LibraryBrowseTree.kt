@@ -33,13 +33,13 @@ class LibraryBrowseTree(
 
     /** The children of [parentId], one page of them, or null when the id is unknown. */
     suspend fun children(parentId: String, page: Int, pageSize: Int): List<MediaItem>? =
-        allChildren(parentId)?.let { pageOf(it, page, pageSize) }
+        pagedChildren(parentId, page, pageSize)
 
     /** The item for [mediaId], or null when it no longer exists. */
     suspend fun item(mediaId: String): MediaItem? {
         if (mediaId == ROOT) return root()
         val id = BrowseId.parse(mediaId) ?: return null
-        val resolver = libraryQueryService.resolver()
+        val resolver = libraryQueryService.browseResolver()
         if (id.songId != null) {
             return resolver.song(id.songId)?.let { songItem(mediaId, it) }
         }
@@ -118,22 +118,30 @@ class LibraryBrowseTree(
         return ids.map { MediaItem.Builder().setMediaId(it).build() }
     }
 
-    private suspend fun allChildren(parentId: String): List<MediaItem>? {
-        if (parentId == ROOT) return categories()
+    /**
+     * One page of [parentId]'s children. The page is cut from the raw list before any item is
+     * built, so a 1,500-song folder builds (and later grants artwork for) one page of items.
+     */
+    private suspend fun pagedChildren(parentId: String, page: Int, pageSize: Int): List<MediaItem>? {
+        if (parentId == ROOT) return pageOf(categories(), page, pageSize)
         val id = BrowseId.parse(parentId) ?: return null
         if (id.songId != null) return null
-        val resolver = libraryQueryService.resolver()
+        val resolver = libraryQueryService.browseResolver()
         val key = id.key
         return when (id.type) {
-            ARTISTS -> resolver.artistKeys().map { (k, name) ->
+            ARTISTS -> pageOf(resolver.artistKeys(), page, pageSize).map { (k, name) ->
                 artistItem(k, name, resolver.artistSongs(k)?.second.orEmpty())
             }
-            ALBUMS -> resolver.albumKeys().map { (k, tracks) -> albumItem(k, tracks) }
-            PLAYLISTS -> resolver.playablePlaylists().map { playlistItem(it.id, it.name, resolver.playlistSongs(it)) }
-            SONGS -> resolver.allSongs().map { songItem(BrowseId(SONGS, null, it.id).encode(), it) }
-            ARTIST -> key?.let(resolver::artistSongs)?.second?.map { songItem(BrowseId(ARTIST, key, it.id).encode(), it) }
-            ALBUM -> key?.let(resolver::albumTracks)?.map { songItem(BrowseId(ALBUM, key, it.id).encode(), it) }
-            PLAYLIST -> key?.let(resolver::playlist)?.let(resolver::playlistSongs)
+            ALBUMS -> pageOf(resolver.albumKeys(), page, pageSize).map { (k, tracks) -> albumItem(k, tracks) }
+            PLAYLISTS -> pageOf(resolver.playablePlaylists(), page, pageSize)
+                .map { playlistItem(it.id, it.name, resolver.playlistSongs(it)) }
+            SONGS -> pageOf(resolver.allSongs(), page, pageSize)
+                .map { songItem(BrowseId(SONGS, null, it.id).encode(), it) }
+            ARTIST -> key?.let(resolver::artistSongs)?.second?.let { pageOf(it, page, pageSize) }
+                ?.map { songItem(BrowseId(ARTIST, key, it.id).encode(), it) }
+            ALBUM -> key?.let(resolver::albumTracks)?.let { pageOf(it, page, pageSize) }
+                ?.map { songItem(BrowseId(ALBUM, key, it.id).encode(), it) }
+            PLAYLIST -> key?.let(resolver::playlist)?.let(resolver::playlistSongs)?.let { pageOf(it, page, pageSize) }
                 ?.map { songItem(BrowseId(PLAYLIST, key, it.id).encode(), it) }
             else -> null
         }

@@ -2503,8 +2503,11 @@ class MusicService : MediaLibraryService() {
             }
 
             runCatching {
-                ArtworkReaderGrants.allow(targetPackage, packageName, artworkUri.toString())
-                grantUriPermission(targetPackage, artworkUri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                // A key already granted to this reader needs no second platform grant, which
+                // matters for a browse page that re-lists the same items on every request.
+                if (ArtworkReaderGrants.allow(targetPackage, packageName, artworkUri.toString())) {
+                    grantUriPermission(targetPackage, artworkUri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
             }.onFailure { error ->
                 Logger.withTag(TAG).w(error) { String.format("Failed to grant artwork URI permission to package=%s uri=%s", targetPackage, artworkUri) }
             }

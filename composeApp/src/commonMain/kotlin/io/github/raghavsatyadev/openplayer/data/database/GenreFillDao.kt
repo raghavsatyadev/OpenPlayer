@@ -55,4 +55,10 @@ interface GenreFillDao {
 
     @Query("DELETE FROM genre_lookup_cache WHERE genre IS NULL")
     suspend fun clearCachedMisses()
+
+    @Query("SELECT lookup_key FROM genre_lookup_cache")
+    suspend fun getCachedLookupKeys(): List<String>
+
+    @Query("DELETE FROM genre_lookup_cache WHERE lookup_key IN (:keys)")
+    suspend fun deleteCachedLookups(keys: List<String>)
 }

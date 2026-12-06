@@ -6,7 +6,11 @@ import androidx.media3.common.MediaItem
 import io.github.raghavsatyadev.openplayer.data.preferences.PlaylistPreferencesRepository
 import io.github.raghavsatyadev.openplayer.data.repository.MusicRepository
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 
 /** Thrown when a play-from-search request matches nothing in the library. */
 class NoLibraryMatchException(query: String) : Exception("Nothing in the library matches \"$query\"")
@@ -19,11 +23,29 @@ class LibraryQueryService(
     private val musicRepository: MusicRepository,
     private val playlistRepository: PlaylistPreferencesRepository,
 ) {
+    private val cacheLock = Mutex()
+    private var cached: LibraryQueryResolver? = null
+    private var cachedAt: TimeSource.Monotonic.ValueTimeMark? = null
+
+    /** A freshly loaded resolver; use for playback, where a stale library would play wrong songs. */
     suspend fun resolver(): LibraryQueryResolver = withContext(Dispatchers.IO) {
         LibraryQueryResolver(
             songs = musicRepository.getAllSongsOnce(),
             playlists = playlistRepository.getPlaylistsOnce(),
         )
+    }
+
+    /**
+     * A resolver reused for [BROWSE_CACHE_TTL], so the page requests of one browse session (Android
+     * Auto asks for the Songs folder page by page) don't each reload and re-sort the library.
+     */
+    suspend fun browseResolver(): LibraryQueryResolver = cacheLock.withLock {
+        val at = cachedAt
+        cached?.takeIf { at != null && at.elapsedNow() < BROWSE_CACHE_TTL }
+            ?: resolver().also {
+                cached = it
+                cachedAt = TimeSource.Monotonic.markNow()
+            }
     }
 
     /**
@@ -46,6 +68,8 @@ class LibraryQueryService(
     }
 
     companion object {
+        private val BROWSE_CACHE_TTL = 30.seconds
+
         fun isSearchRequest(item: MediaItem): Boolean =
             item.mediaId.isEmpty() && item.requestMetadata.searchQuery != null
 
