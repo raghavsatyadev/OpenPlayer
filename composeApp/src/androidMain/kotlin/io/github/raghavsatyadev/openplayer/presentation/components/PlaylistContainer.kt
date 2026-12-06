@@ -83,6 +83,8 @@ import io.github.raghavsatyadev.openplayer.data.model.Song
 import io.github.raghavsatyadev.openplayer.data.model.SortOption
 import io.github.raghavsatyadev.openplayer.presentation.components.subcomps.SineWaveLine
 import io.github.raghavsatyadev.openplayer.presentation.navigation.Screen
+import io.github.raghavsatyadev.openplayer.presentation.navigation.playlistContainerKey
+import io.github.raghavsatyadev.openplayer.presentation.navigation.sharedContainer
 import io.github.raghavsatyadev.openplayer.presentation.utils.SegmentedItemShapeDefaults
 import io.github.raghavsatyadev.openplayer.presentation.utils.getSegmentedItemShape
 import io.github.raghavsatyadev.openplayer.presentation.utils.seamlessSelectionScale
@@ -312,7 +314,7 @@ fun PlaylistItems(
                         } else if (isSelectionMode) {
                             onPlaylistSelectionToggle(playlist)
                         } else {
-                            navController?.navigateSafely(Screen.PlaylistDetail(playlist.id))
+                            navController?.navigateSafely(Screen.PlaylistDetail(playlist.id, fromCard = true))
                         }
                     }
                 }
@@ -323,6 +325,7 @@ fun PlaylistItems(
                         -1
                     }
                 }
+                Box(Modifier.sharedContainer(playlistContainerKey(playlist.id))) {
                 PlaylistItem(
                     playlist = playlist,
                     playerViewModel = playerViewModel,
@@ -336,6 +339,7 @@ fun PlaylistItems(
                     onLongPress = { onPlaylistLongPress(playlist) },
                     onPlaylistSelectionToggle = { onPlaylistSelectionToggle(playlist) }
                 )
+                }
             }
         }
         
@@ -405,6 +409,7 @@ private fun PlaylistGridItems(
                         -1
                     }
                 }
+                Box(Modifier.sharedContainer(playlistContainerKey(playlist.id))) {
                 PlaylistGridItem(
                     playlist = playlist,
                     playerViewModel = playerViewModel,
@@ -415,11 +420,12 @@ private fun PlaylistGridItems(
                         if (isSelectionMode) {
                             onPlaylistSelectionToggle(playlist)
                         } else {
-                            navController?.navigateSafely(Screen.PlaylistDetail(playlist.id))
+                            navController?.navigateSafely(Screen.PlaylistDetail(playlist.id, fromCard = true))
                         }
                     },
                     onLongPress = { onPlaylistLongPress(playlist) }
                 )
+                }
             }
         }
 

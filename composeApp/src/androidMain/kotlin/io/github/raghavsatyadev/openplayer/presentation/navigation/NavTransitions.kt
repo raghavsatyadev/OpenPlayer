@@ -1,6 +1,7 @@
 package io.github.raghavsatyadev.openplayer.presentation.navigation
 
 import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -45,8 +46,22 @@ private fun tabSlide(direction: Int): ContentTransform =
         slideOutHorizontally(MAIN_ROOT_TRANSITION_SPEC) { -(it * 0.5f).toInt() * direction } +
         fadeOut(MAIN_ROOT_FADE_SPEC)
 
-internal fun pushTransform(from: Scene<NavKey>, to: Scene<NavKey>): ContentTransform =
-    tabDirection(from, to)?.let(::tabSlide) ?: (enterTransition() togetherWith exitTransition())
+/**
+ * Both screens hold still while a detail screen grows out of its card (or shrinks back into it):
+ * the shared bounds carry the whole motion. The old screen stays fully drawn until the end.
+ */
+private fun hold(): ContentTransform =
+    EnterTransition.None togetherWith fadeOut(tween(CONTAINER_DURATION), targetAlpha = 1f)
 
-internal fun popTransform(from: Scene<NavKey>, to: Scene<NavKey>): ContentTransform =
-    tabDirection(from, to)?.let(::tabSlide) ?: (popEnterTransition() togetherWith popExitTransition())
+private const val CONTAINER_DURATION = 400
+
+internal fun pushTransform(from: Scene<NavKey>, to: Scene<NavKey>): ContentTransform = when {
+    to.grows() -> hold()
+    else -> tabDirection(from, to)?.let(::tabSlide) ?: (enterTransition() togetherWith exitTransition())
+}
+
+/** Pop, back key and predictive back share this, so all three look the same. */
+internal fun popTransform(from: Scene<NavKey>, to: Scene<NavKey>): ContentTransform = when {
+    from.grows() -> hold()
+    else -> tabDirection(from, to)?.let(::tabSlide) ?: (popEnterTransition() togetherWith popExitTransition())
+}

@@ -42,6 +42,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.openplayer.presentation.navigation.AppNavigator
+import io.github.raghavsatyadev.openplayer.presentation.navigation.albumContainerKey
+import io.github.raghavsatyadev.openplayer.presentation.navigation.sharedContainer
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import coil3.imageLoader
@@ -326,6 +328,7 @@ fun LibraryAlbumsTab(
                                         val rememberedOnSelectionToggle = remember(album.id, onAlbumSelectionToggle) {
                                             { onAlbumSelectionToggle(album) }
                                         }
+                                        Box(Modifier.sharedContainer(albumContainerKey(album.id))) {
                                         AlbumListItem(
                                             album = album,
                                             albumColorSchemePairFlow = albumSpecificColorSchemeFlow,
@@ -338,6 +341,7 @@ fun LibraryAlbumsTab(
                                             onSelectionToggle = rememberedOnSelectionToggle,
                                             customShape = itemShape
                                         )
+                                        }
                                     } else {
                                         AlbumListItem(
                                             album = Album.empty(),
@@ -405,6 +409,7 @@ fun LibraryAlbumsTab(
                                         val rememberedOnSelectionToggle = remember(album.id, onAlbumSelectionToggle) {
                                             { onAlbumSelectionToggle(album) }
                                         }
+                                        Box(Modifier.sharedContainer(albumContainerKey(album.id))) {
                                         AlbumGridItemRedesigned(
                                             album = album,
                                             albumColorSchemePairFlow = albumSpecificColorSchemeFlow,
@@ -417,6 +422,7 @@ fun LibraryAlbumsTab(
                                             onSelectionToggle = rememberedOnSelectionToggle,
                                             customShape = itemShape
                                         )
+                                        }
                                     } else {
                                         AlbumGridItemRedesigned(
                                             album = Album.empty(),

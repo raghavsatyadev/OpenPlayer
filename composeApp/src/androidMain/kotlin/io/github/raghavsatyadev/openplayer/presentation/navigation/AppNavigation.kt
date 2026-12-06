@@ -1,8 +1,11 @@
 package io.github.raghavsatyadev.openplayer.presentation.navigation
 
+import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
@@ -13,6 +16,7 @@ import androidx.navigation3.scene.NavigationBackHandler
 import androidx.navigation3.scene.SinglePaneSceneStrategy
 import androidx.navigation3.scene.rememberNavigationEventState
 import androidx.navigation3.scene.rememberSceneState
+import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import androidx.navigation3.ui.NavDisplay
 import io.github.raghavsatyadev.openplayer.presentation.components.LocalScreenKey
 import io.github.raghavsatyadev.openplayer.presentation.components.ScreenWrapper
@@ -63,13 +67,18 @@ fun AppNavigation(
     NavigationBackHandler(sceneState, backEventState, onBackCompleted = onBack)
     // One state object for every back (edge swipe, back key, in-app button):
     // swapping it mid-gesture stops the screen following the finger.
-    NavDisplay(
-        sceneState = sceneState,
-        navigationEventState = backEventState,
-        transitionSpec = { pushTransform(initialState, targetState) },
-        popTransitionSpec = { popTransform(initialState, targetState) },
-        predictivePopTransitionSpec = { popTransform(initialState, targetState) },
-    )
+    // Album and playlist cards grow into their detail screens (see sharedContainer).
+    SharedTransitionLayout {
+        CompositionLocalProvider(LocalSharedTransitionScope provides this) {
+            NavDisplay(
+                sceneState = sceneState,
+                navigationEventState = backEventState,
+                transitionSpec = { pushTransform(initialState, targetState) },
+                popTransitionSpec = { popTransform(initialState, targetState) },
+                predictivePopTransitionSpec = { popTransform(initialState, targetState) },
+            )
+        }
+    }
 }
 
 /**
@@ -80,20 +89,31 @@ internal inline fun <reified K : Screen> EntryProviderScope<NavKey>.screen(
     noinline content: @Composable (K) -> Unit
 ) {
     entry<K>(
-        metadata = { key -> key.mainTabIndex?.let { mapOf(MAIN_TAB_INDEX to it) } ?: emptyMap() }
+        metadata = { key ->
+            (key.mainTabIndex?.let { mapOf(MAIN_TAB_INDEX to it) } ?: emptyMap()) +
+                growsMetadata(key.container)
+        }
     ) { key ->
-        CompositionLocalProvider(LocalScreenKey provides key) { content(key) }
+        CompositionLocalProvider(
+            LocalScreenKey provides key,
+            LocalEntryVisibilityScope provides LocalNavAnimatedContentScope.current,
+        ) { content(key) }
     }
 }
 
-/** [screen] plus the usual [ScreenWrapper]. */
+/** [screen] plus the usual [ScreenWrapper], grown out of its card when it was opened from one. */
 internal inline fun <reified K : Screen> EntryProviderScope<NavKey>.wrappedScreen(
     deps: AppEntryDeps,
     noinline content: @Composable (K) -> Unit
 ) {
     screen<K> { key ->
-        ScreenWrapper(navController = deps.navController, playerViewModel = deps.playerViewModel) {
-            content(key)
+        // A screen opened from a card is wrapped whole, background included, so it grows out of it.
+        val container = key.container
+        val modifier = if (container != null) Modifier.sharedContainer(container, fullScreen = true) else Modifier
+        Box(modifier) {
+            ScreenWrapper(navController = deps.navController, playerViewModel = deps.playerViewModel) {
+                content(key)
+            }
         }
     }
 }

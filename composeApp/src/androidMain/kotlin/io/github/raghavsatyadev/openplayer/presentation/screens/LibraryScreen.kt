@@ -1349,7 +1349,7 @@ fun LibraryScreen(
                     val stableOnAlbumClick: (Long) -> Unit = remember(navController) {
                         { albumId: Long ->
                             navController.navigateSafelyReplacing(
-                                route = Screen.AlbumDetail(albumId),
+                                route = Screen.AlbumDetail(albumId, fromCard = true),
                                 patternToPop = Screen.AlbumDetail::class
                             )
                         }

@@ -69,7 +69,8 @@ sealed interface Screen : NavKey {
         override fun withHighlight(highlightKey: String?) = copy(highlightKey = highlightKey)
     }
 
-    @Serializable data class PlaylistDetail(val playlistId: String) : Screen
+    /** [fromCard]: opened by tapping a playlist card, so it grows out of that card. */
+    @Serializable data class PlaylistDetail(val playlistId: String, val fromCard: Boolean = false) : Screen
 
     @Serializable data object DailyMixScreen : Screen
     @Serializable data object RecentlyPlayed : Screen
@@ -85,7 +86,8 @@ sealed interface Screen : NavKey {
 
     @Serializable data class GenreDetail(val genreId: String) : Screen
     @Serializable data object DJSpace : Screen
-    @Serializable data class AlbumDetail(val albumId: Long) : Screen
+    /** [fromCard]: opened by tapping an album card, so it grows out of that card. */
+    @Serializable data class AlbumDetail(val albumId: Long, val fromCard: Boolean = false) : Screen
     @Serializable data class ArtistDetail(val artistId: Long) : Screen
     @Serializable data class EditTransition(val playlistId: String? = null) : Screen
 
