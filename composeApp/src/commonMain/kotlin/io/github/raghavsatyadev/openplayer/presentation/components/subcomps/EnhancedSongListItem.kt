@@ -1,5 +1,7 @@
 package io.github.raghavsatyadev.openplayer.presentation.components.subcomps
 
+import io.github.raghavsatyadev.openplayer.presentation.components.IconTooltip
+
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -424,21 +426,24 @@ fun EnhancedSongListItem(
                 }
 
                 if (showTrailingAction) {
-                    FilledIconButton(
-                        onClick = { onMoreOptionsClick(song) },
-                        colors = IconButtonDefaults.filledIconButtonColors(
-                            containerColor = mvContentColor,
-                            contentColor = mvContainerColor
-                        ),
-                        modifier = Modifier
-                            .size(36.dp)
-                            .padding(end = 4.dp)
-                    ) {
-                        Icon(
-                            imageVector = vectorResource(Res.drawable.rounded_more_vert_24),
-                            contentDescription = stringResource(Res.string.presentation_batch_g_list_cd_more_for_title, song.title),
-                            modifier = Modifier.size(24.dp)
-                        )
+                    val moreLabel = stringResource(Res.string.presentation_batch_g_list_cd_more_for_title, song.title)
+                    IconTooltip(moreLabel) {
+                        FilledIconButton(
+                            onClick = { onMoreOptionsClick(song) },
+                            colors = IconButtonDefaults.filledIconButtonColors(
+                                containerColor = mvContentColor,
+                                contentColor = mvContainerColor
+                            ),
+                            modifier = Modifier
+                                .size(36.dp)
+                                .padding(end = 4.dp)
+                        ) {
+                            Icon(
+                                imageVector = vectorResource(Res.drawable.rounded_more_vert_24),
+                                contentDescription = moreLabel,
+                                modifier = Modifier.size(24.dp)
+                            )
+                        }
                     }
                 }
             }

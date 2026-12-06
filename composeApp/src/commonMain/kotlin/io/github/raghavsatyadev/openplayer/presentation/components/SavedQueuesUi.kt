@@ -183,11 +183,14 @@ private fun SavedQueueRow(
         },
         trailingContent = {
             Row(horizontalArrangement = Arrangement.spacedBy(0.dp)) {
-                IconButton(onClick = onDelete) {
-                    Icon(
-                        imageVector = vectorResource(Res.drawable.rounded_delete_24),
-                        contentDescription = stringResource(Res.string.saved_queues_cd_delete, queue.name)
-                    )
+                val deleteLabel = stringResource(Res.string.saved_queues_cd_delete, queue.name)
+                IconTooltip(deleteLabel) {
+                    IconButton(onClick = onDelete) {
+                        Icon(
+                            imageVector = vectorResource(Res.drawable.rounded_delete_24),
+                            contentDescription = deleteLabel
+                        )
+                    }
                 }
             }
         }

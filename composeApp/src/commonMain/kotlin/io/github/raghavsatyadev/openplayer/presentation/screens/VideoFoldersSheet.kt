@@ -1,5 +1,7 @@
 package io.github.raghavsatyadev.openplayer.presentation.screens
 
+import io.github.raghavsatyadev.openplayer.presentation.components.IconTooltip
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -150,24 +152,30 @@ private fun FolderRow(
                     )
                 }
             }
-            FilledIconToggleButton(checked = isIncluded, onCheckedChange = onInclude) {
-                Icon(
-                    painterResource(Res.drawable.rounded_check_24),
-                    contentDescription = stringResource(Res.string.setting_video_folder_include),
-                )
+            val includeLabel = stringResource(Res.string.setting_video_folder_include)
+            IconTooltip(includeLabel) {
+                FilledIconToggleButton(checked = isIncluded, onCheckedChange = onInclude) {
+                    Icon(
+                        painterResource(Res.drawable.rounded_check_24),
+                        contentDescription = includeLabel,
+                    )
+                }
             }
-            FilledIconToggleButton(
-                checked = isExcluded,
-                onCheckedChange = onExclude,
-                colors = IconButtonDefaults.filledIconToggleButtonColors(
-                    checkedContainerColor = MaterialTheme.colorScheme.errorContainer,
-                    checkedContentColor = MaterialTheme.colorScheme.onErrorContainer,
-                ),
-            ) {
-                Icon(
-                    painterResource(Res.drawable.rounded_block_24),
-                    contentDescription = stringResource(Res.string.setting_video_folder_exclude),
-                )
+            val excludeLabel = stringResource(Res.string.setting_video_folder_exclude)
+            IconTooltip(excludeLabel) {
+                FilledIconToggleButton(
+                    checked = isExcluded,
+                    onCheckedChange = onExclude,
+                    colors = IconButtonDefaults.filledIconToggleButtonColors(
+                        checkedContainerColor = MaterialTheme.colorScheme.errorContainer,
+                        checkedContentColor = MaterialTheme.colorScheme.onErrorContainer,
+                    ),
+                ) {
+                    Icon(
+                        painterResource(Res.drawable.rounded_block_24),
+                        contentDescription = excludeLabel,
+                    )
+                }
             }
         }
     }

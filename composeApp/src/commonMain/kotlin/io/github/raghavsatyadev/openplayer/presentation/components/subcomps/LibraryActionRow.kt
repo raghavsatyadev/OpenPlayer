@@ -1,5 +1,7 @@
 package io.github.raghavsatyadev.openplayer.presentation.components.subcomps
 
+import io.github.raghavsatyadev.openplayer.presentation.components.IconTooltip
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
@@ -374,20 +376,23 @@ private fun LibraryActionRowContent(
                     enter = slideInHorizontally(initialOffsetX = { it / 2 }) + fadeIn(),
                     exit = slideOutHorizontally(targetOffsetX = { it / 2 }) + fadeOut()
                 ) {
-                    FilledTonalIconButton(
-                        onClick = onLocateClick,
-                        shape = RoundedCornerShape(
-                            topStart = outerCorner,
-                            bottomStart = outerCorner,
-                            topEnd = locateEndCorner,
-                            bottomEnd = locateEndCorner
-                        ),
-                        modifier = Modifier.size(genHeight)
-                    ) {
-                        Icon(
-                            imageVector = vectorResource(Res.drawable.rounded_my_location_filled_24),
-                            contentDescription = stringResource(Res.string.cd_locate_current_song)
-                        )
+                    val locateLabel = stringResource(Res.string.cd_locate_current_song)
+                    IconTooltip(locateLabel) {
+                        FilledTonalIconButton(
+                            onClick = onLocateClick,
+                            shape = RoundedCornerShape(
+                                topStart = outerCorner,
+                                bottomStart = outerCorner,
+                                topEnd = locateEndCorner,
+                                bottomEnd = locateEndCorner
+                            ),
+                            modifier = Modifier.size(genHeight)
+                        ) {
+                            Icon(
+                                imageVector = vectorResource(Res.drawable.rounded_my_location_filled_24),
+                                contentDescription = locateLabel
+                            )
+                        }
                     }
                 }
                 
@@ -497,20 +502,23 @@ private fun LibraryActionRowContent(
 
                 Spacer(modifier = Modifier.width(gapBetweenFilterAndSort))
 
-                FilledTonalIconButton(
-                    onClick = onSortClick,
-                    shape = RoundedCornerShape(
-                        topStart = sortStartCorner,
-                        bottomStart = sortStartCorner,
-                        topEnd = outerCorner,
-                        bottomEnd = outerCorner
-                    ),
-                    modifier = Modifier.size(genHeight)
-                ) {
-                    Icon(
-                        imageVector = vectorResource(Res.drawable.rounded_sort_24),
-                        contentDescription = stringResource(Res.string.cd_sort_options),
-                    )
+                val sortLabel = stringResource(Res.string.cd_sort_options)
+                IconTooltip(sortLabel) {
+                    FilledTonalIconButton(
+                        onClick = onSortClick,
+                        shape = RoundedCornerShape(
+                            topStart = sortStartCorner,
+                            bottomStart = sortStartCorner,
+                            topEnd = outerCorner,
+                            bottomEnd = outerCorner
+                        ),
+                        modifier = Modifier.size(genHeight)
+                    ) {
+                        Icon(
+                            imageVector = vectorResource(Res.drawable.rounded_sort_24),
+                            contentDescription = sortLabel,
+                        )
+                    }
                 }
             }
         }
@@ -564,15 +572,18 @@ fun Breadcrumbs(
         // At the root there is nowhere to go back to, so a disabled back arrow just reads as a
         // broken control. Show a Home icon instead to say "this is the top".
         val isAtRoot = currentFolderPath == null
-        FilledTonalIconButton(
-            onClick = onNavigateBack,
-            modifier = Modifier.size(36.dp),
-            enabled = !isAtRoot
-        ) {
-            if (isAtRoot) {
-                Icon(vectorResource(Res.drawable.rounded_home_filled_24), contentDescription = stringResource(Res.string.tab_home))
-            } else {
-                Icon(vectorResource(Res.drawable.rounded_arrow_back_24), contentDescription = stringResource(Res.string.auth_cd_back))
+        val navLabel = stringResource(if (isAtRoot) Res.string.tab_home else Res.string.auth_cd_back)
+        IconTooltip(navLabel) {
+            FilledTonalIconButton(
+                onClick = onNavigateBack,
+                modifier = Modifier.size(36.dp),
+                enabled = !isAtRoot
+            ) {
+                if (isAtRoot) {
+                    Icon(vectorResource(Res.drawable.rounded_home_filled_24), contentDescription = navLabel)
+                } else {
+                    Icon(vectorResource(Res.drawable.rounded_arrow_back_24), contentDescription = navLabel)
+                }
             }
         }
         Spacer(Modifier.width(8.dp))

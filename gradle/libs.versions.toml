@@ -20,6 +20,7 @@ foundation = "1.14.0-alpha01"
 glance = "1.3.0-alpha02"
 graphicsShapes = "1.1.0"
 gson = "2.15.0"
+jna = "5.19.1"
 ktor = "3.6.2"
 kotlin = "2.5.0-RC2"
 hotswan = "2.4.0"
@@ -87,6 +88,7 @@ profileinstaller = "1.4.1"
 
 [libraries]
 accompanist-drawablepainter = { module = "com.google.accompanist:accompanist-drawablepainter", version.ref = "accompanistDrawablepainter" }
+jna-platform = { module = "net.java.dev.jna:jna-platform", version.ref = "jna" }
 
 lifecycleprocess = { module = "androidx.lifecycle:lifecycle-process", version.ref = "lifecycleRuntimeKtx" }
 junitplatformlauncher = { group = "org.junit.platform", name = "junit-platform-launcher", version.ref = "junitJupiter" }

@@ -1,5 +1,7 @@
 package io.github.raghavsatyadev.openplayer.presentation.screens
 
+import io.github.raghavsatyadev.openplayer.presentation.components.IconTooltip
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -167,23 +169,29 @@ internal fun EditTransitionScreenContent(
                     )
                 },
                 navigationIcon = {
-                    FilledIconButton(
-                        modifier = Modifier
-                            .padding(start = 10.dp),
-                        onClick = onBackClick,
-                        colors = IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
-                    ) {
-                        Icon(painterResource(Res.drawable.rounded_arrow_back_24), contentDescription = stringResource(Res.string.auth_cd_back), tint = MaterialTheme.colorScheme.onSurface)
+                    val backLabel = stringResource(Res.string.auth_cd_back)
+                    IconTooltip(backLabel) {
+                        FilledIconButton(
+                            modifier = Modifier
+                                .padding(start = 10.dp),
+                            onClick = onBackClick,
+                            colors = IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
+                        ) {
+                            Icon(painterResource(Res.drawable.rounded_arrow_back_24), contentDescription = backLabel, tint = MaterialTheme.colorScheme.onSurface)
+                        }
                     }
                 },
                 actions = {
-                    FilledTonalIconButton(
-                        modifier = Modifier.padding(end = 10.dp),
-                        onClick = onSaveClick,
-                        enabled = !uiState.isLoading,
-                        colors = IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer, contentColor = MaterialTheme.colorScheme.onTertiaryContainer)
-                    ){
-                        Icon(vectorResource(Res.drawable.rounded_save_filled_24), contentDescription = stringResource(Res.string.presentation_batch_d_transition_save_cd))
+                    val saveLabel = stringResource(Res.string.presentation_batch_d_transition_save_cd)
+                    IconTooltip(saveLabel) {
+                        FilledTonalIconButton(
+                            modifier = Modifier.padding(end = 10.dp),
+                            onClick = onSaveClick,
+                            enabled = !uiState.isLoading,
+                            colors = IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer, contentColor = MaterialTheme.colorScheme.onTertiaryContainer)
+                        ){
+                            Icon(vectorResource(Res.drawable.rounded_save_filled_24), contentDescription = saveLabel)
+                        }
                     }
                 },
                 scrollBehavior = scrollBehavior,
@@ -516,14 +524,17 @@ private fun TransitionDurationSection(
                     color = MaterialTheme.colorScheme.primary
                 )
             }
-            FilledIconButton(
-                onClick = { onDurationChange(TransitionSettings().durationMs) },
-                colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            ) {
-                Icon(vectorResource(Res.drawable.rounded_tune_24), contentDescription = stringResource(Res.string.presentation_batch_d_transition_reset_cd))
+            val resetLabel = stringResource(Res.string.presentation_batch_d_transition_reset_cd)
+            IconTooltip(resetLabel) {
+                FilledIconButton(
+                    onClick = { onDurationChange(TransitionSettings().durationMs) },
+                    colors = IconButtonDefaults.filledIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                ) {
+                    Icon(vectorResource(Res.drawable.rounded_tune_24), contentDescription = resetLabel)
+                }
             }
         }
 

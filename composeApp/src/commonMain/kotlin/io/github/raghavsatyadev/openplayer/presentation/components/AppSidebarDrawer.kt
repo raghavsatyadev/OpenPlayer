@@ -266,19 +266,22 @@ private fun DrawerContent(
                 )
             }
 
-            IconButton(
-                onClick = onEditShortcutsClick,
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.5f))
-            ) {
-                Icon(
-                    imageVector = vectorResource(Res.drawable.rounded_edit_filled_24),
-                    contentDescription = stringResource(Res.string.sidebar_edit_shortcuts),
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(18.dp)
-                )
+            val editShortcutsLabel = stringResource(Res.string.sidebar_edit_shortcuts)
+            IconTooltip(editShortcutsLabel) {
+                IconButton(
+                    onClick = onEditShortcutsClick,
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.5f))
+                ) {
+                    Icon(
+                        imageVector = vectorResource(Res.drawable.rounded_edit_filled_24),
+                        contentDescription = editShortcutsLabel,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
             }
         }
 

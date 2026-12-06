@@ -236,8 +236,11 @@ fun MixComposerSheet(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     if (currentPage != MixComposerPage.Request) {
-                        IconButton({ haptics.perform(MixHapticLevel.Light); back() }, enabled = !isSaving, modifier = Modifier.background(palette.panel, RoundedCornerShape(50))) {
-                            Icon(vectorResource(Res.drawable.rounded_arrow_back_24), stringResource(Res.string.mix_back), Modifier.size(22.dp))
+                        val backLabel = stringResource(Res.string.mix_back)
+                        IconTooltip(backLabel) {
+                            IconButton({ haptics.perform(MixHapticLevel.Light); back() }, enabled = !isSaving, modifier = Modifier.background(palette.panel, RoundedCornerShape(50))) {
+                                Icon(vectorResource(Res.drawable.rounded_arrow_back_24), backLabel, Modifier.size(22.dp))
+                            }
                         }
                     } else NeuralMixEmblem()
                     Text(
@@ -245,8 +248,11 @@ fun MixComposerSheet(
                         Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleMedium,
                         fontFamily = RoundedSans, fontWeight = FontWeight.Medium,
                     )
-                    IconButton(close, enabled = !isSaving, modifier = Modifier.background(palette.panel, RoundedCornerShape(50))) {
-                        Icon(vectorResource(Res.drawable.rounded_close_24), stringResource(Res.string.mix_close), Modifier.size(22.dp))
+                    val closeLabel = stringResource(Res.string.mix_close)
+                    IconTooltip(closeLabel) {
+                        IconButton(close, enabled = !isSaving, modifier = Modifier.background(palette.panel, RoundedCornerShape(50))) {
+                            Icon(vectorResource(Res.drawable.rounded_close_24), closeLabel, Modifier.size(22.dp))
+                        }
                     }
                 }
 
@@ -578,14 +584,17 @@ private fun MixPreviewActionBar(
             shadowElevation = 6.dp,
         ) {
             Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilledIconButton(onEdit, enabled = !saving, modifier = Modifier.size(48.dp),
-                    colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = colors.onSecondaryContainer.copy(alpha = .10f),
-                        contentColor = colors.onSecondaryContainer,
-                        disabledContainerColor = colors.onSecondaryContainer.copy(alpha = .06f),
-                        disabledContentColor = colors.onSecondaryContainer.copy(alpha = .38f),
-                    )) {
-                    Icon(vectorResource(Res.drawable.rounded_edit_filled_24), stringResource(Res.string.mix_edit_request), Modifier.size(22.dp))
+                val editLabel = stringResource(Res.string.mix_edit_request)
+                IconTooltip(editLabel) {
+                    FilledIconButton(onEdit, enabled = !saving, modifier = Modifier.size(48.dp),
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = colors.onSecondaryContainer.copy(alpha = .10f),
+                            contentColor = colors.onSecondaryContainer,
+                            disabledContainerColor = colors.onSecondaryContainer.copy(alpha = .06f),
+                            disabledContentColor = colors.onSecondaryContainer.copy(alpha = .38f),
+                        )) {
+                        Icon(vectorResource(Res.drawable.rounded_edit_filled_24), editLabel, Modifier.size(22.dp))
+                    }
                 }
                 Button(onSave, enabled = saveEnabled, modifier = Modifier.weight(1f).fillMaxHeight(),
                     shape = CircleShape,

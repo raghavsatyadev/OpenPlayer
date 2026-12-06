@@ -1,5 +1,7 @@
 package io.github.raghavsatyadev.openplayer.presentation.components.subcomps
 
+import io.github.raghavsatyadev.openplayer.presentation.components.IconTooltip
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -125,34 +127,40 @@ fun SelectionHeader(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            FilledTonalIconButton(
-                onClick = onShareClick,
-                colors = IconButtonDefaults.filledTonalIconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    contentColor = MaterialTheme.colorScheme.onSurface
-                ),
-                modifier = Modifier.size(48.dp)
-            ) {
-                Icon(
-                    imageVector = vectorResource(Res.drawable.rounded_share_filled_24),
-                    contentDescription = stringResource(Res.string.presentation_batch_g_selection_cd_share),
-                    modifier = Modifier.size(22.dp)
-                )
+            val shareLabel = stringResource(Res.string.presentation_batch_g_selection_cd_share)
+            IconTooltip(shareLabel) {
+                FilledTonalIconButton(
+                    onClick = onShareClick,
+                    colors = IconButtonDefaults.filledTonalIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        contentColor = MaterialTheme.colorScheme.onSurface
+                    ),
+                    modifier = Modifier.size(48.dp)
+                ) {
+                    Icon(
+                        imageVector = vectorResource(Res.drawable.rounded_share_filled_24),
+                        contentDescription = shareLabel,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
             }
             
-            FilledIconButton(
-                onClick = onLikeClick,
-                colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.errorContainer,
-                    contentColor = MaterialTheme.colorScheme.onErrorContainer
-                ),
-                modifier = Modifier.size(48.dp)
-            ) {
-                Icon(
-                    imageVector = vectorResource(Res.drawable.rounded_favorite_filled_24),
-                    contentDescription = stringResource(Res.string.presentation_batch_g_selection_cd_like),
-                    modifier = Modifier.size(22.dp)
-                )
+            val likeLabel = stringResource(Res.string.presentation_batch_g_selection_cd_like)
+            IconTooltip(likeLabel) {
+                FilledIconButton(
+                    onClick = onLikeClick,
+                    colors = IconButtonDefaults.filledIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer
+                    ),
+                    modifier = Modifier.size(48.dp)
+                ) {
+                    Icon(
+                        imageVector = vectorResource(Res.drawable.rounded_favorite_filled_24),
+                        contentDescription = likeLabel,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
             }
             
             MediumExtendedFloatingActionButton(

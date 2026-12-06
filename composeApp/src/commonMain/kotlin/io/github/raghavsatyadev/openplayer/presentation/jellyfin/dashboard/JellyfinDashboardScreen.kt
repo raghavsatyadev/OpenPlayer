@@ -1,5 +1,7 @@
 package io.github.raghavsatyadev.openplayer.presentation.jellyfin.dashboard
 
+import io.github.raghavsatyadev.openplayer.presentation.components.IconTooltip
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -120,17 +122,20 @@ internal fun JellyfinDashboardScreenContent(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerLow
                 ),
                 navigationIcon = {
-                    FilledTonalIconButton(
-                        onClick = onBack,
-                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                            contentColor = MaterialTheme.colorScheme.onSurface
-                        )
-                    ) {
-                        Icon(
-                            vectorResource(Res.drawable.rounded_arrow_back_24),
-                            contentDescription = stringResource(Res.string.auth_cd_back)
-                        )
+                    val backLabel = stringResource(Res.string.auth_cd_back)
+                    IconTooltip(backLabel) {
+                        FilledTonalIconButton(
+                            onClick = onBack,
+                            colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                contentColor = MaterialTheme.colorScheme.onSurface
+                            )
+                        ) {
+                            Icon(
+                                vectorResource(Res.drawable.rounded_arrow_back_24),
+                                contentDescription = backLabel
+                            )
+                        }
                     }
                 },
                 actions = {}
@@ -860,35 +865,41 @@ private fun JellyfinPlaylistCard(
                 )
             }
 
-            FilledTonalIconButton(
-                onClick = onSyncClick,
-                enabled = !isSyncing,
-                colors = IconButtonDefaults.filledTonalIconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-            ) {
-                Icon(
-                    vectorResource(Res.drawable.rounded_sync_24),
-                    contentDescription = stringResource(Res.string.cd_sync),
-                    modifier = Modifier.size(20.dp)
-                )
+            val syncLabel = stringResource(Res.string.cd_sync)
+            IconTooltip(syncLabel) {
+                FilledTonalIconButton(
+                    onClick = onSyncClick,
+                    enabled = !isSyncing,
+                    colors = IconButtonDefaults.filledTonalIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                ) {
+                    Icon(
+                        vectorResource(Res.drawable.rounded_sync_24),
+                        contentDescription = syncLabel,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
             }
 
             Spacer(Modifier.width(4.dp))
 
-            FilledTonalIconButton(
-                onClick = onDeleteClick,
-                colors = IconButtonDefaults.filledTonalIconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.errorContainer,
-                    contentColor = MaterialTheme.colorScheme.onErrorContainer
-                )
-            ) {
-                Icon(
-                    vectorResource(Res.drawable.rounded_delete_filled_24),
-                    contentDescription = stringResource(Res.string.delete_action),
-                    modifier = Modifier.size(20.dp)
-                )
+            val deleteLabel = stringResource(Res.string.delete_action)
+            IconTooltip(deleteLabel) {
+                FilledTonalIconButton(
+                    onClick = onDeleteClick,
+                    colors = IconButtonDefaults.filledTonalIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer
+                    )
+                ) {
+                    Icon(
+                        vectorResource(Res.drawable.rounded_delete_filled_24),
+                        contentDescription = deleteLabel,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
             }
         }
     }

@@ -152,26 +152,35 @@ private fun CustomPresetItem(
         }
         
         Row {
-             IconButton(onClick = onPinClick) {
-                Icon(
-                    imageVector = if (isPinned) vectorResource(Res.drawable.rounded_star_filled_24) else vectorResource(Res.drawable.rounded_star_24),
-                    contentDescription = if (isPinned) stringResource(Res.string.presentation_batch_g_presets_cd_unpin) else stringResource(Res.string.presentation_batch_g_presets_cd_pin),
-                    tint = if (isPinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            val pinLabel = if (isPinned) stringResource(Res.string.presentation_batch_g_presets_cd_unpin) else stringResource(Res.string.presentation_batch_g_presets_cd_pin)
+            IconTooltip(pinLabel) {
+                IconButton(onClick = onPinClick) {
+                    Icon(
+                        imageVector = if (isPinned) vectorResource(Res.drawable.rounded_star_filled_24) else vectorResource(Res.drawable.rounded_star_24),
+                        contentDescription = pinLabel,
+                        tint = if (isPinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
-            IconButton(onClick = onRenameClick) {
-                Icon(
-                    imageVector = vectorResource(Res.drawable.rounded_edit_24),
-                    contentDescription = stringResource(Res.string.presentation_batch_g_presets_cd_rename),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            val renameLabel = stringResource(Res.string.presentation_batch_g_presets_cd_rename)
+            IconTooltip(renameLabel) {
+                IconButton(onClick = onRenameClick) {
+                    Icon(
+                        imageVector = vectorResource(Res.drawable.rounded_edit_24),
+                        contentDescription = renameLabel,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
-            IconButton(onClick = onDeleteClick) {
-                Icon(
-                    imageVector = vectorResource(Res.drawable.rounded_delete_24),
-                    contentDescription = stringResource(Res.string.presentation_batch_g_presets_cd_delete),
-                    tint = MaterialTheme.colorScheme.error
-                )
+            val deleteLabel = stringResource(Res.string.presentation_batch_g_presets_cd_delete)
+            IconTooltip(deleteLabel) {
+                IconButton(onClick = onDeleteClick) {
+                    Icon(
+                        imageVector = vectorResource(Res.drawable.rounded_delete_24),
+                        contentDescription = deleteLabel,
+                        tint = MaterialTheme.colorScheme.error
+                    )
+                }
             }
         }
     }

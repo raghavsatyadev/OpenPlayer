@@ -87,18 +87,21 @@ fun DismissUndoBar(
                     ) {
                         Text(stringResource(Res.string.action_undo), color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                    FilledIconButton(
-                        colors = IconButtonDefaults.filledIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                            contentColor = MaterialTheme.colorScheme.onSurface
-                        ),
-                        onClick = onClose
-                    ) {
-                        Icon(
-                            imageVector = vectorResource(Res.drawable.rounded_close_24),
-                            contentDescription = stringResource(Res.string.cd_close),
-                            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
-                        )
+                    val closeLabel = stringResource(Res.string.cd_close)
+                    IconTooltip(closeLabel) {
+                        FilledIconButton(
+                            colors = IconButtonDefaults.filledIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                                contentColor = MaterialTheme.colorScheme.onSurface
+                            ),
+                            onClick = onClose
+                        ) {
+                            Icon(
+                                imageVector = vectorResource(Res.drawable.rounded_close_24),
+                                contentDescription = closeLabel,
+                                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                            )
+                        }
                     }
                 }
             }

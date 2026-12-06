@@ -1,5 +1,7 @@
 package io.github.raghavsatyadev.openplayer.presentation.components.smartrules
 
+import io.github.raghavsatyadev.openplayer.presentation.components.IconTooltip
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.fadeIn
@@ -77,11 +79,14 @@ fun SmartRuleConditionRow(
                         onSelect = { onChange(condition.copy(operator = it)) },
                     )
                 }
-                IconButton(onClick = onRemove) {
-                    Icon(
-                        imageVector = vectorResource(Res.drawable.rounded_close_24),
-                        contentDescription = stringResource(Res.string.smart_rules_remove_condition),
-                    )
+                val removeLabel = stringResource(Res.string.smart_rules_remove_condition)
+                IconTooltip(removeLabel) {
+                    IconButton(onClick = onRemove) {
+                        Icon(
+                            imageVector = vectorResource(Res.drawable.rounded_close_24),
+                            contentDescription = removeLabel,
+                        )
+                    }
                 }
             }
             AnimatedContent(

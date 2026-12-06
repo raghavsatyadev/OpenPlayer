@@ -1,5 +1,7 @@
 package io.github.raghavsatyadev.openplayer.presentation.components.parametric
 
+import io.github.raghavsatyadev.openplayer.presentation.components.IconTooltip
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -86,11 +88,11 @@ fun ParametricBandRow(
                     onCheckedChange = { onChange(band.copy(enabled = it)) },
                     modifier = Modifier.padding(end = 4.dp),
                 )
-                IconButton(onClick = onRemove) {
-                    Icon(
-                        vectorResource(Res.drawable.rounded_delete_24),
-                        stringResource(Res.string.parametric_eq_band_remove_cd),
-                    )
+                val removeLabel = stringResource(Res.string.parametric_eq_band_remove_cd)
+                IconTooltip(removeLabel) {
+                    IconButton(onClick = onRemove) {
+                        Icon(vectorResource(Res.drawable.rounded_delete_24), removeLabel)
+                    }
                 }
             }
             LabeledSlider(

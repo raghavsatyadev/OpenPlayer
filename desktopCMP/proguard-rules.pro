@@ -7,3 +7,7 @@
 -dontwarn org.graalvm.**
 -dontwarn com.oracle.svm.**
 -dontwarn android.**
+
+# Native JNA window-caption hook and system animations.
+-keep class com.sun.jna.** { *; }
+-keep class * implements com.sun.jna.** { *; }

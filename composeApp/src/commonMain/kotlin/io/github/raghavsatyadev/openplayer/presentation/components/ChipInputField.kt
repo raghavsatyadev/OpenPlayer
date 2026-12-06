@@ -109,11 +109,14 @@ fun ChipInputField(
                 keyboardActions = KeyboardActions(onDone = { commit(draft) }),
                 trailingIcon = {
                     AnimatedVisibility(visible = draft.isNotBlank(), enter = fadeIn(), exit = fadeOut()) {
-                        IconButton(onClick = { commit(draft) }) {
-                            Icon(
-                                imageVector = vectorResource(Res.drawable.rounded_add_24),
-                                contentDescription = stringResource(Res.string.user_meta_cd_add)
-                            )
+                        val addLabel = stringResource(Res.string.user_meta_cd_add)
+                        IconTooltip(addLabel) {
+                            IconButton(onClick = { commit(draft) }) {
+                                Icon(
+                                    imageVector = vectorResource(Res.drawable.rounded_add_24),
+                                    contentDescription = addLabel
+                                )
+                            }
                         }
                     }
                 }

@@ -69,18 +69,21 @@ fun GenreGradientTopBar(
         expandedHeight = 160.dp,
         modifier = Modifier.background(brush = gradientBrush),
         navigationIcon = {
-            IconButton(
-                modifier = Modifier.padding(start = 10.dp),
-                onClick = onNavigationIconClick,
-                colors = IconButtonDefaults.iconButtonColors(
-                    containerColor = contentColor
-                )
-            ) {
-                Icon(
-                    imageVector = vectorResource(Res.drawable.rounded_arrow_back_24),
-                    contentDescription = stringResource(Res.string.auth_cd_back),
-                    tint = startColor
-                )
+            val backLabel = stringResource(Res.string.auth_cd_back)
+            IconTooltip(backLabel) {
+                IconButton(
+                    modifier = Modifier.padding(start = 10.dp),
+                    onClick = onNavigationIconClick,
+                    colors = IconButtonDefaults.iconButtonColors(
+                        containerColor = contentColor
+                    )
+                ) {
+                    Icon(
+                        imageVector = vectorResource(Res.drawable.rounded_arrow_back_24),
+                        contentDescription = backLabel,
+                        tint = startColor
+                    )
+                }
             }
         },
         colors = topAppBarColors(
@@ -123,17 +126,20 @@ fun HomeGradientTopBar(
                 modifier = Modifier.padding(start = 12.dp)
             ) {
                 // Opens the app sidebar (shortcuts such as Listening Stats and Equalizer).
-                FilledIconButton(
-                    colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        contentColor = MaterialTheme.colorScheme.onSurface
-                    ),
-                    onClick = onMenuClick
-                ) {
-                    Icon(
-                        imageVector = vectorResource(Res.drawable.rounded_menu_24),
-                        contentDescription = stringResource(Res.string.sidebar_open)
-                    )
+                val menuLabel = stringResource(Res.string.sidebar_open)
+                IconTooltip(menuLabel) {
+                    FilledIconButton(
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            contentColor = MaterialTheme.colorScheme.onSurface
+                        ),
+                        onClick = onMenuClick
+                    ) {
+                        Icon(
+                            imageVector = vectorResource(Res.drawable.rounded_menu_24),
+                            contentDescription = menuLabel
+                        )
+                    }
                 }
                 FilledTonalButton(
                     shape = CircleShape,
@@ -161,41 +167,50 @@ fun HomeGradientTopBar(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(end = 14.dp)
             ) {
-                FilledIconButton(
-                    colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        contentColor = MaterialTheme.colorScheme.onSurface
-                    ),
-                    onClick = onStreamingClick
-                ) {
-                    Icon(
-                          imageVector = vectorResource(Res.drawable.rounded_cloud_filled_24),
-                          contentDescription = stringResource(Res.string.presentation_batch_g_streaming_title)
-                    )
+                val streamingLabel = stringResource(Res.string.presentation_batch_g_streaming_title)
+                IconTooltip(streamingLabel) {
+                    FilledIconButton(
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            contentColor = MaterialTheme.colorScheme.onSurface
+                        ),
+                        onClick = onStreamingClick
+                    ) {
+                        Icon(
+                            imageVector = vectorResource(Res.drawable.rounded_cloud_filled_24),
+                            contentDescription = streamingLabel
+                        )
+                    }
                 }
-                FilledIconButton(
-                    colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        contentColor = MaterialTheme.colorScheme.onSurface
-                    ),
-                    onClick = onMoreOptionsClick
-                ) {
-                    Icon(
-                        painter = painterResource(Res.drawable.round_newspaper_24),
-                        contentDescription = stringResource(Res.string.presentation_batch_g_topbar_cd_changelog)
-                    )
+                val changelogLabel = stringResource(Res.string.presentation_batch_g_topbar_cd_changelog)
+                IconTooltip(changelogLabel) {
+                    FilledIconButton(
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            contentColor = MaterialTheme.colorScheme.onSurface
+                        ),
+                        onClick = onMoreOptionsClick
+                    ) {
+                        Icon(
+                            painter = painterResource(Res.drawable.round_newspaper_24),
+                            contentDescription = changelogLabel
+                        )
+                    }
                 }
-                FilledIconButton(
-                    colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        contentColor = MaterialTheme.colorScheme.onSurface
-                    ),
-                    onClick = onNavigationIconClick
-                ) {
-                    Icon(
-                        painter = painterResource(Res.drawable.rounded_settings_24),
-                        contentDescription = stringResource(Res.string.settings_top_bar_title)
-                    )
+                val settingsLabel = stringResource(Res.string.settings_top_bar_title)
+                IconTooltip(settingsLabel) {
+                    FilledIconButton(
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            contentColor = MaterialTheme.colorScheme.onSurface
+                        ),
+                        onClick = onNavigationIconClick
+                    ) {
+                        Icon(
+                            painter = painterResource(Res.drawable.rounded_settings_24),
+                            contentDescription = settingsLabel
+                        )
+                    }
                 }
             }
         },

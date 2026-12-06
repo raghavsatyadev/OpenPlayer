@@ -352,17 +352,20 @@ private fun VisibleTabRow(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
             )
-            FilledIconButton(
-                onClick = onHide,
-                enabled = canHide,
-                colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .38f)
-                )
-            ) {
-                Icon(vectorResource(Res.drawable.rounded_remove_24), stringResource(Res.string.reorder_tabs_hide_action))
+            val hideLabel = stringResource(Res.string.reorder_tabs_hide_action)
+            IconTooltip(hideLabel) {
+                FilledIconButton(
+                    onClick = onHide,
+                    enabled = canHide,
+                    colors = IconButtonDefaults.filledIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .38f)
+                    )
+                ) {
+                    Icon(vectorResource(Res.drawable.rounded_remove_24), hideLabel)
+                }
             }
         }
     }
@@ -405,14 +408,17 @@ private fun HiddenTabRow(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
             )
-            FilledIconButton(
-                onClick = onShow,
-                colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                )
-            ) {
-                Icon(vectorResource(Res.drawable.rounded_add_24), stringResource(Res.string.reorder_tabs_show_action))
+            val showLabel = stringResource(Res.string.reorder_tabs_show_action)
+            IconTooltip(showLabel) {
+                FilledIconButton(
+                    onClick = onShow,
+                    colors = IconButtonDefaults.filledIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                    )
+                ) {
+                    Icon(vectorResource(Res.drawable.rounded_add_24), showLabel)
+                }
             }
         }
     }
@@ -461,15 +467,15 @@ fun FloatingToolBar(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(
-                modifier = Modifier.align(Alignment.CenterVertically),
-                onClick = onReset
-            ) {
-                Icon(
-                    painter = painterResource(Res.drawable.outline_restart_alt_24),
-                    contentDescription = stringResource(Res.string.cd_reset),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            val resetLabel = stringResource(Res.string.cd_reset)
+            IconTooltip(resetLabel, modifier = Modifier.align(Alignment.CenterVertically)) {
+                IconButton(onClick = onReset) {
+                    Icon(
+                        painter = painterResource(Res.drawable.outline_restart_alt_24),
+                        contentDescription = resetLabel,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
 
             MediumExtendedFloatingActionButton(

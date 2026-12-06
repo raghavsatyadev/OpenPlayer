@@ -1,5 +1,7 @@
 package io.github.raghavsatyadev.openplayer.presentation.components.smartrules
 
+import io.github.raghavsatyadev.openplayer.presentation.components.IconTooltip
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -171,12 +173,15 @@ private fun SortAndLimit(
                     targetValue = if (state.sort?.descending == true) 0f else 180f,
                     label = "sortDirection",
                 )
-                IconButton(onClick = { onStateChange(state.toggleSortDirection()) }) {
-                    Icon(
-                        imageVector = vectorResource(Res.drawable.rounded_arrow_downward_24),
-                        contentDescription = stringResource(Res.string.smart_rules_sort_direction),
-                        modifier = Modifier.rotate(rotation),
-                    )
+                val sortDirLabel = stringResource(Res.string.smart_rules_sort_direction)
+                IconTooltip(sortDirLabel) {
+                    IconButton(onClick = { onStateChange(state.toggleSortDirection()) }) {
+                        Icon(
+                            imageVector = vectorResource(Res.drawable.rounded_arrow_downward_24),
+                            contentDescription = sortDirLabel,
+                            modifier = Modifier.rotate(rotation),
+                        )
+                    }
                 }
             }
         }

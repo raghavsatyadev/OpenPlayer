@@ -12,6 +12,7 @@ kotlin { jvmToolchain(21) }
 dependencies {
     implementation(compose.desktop.currentOs)
     implementation(projects.composeApp)
+    implementation(libs.jna.platform)
 }
 
 val isDevVariant = providers.gradleProperty("appVariant").orNull.equals("dev", ignoreCase = true)
