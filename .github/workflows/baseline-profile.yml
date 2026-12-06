@@ -71,7 +71,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if git diff --quiet -- androidCMP/src/main/generated/baselineProfiles; then
+          cd "$GITHUB_WORKSPACE"
+          if [ -z "$(git status --porcelain -- androidCMP/src/main/generated/baselineProfiles)" ]; then
             echo "Profile unchanged."; exit 0
           fi
           base="${{ github.event.repository.default_branch }}"
