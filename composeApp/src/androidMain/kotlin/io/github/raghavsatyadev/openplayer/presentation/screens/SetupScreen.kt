@@ -1,6 +1,8 @@
 
 package io.github.raghavsatyadev.openplayer.presentation.screens
 
+import androidx.compose.foundation.isSystemInDarkTheme
+import io.github.raghavsatyadev.openplayer.ui.theme.rememberThemeRevealTrigger
 import android.Manifest
 import io.github.raghavsatyadev.openplayer.presentation.utils.rememberAppToaster
 import android.app.Activity
@@ -1294,12 +1296,23 @@ fun ThemeSelectionPage(
                 .fillMaxWidth()
                 .padding(top = 20.dp)
         ) {
+            val systemDark = isSystemInDarkTheme()
             themeOptions.forEach { option ->
-                ThemeModeOptionCard(
-                    option = option,
-                    selected = uiState.appThemeMode == option.mode,
-                    onClick = { onModeSelected(option.mode) }
-                )
+                val themeReveal = rememberThemeRevealTrigger()
+                Box(modifier = themeReveal.modifier) {
+                    ThemeModeOptionCard(
+                        option = option,
+                        selected = uiState.appThemeMode == option.mode,
+                        onClick = {
+                            val targetDark = when (option.mode) {
+                                AppThemeMode.DARK -> true
+                                AppThemeMode.LIGHT -> false
+                                else -> systemDark
+                            }
+                            themeReveal.run(targetDark) { onModeSelected(option.mode) }
+                        }
+                    )
+                }
             }
 
             Text(

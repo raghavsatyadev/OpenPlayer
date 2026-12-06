@@ -141,6 +141,7 @@ import io.github.raghavsatyadev.openplayer.presentation.viewmodel.MainViewModel
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlayerViewModel
 import io.github.raghavsatyadev.openplayer.presentation.splash.OpenPlayerSplash
 import io.github.raghavsatyadev.openplayer.ui.theme.OpenPlayerTheme
+import io.github.raghavsatyadev.openplayer.ui.theme.ThemeRevealHost
 import io.github.raghavsatyadev.openplayer.ui.theme.resolveAppWideNowPlayingColorSchemePair
 import io.github.raghavsatyadev.openplayer.ui.theme.LocalShowScrollbar
 import io.github.raghavsatyadev.openplayer.utils.AppLocaleManager
@@ -372,6 +373,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
+            ThemeRevealHost(themeKey = useDarkTheme) {
             OpenPlayerTheme(
                 darkTheme = useDarkTheme,
                 colorSchemePairOverride = appWideNowPlayingScheme,
@@ -441,6 +443,7 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                 }
+            }
             }
         }
         handleIntent(intent)

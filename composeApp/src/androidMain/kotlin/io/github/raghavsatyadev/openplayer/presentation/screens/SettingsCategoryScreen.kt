@@ -39,6 +39,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -166,6 +167,7 @@ import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlayerViewMode
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.SettingsViewModel
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.SmartMixViewModel
 import io.github.raghavsatyadev.openplayer.ui.theme.RoundedSans
+import io.github.raghavsatyadev.openplayer.ui.theme.rememberThemeRevealTrigger
 import io.github.raghavsatyadev.openplayer.presentation.components.rememberModalSheetState
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
@@ -1247,6 +1249,8 @@ internal fun SettingsCategoryScreenContent(
                                     leadingIcon = { Icon(vectorResource(Res.drawable.rounded_language_24), null, tint = MaterialTheme.colorScheme.secondary) },
                                     modifier = Modifier.settingHighlight("item_appearance_app_language", highlightKey)
                                 )
+                                val themeReveal = rememberThemeRevealTrigger()
+                                val systemDark = isSystemInDarkTheme()
                                 ThemeSelectorItem(
                                     label = stringResource(Res.string.setcat_app_theme_label),
                                     description = stringResource(Res.string.setcat_app_theme_desc),
@@ -1256,9 +1260,16 @@ internal fun SettingsCategoryScreenContent(
                                         AppThemeMode.FOLLOW_SYSTEM to stringResource(Res.string.setcat_theme_follow_system)
                                     ),
                                     selectedKey = uiState.appThemeMode,
-                                    onSelectionChanged = callbacks.onAppThemeModeChange,
+                                    onSelectionChanged = { mode ->
+                                        val targetDark = when (mode) {
+                                            AppThemeMode.DARK -> true
+                                            AppThemeMode.LIGHT -> false
+                                            else -> systemDark
+                                        }
+                                        themeReveal.run(targetDark) { callbacks.onAppThemeModeChange(mode) }
+                                    },
                                     leadingIcon = { Icon(vectorResource(Res.drawable.rounded_light_mode_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    modifier = Modifier.settingHighlight("item_appearance_app_theme", highlightKey)
+                                    modifier = Modifier.settingHighlight("item_appearance_app_theme", highlightKey).then(themeReveal.modifier)
                                 )
                                 ThemeSelectorItem(
                                     label = stringResource(Res.string.setcat_theme_preset_label),
