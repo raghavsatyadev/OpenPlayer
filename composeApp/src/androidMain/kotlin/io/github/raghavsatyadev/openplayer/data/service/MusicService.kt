@@ -2503,9 +2503,11 @@ class MusicService : MediaLibraryService() {
             }
 
             runCatching {
-                // A key already granted to this reader needs no second platform grant, which
-                // matters for a browse page that re-lists the same items on every request.
-                if (ArtworkReaderGrants.allow(targetPackage, packageName, artworkUri.toString())) {
+                val isNewGrant = ArtworkReaderGrants.allow(targetPackage, packageName, artworkUri.toString())
+                // The artwork provider checks ArtworkReaderGrants, not platform grants, so a key
+                // this reader already holds needs no second grantUriPermission when a browse page
+                // re-lists the same items. The other provider's grants are per exact URI: always grant.
+                if (isNewGrant || authority != artworkAuthority) {
                     grantUriPermission(targetPackage, artworkUri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
             }.onFailure { error ->

@@ -283,17 +283,21 @@ class OnlineCoverRepository(
         if (folderMissStamp.exists()) return
         folderMissPurge.withLock {
             if (folderMissStamp.exists()) return
-            var removed = 0
-            dir.listFiles { _, name -> name.endsWith(".none") }?.forEach { marker ->
-                val songId = marker.nameWithoutExtension.toLongOrNull() ?: return@forEach
-                val artist = musicDao.getSongByIdOnce(songId)?.artistName
-                if (artist == null || FolderArtists.isFolderName(YouTubeTitles.cleanChannel(artist))) {
-                    if (marker.delete()) removed++
-                }
-            }
-            runCatching { folderMissStamp.createNewFile() }
-            Logger.withTag(TAG).d { "Dropped $removed stale folder-artist cover misses" }
+            withContext(Dispatchers.IO) { purgeFolderArtistMisses() }
         }
+    }
+
+    private suspend fun purgeFolderArtistMisses() {
+        var removed = 0
+        dir.listFiles { _, name -> name.endsWith(".none") }?.forEach { marker ->
+            val songId = marker.nameWithoutExtension.toLongOrNull() ?: return@forEach
+            val artist = musicDao.getSongByIdOnce(songId)?.artistName
+            if (artist == null || FolderArtists.isFolderName(YouTubeTitles.cleanChannel(artist))) {
+                if (marker.delete()) removed++
+            }
+        }
+        runCatching { folderMissStamp.createNewFile() }
+        Logger.withTag(TAG).d { "Dropped $removed stale folder-artist cover misses" }
     }
 
     private fun canUseNetwork(): Boolean {

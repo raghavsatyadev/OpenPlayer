@@ -51,12 +51,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
-import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
-import androidx.compose.material3.TooltipBox
-import androidx.compose.material3.TooltipDefaults
-import androidx.compose.material3.TooltipAnchorPosition
-import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -413,17 +408,8 @@ private fun LibraryActionRowContent(
                          StorageFilter.ONLINE -> stringResource(Res.string.library_storage_filter_online)
                          StorageFilter.OFFLINE -> stringResource(Res.string.library_storage_filter_offline)
                      }
-                     val tooltipState = rememberTooltipState()
 
-                    TooltipBox(
-                        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-                        tooltip = {
-                            PlainTooltip {
-                                Text(tooltipText)
-                            }
-                        },
-                        state = tooltipState
-                    ) {
+                    IconTooltip(tooltipText) {
                         // The button squishes and rounds out while held, the icon spins in when
                         // the source changes, and a source other than All keeps a tertiary tint.
                         val filterMotion = remember { MotionScheme.expressive() }
