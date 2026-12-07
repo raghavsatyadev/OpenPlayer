@@ -54,6 +54,8 @@ internal class PlayerActions(
   val onPrevious: () -> Unit = {},
   val onSeek: (Long) -> Unit = {},
   val onVolume: (Float) -> Unit = {},
+  /** The volume slider was released: a good moment to save it. */
+  val onVolumeFinished: () -> Unit = {},
   val onShuffle: () -> Unit = {},
   val onRepeat: () -> Unit = {},
   val onToggleQueue: () -> Unit = {},
@@ -98,8 +100,16 @@ internal fun NowPlayingBar(
         BarIcon(
           if (state.volume <= 0.01f) Res.drawable.rounded_volume_down_24 else Res.drawable.rounded_volume_up_filled_mirrored_24,
           "Volume",
-        ) { actions.onVolume(if (state.volume <= 0.01f) 0.8f else 0f) }
-        Slider(value = state.volume, onValueChange = actions.onVolume, modifier = Modifier.width(120.dp))
+        ) {
+          actions.onVolume(if (state.volume <= 0.01f) 0.8f else 0f)
+          actions.onVolumeFinished()
+        }
+        Slider(
+          value = state.volume,
+          onValueChange = actions.onVolume,
+          onValueChangeFinished = actions.onVolumeFinished,
+          modifier = Modifier.width(120.dp),
+        )
         IconTooltip(if (queueOpen) "Hide queue" else "Show queue") {
           IconToggleButton(checked = queueOpen, onCheckedChange = { actions.onToggleQueue() }) {
             Icon(vectorResource(Res.drawable.rounded_queue_music_24), "Queue")

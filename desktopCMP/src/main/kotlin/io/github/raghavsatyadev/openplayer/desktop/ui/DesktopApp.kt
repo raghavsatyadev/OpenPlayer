@@ -79,6 +79,7 @@ internal fun DesktopApp(
             onPrevious = appState.player::previous,
             onSeek = appState.player::seekTo,
             onVolume = appState::setVolume,
+            onVolumeFinished = appState::saveVolume,
             onShuffle = appState.player::toggleShuffle,
             onRepeat = appState.player::cycleRepeat,
             onToggleQueue = { appState.queueOpen = !appState.queueOpen },
@@ -236,7 +237,7 @@ private fun SectionContent(section: DesktopSection, model: DesktopUiModel, event
 }
 
 private fun PlayerActions.copy(onToggleQueue: () -> Unit) =
-  PlayerActions(onTogglePlay, onNext, onPrevious, onSeek, onVolume, onShuffle, onRepeat, onToggleQueue)
+  PlayerActions(onTogglePlay, onNext, onPrevious, onSeek, onVolume, onVolumeFinished, onShuffle, onRepeat, onToggleQueue)
 
 private fun previewModel(dark: Boolean, section: DesktopSection = DesktopSection.Music) =
   DesktopUiModel(

@@ -3,13 +3,14 @@ package io.github.raghavsatyadev.openplayer.desktop.library
 import io.github.raghavsatyadev.openplayer.data.model.Song
 import io.github.raghavsatyadev.openplayer.data.model.SortOption
 import java.io.File
-import java.nio.file.FileVisitOption
+import java.io.IOException
+import java.nio.file.FileVisitResult
 import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.SimpleFileVisitor
+import java.nio.file.attribute.BasicFileAttributes
 import java.util.logging.Level
 import java.util.logging.Logger
-import kotlin.io.path.isHidden
-import kotlin.io.path.isRegularFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -39,10 +40,8 @@ internal val Song.folderPath: String get() = File(path).parent.orEmpty()
  * file list first (names only, so the library shows at once), then again with tags read.
  */
 internal class LibraryScanner {
-  init {
-    // jaudiotagger logs every unusual frame at INFO through java.util.logging.
-    Logger.getLogger("org.jaudiotagger").level = Level.OFF
-  }
+  /** jaudiotagger logs every unusual frame through java.util.logging; held so JUL keeps the level. */
+  private val tagLogger = Logger.getLogger("org.jaudiotagger").apply { level = Level.OFF }
 
   fun scan(folders: List<String>): Flow<List<Song>> =
     flow {
@@ -59,20 +58,31 @@ internal class LibraryScanner {
       }
       .flowOn(Dispatchers.IO)
 
+  /**
+   * Collects media under [root], skipping hidden folders and anything it can't read (Windows'
+   * access-denied junctions, `System Volume Information`) instead of giving up on the whole root.
+   */
   private fun walk(root: File): List<File> {
     if (!root.isDirectory) return emptyList()
-    return runCatching {
-        Files.walk(root.toPath(), MAX_DEPTH, FileVisitOption.FOLLOW_LINKS).use { stream ->
-          stream
-            .filter { it.isRegularFile() && !isHiddenSafe(it) && isMedia(it) }
-            .map(Path::toFile)
-            .toList()
+    val rootPath = root.toPath()
+    val found = ArrayList<File>()
+    val visitor =
+      object : SimpleFileVisitor<Path>() {
+        override fun preVisitDirectory(dir: Path, attrs: BasicFileAttributes): FileVisitResult =
+          if (dir != rootPath && isHiddenSafe(dir)) FileVisitResult.SKIP_SUBTREE else FileVisitResult.CONTINUE
+
+        override fun visitFile(file: Path, attrs: BasicFileAttributes): FileVisitResult {
+          if (attrs.isRegularFile && !isHiddenSafe(file) && isMedia(file)) found += file.toFile()
+          return FileVisitResult.CONTINUE
         }
+
+        override fun visitFileFailed(file: Path, exc: IOException): FileVisitResult = FileVisitResult.CONTINUE
       }
-      .getOrDefault(emptyList())
+    runCatching { Files.walkFileTree(rootPath, emptySet(), MAX_DEPTH, visitor) }
+    return found
   }
 
-  private fun isHiddenSafe(path: Path) = runCatching { path.isHidden() }.getOrDefault(false)
+  private fun isHiddenSafe(path: Path) = runCatching { Files.isHidden(path) }.getOrDefault(false)
 
   private fun isMedia(path: Path): Boolean {
     val ext = MediaFormats.extension(path.fileName.toString())

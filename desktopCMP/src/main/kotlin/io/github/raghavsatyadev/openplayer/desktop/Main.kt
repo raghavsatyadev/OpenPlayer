@@ -20,6 +20,7 @@ import java.awt.Taskbar
 import java.io.File
 import javax.imageio.ImageIO
 import javax.swing.JFileChooser
+import javax.swing.UIManager
 
 fun main() = application {
   val settings = remember { DesktopSettings() }
@@ -64,8 +65,15 @@ fun main() = application {
   }
 }
 
-/** A native-looking folder chooser; `FileDialog` can't pick folders on Windows. */
+/**
+ * A folder chooser in the system look; `FileDialog` can't pick folders on Windows. Compose doesn't
+ * draw through Swing, so switching Swing's look and feel only affects dialogs like this one.
+ */
 private fun pickFolder(parent: java.awt.Component): File? {
+  if (!systemLookApplied) {
+    systemLookApplied = true
+    runCatching { UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName()) }
+  }
   val chooser =
     JFileChooser(System.getProperty("user.home")).apply {
       dialogTitle = "Add a music or video folder"
@@ -74,3 +82,5 @@ private fun pickFolder(parent: java.awt.Component): File? {
     }
   return if (chooser.showOpenDialog(parent) == JFileChooser.APPROVE_OPTION) chooser.selectedFile else null
 }
+
+private var systemLookApplied = false

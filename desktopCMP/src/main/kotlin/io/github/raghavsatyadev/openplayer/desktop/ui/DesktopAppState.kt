@@ -88,9 +88,11 @@ internal class DesktopAppState(
       }
   }
 
-  fun setVolume(volume: Float) {
-    player.setVolume(volume)
-    settings.volume = volume
+  fun setVolume(volume: Float) = player.setVolume(volume)
+
+  /** Saves the volume once the slider is let go, not on every drag step. */
+  fun saveVolume() {
+    settings.volume = player.state.value.volume
   }
 
   /** Plays audio in-app; videos (and audio formats JavaSound can't decode) open in the system player. */
@@ -100,6 +102,7 @@ internal class DesktopAppState(
   }
 
   fun dispose() {
+    saveVolume()
     scanJob?.cancel()
     player.release()
   }
