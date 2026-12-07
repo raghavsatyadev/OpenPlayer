@@ -51,11 +51,13 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       # openplayer.disableReleaseSigning: the profile build is signed with the debug key, no secrets.
+      # openplayer.enableAbiSplits=false: the splits are ARM only and the managed device is x86_64.
       - name: Generate the profile
         run: >
           chmod +x gradlew && ./gradlew :androidCMP:generateBaselineProfile
           -Pbaselineprofile.managedDevice=true
           -Popenplayer.disableReleaseSigning=true
+          -Popenplayer.enableAbiSplits=false
           -Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect
           --console=plain
 
