@@ -4,6 +4,8 @@ package io.github.raghavsatyadev.openplayer.presentation.screens
 
 
 import android.content.ClipData
+import io.github.raghavsatyadev.openplayer.presentation.navigation.bookmarkFolderContainerKey
+import io.github.raghavsatyadev.openplayer.presentation.navigation.sharedContainer
 import io.github.raghavsatyadev.openplayer.presentation.utils.rememberAppToaster
 import io.github.raghavsatyadev.openplayer.presentation.utils.AppBackHandler
 import androidx.compose.animation.core.Animatable
@@ -196,7 +198,7 @@ fun AudioBookmarksScreen(
             sortMode = sortMode,
             onSortModeChange = { sortMode = it },
             isMiniplayerVisible = isMiniplayerVisible,
-            onOpenFolder = { folderId -> navController.navigateSafely(Screen.AudioBookmarkFolder(folderId)) },
+            onOpenFolder = { folderId -> navController.navigateSafely(Screen.AudioBookmarkFolder(folderId, fromCard = true)) },
             onBackOrSidebarClick = {
                 if (!navController.popBackStack()) {
                     onOpenSidebar()
@@ -324,6 +326,7 @@ internal fun AudioBookmarksScreenContent(
                                 selectedSongIds = selection.toggled(folderId)
                             },
                             modifier = Modifier
+                                .sharedContainer(bookmarkFolderContainerKey(folderId))
                                 .animateItem(
                                     fadeInSpec = null,
                                     fadeOutSpec = null,

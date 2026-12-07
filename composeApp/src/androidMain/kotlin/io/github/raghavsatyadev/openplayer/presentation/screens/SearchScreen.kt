@@ -1,5 +1,9 @@
 package io.github.raghavsatyadev.openplayer.presentation.screens
 
+import io.github.raghavsatyadev.openplayer.presentation.navigation.albumContainerKey
+import io.github.raghavsatyadev.openplayer.presentation.navigation.artistContainerKey
+import io.github.raghavsatyadev.openplayer.presentation.navigation.playlistContainerKey
+import io.github.raghavsatyadev.openplayer.presentation.navigation.sharedContainer
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.search.SearchTapModeViewModel
 import io.github.raghavsatyadev.openplayer.utils.elapsedRealtimeMs
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.search.execute
@@ -345,7 +349,7 @@ fun SearchScreen(
         onGenreClick = { genre ->
             Logger.withTag("SearchScreen").d { "Genre clicked: ${genre.name} (ID: ${genre.id})" }
             val encodedGenreId = java.net.URLEncoder.encode(genre.id, "UTF-8")
-            navController.navigateSafely(Screen.GenreDetail(encodedGenreId))
+            navController.navigateSafely(Screen.GenreDetail(encodedGenreId, fromCard = true))
         },
         onGenreLongPress = { genre ->
             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -1545,22 +1549,24 @@ fun SearchResultsList(
                                 ) {
                                     {
                                         navController.navigateSafelyReplacing(
-                                            route = Screen.AlbumDetail(item.album.id),
+                                            route = Screen.AlbumDetail(item.album.id, fromCard = true),
                                             patternToPop = Screen.AlbumDetail::class
                                         )
                                         onItemSelected()
                                     }
                                 }
-                                SearchResultAlbumItem(
-                                    album = item.album,
-                                    onPlayClick = onPlayClick,
-                                    onOpenClick = onOpenClick,
-                                    isSelected = item.album.id in selectedAlbumIds,
-                                    selectionIndex = getAlbumSelectionIndex(item.album.id),
-                                    isSelectionMode = isAlbumSelectionMode,
-                                    onLongPress = { onAlbumLongPress(item.album) },
-                                    onSelectionToggle = { onAlbumSelectionToggle(item.album) }
-                                )
+                                Box(Modifier.sharedContainer(albumContainerKey(item.album.id))) {
+                                    SearchResultAlbumItem(
+                                        album = item.album,
+                                        onPlayClick = onPlayClick,
+                                        onOpenClick = onOpenClick,
+                                        isSelected = item.album.id in selectedAlbumIds,
+                                        selectionIndex = getAlbumSelectionIndex(item.album.id),
+                                        isSelectionMode = isAlbumSelectionMode,
+                                        onLongPress = { onAlbumLongPress(item.album) },
+                                        onSelectionToggle = { onAlbumSelectionToggle(item.album) }
+                                    )
+                                }
                             }
 
                             is SearchResultItem.ArtistItem -> {
@@ -1577,17 +1583,19 @@ fun SearchResultsList(
                                 ) {
                                     {
                                         navController.navigateSafelyReplacing(
-                                            route = Screen.ArtistDetail(item.artist.id),
+                                            route = Screen.ArtistDetail(item.artist.id, fromCard = true),
                                             patternToPop = Screen.ArtistDetail::class
                                         )
                                         onItemSelected()
                                     }
                                 }
-                                SearchResultArtistItem(
-                                    artist = item.artist,
-                                    onPlayClick = onPlayClick,
-                                    onOpenClick = onOpenClick
-                                )
+                                Box(Modifier.sharedContainer(artistContainerKey(item.artist.id))) {
+                                    SearchResultArtistItem(
+                                        artist = item.artist,
+                                        onPlayClick = onPlayClick,
+                                        onOpenClick = onOpenClick
+                                    )
+                                }
                             }
 
                             is SearchResultItem.PlaylistItem -> {
@@ -1617,21 +1625,23 @@ fun SearchResultsList(
                                     playerViewModel, onItemSelected
                                 ) {
                                     {
-                                        navController.navigateSafely(Screen.PlaylistDetail(item.playlist.id))
+                                        navController.navigateSafely(Screen.PlaylistDetail(item.playlist.id, fromCard = true))
                                         onItemSelected()
                                     }
                                 }
-                                SearchResultPlaylistItem(
-                                    playlist = item.playlist,
-                                    playlistSongs = playlistSongs,
-                                    onPlayClick = onPlayClick,
-                                    onOpenClick = onOpenClick,
-                                    isSelected = item.playlist.id in selectedPlaylistIds,
-                                    selectionIndex = getPlaylistSelectionIndex(item.playlist.id),
-                                    isSelectionMode = isPlaylistSelectionMode,
-                                    onLongPress = { onPlaylistLongPress(item.playlist) },
-                                    onSelectionToggle = { onPlaylistSelectionToggle(item.playlist) }
-                                )
+                                Box(Modifier.sharedContainer(playlistContainerKey(item.playlist.id))) {
+                                    SearchResultPlaylistItem(
+                                        playlist = item.playlist,
+                                        playlistSongs = playlistSongs,
+                                        onPlayClick = onPlayClick,
+                                        onOpenClick = onOpenClick,
+                                        isSelected = item.playlist.id in selectedPlaylistIds,
+                                        selectionIndex = getPlaylistSelectionIndex(item.playlist.id),
+                                        isSelectionMode = isPlaylistSelectionMode,
+                                        onLongPress = { onPlaylistLongPress(item.playlist) },
+                                        onSelectionToggle = { onPlaylistSelectionToggle(item.playlist) }
+                                    )
+                                }
                             }
                         }
                     }

@@ -1385,7 +1385,7 @@ fun LibraryScreen(
                         currentArtistSortOption = playerUiState.currentArtistSortOption,
                         onArtistClick = { artistId ->
                             navController.navigateSafelyReplacing(
-                                route = Screen.ArtistDetail(artistId),
+                                route = Screen.ArtistDetail(artistId, fromCard = true),
                                 patternToPop = Screen.ArtistDetail::class
                             )
                         },
@@ -1508,7 +1508,8 @@ fun LibraryScreen(
                         { genre: Genre ->
                             navController.navigateSafelyReplacing(
                                 route = Screen.GenreDetail(
-                                    java.net.URLEncoder.encode(genre.id, "UTF-8")
+                                    java.net.URLEncoder.encode(genre.id, "UTF-8"),
+                                    fromCard = true
                                 ),
                                 patternToPop = Screen.GenreDetail::class
                             )

@@ -48,6 +48,8 @@ sealed interface Screen : NavKey {
     @Serializable data class SettingsCategory(
         val categoryId: String,
         val highlightKey: String? = null,
+        /** Opened by tapping its row on the Settings list, so it grows out of that row. */
+        val fromCard: Boolean = false,
     ) : Screen {
         override fun withHighlight(highlightKey: String?) = copy(highlightKey = highlightKey)
     }
@@ -84,11 +86,13 @@ sealed interface Screen : NavKey {
         override fun withHighlight(highlightKey: String?) = copy(highlightKey = highlightKey)
     }
 
-    @Serializable data class GenreDetail(val genreId: String) : Screen
+    /** [fromCard]: opened by tapping a genre card, so it grows out of that card. */
+    @Serializable data class GenreDetail(val genreId: String, val fromCard: Boolean = false) : Screen
     @Serializable data object DJSpace : Screen
     /** [fromCard]: opened by tapping an album card, so it grows out of that card. */
     @Serializable data class AlbumDetail(val albumId: Long, val fromCard: Boolean = false) : Screen
-    @Serializable data class ArtistDetail(val artistId: Long) : Screen
+    /** [fromCard]: opened by tapping an artist row, so it grows out of that row. */
+    @Serializable data class ArtistDetail(val artistId: Long, val fromCard: Boolean = false) : Screen
     @Serializable data class EditTransition(val playlistId: String? = null) : Screen
 
     @Serializable data object About : Screen
@@ -125,5 +129,6 @@ sealed interface Screen : NavKey {
 
     @Serializable data object Updates : Screen
     @Serializable data object AudioBookmarks : Screen
-    @Serializable data class AudioBookmarkFolder(val songId: String) : Screen
+    /** [fromCard]: opened by tapping a folder card, so it grows out of that card. */
+    @Serializable data class AudioBookmarkFolder(val songId: String, val fromCard: Boolean = false) : Screen
 }

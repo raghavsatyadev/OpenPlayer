@@ -2,6 +2,8 @@ package io.github.raghavsatyadev.openplayer.presentation.screens
 
 import androidx.compose.ui.graphics.vector.ImageVector
 
+import io.github.raghavsatyadev.openplayer.presentation.navigation.settingsContainerKey
+import io.github.raghavsatyadev.openplayer.presentation.navigation.sharedContainer
 import io.github.raghavsatyadev.openplayer.presentation.utils.AppBackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -317,12 +319,21 @@ internal fun SettingsScreenContent(
                         val colors = colorScheme.settingsIconColors(entry.iconTone)
 
                         when (entry) {
-                            is MainSettingsEntry.Category -> ExpressiveCategoryItem(
-                                category = entry.category,
-                                customColors = colors,
-                                onClick = { onNavigate(entry.route) },
-                                shape = shape
-                            )
+                            is MainSettingsEntry.Category -> Box(
+                                // Only rows that open a category page grow into it.
+                                if (entry.route is Screen.SettingsCategory) {
+                                    Modifier.sharedContainer(settingsContainerKey(entry.category.id))
+                                } else {
+                                    Modifier
+                                }
+                            ) {
+                                ExpressiveCategoryItem(
+                                    category = entry.category,
+                                    customColors = colors,
+                                    onClick = { onNavigate(entry.route) },
+                                    shape = shape
+                                )
+                            }
                             is MainSettingsEntry.Destination -> ExpressiveNavigationItem(
                                 title = stringResource(entry.titleRes),
                                 subtitle = stringResource(entry.subtitleRes),

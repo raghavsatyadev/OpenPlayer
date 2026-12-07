@@ -63,7 +63,7 @@ internal sealed interface MainSettingsEntry {
                 SettingsCategory.EQUALIZER -> Screen.Equalizer()
                 SettingsCategory.DEVICE_CAPABILITIES -> Screen.DeviceCapabilities()
                 SettingsCategory.ABOUT -> Screen.About
-                else -> Screen.SettingsCategory(category.id)
+                else -> Screen.SettingsCategory(category.id, fromCard = true)
             }
     }
 

@@ -48,6 +48,8 @@ import io.github.raghavsatyadev.openplayer.presentation.components.MiniPlayerHei
 import io.github.raghavsatyadev.openplayer.presentation.components.SmartImage
 import io.github.raghavsatyadev.openplayer.presentation.components.getNavigationBarHeight
 import io.github.raghavsatyadev.openplayer.presentation.components.resolveNavBarOccupiedHeight
+import io.github.raghavsatyadev.openplayer.presentation.navigation.genreContainerKey
+import io.github.raghavsatyadev.openplayer.presentation.navigation.sharedContainer
 import io.github.raghavsatyadev.openplayer.presentation.utils.GenreIconProvider
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlayerViewModel
 import io.github.raghavsatyadev.openplayer.ui.theme.LocalOpenPlayerDarkTheme
@@ -211,18 +213,20 @@ internal fun GenreCategoriesGridContent(
             }
         }
         items(genres, key = { it.id }) { genre ->
-            GenreCard(
-                genre = genre,
-                customIcons = customGenreIcons,
-                onClick = { onGenreClick(genre) },
-                isGridView = isGridView,
-                isSelectionMode = isSelectionMode,
-                isSelected = genre.id in selectedGenreIds,
-                selectionIndex = getSelectionIndex(genre.id),
-                onLongPress = { onGenreLongPress(genre) },
-                onSelectionToggle = { onGenreSelectionToggle(genre) },
-                showSongCount = showSongCount
-            )
+            Box(Modifier.sharedContainer(genreContainerKey(java.net.URLEncoder.encode(genre.id, "UTF-8")))) {
+                GenreCard(
+                    genre = genre,
+                    customIcons = customGenreIcons,
+                    onClick = { onGenreClick(genre) },
+                    isGridView = isGridView,
+                    isSelectionMode = isSelectionMode,
+                    isSelected = genre.id in selectedGenreIds,
+                    selectionIndex = getSelectionIndex(genre.id),
+                    onLongPress = { onGenreLongPress(genre) },
+                    onSelectionToggle = { onGenreSelectionToggle(genre) },
+                    showSongCount = showSongCount
+                )
+            }
         }
     }
 }

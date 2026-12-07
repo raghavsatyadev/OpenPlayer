@@ -46,11 +46,27 @@ fun albumContainerKey(albumId: Long): String = "album-$albumId"
 /** The container of playlist [playlistId]: its library card and its detail screen. */
 fun playlistContainerKey(playlistId: String): String = "playlist-$playlistId"
 
+/** The container of artist [artistId]: its row and its detail screen. */
+fun artistContainerKey(artistId: Long): String = "artist-$artistId"
+
+/** The container of the genre with URL-encoded id [encodedGenreId]: its card and its screen. */
+fun genreContainerKey(encodedGenreId: String): String = "genre-$encodedGenreId"
+
+/** The container of settings category [categoryId]: its row and its screen. */
+fun settingsContainerKey(categoryId: String): String = "settings-$categoryId"
+
+/** The container of the bookmark folder of song [songId]: its card and its screen. */
+fun bookmarkFolderContainerKey(songId: String): String = "bookmarks-$songId"
+
 /** The container a destination grows out of, or null when it was not opened from a card. */
 internal val Screen.container: String?
     get() = when (this) {
         is Screen.AlbumDetail -> if (fromCard) albumContainerKey(albumId) else null
         is Screen.PlaylistDetail -> if (fromCard) playlistContainerKey(playlistId) else null
+        is Screen.ArtistDetail -> if (fromCard) artistContainerKey(artistId) else null
+        is Screen.GenreDetail -> if (fromCard) genreContainerKey(genreId) else null
+        is Screen.SettingsCategory -> if (fromCard) settingsContainerKey(categoryId) else null
+        is Screen.AudioBookmarkFolder -> if (fromCard) bookmarkFolderContainerKey(songId) else null
         else -> null
     }
 

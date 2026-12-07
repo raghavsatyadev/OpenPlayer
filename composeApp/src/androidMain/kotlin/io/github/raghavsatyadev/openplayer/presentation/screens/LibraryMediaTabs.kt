@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.openplayer.presentation.navigation.AppNavigator
 import io.github.raghavsatyadev.openplayer.presentation.navigation.albumContainerKey
+import io.github.raghavsatyadev.openplayer.presentation.navigation.artistContainerKey
 import io.github.raghavsatyadev.openplayer.presentation.navigation.sharedContainer
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
@@ -594,16 +595,18 @@ fun LibraryArtistsTab(
                                     val rememberedOnSelectionToggle = remember(artist.id, onArtistSelectionToggle) {
                                         { onArtistSelectionToggle(artist) }
                                     }
-                                    ArtistListItem(
-                                        artist = artist,
-                                        onClick = rememberedOnClick,
-                                        isSelectionMode = isSelectionMode,
-                                        isSelected = selectedArtistIds.contains(artist.id),
-                                        selectionIndex = getSelectionIndex(artist.id),
-                                        onLongPress = rememberedOnLongPress,
-                                        onSelectionToggle = rememberedOnSelectionToggle,
-                                        customShape = itemShape
-                                    )
+                                    Box(Modifier.sharedContainer(artistContainerKey(artist.id))) {
+                                        ArtistListItem(
+                                            artist = artist,
+                                            onClick = rememberedOnClick,
+                                            isSelectionMode = isSelectionMode,
+                                            isSelected = selectedArtistIds.contains(artist.id),
+                                            selectionIndex = getSelectionIndex(artist.id),
+                                            onLongPress = rememberedOnLongPress,
+                                            onSelectionToggle = rememberedOnSelectionToggle,
+                                            customShape = itemShape
+                                        )
+                                    }
                                 } else {
                                     ArtistListItem(
                                         artist = Artist.empty(),

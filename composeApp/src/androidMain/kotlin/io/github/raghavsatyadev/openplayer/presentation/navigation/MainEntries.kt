@@ -1,5 +1,7 @@
 package io.github.raghavsatyadev.openplayer.presentation.navigation
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import io.github.raghavsatyadev.openplayer.presentation.recap.RecapScreen
@@ -99,6 +101,9 @@ internal fun EntryProviderScope<NavKey>.mainEntries(deps: AppEntryDeps) {
         AudioBookmarksScreen(navController = nav, playerViewModel = player, onOpenSidebar = deps.onOpenSidebar)
     }
     screen<Screen.AudioBookmarkFolder> { key ->
-        AudioBookmarkFolderScreen(songId = key.songId, navController = nav, playerViewModel = player)
+        val container = key.container
+        Box(if (container != null) Modifier.sharedContainer(container, fullScreen = true) else Modifier) {
+            AudioBookmarkFolderScreen(songId = key.songId, navController = nav, playerViewModel = player)
+        }
     }
 }
