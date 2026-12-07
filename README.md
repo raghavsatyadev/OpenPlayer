@@ -33,6 +33,7 @@ OpenPlayer keeps to open-source components and leaves out proprietary cloud, tra
 | Lyrics | Reads embedded lyrics and local `.lrc` files, imports or edits lyrics, and optionally searches LRCLIB |
 | Artwork and tags | Extracts colors from album covers, fetches artist photos from Deezer when enabled, and matches track IDs on MusicBrainz on request |
 | Backup | Exports and restores settings, playlists, favorites, lyrics, and listening history |
+| Look and speed | Sun/moon theme toggle on Home with a circular reveal, album, playlist, artist and genre cards that grow into their screens, a bundled Android startup profile, and a class cache for later launches of the Windows desktop build |
 
 ## Online Services
 

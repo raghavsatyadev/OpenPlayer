@@ -578,7 +578,7 @@ private fun ExpressiveDailyMixHeader(
                         songs.size,
                         formatDuration(totalDuration)
                     ),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
                 )
             }

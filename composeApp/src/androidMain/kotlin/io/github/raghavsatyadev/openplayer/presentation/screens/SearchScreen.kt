@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.openplayer.presentation.screens
 
+import androidx.compose.material3.minimumInteractiveComponentSize
 import io.github.raghavsatyadev.openplayer.presentation.navigation.albumContainerKey
 import io.github.raghavsatyadev.openplayer.presentation.navigation.artistContainerKey
 import io.github.raghavsatyadev.openplayer.presentation.navigation.playlistContainerKey
@@ -1735,7 +1736,7 @@ fun SearchResultAlbumItem(
                 }
                 FilledIconButton(
                     onClick = onPlayClick,
-                    modifier = Modifier.size(40.dp),
+                    modifier = Modifier.minimumInteractiveComponentSize().size(40.dp),
                     shape = CircleShape,
                     colors = IconButtonDefaults.filledIconButtonColors(
                         containerColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.8f),
@@ -1826,7 +1827,7 @@ fun SearchResultArtistItem(
             }
             FilledIconButton(
                 onClick = onPlayClick,
-                modifier = Modifier.size(40.dp),
+                modifier = Modifier.minimumInteractiveComponentSize().size(40.dp),
                 shape = CircleShape,
                 colors = IconButtonDefaults.filledIconButtonColors(
                     containerColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.8f),
@@ -1916,7 +1917,7 @@ fun SearchResultPlaylistItem(
                 }
                 FilledIconButton(
                     onClick = onPlayClick,
-                    modifier = Modifier.size(40.dp),
+                    modifier = Modifier.minimumInteractiveComponentSize().size(40.dp),
                     shape = CircleShape,
                     colors = IconButtonDefaults.filledIconButtonColors(
                         containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f),

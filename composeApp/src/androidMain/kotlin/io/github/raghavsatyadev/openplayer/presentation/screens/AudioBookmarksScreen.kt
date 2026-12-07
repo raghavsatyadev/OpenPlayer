@@ -4,6 +4,7 @@ package io.github.raghavsatyadev.openplayer.presentation.screens
 
 
 import android.content.ClipData
+import androidx.compose.material3.minimumInteractiveComponentSize
 import io.github.raghavsatyadev.openplayer.presentation.navigation.bookmarkFolderContainerKey
 import io.github.raghavsatyadev.openplayer.presentation.navigation.sharedContainer
 import io.github.raghavsatyadev.openplayer.presentation.utils.rememberAppToaster
@@ -296,7 +297,7 @@ internal fun AudioBookmarksScreenContent(
                         BookmarksEmptyState(
                             title = if (query.isBlank()) "No bookmarked audio yet" else "No bookmark folders found",
                             subtitle = if (query.isBlank()) {
-                                "Saved moments will appear here grouped by track."
+                                "Add a bookmark from the player. Saved moments appear here, grouped by track."
                             } else {
                                 "Try searching by song, artist, album, cue, or bookmark tag."
                             }
@@ -893,7 +894,7 @@ private fun BookmarkFolderSectionHeader(
             )
             Text(
                 text = formatBookmarkMomentCount(bookmarkCount),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -1259,7 +1260,7 @@ private fun BookmarkKeepSearchTopBar(
         ) {
             FilledIconButton(
                 onClick = onNavigationClick,
-                modifier = Modifier.size(42.dp),
+                modifier = Modifier.minimumInteractiveComponentSize().size(42.dp),
                 colors = IconButtonDefaults.filledIconButtonColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                     contentColor = contentColor
@@ -1564,7 +1565,7 @@ private fun BookmarkSelectionTopBar(
         ) {
             FilledIconButton(
                 onClick = onClose,
-                modifier = Modifier.size(42.dp),
+                modifier = Modifier.minimumInteractiveComponentSize().size(42.dp),
                 colors = IconButtonDefaults.filledIconButtonColors(
                     containerColor = colors.surfaceContainerLow,
                     contentColor = colors.onSurface
@@ -1602,7 +1603,7 @@ private fun BookmarkSelectionTopBar(
 
             FilledIconButton(
                 onClick = onToggleSelectAll,
-                modifier = Modifier.size(42.dp),
+                modifier = Modifier.minimumInteractiveComponentSize().size(42.dp),
                 colors = IconButtonDefaults.filledIconButtonColors(
                     containerColor = if (allSelected) colors.primaryContainer else colors.surfaceContainerLow,
                     contentColor = if (allSelected) colors.onPrimaryContainer else colors.onSurface
@@ -1618,7 +1619,7 @@ private fun BookmarkSelectionTopBar(
 
             FilledIconButton(
                 onClick = onDelete,
-                modifier = Modifier.size(42.dp),
+                modifier = Modifier.minimumInteractiveComponentSize().size(42.dp),
                 colors = IconButtonDefaults.filledIconButtonColors(
                     containerColor = colors.errorContainer,
                     contentColor = colors.onErrorContainer

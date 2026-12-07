@@ -2,6 +2,7 @@
 
 package io.github.raghavsatyadev.openplayer.presentation.screens
 
+import androidx.compose.material3.minimumInteractiveComponentSize
 import io.github.raghavsatyadev.openplayer.presentation.utils.rememberAppToaster
 import io.github.raghavsatyadev.openplayer.presentation.components.BackupModuleSelectionDialog
 import java.text.SimpleDateFormat
@@ -2011,7 +2012,7 @@ private fun BackupInfoNoticeCard(
 
             IconButton(
                 onClick = onDismiss,
-                modifier = Modifier.size(28.dp)
+                modifier = Modifier.minimumInteractiveComponentSize().size(28.dp)
             ) {
                 Icon(
                     painter = painterResource(Res.drawable.rounded_close_24),
@@ -2874,7 +2875,7 @@ private fun BackupHistoryCard(
 
                 IconButton(
                     onClick = onRemove,
-                    modifier = Modifier.size(36.dp)
+                    modifier = Modifier.minimumInteractiveComponentSize().size(36.dp)
                 ) {
                     Icon(
                         imageVector = vectorResource(Res.drawable.rounded_delete_filled_24),

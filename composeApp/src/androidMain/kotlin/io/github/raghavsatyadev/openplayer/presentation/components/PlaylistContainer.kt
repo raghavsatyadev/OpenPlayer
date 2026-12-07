@@ -513,7 +513,7 @@ private fun PlaylistGridItem(
                 )
                 Text(
                     text = formatSongCount(playlist.songIds.size),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
@@ -675,7 +675,7 @@ fun PlaylistItem(
                 }
                 Text(
                     text = formatSongCount(playlist.songIds.size),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }

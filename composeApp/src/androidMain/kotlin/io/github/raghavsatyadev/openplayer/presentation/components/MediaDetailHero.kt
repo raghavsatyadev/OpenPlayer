@@ -861,7 +861,7 @@ fun DetailSongsSummary(
     }
     Text(
         text = listOfNotNull(formatSongCount(songCount), duration).joinToString(" · "),
-        style = MaterialTheme.typography.titleSmall.copy(fontFamily = RoundedSans),
+        style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum", fontFamily = RoundedSans),
         fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 1,

@@ -17,6 +17,7 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -183,7 +184,7 @@ private fun CoverButton(
     FilledTonalIconButton(
         onClick = onClick,
         colors = colors,
-        modifier = Modifier.padding(start = 8.dp).size(40.dp),
+        modifier = Modifier.padding(start = 8.dp).minimumInteractiveComponentSize().size(40.dp),
     ) {
         Icon(painterResource(iconRes), contentDescription = description, modifier = Modifier.size(22.dp))
     }

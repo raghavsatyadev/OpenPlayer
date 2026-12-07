@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.openplayer.presentation.components
 
+import androidx.compose.material3.minimumInteractiveComponentSize
 import io.github.raghavsatyadev.openplayer.presentation.utils.AppBackHandler
 import io.github.raghavsatyadev.openplayer.presentation.utils.AppPredictiveBackHandler
 import io.github.raghavsatyadev.openplayer.presentation.utils.isPredictiveBackProgressSupported
@@ -271,6 +272,7 @@ private fun DrawerContent(
                 IconButton(
                     onClick = onEditShortcutsClick,
                     modifier = Modifier
+                        .minimumInteractiveComponentSize()
                         .size(36.dp)
                         .clip(CircleShape)
                         .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.5f))

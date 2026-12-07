@@ -278,7 +278,7 @@
     <string name="cloud_downloads_downloaded_size">Downloaded · %1$s</string>
     <string name="cloud_downloads_failed_fallback">Download failed</string>
     <string name="cloud_downloads_empty_title">No offline downloads</string>
-    <string name="cloud_downloads_empty_subtitle">Cloud tracks you download will appear here.</string>
+    <string name="cloud_downloads_empty_subtitle">Download a cloud track and it appears here for offline play.</string>
     <string name="cloud_download_selected">Download selected cloud tracks</string>
     <string name="cloud_download_selected_count">Download %1$d cloud tracks</string>
     <string name="musicbrainz_lookup">Find on MusicBrainz</string>

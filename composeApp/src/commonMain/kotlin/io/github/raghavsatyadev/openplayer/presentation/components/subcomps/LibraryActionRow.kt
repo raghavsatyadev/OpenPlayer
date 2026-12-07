@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.openplayer.presentation.components.subcomps
 
+import androidx.compose.material3.minimumInteractiveComponentSize
 import io.github.raghavsatyadev.openplayer.presentation.components.IconTooltip
 
 import androidx.compose.animation.AnimatedContent
@@ -562,7 +563,7 @@ fun Breadcrumbs(
         IconTooltip(navLabel) {
             FilledTonalIconButton(
                 onClick = onNavigateBack,
-                modifier = Modifier.size(36.dp),
+                modifier = Modifier.minimumInteractiveComponentSize().size(36.dp),
                 enabled = !isAtRoot
             ) {
                 if (isAtRoot) {

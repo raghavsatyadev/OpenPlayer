@@ -1144,7 +1144,7 @@ private fun CollapsingAlbumTopBar(
                                 album.artist,
                                 formatSongCount(songsCount)
                             ),
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
