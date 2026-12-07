@@ -379,6 +379,14 @@ fun HomeScreen(
         onBetaClick = { showBetaInfoBottomSheet = true },
         onStreamingClick = { showStreamingProviderSheet = true },
         onOpenSidebar = onOpenSidebar,
+        isDarkTheme = when (settingsUiState.appThemeMode) {
+            AppThemeMode.DARK -> true
+            AppThemeMode.LIGHT -> false
+            else -> systemDark
+        },
+        onThemeToggle = { toDark ->
+            settingsViewModel.setAppThemeMode(if (toDark) AppThemeMode.DARK else AppThemeMode.LIGHT)
+        },
         onRefreshPlaceholder = {
             homePlaceholderRefreshGeneration++
             settingsViewModel.refreshLibrary()
@@ -553,6 +561,8 @@ internal fun HomeScreenContent(
     onBetaClick: () -> Unit = {},
     onStreamingClick: () -> Unit = {},
     onOpenSidebar: () -> Unit = {},
+    isDarkTheme: Boolean = false,
+    onThemeToggle: ((Boolean) -> Unit)? = null,
     onRefreshPlaceholder: () -> Unit = {},
     onYourMixPlayShuffled: () -> Unit = {},
     onYourMixSongClick: (Song) -> Unit = {},
@@ -591,14 +601,8 @@ internal fun HomeScreenContent(
                     onStreamingClick = onStreamingClick,
                     onMenuClick = onOpenSidebar,
                     isScrolled = isScrolledPastThreshold.value,
-                    isDarkTheme = when (settingsUiState.appThemeMode) {
-                        AppThemeMode.DARK -> true
-                        AppThemeMode.LIGHT -> false
-                        else -> systemDark
-                    },
-                    onThemeToggle = { toDark ->
-                        settingsViewModel.setAppThemeMode(if (toDark) AppThemeMode.DARK else AppThemeMode.LIGHT)
-                    }
+                    isDarkTheme = isDarkTheme,
+                    onThemeToggle = onThemeToggle
                 )
             }
         ) { innerPadding ->
