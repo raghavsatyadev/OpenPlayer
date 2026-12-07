@@ -1,6 +1,6 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 
-// Desktop app. A placeholder window until the shared UI moves to commonMain (Phase 6-7).
+// Desktop app: a local music library and player built on the shared theme, resources and models.
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.compose.multiplatform)
@@ -16,6 +16,12 @@ dependencies {
     implementation(compose.desktop.currentOs)
     implementation(projects.composeApp)
     implementation(libs.jna.platform)
+    // Tags, artwork and durations for the local library.
+    implementation(libs.jaudiotagger)
+    // Pure-Java JavaSound decoders: MP3, Ogg Vorbis and FLAC play with no native libraries.
+    implementation(libs.mp3spi)
+    implementation(libs.vorbisspi)
+    implementation(libs.jflac.codec) { exclude(group = "junit") }
 }
 
 val isDevVariant = providers.gradleProperty("appVariant").orNull.equals("dev", ignoreCase = true)
@@ -23,32 +29,25 @@ val isDevVariant = providers.gradleProperty("appVariant").orNull.equals("dev", i
 compose.desktop {
     application {
         mainClass = "io.github.raghavsatyadev.openplayer.desktop.MainKt"
-        // Faster startup: AppCDS. The JVM maps the classes it loaded last run from this archive
-        // and rewrites it on exit when the app or JVM changed. `$APPDIR` is the install folder
-        // (jpackage fills it in); the Windows per-user install lives in %LOCALAPPDATA%, which the
-        // user can write. Packaged builds only: a `run` has no `$APPDIR`. Where the folder is
-        // read-only (MSIX, .deb) the JVM just starts without the archive.
-        if (
-            System.getProperty("os.name").startsWith("Windows", ignoreCase = true) &&
-                gradle.startParameter.taskNames.any { it.contains("package") || it.contains("Distributable") }
-        ) {
-            jvmArgs += listOf("-XX:+AutoCreateSharedArchive", "-XX:SharedArchiveFile=\$APPDIR/openplayer.jsa")
-        }
-        // `packageReleaseMsi`: ProGuard shrinks and optimizes. Obfuscation stays off: libraries that
-        // load classes by name (see proguard-rules.pro) must keep their names.
+        // `packageReleaseMsi`: ProGuard only shrinks. Optimization stays off: on JVM 21+ it rewrites
+        // Kotlin, Navigation 3 and Okio bytecode into classes that fail verification (VerifyError).
+        // Obfuscation stays off: libraries that load classes by name (see proguard-rules.pro) must
+        // keep their names.
         buildTypes.release.proguard {
             version.set(PROGUARD_VERSION)
             configurationFiles.from(project.file("proguard-rules.pro"))
             obfuscate.set(false)
-            optimize.set(true)
+            optimize.set(false)
         }
         nativeDistributions {
             targetFormats(TargetFormat.Msi, TargetFormat.Exe, TargetFormat.Dmg, TargetFormat.Deb)
             packageName = if (isDevVariant) "OpenPlayer [D]" else "OpenPlayer"
             // One version everywhere (.msi, .exe, .deb, .msix): the app's own version name.
             packageVersion = providers.gradleProperty("APP_VERSION_NAME").get()
-            // java.management: the startup-time log (StartupLog.kt).
-            modules("java.management")
+            // From `suggestRuntimeModules`. java.management: the startup-time log (StartupLog.kt);
+            // java.sql, java.instrument and jdk.unsupported: Gson, Ktor and Okio probe for them.
+            // JavaSound (java.desktop) and java.logging are in Compose's default set.
+            modules("java.instrument", "java.management", "java.sql", "jdk.unsupported")
             macOS {
                 // A .dmg needs MAJOR > 0, which 0.x versions don't meet.
                 packageVersion = "1.0.0"

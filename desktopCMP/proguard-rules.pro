@@ -1,7 +1,7 @@
-# Release ProGuard rules for the desktop app: shrink and optimize, no obfuscation (see
+# Release ProGuard rules for the desktop app: shrink only, no optimization or obfuscation (see
 # build.gradle.kts). Unlike R8 on Android, ProGuard does not read the libraries' own rules, so
 # libraries that load classes by name, through ServiceLoader, by reflection or from native code
-# are kept whole below. Optimization may inline and merge everything else.
+# are kept whole below.
 # Optional TLS providers and platform classes that OkHttp, Retrofit and Ktor probe for at runtime.
 -dontwarn javax.annotation.**
 -dontwarn org.conscrypt.**
@@ -67,3 +67,15 @@
 -dontwarn javax.swing.filechooser.FileFilter
 -dontwarn javax.lang.model.**
 -dontwarn java.lang.invoke.**
+
+# JavaSound decoders: AudioSystem finds them through META-INF/services, so shrinking must not
+# drop the providers or the codec classes they reach by name.
+-keep class javazoom.** { *; }
+-keep class org.tritonus.** { *; }
+-keep class com.jcraft.jorbis.** { *; }
+-keep class com.jcraft.jogg.** { *; }
+-keep class org.jflac.** { *; }
+-dontwarn javazoom.**
+-dontwarn org.tritonus.**
+-dontwarn com.jcraft.**
+-dontwarn org.jflac.**

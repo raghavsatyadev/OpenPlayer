@@ -48,6 +48,7 @@ The Jellyfin FFmpeg decoder bundled in the APK is GPL-3.0, consistent with the O
 | Multiplatform libraries | Koin (dependency injection), Kermit (logging, Touchlab), Coil 3 | Apache-2.0 |
 | Ktor/Netty | Ktor server CIO/core, Netty transitive libraries | Apache-2.0 |
 | Audio/metadata libraries | JAudioTagger, Vorbis Java | LGPL/MPL/BSD-family upstream licenses; verify current POMs when versions change |
+| Desktop audio decoders | MP3SPI, JLayer, Tritonus Share, VorbisSPI, JOrbis (soundlibs), JFLAC codec | LGPL-family (soundlibs) and JFLAC upstream licenses; desktop app only, unmodified jars; verify current POMs when versions change |
 | UI utilities | Accompanist, Capturable, CodeView, Reorderable, Wavy Slider | Apache-2.0/MIT or compatible licenses; verify current POMs when versions change |
 | Text/search utilities | Kuromoji, pinyin4j | Apache-2.0/BSD-style licenses; verify current POMs when versions change |
 | Security/compatibility transitive constraints | Bouncy Castle, Commons Lang, HttpClient, JDOM2, jose4j | MIT/Apache-2.0/Bouncy Castle/JDOM-style licenses; verify current POMs when versions change |

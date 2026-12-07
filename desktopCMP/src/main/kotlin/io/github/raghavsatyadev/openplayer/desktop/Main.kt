@@ -1,25 +1,37 @@
 package io.github.raghavsatyadev.openplayer.desktop
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import androidx.compose.ui.window.rememberWindowState
+import io.github.raghavsatyadev.openplayer.desktop.library.DesktopSettings
 import io.github.raghavsatyadev.openplayer.desktop.ui.AppWindowFrame
+import io.github.raghavsatyadev.openplayer.desktop.ui.DesktopApp
 import io.github.raghavsatyadev.openplayer.ui.theme.OpenPlayerTheme
+import io.github.raghavsatyadev.openplayer.ui.theme.ThemeRevealHost
 import java.awt.Taskbar
+import java.io.File
 import javax.imageio.ImageIO
+import javax.swing.JFileChooser
 
 fun main() = application {
-  Window(onCloseRequest = ::exitApplication, title = "OpenPlayer") {
+  val settings = remember { DesktopSettings() }
+  Window(
+    onCloseRequest = ::exitApplication,
+    title = "OpenPlayer",
+    state = rememberWindowState(size = DpSize(1280.dp, 800.dp)),
+  ) {
     // Set through AWT inside the window: Compose painters aren't ready in `application {}`.
     LaunchedEffect(Unit) {
       StartupLog.firstContentComposed()
+      window.minimumSize = java.awt.Dimension(760, 520)
       val logo =
         Thread.currentThread().contextClassLoader.getResource("app_icon.png")?.let(ImageIO::read)
       if (logo != null) {
@@ -32,20 +44,33 @@ fun main() = application {
         }
       }
     }
-    OpenPlayerTheme {
-      AppWindowFrame(title = "OpenPlayer") {
-        Surface(
-          modifier = Modifier.fillMaxSize(),
-          color = MaterialTheme.colorScheme.background,
-        ) {
-          Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(
-              "OpenPlayer for desktop is on its way.",
-              style = MaterialTheme.typography.bodyLarge,
-            )
-          }
+    var darkOverride by remember { mutableStateOf(settings.darkTheme) }
+    val isDark = darkOverride ?: isSystemInDarkTheme()
+    OpenPlayerTheme(darkTheme = isDark) {
+      ThemeRevealHost(themeKey = isDark) {
+        AppWindowFrame(title = "OpenPlayer") {
+          DesktopApp(
+            settings = settings,
+            isDarkTheme = isDark,
+            onThemeToggle = { dark ->
+              darkOverride = dark
+              settings.darkTheme = dark
+            },
+            pickFolder = { pickFolder(window) },
+          )
         }
       }
     }
   }
+}
+
+/** A native-looking folder chooser; `FileDialog` can't pick folders on Windows. */
+private fun pickFolder(parent: java.awt.Component): File? {
+  val chooser =
+    JFileChooser(System.getProperty("user.home")).apply {
+      dialogTitle = "Add a music or video folder"
+      fileSelectionMode = JFileChooser.DIRECTORIES_ONLY
+      isAcceptAllFileFilterUsed = false
+    }
+  return if (chooser.showOpenDialog(parent) == JFileChooser.APPROVE_OPTION) chooser.selectedFile else null
 }
