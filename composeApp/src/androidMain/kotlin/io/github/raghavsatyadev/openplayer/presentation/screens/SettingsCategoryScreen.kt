@@ -1883,7 +1883,7 @@ internal fun SettingsCategoryScreenContent(
                                     leadingIcon = { Icon(vectorResource(Res.drawable.rounded_info_24), null, tint = MaterialTheme.colorScheme.secondary) },
                                     trailingIcon = { Icon(vectorResource(Res.drawable.rounded_chevron_right_24), null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
                                     modifier = Modifier.settingHighlight("item_about_app", highlightKey),
-                                    onClick = { callbacks.onNavigate(io.github.raghavsatyadev.openplayer.presentation.navigation.Screen.About) }
+                                    onClick = { callbacks.onNavigate(io.github.raghavsatyadev.openplayer.presentation.navigation.Screen.About()) }
                                 )
                                 SettingsItem(
                                     title = stringResource(Res.string.updates_check_row_title),
@@ -1891,7 +1891,7 @@ internal fun SettingsCategoryScreenContent(
                                     leadingIcon = { Icon(vectorResource(Res.drawable.rounded_system_update_filled_24), null, tint = MaterialTheme.colorScheme.secondary) },
                                     trailingIcon = { Icon(vectorResource(Res.drawable.rounded_chevron_right_24), null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
                                     modifier = Modifier.settingHighlight("item_updates", highlightKey),
-                                    onClick = { callbacks.onNavigate(Screen.Updates) }
+                                    onClick = { callbacks.onNavigate(Screen.Updates()) }
                                 )
                             }
                         }

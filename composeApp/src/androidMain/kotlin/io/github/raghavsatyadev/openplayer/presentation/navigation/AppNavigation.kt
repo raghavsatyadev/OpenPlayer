@@ -112,7 +112,11 @@ internal inline fun <reified K : Screen> EntryProviderScope<NavKey>.wrappedScree
     screen<K> { key ->
         // A screen opened from a card is wrapped whole, background included, so it grows out of it.
         val container = key.container
-        val modifier = if (container != null) Modifier.sharedContainer(container, fullScreen = true) else Modifier
+        val modifier = if (container != null) {
+            Modifier.sharedContainer(container, fullScreen = true, cardCorner = key.containerCorner)
+        } else {
+            Modifier
+        }
         Box(modifier) {
             ScreenWrapper(navController = deps.navController, playerViewModel = deps.playerViewModel) {
                 content(key)

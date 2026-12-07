@@ -102,7 +102,11 @@ import io.github.raghavsatyadev.openplayer.presentation.model.mapRecentlyPlayedS
 import io.github.raghavsatyadev.openplayer.presentation.model.withUpdatedSongs
 import io.github.raghavsatyadev.openplayer.presentation.model.withoutSong
 import io.github.raghavsatyadev.openplayer.presentation.components.subcomps.PlayingEqIcon
+import io.github.raghavsatyadev.openplayer.presentation.navigation.HomeCardCorner
+import io.github.raghavsatyadev.openplayer.presentation.navigation.STATS_CONTAINER_KEY
 import io.github.raghavsatyadev.openplayer.presentation.navigation.Screen
+import io.github.raghavsatyadev.openplayer.presentation.navigation.recapContainerKey
+import io.github.raghavsatyadev.openplayer.presentation.navigation.sharedContainer
 import io.github.raghavsatyadev.openplayer.presentation.components.StreamingProviderSheet
 import io.github.raghavsatyadev.openplayer.presentation.recap.RecapEntry
 import io.github.raghavsatyadev.openplayer.presentation.recap.RecapHomeCard
@@ -410,7 +414,7 @@ fun HomeScreen(
                 playerViewModel.showAndPlaySong(song, yourMixSongs, yourMixQueueName)
             }
         },
-        onOpenRecap = { year -> navController.navigateSafely(Screen.Recap(year)) },
+        onOpenRecap = { year -> navController.navigateSafely(Screen.Recap(year, fromCard = true)) },
         onDismissRecap = { year -> recapEntryViewModel.dismissHomeCard(year) },
         dailyMixSectionContent = { songs ->
             DailyMixSection(
@@ -451,7 +455,7 @@ fun HomeScreen(
             recentSongForOptions = song
         },
         onRecentlyPlayedOpenAllClick = { navController.navigateSafely(Screen.RecentlyPlayed) },
-        onStatsClick = { navController.navigateSafely(Screen.Stats) },
+        onStatsClick = { navController.navigateSafely(Screen.Stats(fromCard = true)) },
         overlaysContent = {
             if (showOptionsBottomSheet) {
                 ModalBottomSheet(
@@ -682,7 +686,8 @@ internal fun HomeScreenContent(
                             entry = entry,
                             onOpen = { onOpenRecap(entry.year) },
                             onDismiss = { onDismissRecap(entry.year) },
-                            modifier = Modifier.animateItem()
+                            modifier = Modifier.animateItem(),
+                            containerModifier = Modifier.sharedContainer(recapContainerKey(entry.year), cardCorner = HomeCardCorner)
                         )
                     }
                 }
@@ -738,7 +743,8 @@ internal fun HomeScreenContent(
                 ) {
                     StatsOverviewCard(
                         state = homeStatsOverviewState,
-                        onClick = onStatsClick
+                        onClick = onStatsClick,
+                        containerModifier = Modifier.sharedContainer(STATS_CONTAINER_KEY, cardCorner = HomeCardCorner)
                     )
                 }
             }

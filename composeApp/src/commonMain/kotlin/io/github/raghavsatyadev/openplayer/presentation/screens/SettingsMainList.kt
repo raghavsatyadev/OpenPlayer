@@ -60,9 +60,9 @@ internal sealed interface MainSettingsEntry {
 
         override val route: Screen
             get() = when (category) {
-                SettingsCategory.EQUALIZER -> Screen.Equalizer()
-                SettingsCategory.DEVICE_CAPABILITIES -> Screen.DeviceCapabilities()
-                SettingsCategory.ABOUT -> Screen.About
+                SettingsCategory.EQUALIZER -> Screen.Equalizer(fromCard = true)
+                SettingsCategory.DEVICE_CAPABILITIES -> Screen.DeviceCapabilities(fromCard = true)
+                SettingsCategory.ABOUT -> Screen.About(fromCard = true)
                 else -> Screen.SettingsCategory(category.id, fromCard = true)
             }
     }
@@ -81,28 +81,28 @@ internal sealed interface MainSettingsEntry {
             subtitleRes = Res.string.setcat_lyrics_subtitle,
             iconRes = Res.drawable.rounded_lyrics_filled_24,
             iconTone = SettingsIconTone.SECONDARY,
-            route = Screen.LyricsSettings()
+            route = Screen.LyricsSettings(fromCard = true)
         ),
         DOWNLOADS(
             titleRes = Res.string.cloud_downloads_title,
             subtitleRes = Res.string.cloud_downloads_settings_subtitle,
             iconRes = Res.drawable.rounded_cloud_download_filled_24,
             iconTone = SettingsIconTone.PRIMARY,
-            route = Screen.CloudDownloads
+            route = Screen.CloudDownloads(fromCard = true)
         ),
         ACCOUNTS(
             titleRes = Res.string.settings_accounts_row_title,
             subtitleRes = Res.string.settings_accounts_row_subtitle,
             iconRes = Res.drawable.rounded_account_circle_filled_24,
             iconTone = SettingsIconTone.TERTIARY,
-            route = Screen.Accounts()
+            route = Screen.Accounts(fromCard = true)
         ),
         UPDATES(
             titleRes = Res.string.updates_title,
             subtitleRes = Res.string.updates_settings_subtitle,
             iconRes = Res.drawable.rounded_system_update_filled_24,
             iconTone = SettingsIconTone.PRIMARY,
-            route = Screen.Updates
+            route = Screen.Updates(fromCard = true)
         )
     }
 }

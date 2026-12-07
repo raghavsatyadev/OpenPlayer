@@ -25,9 +25,13 @@ class AppNavigator(val backStack: NavBackStack<NavKey>) {
     /** The main tab whose stack is showing: the topmost main-tab entry. */
     val currentTab: Screen? get() = backStack.lastOrNull { (it as? Screen)?.mainTabIndex != null } as? Screen
 
-    /** Pushes [route] unless the same screen with the same arguments is already on top. */
+    /**
+     * Pushes [route] unless the same screen with the same arguments is already on top. Keys that
+     * differ only in [Screen.withoutTransitionFlags] flags (e.g. `fromCard`) count as the same.
+     */
     fun navigateSafely(route: Screen): Boolean {
-        if (backStack.lastOrNull() == route) return false
+        val top = backStack.lastOrNull() as? Screen
+        if (top?.withoutTransitionFlags() == route.withoutTransitionFlags()) return false
         backStack.add(route)
         return true
     }

@@ -102,7 +102,12 @@ internal fun EntryProviderScope<NavKey>.mainEntries(deps: AppEntryDeps) {
     }
     screen<Screen.AudioBookmarkFolder> { key ->
         val container = key.container
-        Box(if (container != null) Modifier.sharedContainer(container, fullScreen = true) else Modifier) {
+        val modifier = if (container != null) {
+            Modifier.sharedContainer(container, fullScreen = true, cardCorner = key.containerCorner)
+        } else {
+            Modifier
+        }
+        Box(modifier) {
             AudioBookmarkFolderScreen(songId = key.songId, navController = nav, playerViewModel = player)
         }
     }

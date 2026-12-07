@@ -41,7 +41,8 @@ sealed interface Screen : NavKey {
 
     @Serializable data object Settings : Screen
 
-    @Serializable data class Accounts(val highlightKey: String? = null) : Screen {
+    /** [fromCard]: opened by tapping its row or card, so it grows out of it. */
+    @Serializable data class Accounts(val highlightKey: String? = null, val fromCard: Boolean = false) : Screen {
         override fun withHighlight(highlightKey: String?) = copy(highlightKey = highlightKey)
     }
 
@@ -62,7 +63,8 @@ sealed interface Screen : NavKey {
         override fun withHighlight(highlightKey: String?) = copy(highlightKey = highlightKey)
     }
 
-    @Serializable data class LyricsSettings(val highlightKey: String? = null) : Screen {
+    /** [fromCard]: opened by tapping its row or card, so it grows out of it. */
+    @Serializable data class LyricsSettings(val highlightKey: String? = null, val fromCard: Boolean = false) : Screen {
         override fun withHighlight(highlightKey: String?) = copy(highlightKey = highlightKey)
     }
 
@@ -76,9 +78,11 @@ sealed interface Screen : NavKey {
 
     @Serializable data object DailyMixScreen : Screen
     @Serializable data object RecentlyPlayed : Screen
-    @Serializable data object Stats : Screen
+    /** [fromCard]: opened by tapping its row or card, so it grows out of it. */
+    @Serializable data class Stats(val fromCard: Boolean = false) : Screen
 
-    @Serializable data class Recap(val year: Int) : Screen {
+    /** [fromCard]: opened by tapping its row or card, so it grows out of it. */
+    @Serializable data class Recap(val year: Int, val fromCard: Boolean = false) : Screen {
         override val hidesMiniPlayer get() = true
     }
 
@@ -95,7 +99,8 @@ sealed interface Screen : NavKey {
     @Serializable data class ArtistDetail(val artistId: Long, val fromCard: Boolean = false) : Screen
     @Serializable data class EditTransition(val playlistId: String? = null) : Screen
 
-    @Serializable data object About : Screen
+    /** [fromCard]: opened by tapping its row or card, so it grows out of it. */
+    @Serializable data class About(val fromCard: Boolean = false) : Screen
     @Serializable data object Licenses : Screen
     @Serializable data object EasterEgg : Screen
 
@@ -107,11 +112,16 @@ sealed interface Screen : NavKey {
     @Serializable data object WordDelimiterConfig : Screen
     @Serializable data object ExcludedDirectories : Screen
 
-    @Serializable data class Equalizer(val highlightKey: String? = null) : Screen {
+    /** [fromCard]: opened by tapping its row or card, so it grows out of it. */
+    @Serializable data class Equalizer(val highlightKey: String? = null, val fromCard: Boolean = false) : Screen {
         override fun withHighlight(highlightKey: String?) = copy(highlightKey = highlightKey)
     }
 
-    @Serializable data class DeviceCapabilities(val highlightKey: String? = null) : Screen {
+    /** [fromCard]: opened by tapping its row or card, so it grows out of it. */
+    @Serializable data class DeviceCapabilities(
+        val highlightKey: String? = null,
+        val fromCard: Boolean = false,
+    ) : Screen {
         override fun withHighlight(highlightKey: String?) = copy(highlightKey = highlightKey)
     }
 
@@ -123,12 +133,35 @@ sealed interface Screen : NavKey {
         override val showsNavBar get() = true
     }
 
-    @Serializable data object CloudDownloads : Screen {
-        override val showsNavBar get() = true
-    }
+    /** [fromCard]: opened by tapping its row or card, so it grows out of it. */
+    @Serializable data class CloudDownloads(val fromCard: Boolean = false) : Screen
 
-    @Serializable data object Updates : Screen
+    /** [fromCard]: opened by tapping its row or card, so it grows out of it. */
+    @Serializable data class Updates(val fromCard: Boolean = false) : Screen
     @Serializable data object AudioBookmarks : Screen
     /** [fromCard]: opened by tapping a folder card, so it grows out of that card. */
     @Serializable data class AudioBookmarkFolder(val songId: String, val fromCard: Boolean = false) : Screen
+}
+
+/**
+ * The same destination with its transition-only flags (`fromCard`) cleared, so two keys that
+ * differ only in how they were opened compare equal without changing [NavKey] equality.
+ */
+fun Screen.withoutTransitionFlags(): Screen = when (this) {
+    is Screen.Accounts -> copy(fromCard = false)
+    is Screen.SettingsCategory -> copy(fromCard = false)
+    is Screen.LyricsSettings -> copy(fromCard = false)
+    is Screen.PlaylistDetail -> copy(fromCard = false)
+    is Screen.Stats -> copy(fromCard = false)
+    is Screen.Recap -> copy(fromCard = false)
+    is Screen.GenreDetail -> copy(fromCard = false)
+    is Screen.AlbumDetail -> copy(fromCard = false)
+    is Screen.ArtistDetail -> copy(fromCard = false)
+    is Screen.About -> copy(fromCard = false)
+    is Screen.Equalizer -> copy(fromCard = false)
+    is Screen.DeviceCapabilities -> copy(fromCard = false)
+    is Screen.CloudDownloads -> copy(fromCard = false)
+    is Screen.Updates -> copy(fromCard = false)
+    is Screen.AudioBookmarkFolder -> copy(fromCard = false)
+    else -> this
 }

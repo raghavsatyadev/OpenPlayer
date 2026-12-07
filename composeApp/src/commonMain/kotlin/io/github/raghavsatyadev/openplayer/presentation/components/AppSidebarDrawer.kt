@@ -76,7 +76,7 @@ sealed class DrawerDestination(val route: String) {
 fun drawerRouteFor(screen: Screen?): String {
     return when (screen) {
         Screen.Home -> DrawerDestination.Home.route
-        Screen.Stats -> DrawerDestination.Stats.route
+        is Screen.Stats -> DrawerDestination.Stats.route
         is Screen.Equalizer -> DrawerDestination.Equalizer.route
         Screen.AudioBookmarks -> DrawerDestination.Bookmarks.route
         Screen.Settings -> DrawerDestination.Settings.route

@@ -645,7 +645,7 @@ class MainActivity : ComponentActivity() {
         val pendingUpdatesNav by _pendingUpdatesNavigation.collectAsStateWithLifecycle()
         LaunchedEffect(pendingUpdatesNav, launchTabApplied) {
             if (!pendingUpdatesNav || !launchTabApplied) return@LaunchedEffect
-            navController.navigateSafely(Screen.Updates)
+            navController.navigateSafely(Screen.Updates())
             _pendingUpdatesNavigation.value = false
         }
 
@@ -810,7 +810,7 @@ class MainActivity : ComponentActivity() {
                     scope.launch { drawerState.close() }
                     when (destination) {
                         DrawerDestination.Home -> navController.navigateToTabRoot(Screen.Home)
-                        DrawerDestination.Stats -> navController.navigateSafely(Screen.Stats)
+                        DrawerDestination.Stats -> navController.navigateSafely(Screen.Stats())
                         DrawerDestination.Equalizer -> navController.navigateSafely(Screen.Equalizer())
                         DrawerDestination.Bookmarks -> navController.navigateSafely(Screen.AudioBookmarks)
                         DrawerDestination.Settings -> navController.navigateSafely(Screen.Settings)

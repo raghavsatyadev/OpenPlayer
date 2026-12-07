@@ -2,7 +2,7 @@ package io.github.raghavsatyadev.openplayer.presentation.screens
 
 import androidx.compose.ui.graphics.vector.ImageVector
 
-import io.github.raghavsatyadev.openplayer.presentation.navigation.settingsContainerKey
+import io.github.raghavsatyadev.openplayer.presentation.navigation.container
 import io.github.raghavsatyadev.openplayer.presentation.navigation.sharedContainer
 import io.github.raghavsatyadev.openplayer.presentation.utils.AppBackHandler
 import androidx.compose.animation.core.Animatable
@@ -318,30 +318,24 @@ internal fun SettingsScreenContent(
                         val shape = settingsGroupItemShape(index, mainSettingsEntries.size)
                         val colors = colorScheme.settingsIconColors(entry.iconTone)
 
-                        when (entry) {
-                            is MainSettingsEntry.Category -> Box(
-                                // Only rows that open a category page grow into it.
-                                if (entry.route is Screen.SettingsCategory) {
-                                    Modifier.sharedContainer(settingsContainerKey(entry.category.id))
-                                } else {
-                                    Modifier
-                                }
-                            ) {
-                                ExpressiveCategoryItem(
+                        // Every row grows into the screen it opens; the route names the container.
+                        Box(entry.route.container?.let { Modifier.sharedContainer(it) } ?: Modifier) {
+                            when (entry) {
+                                is MainSettingsEntry.Category -> ExpressiveCategoryItem(
                                     category = entry.category,
                                     customColors = colors,
                                     onClick = { onNavigate(entry.route) },
                                     shape = shape
                                 )
+                                is MainSettingsEntry.Destination -> ExpressiveNavigationItem(
+                                    title = stringResource(entry.titleRes),
+                                    subtitle = stringResource(entry.subtitleRes),
+                                    icon = vectorResource(entry.iconRes),
+                                    colors = colors,
+                                    onClick = { onNavigate(entry.route) },
+                                    shape = shape
+                                )
                             }
-                            is MainSettingsEntry.Destination -> ExpressiveNavigationItem(
-                                title = stringResource(entry.titleRes),
-                                subtitle = stringResource(entry.subtitleRes),
-                                icon = vectorResource(entry.iconRes),
-                                colors = colors,
-                                onClick = { onNavigate(entry.route) },
-                                shape = shape
-                            )
                         }
                         if (index < mainSettingsEntries.lastIndex) {
                             Spacer(modifier = Modifier.height(2.dp))

@@ -142,7 +142,9 @@ fun RecapHomeCard(
     entry: RecapEntry,
     onOpen: () -> Unit,
     onDismiss: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Applied inside the side padding, on the card's own bounds (e.g. its container transform). */
+    containerModifier: Modifier = Modifier
 ) {
     val container = MaterialTheme.colorScheme.primary
     val content = MaterialTheme.colorScheme.onPrimary
@@ -152,6 +154,7 @@ fun RecapHomeCard(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
+            .then(containerModifier)
             .clip(AbsoluteSmoothCornerShape(28.dp, 60))
             .background(container)
             .clickable(onClick = onOpen)

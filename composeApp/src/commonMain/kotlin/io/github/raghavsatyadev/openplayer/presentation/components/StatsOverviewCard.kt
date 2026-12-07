@@ -57,7 +57,9 @@ private enum class OverviewContentKey { Loading, Empty, Ready }
 fun StatsOverviewCard(
     state: HomeStatsOverviewState,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Applied inside the side padding, on the card's own bounds (e.g. its container transform). */
+    containerModifier: Modifier = Modifier
 ) {
     val summary = (state as? HomeStatsOverviewState.Ready)?.summary
     val contentKey = when (state) {
@@ -80,7 +82,8 @@ fun StatsOverviewCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = 16.dp)
+            .then(containerModifier),
         shape = shape,
         colors = CardDefaults.cardColors(containerColor = containerColor),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),

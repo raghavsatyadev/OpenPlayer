@@ -1,20 +1,26 @@
+@file:OptIn(ExperimentalSharedTransitionApi::class)
+
 package io.github.raghavsatyadev.openplayer.presentation.navigation
 
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.BoundsTransform
 import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateDp
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -58,6 +64,18 @@ fun settingsContainerKey(categoryId: String): String = "settings-$categoryId"
 /** The container of the bookmark folder of song [songId]: its card and its screen. */
 fun bookmarkFolderContainerKey(songId: String): String = "bookmarks-$songId"
 
+/** The container of the Settings row [id] that opens its own screen: the row and that screen. */
+fun settingsDestinationContainerKey(id: String): String = "settings-dest-$id"
+
+/** The container of the listening stats card on Home and the Stats screen. */
+const val STATS_CONTAINER_KEY = "home-stats"
+
+/** The container of the Recap card for [year] on Home and that year's Recap. */
+fun recapContainerKey(year: Int): String = "recap-$year"
+
+/** Corner of the Home cards (stats, recap) that their screens grow out of. */
+internal val HomeCardCorner: Dp = 28.dp
+
 /** The container a destination grows out of, or null when it was not opened from a card. */
 internal val Screen.container: String?
     get() = when (this) {
@@ -67,7 +85,23 @@ internal val Screen.container: String?
         is Screen.GenreDetail -> if (fromCard) genreContainerKey(genreId) else null
         is Screen.SettingsCategory -> if (fromCard) settingsContainerKey(categoryId) else null
         is Screen.AudioBookmarkFolder -> if (fromCard) bookmarkFolderContainerKey(songId) else null
+        is Screen.Stats -> if (fromCard) STATS_CONTAINER_KEY else null
+        is Screen.Recap -> if (fromCard) recapContainerKey(year) else null
+        is Screen.Equalizer -> if (fromCard) settingsDestinationContainerKey("equalizer") else null
+        is Screen.DeviceCapabilities -> if (fromCard) settingsDestinationContainerKey("device") else null
+        is Screen.About -> if (fromCard) settingsDestinationContainerKey("about") else null
+        is Screen.LyricsSettings -> if (fromCard) settingsDestinationContainerKey("lyrics") else null
+        is Screen.CloudDownloads -> if (fromCard) settingsDestinationContainerKey("downloads") else null
+        is Screen.Accounts -> if (fromCard) settingsDestinationContainerKey("accounts") else null
+        is Screen.Updates -> if (fromCard) settingsDestinationContainerKey("updates") else null
         else -> null
+    }
+
+/** Corner radius of the card [Screen.container] grows out of. */
+internal val Screen.containerCorner: Dp
+    get() = when (this) {
+        is Screen.Stats, is Screen.Recap -> HomeCardCorner
+        else -> CardCorner
     }
 
 private const val DURATION = 400
@@ -80,11 +114,16 @@ private val CardCorner: Dp = 20.dp
  * arrow, the Back key and the edge swipe alike (NavDisplay seeks it under the finger).
  *
  * Each side keeps its own final layout, clipped by the moving bounds, so text never reflows
- * mid-flight. The [fullScreen] side rounds its corners from the card's to square as it opens.
- * Does nothing outside the nav host. With animations off Compose finishes it at once.
+ * mid-flight. The [fullScreen] side rounds its corners from [cardCorner] to square as it opens,
+ * and stays an opaque rounded surface while it shrinks back. Does nothing outside the nav host.
+ * With animations off Compose finishes it at once.
  */
 @Composable
-fun Modifier.sharedContainer(key: String, fullScreen: Boolean = false): Modifier {
+fun Modifier.sharedContainer(
+    key: String,
+    fullScreen: Boolean = false,
+    cardCorner: Dp = CardCorner,
+): Modifier {
     val transition = LocalSharedTransitionScope.current ?: return this
     val visibility = LocalEntryVisibilityScope.current ?: return this
     // The screen stays opaque while it shrinks and fades only at the end, where the card fades
@@ -95,11 +134,21 @@ fun Modifier.sharedContainer(key: String, fullScreen: Boolean = false): Modifier
         transitionSpec = { tween(DURATION, easing = Emphasized) },
         label = "container corner",
     ) {
-        if (fullScreen && it == EnterExitState.Visible) 0.dp else CardCorner
+        if (fullScreen && it == EnterExitState.Visible) 0.dp else cardCorner
     }
+    val containerShape = RoundedCornerShape(corner)
+    val backdrop = MaterialTheme.colorScheme.background
     return with(transition) {
+        // navigation3 1.3 runs predictive back as a deferred transition, and by default
+        // (FollowContainer) a shared element only copies the scene's own scale and offset.
+        // The grow/shrink scenes have neither, so the screen sat frozen until release.
+        // SeekToTarget moves the bounds with the gesture's progress instead.
+        val sharedState = rememberSharedContentState(
+            key = key,
+            config = SharedContentConfig(SharedTransitionScope.DeferredTransitionBehavior.SeekToTarget),
+        )
         this@sharedContainer.sharedBounds(
-            sharedContentState = rememberSharedContentState(key = key),
+            sharedContentState = sharedState,
             animatedVisibilityScope = visibility,
             enter = enter,
             exit = exit,
@@ -108,7 +157,22 @@ fun Modifier.sharedContainer(key: String, fullScreen: Boolean = false): Modifier
                 ContentScale.FillWidth,
                 Alignment.TopCenter,
             ),
-            clipInOverlayDuringTransition = OverlayClip(RoundedCornerShape(corner)),
+            clipInOverlayDuringTransition = OverlayClip(containerShape),
         ).skipToLookaheadSize()
+            // A screen shrinking into its card stays an opaque rounded surface the whole way:
+            // nothing in it (a FAB, the nav bar) draws past the bounds, and the screen behind
+            // never shows through. With no matching card (a deeper route pushed on top) there
+            // is nothing to shrink into, so the corners stay square.
+            .then(
+                if (fullScreen) {
+                    Modifier.graphicsLayer {
+                        val shouldClip = sharedState.isMatchFound && corner > 0.dp
+                        shape = containerShape
+                        clip = shouldClip
+                    }.background(backdrop)
+                } else {
+                    Modifier
+                },
+            )
     }
 }

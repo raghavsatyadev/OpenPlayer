@@ -90,12 +90,12 @@ object SettingsRegistry {
                 itemKey = "item_listening_stats",
                 titleRes = Res.string.presentation_batch_g_stats_title,
                 category = SettingsCategory.LIBRARY,
-                subscreenRoute = Screen.Stats,
+                subscreenRoute = Screen.Stats(),
                 type = SettingType.ACTION,
                 keywordsStatic = listOf(
                     "stats", "statistics", "listening", "history", "habits", "top songs", "most played", "heavy rotation"
                 ),
-                onAction = { it.navigateSafely(Screen.Stats) }
+                onAction = { it.navigateSafely(Screen.Stats()) }
             ),
             SettingSpec(
                 id = "library_min_duration",
@@ -355,7 +355,7 @@ object SettingsRegistry {
                 titleRes = Res.string.cloud_downloads_title,
                 subtitleRes = Res.string.cloud_downloads_settings_subtitle,
                 category = SettingsCategory.LIBRARY,
-                subscreenRoute = Screen.CloudDownloads,
+                subscreenRoute = Screen.CloudDownloads(),
                 type = SettingType.NAVIGABLE_CARD,
                 keywordsStatic = listOf("downloads", "offline", "cloud", "storage", "navidrome", "jellyfin")
             ),
@@ -1031,7 +1031,7 @@ object SettingsRegistry {
                 titleRes = Res.string.updates_title,
                 subtitleRes = Res.string.updates_settings_subtitle,
                 category = SettingsCategory.ABOUT,
-                subscreenRoute = Screen.Updates,
+                subscreenRoute = Screen.Updates(),
                 type = SettingType.NAVIGABLE_CARD,
                 keywordsStatic = listOf("update", "upgrade", "version", "alpha", "stable", "github", "channel")
             ),
