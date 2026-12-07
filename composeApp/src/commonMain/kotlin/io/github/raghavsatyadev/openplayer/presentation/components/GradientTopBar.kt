@@ -3,6 +3,7 @@ package io.github.raghavsatyadev.openplayer.presentation.components
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -38,6 +39,7 @@ import io.github.raghavsatyadev.openplayer.ui.theme.OpenPlayerStatusBarStyle
 import io.github.raghavsatyadev.openplayer.resources.*
 import io.github.raghavsatyadev.openplayer.resources.stringResource
 import io.github.raghavsatyadev.openplayer.ui.theme.ambientHeaderWash
+import io.github.raghavsatyadev.openplayer.ui.theme.rememberThemeRevealTrigger
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.vectorResource
 
@@ -106,6 +108,8 @@ fun HomeGradientTopBar(
     onStreamingClick: () -> Unit,
     onMenuClick: () -> Unit,
     isScrolled: Boolean = false,
+    isDarkTheme: Boolean = isSystemInDarkTheme(),
+    onThemeToggle: ((toDark: Boolean) -> Unit)? = null,
 ) {
     val surfaceContainerHigh = MaterialTheme.colorScheme.surfaceContainerHighest
 
@@ -170,6 +174,31 @@ fun HomeGradientTopBar(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(end = 14.dp)
             ) {
+                if (onThemeToggle != null) {
+                    // Sun while dark, moon while light; one tap flips Light <-> Dark with a circular reveal.
+                    val reveal = rememberThemeRevealTrigger()
+                    val themeLabel = stringResource(
+                        if (isDarkTheme) Res.string.setcat_theme_light else Res.string.setcat_theme_dark
+                    )
+                    IconTooltip(themeLabel) {
+                        FilledIconButton(
+                            colors = IconButtonDefaults.filledIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                contentColor = MaterialTheme.colorScheme.onSurface
+                            ),
+                            onClick = { reveal.run(!isDarkTheme) { onThemeToggle(!isDarkTheme) } },
+                            modifier = reveal.modifier
+                        ) {
+                            Icon(
+                                imageVector = vectorResource(
+                                    if (isDarkTheme) Res.drawable.rounded_wb_sunny_filled_24
+                                    else Res.drawable.rounded_dark_mode_filled_24
+                                ),
+                                contentDescription = themeLabel
+                            )
+                        }
+                    }
+                }
                 val streamingLabel = stringResource(Res.string.presentation_batch_g_streaming_title)
                 IconTooltip(streamingLabel) {
                     FilledIconButton(
