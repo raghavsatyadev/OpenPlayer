@@ -11,9 +11,10 @@
 -dontwarn com.oracle.svm.**
 -dontwarn android.**
 
-# Native JNA window-caption hook and system animations.
+# Native JNA window-caption hook, system animations, and FileKit native dialogs.
 -keep class com.sun.jna.** { *; }
 -keep class * implements com.sun.jna.** { *; }
+-keep class io.github.vinceglb.filekit.** { *; }
 
 # Native callbacks (JNI) and Compose's renderer.
 -keep class org.jetbrains.skiko.** { *; }

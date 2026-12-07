@@ -20,6 +20,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -29,6 +30,7 @@ import io.github.raghavsatyadev.openplayer.desktop.library.DesktopSettings
 import io.github.raghavsatyadev.openplayer.desktop.player.PlayerUiState
 import io.github.raghavsatyadev.openplayer.ui.theme.OpenPlayerTheme
 import java.io.File
+import kotlinx.coroutines.launch
 
 /** Stateful shell: wires [DesktopAppState] and the player into [DesktopAppContent]. */
 @Composable
@@ -36,11 +38,15 @@ internal fun DesktopApp(
   settings: DesktopSettings,
   isDarkTheme: Boolean,
   onThemeToggle: (Boolean) -> Unit,
-  pickFolder: () -> File?,
+  pickFolder: suspend () -> File?,
   appState: DesktopAppState = rememberDesktopAppState(settings),
 ) {
   val player by appState.player.state.collectAsState()
-  val addFolder = { pickFolder()?.let(appState::addFolder) ?: Unit }
+  val scope = rememberCoroutineScope()
+  val addFolder = {
+    scope.launch { pickFolder()?.let(appState::addFolder) }
+    Unit
+  }
   DesktopAppContent(
     model =
       DesktopUiModel(

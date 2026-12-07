@@ -16,6 +16,7 @@ dependencies {
     implementation(compose.desktop.currentOs)
     implementation(projects.composeApp)
     implementation(libs.jna.platform)
+    implementation(libs.filekit.dialogs)
     // Tags, artwork and durations for the local library.
     implementation(libs.jaudiotagger)
     // Pure-Java JavaSound decoders: MP3, Ogg Vorbis and FLAC play with no native libraries.
