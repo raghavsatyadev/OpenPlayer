@@ -504,23 +504,28 @@ class BaselineProfileGenerator {
 
     private fun MacrobenchmarkScope.findByTextOrDescription(pattern: Pattern, timeoutMs: Long): UiObject2? {
         assertAppForeground("Before finding UI object '$pattern'")
-        val target = device.wait(Until.findObject(By.desc(pattern)), timeoutMs)
-            ?: device.wait(Until.findObject(By.text(pattern)), timeoutMs)
+        val target = device.wait(Until.findObject(appDesc(pattern)), timeoutMs)
+            ?: device.wait(Until.findObject(appText(pattern)), timeoutMs)
         assertAppForeground("After finding UI object '$pattern'")
         return target
     }
 
     private fun MacrobenchmarkScope.findByDescription(pattern: Pattern, timeoutMs: Long): UiObject2? {
         assertAppForeground("Before finding description '$pattern'")
-        val target = device.wait(Until.findObject(By.desc(pattern)), timeoutMs)
+        val target = device.wait(Until.findObject(appDesc(pattern)), timeoutMs)
         assertAppForeground("After finding description '$pattern'")
         return target
     }
 
     private fun MacrobenchmarkScope.hasTextOrDescription(pattern: Pattern): Boolean {
         assertAppForeground("Before checking UI object '$pattern'")
-        return device.hasObject(By.desc(pattern)) || device.hasObject(By.text(pattern))
+        return device.hasObject(appDesc(pattern)) || device.hasObject(appText(pattern))
     }
+
+    // Scoped to the app: SystemUI's "Home" and "Back" navigation buttons match the same labels.
+    private fun appDesc(pattern: Pattern) = By.pkg(benchmarkTargetPackageName()).desc(pattern)
+
+    private fun appText(pattern: Pattern) = By.pkg(benchmarkTargetPackageName()).text(pattern)
 
     private fun MacrobenchmarkScope.click(target: UiObject2) {
         assertAppForeground("Before clicking '${target.text ?: target.contentDescription ?: target.resourceName.orEmpty()}'")
