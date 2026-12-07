@@ -2,7 +2,6 @@ package io.github.raghavsatyadev.openplayer.presentation.components.player
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -23,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -63,19 +63,21 @@ class RepeatNUi(
 
 val LocalRepeatN: ProvidableCompositionLocal<RepeatNUi?> = compositionLocalOf { null }
 
-/** Small count badge that slides between values and pops in and out. */
+/** Small count badge that slides between values and pops in and out, on M3E springs. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun RepeatNBadge(remaining: Int, modifier: Modifier = Modifier) {
+    val motion = MaterialTheme.motionScheme
     AnimatedContent(
         targetState = remaining,
         modifier = modifier,
         transitionSpec = {
             val spec = if (initialState == 0 || targetState == 0) {
-                (scaleIn(tween(180)) + fadeIn(tween(180))) togetherWith
-                    (scaleOut(tween(120)) + fadeOut(tween(120)))
+                (scaleIn(motion.fastSpatialSpec()) + fadeIn(motion.fastEffectsSpec())) togetherWith
+                    (scaleOut(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec()))
             } else {
-                (slideInVertically(tween(200)) { -it } + fadeIn(tween(200))) togetherWith
-                    (slideOutVertically(tween(200)) { it } + fadeOut(tween(200)))
+                (slideInVertically(motion.fastSpatialSpec()) { -it } + fadeIn(motion.fastEffectsSpec())) togetherWith
+                    (slideOutVertically(motion.fastSpatialSpec()) { it } + fadeOut(motion.fastEffectsSpec()))
             }
             spec.using(SizeTransform(clip = false))
         },

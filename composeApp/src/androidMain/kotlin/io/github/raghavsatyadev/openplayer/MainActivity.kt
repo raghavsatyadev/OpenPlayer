@@ -140,6 +140,7 @@ import io.github.raghavsatyadev.openplayer.presentation.screens.SetupScreen
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.MainViewModel
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlayerViewModel
 import io.github.raghavsatyadev.openplayer.presentation.splash.OpenPlayerSplash
+import io.github.raghavsatyadev.openplayer.presentation.splash.remainingIconAnimationMillis
 import io.github.raghavsatyadev.openplayer.ui.theme.OpenPlayerTheme
 import io.github.raghavsatyadev.openplayer.ui.theme.ThemeRevealHost
 import io.github.raghavsatyadev.openplayer.ui.theme.resolveAppWideNowPlayingColorSchemePair
@@ -266,6 +267,7 @@ class MainActivity : ComponentActivity() {
             // only needs a short fade to cover device-specific icon rendering differences.
             splashScreen.setOnExitAnimationListener { provider ->
                 provider.view.animate()
+                    .setStartDelay(provider.remainingIconAnimationMillis())
                     .alpha(0f)
                     .setDuration(SYSTEM_SPLASH_HANDOFF_MS)
                     .withEndAction {

@@ -237,7 +237,7 @@ private fun LibraryActionRowContent(
                         ),
                         elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp, pressedElevation = 6.dp),
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
-                        modifier = Modifier.height(genHeight)
+                        modifier = Modifier.minimumInteractiveComponentSize().height(genHeight)
                     ) {
                         val icon = if (isPlaylistTab) vectorResource(Res.drawable.rounded_playlist_add_24) else vectorResource(Res.drawable.rounded_shuffle_24)
                         val text = if (isPlaylistTab) {
@@ -289,7 +289,7 @@ private fun LibraryActionRowContent(
                             )
                         )
                     ) {
-                        Row(modifier = Modifier.height(genHeight), verticalAlignment = Alignment.CenterVertically) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
                             Spacer(modifier = Modifier.width(8.dp))
 
                             FilledTonalButton(
@@ -312,7 +312,7 @@ private fun LibraryActionRowContent(
                                     horizontal = 14.dp,
                                     vertical = 10.dp
                                 ),
-                                modifier = Modifier.height(genHeight)
+                                modifier = Modifier.minimumInteractiveComponentSize().height(genHeight)
                             ) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
@@ -356,17 +356,12 @@ private fun LibraryActionRowContent(
             
             val locateEndCorner = 8.dp
 
-            val gapBetweenLocateAndNext by animateDpAsState(
-                targetValue = if (showLocateButton) 4.dp else 0.dp,
-                label = "GapLocate"
-            )
-            val gapBetweenFilterAndSort by animateDpAsState(
-                targetValue = if (showStorageFilterButton) 4.dp else 0.dp,
-                label = "GapFilter"
-            )
-
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            // Each 42 dp shape sits centred in a 48 dp touch target. Targets sit flush (no overlap),
+            // leaving a 6 dp visible gap between segments. Hidden buttons leave no slot.
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(0.dp)
+            ) {
                 AnimatedVisibility(
                     visible = showLocateButton,
                     enter = slideInHorizontally(initialOffsetX = { it / 2 }) + fadeIn(),
@@ -382,7 +377,7 @@ private fun LibraryActionRowContent(
                                 topEnd = locateEndCorner,
                                 bottomEnd = locateEndCorner
                             ),
-                            modifier = Modifier.size(genHeight)
+                            modifier = Modifier.minimumInteractiveComponentSize().size(genHeight)
                         ) {
                             Icon(
                                 imageVector = vectorResource(Res.drawable.rounded_my_location_filled_24),
@@ -391,8 +386,6 @@ private fun LibraryActionRowContent(
                         }
                     }
                 }
-                
-                Spacer(modifier = Modifier.width(gapBetweenLocateAndNext))
 
                 AnimatedVisibility(
                     visible = showStorageFilterButton,
@@ -459,6 +452,7 @@ private fun LibraryActionRowContent(
                             ),
                             interactionSource = filterInteraction,
                             modifier = Modifier
+                                .minimumInteractiveComponentSize()
                                 .size(genHeight)
                                 .graphicsLayer {
                                     scaleX = filterScale
@@ -487,8 +481,6 @@ private fun LibraryActionRowContent(
                     }
                 }
 
-                Spacer(modifier = Modifier.width(gapBetweenFilterAndSort))
-
                 val sortLabel = stringResource(Res.string.cd_sort_options)
                 IconTooltip(sortLabel) {
                     FilledTonalIconButton(
@@ -499,7 +491,7 @@ private fun LibraryActionRowContent(
                             topEnd = outerCorner,
                             bottomEnd = outerCorner
                         ),
-                        modifier = Modifier.size(genHeight)
+                        modifier = Modifier.minimumInteractiveComponentSize().size(genHeight)
                     ) {
                         Icon(
                             imageVector = vectorResource(Res.drawable.rounded_sort_24),

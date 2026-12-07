@@ -1,12 +1,11 @@
 package io.github.raghavsatyadev.openplayer.presentation.components
 
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,7 +37,9 @@ fun ScreenWrapper(
  * Rounds and dims a screen while another one covers it: the screen right below the top one is
  * the one revealed by a back swipe or covered by a push, so it gets the dim. Reading the back
  * stack (a snapshot list) keeps this in step with pushes, pops and predictive back gestures.
+ * These are state changes rather than seeked motion, so they ride the theme's M3E springs.
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun ScreenSurface(
     navigator: AppNavigator,
@@ -55,14 +56,15 @@ internal fun ScreenSurface(
     val targetRadius = if (shouldRunDepthEffects && !isTop) 32f else 0f
     val cornerRadius by animateFloatAsState(
         targetValue = targetRadius,
-        animationSpec = tween(durationMillis = 400, easing = FastOutSlowInEasing),
+        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
         label = "cornerRadius"
     )
 
     val targetDim = if (shouldRunDepthEffects && isPrevious) 0.4f else 0f
     val dimAlpha by animateFloatAsState(
         targetValue = targetDim,
-        animationSpec = tween(durationMillis = 400, easing = FastOutSlowInEasing),
+        // Effects spec: no overshoot, so the dim never goes past its target.
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
         label = "dimAlpha"
     )
 

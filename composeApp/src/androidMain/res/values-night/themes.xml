@@ -6,12 +6,7 @@
     </style>
 
     <!--
-      Launch theme for MainActivity: the system splash shows the monochrome mark on a flat
-      background, then OpenPlayerSplash takes over from the same frame and animates it.
+      No Theme.App.Starting here: night outranks v31 in resource matching, so a copy would hide
+      values-v31's animated splash. splash_background already switches per night/v31 qualifier.
     -->
-    <style name="Theme.App.Starting" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/splash_background</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
-        <item name="postSplashScreenTheme">@style/Theme.OpenPlayer</item>
-    </style>
 </resources>

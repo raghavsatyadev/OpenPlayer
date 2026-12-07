@@ -1,6 +1,5 @@
 package io.github.raghavsatyadev.openplayer.app
 
-import android.content.Context
 import io.github.raghavsatyadev.openplayer.AppBuildInfo
 import io.github.raghavsatyadev.openplayer.OpenPlayerApplication
 
@@ -9,7 +8,10 @@ import io.github.raghavsatyadev.openplayer.OpenPlayerApplication
  * :composeApp, which is a KMP library and has no BuildConfig of its own.
  */
 class OpenPlayerApp : OpenPlayerApplication() {
-    override fun attachBaseContext(base: Context) {
+    override fun onCreate() {
+        // Before super.onCreate(), which reads AppBuildInfo, but after attachBaseContext and the
+        // manifest ContentProviders: running app code in attachBaseContext crashed HotSwan builds,
+        // whose runtime is only set up by its ContentProvider.
         AppBuildInfo.init(
             applicationId = BuildConfig.APPLICATION_ID,
             buildType = BuildConfig.BUILD_TYPE,
@@ -17,6 +19,6 @@ class OpenPlayerApp : OpenPlayerApplication() {
             versionCode = BuildConfig.VERSION_CODE,
             versionName = BuildConfig.VERSION_NAME,
         )
-        super.attachBaseContext(base)
+        super.onCreate()
     }
 }

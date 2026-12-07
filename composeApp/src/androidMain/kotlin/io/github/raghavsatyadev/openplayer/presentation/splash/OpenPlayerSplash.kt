@@ -66,7 +66,9 @@ private const val GlyphSettledScale = 0.6f
 private const val ContainerToGlyph = 1.85f
 private const val HaloToContainer = 1.24f
 
-private const val SystemSplashWaitTimeoutMs = 700L
+// Covers the system icon's 700ms animation (MainActivity holds the handoff until it ends) plus
+// its 150ms fade, with headroom.
+private const val SystemSplashWaitTimeoutMs = 1100L
 private const val NoteBeatDelayMs = 170L
 private const val EmblemBeatDelayMs = 500L
 private const val RevealDelayMs = 700L

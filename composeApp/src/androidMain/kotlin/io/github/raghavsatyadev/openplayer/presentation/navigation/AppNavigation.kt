@@ -47,28 +47,31 @@ fun AppNavigation(
         onOpenSidebar = onOpenSidebar,
     )
     val onBack: () -> Unit = { navController.popBackStack() }
-    val decoratedEntries = rememberDecoratedNavEntries(
-        backStack = navController.backStack,
-        entryDecorators = listOf(
-            rememberSaveableStateHolderNavEntryDecorator(),
-            rememberViewModelStoreNavEntryDecorator(),
-        ),
-        entryProvider = entryProvider {
-            mainEntries(deps)
-            settingsEntries(deps)
-        },
-    )
-    val sceneState = rememberSceneState(
-        entries = decoratedEntries,
-        sceneStrategies = listOf(SinglePaneSceneStrategy()),
-        onBack = onBack,
-    )
-    val backEventState = rememberNavigationEventState(sceneState)
-    NavigationBackHandler(sceneState, backEventState, onBackCompleted = onBack)
-    // One state object for every back (edge swipe, back key, in-app button):
-    // swapping it mid-gesture stops the screen following the finger.
-    // Album and playlist cards grow into their detail screens (see sharedContainer).
+    // Album and playlist cards grow into their detail screens (see sharedContainer). The scene
+    // state is built inside the layout and handed its scope, so NavDisplay drives the shared
+    // bounds from the same seekable transition the predictive back gesture scrubs.
     SharedTransitionLayout {
+        val decoratedEntries = rememberDecoratedNavEntries(
+            backStack = navController.backStack,
+            entryDecorators = listOf(
+                rememberSaveableStateHolderNavEntryDecorator(),
+                rememberViewModelStoreNavEntryDecorator(),
+            ),
+            entryProvider = entryProvider {
+                mainEntries(deps)
+                settingsEntries(deps)
+            },
+        )
+        val sceneState = rememberSceneState(
+            entries = decoratedEntries,
+            sceneStrategies = listOf(SinglePaneSceneStrategy()),
+            sharedTransitionScope = this,
+            onBack = onBack,
+        )
+        // One state object for every back (edge swipe, back key, in-app button):
+        // swapping it mid-gesture stops the screen following the finger.
+        val backEventState = rememberNavigationEventState(sceneState)
+        NavigationBackHandler(sceneState, backEventState, onBackCompleted = onBack)
         CompositionLocalProvider(LocalSharedTransitionScope provides this) {
             NavDisplay(
                 sceneState = sceneState,

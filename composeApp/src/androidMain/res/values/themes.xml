@@ -17,8 +17,9 @@
     </style>
 
     <!--
-      Launch theme for MainActivity: the system splash shows the monochrome mark on a flat
-      background, then OpenPlayerSplash takes over from the same frame and animates it.
+      Launch theme for MainActivity before Android 12: the system splash shows the static mark
+      (splash_icon) on a flat background, then OpenPlayerSplash animates it from the same frame.
+      values-v31/themes.xml swaps in the animated icon where the platform can play it.
     -->
     <style name="Theme.App.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/splash_background</item>

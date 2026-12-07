@@ -1,7 +1,6 @@
 package io.github.raghavsatyadev.openplayer.presentation.navigation
 
 import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -48,12 +47,21 @@ private fun tabSlide(direction: Int): ContentTransform =
 
 /**
  * Both screens hold still while a detail screen grows out of its card (or shrinks back into it):
- * the shared bounds carry the whole motion. The old screen stays fully drawn until the end.
+ * the shared bounds carry the whole motion. The old screen stays drawn until the last few frames.
+ * Both sides run a real, timed animation (not an instant enter and a no-op fade) so the
+ * transition has a duration for sharedBounds and predictive back to scrub through.
  */
 private fun hold(): ContentTransform =
-    EnterTransition.None togetherWith fadeOut(tween(CONTAINER_DURATION), targetAlpha = 1f)
+    fadeIn(tween(CONTAINER_DURATION), initialAlpha = 0.99f) togetherWith
+        fadeOut(
+            tween(
+                durationMillis = CONTAINER_FADE_DURATION,
+                delayMillis = CONTAINER_DURATION - CONTAINER_FADE_DURATION,
+            ),
+        )
 
 private const val CONTAINER_DURATION = 400
+private const val CONTAINER_FADE_DURATION = 80
 
 internal fun pushTransform(from: Scene<NavKey>, to: Scene<NavKey>): ContentTransform = when {
     to.grows() -> hold()

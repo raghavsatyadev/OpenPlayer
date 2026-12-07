@@ -1,10 +1,8 @@
 package io.github.raghavsatyadev.openplayer.presentation.components.player
 
 import androidx.compose.animation.core.AnimationSpec
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -14,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -184,7 +183,7 @@ fun AnimatedPlaybackControls(
 
             val playCorner by animateDpAsState(
                 targetValue = if (!playPauseVisualState) playPauseCornerPlaying else playPauseCornerPaused,
-                animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
+                animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
                 label = "playCorner"
             )
             Box(
@@ -192,15 +191,17 @@ fun AnimatedPlaybackControls(
                     // Read the animated corner in the draw phase so the play/pause morph
                     // doesn't recompose the controls on every frame.
                     .graphicsLayer {
+                        // A bouncy corner spring can dip below zero; the shape rejects that.
+                        val safeCorner = playCorner.coerceAtLeast(0.dp)
                         clip = true
                         shape = AbsoluteSmoothCornerShape(
-                            cornerRadiusTL = playCorner,
+                            cornerRadiusTL = safeCorner,
                             smoothnessAsPercentTR = 60,
-                            cornerRadiusBL = playCorner,
+                            cornerRadiusBL = safeCorner,
                             smoothnessAsPercentTL = 60,
-                            cornerRadiusTR = playCorner,
+                            cornerRadiusTR = safeCorner,
                             smoothnessAsPercentBL = 60,
-                            cornerRadiusBR = playCorner,
+                            cornerRadiusBR = safeCorner,
                             smoothnessAsPercentBR = 60
                         )
                     }

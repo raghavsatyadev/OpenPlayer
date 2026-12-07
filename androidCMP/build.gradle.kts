@@ -2,8 +2,13 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.hotswan.compiler)
     alias(libs.plugins.baselineprofile)
+}
+
+// Compose HotSwan hot reload is opt-in (-Photswan=true): its interpreter crashes on API 37
+// (unsupported SwitchBootstraps.typeSwitch invokedynamic), so normal debug builds leave it out.
+if (providers.gradleProperty("hotswan").orNull == "true") {
+    apply(plugin = "com.github.skydoves.compose.hotswan.compiler")
 }
 
 // Release signing, from the untracked secret.properties at the repo root (storeFile, keyAlias,
@@ -196,6 +201,9 @@ dependencies {
     implementation(projects.composeApp)
     coreLibraryDesugaring(libs.desugar.jdk.libs)
     implementation(libs.androidx.profileinstaller)
+    // Keeps foundation on the same version as the ui that debug's ui-tooling pulls in, in every
+    // build type (release has no ui-tooling to lift it).
+    implementation(libs.androidx.foundation)
     "baselineProfile"(project(":baselineprofile"))
 
     androidTestImplementation(libs.androidx.junit)
