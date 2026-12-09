@@ -201,8 +201,8 @@ dependencies {
     implementation(projects.composeApp)
     coreLibraryDesugaring(libs.desugar.jdk.libs)
     implementation(libs.androidx.profileinstaller)
-    // Keeps foundation on the same version as the ui that debug's ui-tooling pulls in, in every
-    // build type (release has no ui-tooling to lift it).
+    // Keeps Compose artifacts aligned across every build type (release has no ui-tooling to lift them).
+    implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.foundation)
     "baselineProfile"(project(":baselineprofile"))
 
@@ -220,7 +220,6 @@ dependencies {
     androidTestImplementation(libs.truth)
     androidTestImplementation(libs.androidx.work.runtime.ktx)
 
-    debugImplementation(platform(libs.androidx.compose.bom))
     debugImplementation(libs.androidx.ui.tooling)
 
     constraints {
