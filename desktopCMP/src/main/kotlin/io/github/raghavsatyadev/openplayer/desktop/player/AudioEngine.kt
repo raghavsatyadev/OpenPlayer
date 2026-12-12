@@ -14,11 +14,12 @@ import kotlin.math.log10
  * pure-Java service providers on the classpath (mp3spi, vorbisspi, jflac); WAV and AIFF need none.
  *
  * Each [play] starts a fresh decoder thread; seeking reopens the file and skips decoded audio.
- * [onFinished] and [onError] run on the decoder thread.
+ * [onFinished] and [onError] run on the decoder thread. [onFinished] gets the generation that
+ * finished; pass it to [isCurrent] before acting, since the engine may have moved on since.
  */
 internal class AudioEngine(
-  private val onFinished: () -> Unit,
-  private val onError: (String) -> Unit,
+  private val onFinished: (generation: Int) -> Unit,
+  private val onError: (generation: Int, message: String) -> Unit,
 ) {
   @Volatile private var generation = 0
   @Volatile private var line: SourceDataLine? = null
@@ -55,6 +56,9 @@ internal class AudioEngine(
     line?.start()
   }
 
+  /** True while [gen] is still the playing generation, i.e. no newer [play] or [stop] happened. */
+  fun isCurrent(gen: Int): Boolean = gen == generation
+
   fun stop() {
     generation++
     line?.let { runCatching { it.stop(); it.flush(); it.close() } }
@@ -84,10 +88,10 @@ internal class AudioEngine(
       }
       if (gen == generation) {
         output.drain()
-        if (gen == generation) onFinished()
+        if (gen == generation) onFinished(gen)
       }
     } catch (e: Exception) {
-      if (gen == generation) onError("Can't play ${file.name}: ${e.message ?: e.javaClass.simpleName}")
+      if (gen == generation) onError(gen, "Can't play ${file.name}: ${e.message ?: e.javaClass.simpleName}")
     } finally {
       output?.let { runCatching { it.close() } }
       runCatching { decoded?.close() }

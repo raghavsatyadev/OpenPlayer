@@ -12,6 +12,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -314,19 +316,24 @@ class ListeningStatsTracker(
         scope = null
     }
 
-    @Suppress("UNUSED_PARAMETER")
     private fun persistPlayback(
         songId: String,
         listened: Long,
         timestamp: Long,
         forceSynchronous: Boolean
     ) {
-        persistenceScope.launch {
+        val persist: suspend () -> Unit = {
             runCatching {
                 persistPlaybackInternal(songId = songId, listened = listened, timestamp = timestamp)
             }.onFailure { throwable ->
                 Logger.e(throwable) { String.format("Failed to persist listening session for song=%s", songId) }
             }
+        }
+        // onCleared must finish the last write before the process can die; bounded so it never hangs the main thread.
+        if (forceSynchronous) {
+            runBlocking(Dispatchers.IO) { withTimeoutOrNull(2_000L) { persist() } }
+        } else {
+            persistenceScope.launch { persist() }
         }
     }
 

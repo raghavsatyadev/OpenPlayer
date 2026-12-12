@@ -661,15 +661,11 @@ class PlaybackStatsRepository(
         notifyStatsChanged()
     }
 
-    private fun readEvents(): List<PlaybackEvent> {
-        synchronized(fileLock) { cachedEvents }?.let { return it }
-        val raw = synchronized(fileLock) { readRawHistoryLocked() }
-        return parseEvents(raw).also { parsed ->
-            synchronized(fileLock) { if (cachedEvents == null) cachedEvents = parsed }
-        }
+    private fun readEvents(): List<PlaybackEvent> = synchronized(fileLock) {
+        cachedEvents ?: parseEvents(readRawHistoryLocked()).also { cachedEvents = it }
     }
 
-    private fun readRawHistoryLocked(): String? {
+    private fun readRawHistoryLocked(strict: Boolean = false): String? {
         return runCatching {
             atomicHistoryFile.openRead().bufferedReader(Charsets.UTF_8).use { it.readText() }
         }
@@ -678,19 +674,21 @@ class PlaybackStatsRepository(
                     Logger.e(throwable) { "Failed reading playback history" }
                 }
             }
-            .getOrNull()
+            .getOrElse { throwable -> if (strict && (throwable !is FileNotFoundException || historyFile.exists())) throw throwable else null }
             ?.takeIf { it.isNotBlank() }
     }
 
-    private fun parseEvents(raw: String?): MutableList<PlaybackEvent> {
+    private fun parseEvents(raw: String?, strict: Boolean = false): MutableList<PlaybackEvent> {
         if (raw.isNullOrBlank()) {
             return mutableListOf()
         }
 
         return runCatching {
             val element = gson.fromJson(raw, JsonElement::class.java)
+            if (strict) check(element?.isJsonArray == true) { "Playback history is not a JSON array" }
             parseElement(element)
         }.getOrElse { throwable ->
+            if (strict) throw throwable
             Logger.e(throwable) { "Failed parsing playback history" }
             mutableListOf()
         }
@@ -1000,35 +998,51 @@ class PlaybackStatsRepository(
         return sessions
     }
 
+    /** Refuses (returns false) instead of overwriting history that could not be read or parsed. */
     private fun updateEventsAtomically(
         transform: (MutableList<PlaybackEvent>) -> MutableList<PlaybackEvent>
     ): Boolean {
+        return runCatching { rewriteEvents(transform) }
+            .onFailure { Logger.e(it) { "Refusing to overwrite unreadable playback history" } }
+            .getOrDefault(false)
+    }
+
+    private fun rewriteEvents(
+        transform: (MutableList<PlaybackEvent>) -> MutableList<PlaybackEvent>
+    ): Boolean {
         repeat(MAX_FILE_UPDATE_RETRIES) {
-            val rawSnapshot = synchronized(fileLock) { readRawHistoryLocked() }
-            val updatedEvents = transform(parseEvents(rawSnapshot))
-            val payload = serializeEvents(updatedEvents)
-
-            val writeSucceeded = synchronized(fileLock) {
-                val latestRaw = readRawHistoryLocked()
-                if (latestRaw != rawSnapshot) {
-                    return@synchronized false
-                }
-                val result = writePayloadLocked(payload)
-                if (result) cachedEvents = null
-                result
-            }
-            if (writeSucceeded) {
-                return true
-            }
+            val rawSnapshot = synchronized(fileLock) { readRawHistoryLocked(strict = true) }
+            val existing = parseEventsOrNull(rawSnapshot)
+            val payload = serializeEvents(transform(existing ?: mutableListOf()))
+            if (synchronized(fileLock) { writeCheckedLocked(rawSnapshot, existing, payload) }) return true
         }
+        val rawSnapshot = synchronized(fileLock) { readRawHistoryLocked(strict = true) }
+        val existing = parseEventsOrNull(rawSnapshot)
+        val payload = serializeEvents(transform(existing ?: mutableListOf()))
+        return synchronized(fileLock) { writeCheckedLocked(rawSnapshot, existing, payload) }
+    }
 
-        val fallbackRawSnapshot = synchronized(fileLock) { readRawHistoryLocked() }
-        val payload = serializeEvents(transform(parseEvents(fallbackRawSnapshot)))
-        return synchronized(fileLock) {
-            val result = writePayloadLocked(payload)
-            if (result) cachedEvents = null
-            result
-        }
+    /** Null when the stored history is malformed; the write then moves that file aside first. */
+    private fun parseEventsOrNull(raw: String?): MutableList<PlaybackEvent>? =
+        runCatching { parseEvents(raw, strict = true) }.getOrNull()
+
+    private fun writeCheckedLocked(
+        snapshot: String?,
+        existing: MutableList<PlaybackEvent>?,
+        payload: ByteArray,
+    ): Boolean {
+        if (readRawHistoryLocked(strict = true) != snapshot) return false
+        if (existing == null && !quarantineCorruptHistoryLocked()) return false
+        val result = writePayloadLocked(payload)
+        if (result) cachedEvents = null
+        return result
+    }
+
+    /** Renames unreadable history to a timestamped sibling so its bytes survive the rewrite. */
+    private fun quarantineCorruptHistoryLocked(): Boolean {
+        val backup = File("${historyFile.path}.corrupt-${System.currentTimeMillis()}")
+        Logger.w { "Playback history is unreadable; moved aside to ${backup.name}" }
+        return historyFile.renameTo(backup)
     }
 
     private fun serializeEvents(events: List<PlaybackEvent>): ByteArray {

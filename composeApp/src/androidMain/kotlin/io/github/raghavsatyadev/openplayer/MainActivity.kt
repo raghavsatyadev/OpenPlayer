@@ -448,7 +448,8 @@ class MainActivity : ComponentActivity() {
             }
             }
         }
-        handleIntent(intent)
+        // A restored instance already handled its intent (rotation or process death must not replay it).
+        if (savedInstanceState == null) handleIntent(intent)
     }
 
     override fun onUserLeaveHint() {

@@ -62,7 +62,7 @@ object JellyfinResponseParser {
             discNumber = json.optInt("ParentIndexNumber", 0),
             year = json.optInt("ProductionYear", 0),
             genre = GenreParser.joinValues(genres),
-            bitRate = firstSource?.optInt("Bitrate")?.let { it / 1000 },
+            bitRate = firstSource?.optInt("Bitrate", 0)?.takeIf { it > 0 }?.let { it / 1000 },
             contentType = firstSource?.optString("Container")?.let { containerToMimeType(it) },
             path = firstSource?.optString("Path", "") ?: json.optString("Path", ""),
             size = firstSource?.optLong("Size"),
@@ -172,8 +172,11 @@ object JellyfinResponseParser {
     }
 
     private fun containerToMimeType(container: String?): String? {
-        if (container.isNullOrBlank()) return null
-        return when (container.lowercase()) {
+        // Jellyfin reports comma lists such as "mov,mp4,m4a": use the first token we know.
+        val tokens = container.orEmpty().split(',').map { it.trim().lowercase() }.filter { it.isNotEmpty() }
+        val known = setOf("mp3", "flac", "ogg", "oga", "m4a", "mp4", "aac", "wav", "wma", "opus", "webm")
+        val token = tokens.firstOrNull { it in known } ?: tokens.firstOrNull() ?: return null
+        return when (token) {
             "mp3" -> "audio/mpeg"
             "flac" -> "audio/flac"
             "ogg", "oga" -> "audio/ogg"
@@ -182,7 +185,7 @@ object JellyfinResponseParser {
             "wma" -> "audio/x-ms-wma"
             "opus" -> "audio/opus"
             "webm" -> "audio/webm"
-            else -> "audio/$container"
+            else -> "audio/$token"
         }
     }
 

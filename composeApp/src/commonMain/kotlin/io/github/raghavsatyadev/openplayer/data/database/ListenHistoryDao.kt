@@ -22,6 +22,13 @@ interface ListenHistoryDao {
     @Query("SELECT COUNT(*) FROM listen_history WHERE song_id = :songId")
     suspend fun countForSong(songId: String): Int
 
+    /** True once the legacy seed has committed rows (its single insert is atomic). */
+    @Query(
+        "SELECT EXISTS(SELECT 1 FROM listen_history WHERE source IN " +
+            "(${ListenSource.IMPORTED_PLAY_EVENT}, ${ListenSource.ESTIMATED_FROM_PLAY_COUNT}))"
+    )
+    suspend fun hasSeedRows(): Boolean
+
     /** Newest first; estimated rows have no real time, so they are left out. */
     @Query(
         """

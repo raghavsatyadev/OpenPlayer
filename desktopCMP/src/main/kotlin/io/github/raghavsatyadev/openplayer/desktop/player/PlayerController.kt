@@ -43,13 +43,24 @@ internal class PlayerController(private val scope: CoroutineScope, initialVolume
 
   private var ticker: Job? = null
 
+  /** True when the engine has no track to resume (never loaded, ended, stopped or failed). */
+  private var engineIdle = true
+
   /** Unshuffled order, so turning shuffle off restores it. */
   private var originalQueue: List<Song> = emptyList()
 
-  private val engine =
+  private val engine: AudioEngine =
     AudioEngine(
-        onFinished = { scope.launch { onTrackFinished() } },
-        onError = { msg -> scope.launch { _state.update { it.copy(isPlaying = false, message = msg) } } },
+        // Ignore a finish or error from a track the user has already moved away from.
+        onFinished = { gen -> scope.launch { if (engine.isCurrent(gen)) onTrackFinished() } },
+        onError = { gen, msg ->
+          scope.launch {
+            if (engine.isCurrent(gen)) {
+              engineIdle = true
+              _state.update { it.copy(isPlaying = false, message = msg) }
+            }
+          }
+        },
       )
       .apply { volume = initialVolume }
 
@@ -82,6 +93,8 @@ internal class PlayerController(private val scope: CoroutineScope, initialVolume
         _state.update { it.copy(isPlaying = false, positionMs = engine.positionMs) }
         ticker?.cancel()
       }
+      // Nothing loaded (queue ended or decode error): reload the track instead of resuming silence.
+      engineIdle -> startCurrent()
       else -> {
         engine.resume()
         _state.update { it.copy(isPlaying = true) }
@@ -100,6 +113,7 @@ internal class PlayerController(private val scope: CoroutineScope, initialVolume
     val song = _state.value.current ?: return
     val target = positionMs.coerceIn(0L, song.duration.takeIf { it > 0 } ?: Long.MAX_VALUE)
     engine.play(File(song.path), target, startPaused = !_state.value.isPlaying)
+    engineIdle = false
     _state.update { it.copy(positionMs = target) }
   }
 
@@ -134,9 +148,15 @@ internal class PlayerController(private val scope: CoroutineScope, initialVolume
       index < s.index -> _state.update { it.copy(queue = queue, index = s.index - 1) }
       index > s.index -> _state.update { it.copy(queue = queue) }
       else -> {
-        // Removing the playing track moves on to what follows it.
-        _state.update { it.copy(queue = queue, index = s.index.coerceAtMost(queue.lastIndex)) }
-        if (queue.isEmpty()) stop() else if (s.isPlaying) startCurrent() else seekTo(0L)
+        // Removing the playing track moves on to what follows it; past the end, stop (or wrap under repeat-all).
+        val pastEnd = index >= queue.size
+        val wraps = pastEnd && s.repeat == RepeatMode.All
+        _state.update { it.copy(queue = queue, index = if (wraps) 0 else s.index.coerceAtMost(queue.lastIndex)) }
+        when {
+          queue.isEmpty() || (pastEnd && !wraps) -> stop()
+          s.isPlaying -> startCurrent()
+          else -> seekTo(0L)
+        }
       }
     }
   }
@@ -173,6 +193,7 @@ internal class PlayerController(private val scope: CoroutineScope, initialVolume
 
   private fun stop() {
     engine.stop()
+    engineIdle = true
     ticker?.cancel()
     _state.update { it.copy(isPlaying = false, positionMs = 0L) }
   }
@@ -180,6 +201,7 @@ internal class PlayerController(private val scope: CoroutineScope, initialVolume
   private fun startCurrent() {
     val song = _state.value.current ?: return stop()
     engine.play(File(song.path))
+    engineIdle = false
     _state.update { it.copy(isPlaying = true, positionMs = 0L, message = null) }
     startTicker()
   }

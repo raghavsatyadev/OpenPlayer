@@ -83,6 +83,10 @@ object CloudStreamSecurity {
         val start = startPart.toLongOrNull()
         val end = endPart.toLongOrNull()
 
+        // A digit run too long for Long parses to null; that must not read as an open-ended range.
+        if ((startPart.isNotEmpty() && start == null) || (endPart.isNotEmpty() && end == null)) {
+            return RangeHeaderValidation(isValid = false)
+        }
         if (start != null && (start < 0 || start > MAX_RANGE_VALUE_BYTES)) {
             return RangeHeaderValidation(isValid = false)
         }

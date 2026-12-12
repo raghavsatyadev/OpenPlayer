@@ -33,7 +33,8 @@ object AutoEqParser {
     fun parse(text: String, name: String = "AutoEQ"): ParametricEqProfile {
         var preamp = 0f
         val bands = ArrayList<ParametricBand>()
-        for (line in text.lineSequence()) {
+        // A UTF-8 BOM (Windows editors add one) is not whitespace, so drop it before matching.
+        for (line in text.removePrefix("﻿").lineSequence()) {
             val pm = preampRegex.matchEntire(line)
             if (pm != null) {
                 pm.groupValues[1].toFloatOrNull()?.let { preamp = it }

@@ -53,24 +53,24 @@ private object ArtworkCache {
 
   suspend fun load(path: String): ImageBitmap? {
     if (cache.containsKey(path)) return cache[path]
-    val image =
+    val result =
       withContext(Dispatchers.IO) {
         runCatching {
-            val bytes = AudioFileIO.read(File(path)).tag?.firstArtwork?.binaryData ?: return@runCatching null
-            val source = SkiaImage.makeFromEncoded(bytes)
-            val surface = Surface.makeRasterN32Premul(THUMB_PX, THUMB_PX)
-            try {
-              surface.canvas.drawImageRect(source, Rect.makeWH(THUMB_PX.toFloat(), THUMB_PX.toFloat()))
-              surface.makeImageSnapshot().toComposeImageBitmap()
-            } finally {
-              surface.close()
-              source.close()
-            }
+          val bytes = AudioFileIO.read(File(path)).tag?.firstArtwork?.binaryData ?: return@runCatching null
+          val source = SkiaImage.makeFromEncoded(bytes)
+          val surface = Surface.makeRasterN32Premul(THUMB_PX, THUMB_PX)
+          try {
+            surface.canvas.drawImageRect(source, Rect.makeWH(THUMB_PX.toFloat(), THUMB_PX.toFloat()))
+            surface.makeImageSnapshot().toComposeImageBitmap()
+          } finally {
+            surface.close()
+            source.close()
           }
-          .getOrNull()
+        }
       }
-    cache[path] = image
-    return image
+    // Cache only real outcomes: a failed read stays uncached so a later request retries it.
+    result.onSuccess { cache[path] = it }
+    return result.getOrNull()
   }
 }
 

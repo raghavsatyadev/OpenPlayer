@@ -79,6 +79,12 @@ class ListenHistoryRepository(
                 imported = true
                 return
             }
+            if (listenHistoryDao.hasSeedRows()) {
+                // An earlier run committed its rows but was killed before marking the import done.
+                preferences.markImported()
+                imported = true
+                return
+            }
             val rule = preferences.currentRule()
             val events = playbackStatsRepository.exportEventsForBackup().map { event ->
                 val end = event.endTimestamp ?: event.timestamp
@@ -99,7 +105,8 @@ class ListenHistoryRepository(
             }
             val durations = listenHistoryDao.getSongDurations().associate { it.id.toString() to it.duration }
             val rows = ListenHistoryImport.plan(events, playCounts, durations, rule, liveFromMs = createdAtMs)
-            rows.chunked(INSERT_CHUNK).forEach { listenHistoryDao.insertAll(it) }
+            // One insert call: Room runs it as a single transaction, so a kill cannot leave a partial import.
+            listenHistoryDao.insertAll(rows)
             preferences.markImported()
             imported = true
             Logger.withTag(TAG).i { String.format("Imported %d listens (%d play events, %d play counts)", rows.size, events.size, playCounts.size) }
@@ -108,6 +115,5 @@ class ListenHistoryRepository(
 
     private companion object {
         const val TAG = "ListenHistory"
-        const val INSERT_CHUNK = 500
     }
 }

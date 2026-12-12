@@ -70,6 +70,8 @@ internal fun NowPlayingBar(
   modifier: Modifier = Modifier,
 ) {
   val song = state.current
+  // Level to restore on unmute; the bar itself has no other place to keep it.
+  var volumeBeforeMute by remember { mutableStateOf(0.8f) }
   Surface(color = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 3.dp, modifier = modifier.fillMaxWidth()) {
     Row(
       Modifier.fillMaxWidth().height(92.dp).padding(horizontal = 16.dp),
@@ -101,7 +103,12 @@ internal fun NowPlayingBar(
           if (state.volume <= 0.01f) Res.drawable.rounded_volume_down_24 else Res.drawable.rounded_volume_up_filled_mirrored_24,
           "Volume",
         ) {
-          actions.onVolume(if (state.volume <= 0.01f) 0.8f else 0f)
+          if (state.volume <= 0.01f) {
+            actions.onVolume(volumeBeforeMute.takeIf { it > 0.01f } ?: 0.8f)
+          } else {
+            volumeBeforeMute = state.volume
+            actions.onVolume(0f)
+          }
           actions.onVolumeFinished()
         }
         Slider(

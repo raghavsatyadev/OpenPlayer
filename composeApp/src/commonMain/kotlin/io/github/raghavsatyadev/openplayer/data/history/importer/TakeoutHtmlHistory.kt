@@ -113,6 +113,8 @@ internal object TakeoutHtmlHistory {
     }
 
     private val timeAndZone = Regex("""^(.*\d{1,2}:\d{2}:\d{2}(?:\s*[AaPp]\.?[Mm]\.?)?)\s+(\S+)$""")
+    /** An AM/PM marker is not a zone: "1:38:27 PM" without a zone must keep its PM. */
+    private val meridiem = Regex("""[AaPp]\.?[Mm]\.?""")
     private val gmtOffset = Regex("""^(?:GMT|UTC)(?:([+-])(\d{1,2})(?::?(\d{2}))?)?$""", RegexOption.IGNORE_CASE)
 
     /** Fixed offsets for zone abbreviations Takeout prints; unknown ones use [fallbackZone]. */
@@ -130,10 +132,10 @@ internal object TakeoutHtmlHistory {
     fun parseTime(raw: String, fallbackZone: ZoneId): Long? {
         val normalized = text(raw).replace(Regex("""\s+"""), " ").replace("Sept ", "Sep ")
         val match = timeAndZone.find(normalized)
-        val (local, zoneText) = if (match != null) {
+        val (local, zoneText) = if (match != null && !meridiem.matches(match.groupValues[2])) {
             match.groupValues[1].replace(".", "") to match.groupValues[2]
         } else {
-            normalized to null
+            normalized.replace(".", "") to null
         }
         val dateTime = formatters.firstNotNullOfOrNull { f ->
             runCatching { LocalDateTime.parse(local, f) }.getOrNull()

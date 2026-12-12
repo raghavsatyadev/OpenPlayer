@@ -129,12 +129,15 @@ class M3uManager(
             sb.append("#EXTM3U\n")
             sb.append(PLAYLIST_ID_MARKER).append(playlist.id).append('\n')
             for (song in songs) {
-                sb.append("#EXTINF:${song.duration / 1000},${song.artist} - ${song.title}\n")
+                sb.append("#EXTINF:${song.duration / 1000},${extinfText(song.artist)} - ${extinfText(song.title)}\n")
                 val location = song.path.takeIf { it.isNotBlank() } ?: song.contentUriString
                 if (location.isNotBlank()) sb.append(location).append('\n')
             }
             return sb.toString()
         }
+
+        /** A line break in a tag value would end the #EXTINF line early and corrupt the entry after it. */
+        private fun extinfText(value: String): String = value.replace('\r', ' ').replace('\n', ' ')
 
         private fun normalizeEntry(value: String): String =
             value.trim().replace('\\', '/')

@@ -84,8 +84,13 @@ class DailyMixManager(
                 engagementDao.upsertEngagements(entitiesToInsert)
                 Logger.withTag(TAG).i { "Migrated ${entitiesToInsert.size} engagement records from JSON to Room" }
 
-                val backupFile = File(appDirectories.filesDir, "song_scores.json.bak")
-                legacyScoresFile.renameTo(backupFile)
+                // renameTo fails on Windows when the target exists; a unique name keeps the legacy file
+                // from surviving to be re-applied on every launch (and keeps any older backup).
+                val bakName = File(appDirectories.filesDir, "song_scores.json.bak")
+                val backupFile = if (bakName.exists()) File("${bakName.path}.${System.currentTimeMillis()}") else bakName
+                if (!legacyScoresFile.renameTo(backupFile)) {
+                    Logger.withTag(TAG).w { "Could not move legacy song_scores.json aside" }
+                }
             } catch (e: Exception) {
                 Logger.withTag(TAG).e(e) { "Failed to insert legacy engagement data into Room" }
             }

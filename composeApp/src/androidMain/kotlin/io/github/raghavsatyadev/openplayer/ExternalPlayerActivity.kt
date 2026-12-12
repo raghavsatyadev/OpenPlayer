@@ -60,7 +60,8 @@ class ExternalPlayerActivity : ComponentActivity() {
             }
         }
 
-        handleIntent(intent)
+        // A restored instance already handled its intent before the process died or rotated.
+        if (savedInstanceState == null) handleIntent(intent)
     }
 
     override fun onNewIntent(intent: Intent) {

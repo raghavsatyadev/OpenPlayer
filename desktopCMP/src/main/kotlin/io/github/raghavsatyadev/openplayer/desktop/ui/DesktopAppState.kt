@@ -71,7 +71,11 @@ internal class DesktopAppState(
   fun removeFolder(path: String) {
     folders = folders - path
     settings.folders = folders
-    if (selectedFolder?.startsWith(path) == true) selectedFolder = null
+    // Match the folder itself or its children only: "Rock" must not clear "Rock Live".
+    val selected = selectedFolder
+    if (selected != null && (selected == path || selected.startsWith(path.trimEnd('/', '\\') + File.separator))) {
+      selectedFolder = null
+    }
     rescan()
   }
 
