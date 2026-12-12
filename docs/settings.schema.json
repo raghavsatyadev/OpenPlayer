@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/raghavsatyadev/OpenPlayer/main/docs/settings.schema.json",
+  "$id": "https://raw.githubusercontent.com/raghavsatyadev/OpenPlayer/master/docs/settings.schema.json",
   "title": "OpenPlayer settings",
   "description": "Every OpenPlayer setting. Import is a patch: only the keys present change. In preferences, a missing key uses the app default and null resets it. Unknown keys are ignored.",
   "type": "object",

@@ -186,7 +186,7 @@ class SettingsTransfer(
         const val SCHEMA_VERSION = 1
         const val APP_ID = "openplayer"
         const val SCHEMA_URL =
-            "https://raw.githubusercontent.com/raghavsatyadev/OpenPlayer/main/docs/settings.schema.json"
+            "https://raw.githubusercontent.com/raghavsatyadev/OpenPlayer/master/docs/settings.schema.json"
         const val NAVIDROME_PREFS = "navidrome_prefs"
         val TOP_LEVEL_KEYS = setOf("\$schema", "schemaVersion", "app", "preferences", "servers")
 
