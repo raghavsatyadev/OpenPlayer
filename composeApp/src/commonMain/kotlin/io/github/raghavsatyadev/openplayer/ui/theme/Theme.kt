@@ -1,6 +1,5 @@
 package io.github.raghavsatyadev.openplayer.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
@@ -17,7 +16,6 @@ import io.github.raghavsatyadev.openplayer.presentation.viewmodel.ColorSchemePai
 
 val LocalOpenPlayerDarkTheme = staticCompositionLocalOf { false }
 val LocalOpenPlayerAmoledTheme = staticCompositionLocalOf { false }
-val LocalShowScrollbar = staticCompositionLocalOf { true }
 
 @Composable
 expect fun OpenPlayerStatusBarStyle(
@@ -67,7 +65,7 @@ internal fun resolveAmoledColorScheme(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun OpenPlayerTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = true,
     colorSchemePairOverride: ColorSchemePair? = null,
     themePreset: String = ThemePreset.DEFAULT,
     content: @Composable () -> Unit

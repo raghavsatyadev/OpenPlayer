@@ -8,7 +8,7 @@ import io.github.raghavsatyadev.openplayer.data.repository.MusicRepository
 import io.github.raghavsatyadev.openplayer.data.stats.PlaybackStatsRepository
 import io.github.raghavsatyadev.openplayer.data.stats.PlaybackStatsRepository.PlaybackStatsSummary
 import io.github.raghavsatyadev.openplayer.data.stats.StatsTimeRange
-import io.github.raghavsatyadev.openplayer.di.DispatcherProvider
+import io.github.raghavsatyadev.appkit.core.DispatcherProvider
 import io.github.raghavsatyadev.openplayer.presentation.stats.resolveStatsArtistImages
 import io.github.raghavsatyadev.openplayer.utils.GenreParser
 import kotlin.coroutines.cancellation.CancellationException

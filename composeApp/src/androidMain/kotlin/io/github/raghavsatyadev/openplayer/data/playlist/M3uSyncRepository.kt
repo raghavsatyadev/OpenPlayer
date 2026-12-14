@@ -13,7 +13,7 @@ import io.github.raghavsatyadev.openplayer.data.preferences.M3uSyncLink
 import io.github.raghavsatyadev.openplayer.data.preferences.M3uSyncPreferences
 import io.github.raghavsatyadev.openplayer.data.preferences.PlaylistPreferencesRepository
 import io.github.raghavsatyadev.openplayer.data.repository.MusicRepository
-import io.github.raghavsatyadev.openplayer.di.DispatcherProvider
+import io.github.raghavsatyadev.appkit.core.DispatcherProvider
 import java.io.IOException
 import java.security.MessageDigest
 import java.util.UUID

@@ -241,7 +241,6 @@
     <string name="setcat_test_setup_subtitle">Start onboarding-skjermen for testing.</string>
     <string name="setcat_test_setup_title">Test oppsettsprosess</string>
     <string name="setcat_theme_dark">Mørkt tema</string>
-    <string name="setcat_theme_follow_system">Følg system</string>
     <string name="setcat_theme_light">Lyst tema</string>
     <string name="setcat_trigger_crash_subtitle">Simuler et krasj for å teste rapporteringssystemet.</string>
     <string name="setcat_trigger_crash_title">Utløs test-krasj</string>

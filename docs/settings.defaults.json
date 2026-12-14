@@ -12,7 +12,7 @@
     "allowed_directories": [],
     "animated_lyrics_blur_enabled": true,
     "animated_lyrics_blur_strength": 2.5,
-    "app_theme_mode": "follow_system",
+    "app_theme_mode": "dark",
     "artist_albums_collapsed_by_default": false,
     "artists_sort_option": "artist_name_az",
     "audio_output_mode_v1": "system_default",

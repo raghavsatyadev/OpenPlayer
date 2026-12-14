@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import io.github.raghavsatyadev.openplayer.di.DispatcherProvider
+import io.github.raghavsatyadev.appkit.core.DispatcherProvider
 
 enum class SortOption { ARTIST, ALBUM, TITLE }
 

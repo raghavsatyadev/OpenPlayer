@@ -1,5 +1,8 @@
 package io.github.raghavsatyadev.openplayer.presentation.components
 
+import io.github.raghavsatyadev.appkit.components.ExpressiveScrollBar
+import io.github.raghavsatyadev.appkit.components.LocalShowScrollbar
+import io.github.raghavsatyadev.appkit.components.animatedScrollbarInset
 import androidx.annotation.OptIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -79,7 +82,6 @@ import io.github.raghavsatyadev.openplayer.presentation.screens.TabAnimation
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlayerViewModel
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.sharedPlayerViewModel
 import io.github.raghavsatyadev.openplayer.ui.theme.RoundedSans
-import io.github.raghavsatyadev.openplayer.ui.theme.LocalShowScrollbar
 import io.github.raghavsatyadev.openplayer.ui.theme.ShapeCache
 import kotlinx.coroutines.flow.map
 import racra.compose.smooth_corner_rect_library.AbsoluteSmoothCornerShape

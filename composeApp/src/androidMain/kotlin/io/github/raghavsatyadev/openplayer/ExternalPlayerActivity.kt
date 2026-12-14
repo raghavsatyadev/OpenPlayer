@@ -8,7 +8,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.android.ext.android.inject
@@ -17,7 +16,7 @@ import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlayerViewMode
 import io.github.raghavsatyadev.openplayer.presentation.components.external.ExternalPlayerOverlay
 import io.github.raghavsatyadev.openplayer.ui.theme.OpenPlayerTheme
 import android.content.Intent.EXTRA_STREAM
-import io.github.raghavsatyadev.openplayer.data.preferences.AppThemeMode
+import io.github.raghavsatyadev.appkit.theme.AppThemeMode
 import io.github.raghavsatyadev.openplayer.data.preferences.ThemePreferencesRepository
 import io.github.raghavsatyadev.openplayer.data.preferences.ThemePreset
 class ExternalPlayerActivity : ComponentActivity() {
@@ -43,14 +42,9 @@ class ExternalPlayerActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         setContent {
-            val systemDarkTheme = isSystemInDarkTheme()
-            val appThemeMode by themePreferencesRepository.appThemeModeFlow.collectAsStateWithLifecycle(initialValue = AppThemeMode.FOLLOW_SYSTEM)
+            val appThemeMode by themePreferencesRepository.appThemeModeFlow.collectAsStateWithLifecycle(initialValue = AppThemeMode.DARK)
             val themePreset by themePreferencesRepository.themePresetFlow.collectAsStateWithLifecycle(initialValue = ThemePreset.DEFAULT)
-            val useDarkTheme = when (appThemeMode) {
-                AppThemeMode.DARK -> true
-                AppThemeMode.LIGHT -> false
-                else -> systemDarkTheme
-            }
+            val useDarkTheme = appThemeMode.isDark
             OpenPlayerTheme(darkTheme = useDarkTheme, themePreset = themePreset) {
                 ExternalPlayerOverlay(
                     playerViewModel = playerViewModel,

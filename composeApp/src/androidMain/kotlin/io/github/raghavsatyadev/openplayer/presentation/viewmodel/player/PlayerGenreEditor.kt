@@ -6,7 +6,7 @@ import androidx.media3.common.util.UnstableApi
 import co.touchlab.kermit.Logger
 import io.github.raghavsatyadev.openplayer.data.model.Song
 import io.github.raghavsatyadev.openplayer.data.repository.MusicRepository
-import io.github.raghavsatyadev.openplayer.di.DispatcherProvider
+import io.github.raghavsatyadev.appkit.core.DispatcherProvider
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.LibraryStateHolder
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.MetadataEditStateHolder
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlaybackStateHolder

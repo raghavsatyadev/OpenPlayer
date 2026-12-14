@@ -18,7 +18,7 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         mavenLocal {
-            content { includeGroup("com.github.raghavsatyadev.LocalDiagnostics") }
+            content { includeGroup("com.github.raghavsatyadev.AppKit") }
         }
         google()
         mavenCentral()
@@ -26,8 +26,13 @@ dependencyResolutionManagement {
             content {
                 includeGroup("com.github.philburk")
                 includeGroup("com.github.racra")
-                includeGroup("com.github.raghavsatyadev.LocalDiagnostics")
+                includeGroup("com.github.raghavsatyadev.AppKit")
             }
+        }
+    }
+    versionCatalogs {
+        create("appkit") {
+            from("com.github.raghavsatyadev.AppKit:catalog:0.1.0")
         }
     }
 }

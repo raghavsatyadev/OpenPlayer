@@ -6,7 +6,7 @@ import androidx.media3.common.util.UnstableApi
 import co.touchlab.kermit.Logger
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.github.raghavsatyadev.openplayer.data.model.Song
-import io.github.raghavsatyadev.openplayer.di.DispatcherProvider
+import io.github.raghavsatyadev.appkit.core.DispatcherProvider
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.MetadataEditStateHolder
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.MultiSelectionStateHolder
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlaybackStateHolder

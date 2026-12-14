@@ -9,7 +9,7 @@ import io.github.raghavsatyadev.openplayer.data.media.CustomMetadataChanges
 import io.github.raghavsatyadev.openplayer.data.database.AlbumArtThemeDao
 import io.github.raghavsatyadev.openplayer.data.media.ImageCacheManager
 import io.github.raghavsatyadev.openplayer.data.model.Song
-import io.github.raghavsatyadev.openplayer.di.DispatcherProvider
+import io.github.raghavsatyadev.appkit.core.DispatcherProvider
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.LibraryStateHolder
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.MetadataEditStateHolder
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.MultiSelectionStateHolder

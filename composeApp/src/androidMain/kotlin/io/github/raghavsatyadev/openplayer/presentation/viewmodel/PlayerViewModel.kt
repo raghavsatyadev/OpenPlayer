@@ -47,7 +47,7 @@ import io.github.raghavsatyadev.openplayer.data.worker.SyncManager
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.player.DualPlayerEngineQueueLoader
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.player.MediaControllerConnector
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.player.PlaybackQueueLoader
-import io.github.raghavsatyadev.openplayer.di.DispatcherProvider
+import io.github.raghavsatyadev.appkit.core.DispatcherProvider
 import io.github.raghavsatyadev.openplayer.utils.AppShortcutManager
 import io.github.raghavsatyadev.openplayer.utils.ValidatedLyricsImport
 import io.github.raghavsatyadev.openplayer.utils.QueueUtils

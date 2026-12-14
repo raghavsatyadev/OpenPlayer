@@ -241,7 +241,6 @@
     <string name="setcat_test_setup_subtitle">Luncurkan layar penyiapan orientasi untuk pengujian.</string>
     <string name="setcat_test_setup_title">Uji Alur Penyiapan</string>
     <string name="setcat_theme_dark">Tema Gelap</string>
-    <string name="setcat_theme_follow_system">Ikuti Sistem</string>
     <string name="setcat_theme_light">Tema Terang</string>
     <string name="setcat_trigger_crash_subtitle">Simulasikan crash untuk menguji sistem pelaporan crash.</string>
     <string name="setcat_trigger_crash_title">Picu Crash Uji Coba</string>

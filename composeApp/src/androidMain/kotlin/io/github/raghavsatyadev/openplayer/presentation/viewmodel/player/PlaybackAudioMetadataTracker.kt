@@ -7,7 +7,7 @@ import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.common.Tracks
 import co.touchlab.kermit.Logger
-import io.github.raghavsatyadev.openplayer.di.DispatcherProvider
+import io.github.raghavsatyadev.appkit.core.DispatcherProvider
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlaybackAudioMetadata
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job

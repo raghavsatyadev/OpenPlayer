@@ -1,7 +1,7 @@
 package io.github.raghavsatyadev.openplayer.presentation.components.subcomps
 
+import io.github.raghavsatyadev.appkit.components.IconTooltip
 import androidx.compose.material3.minimumInteractiveComponentSize
-import io.github.raghavsatyadev.openplayer.presentation.components.IconTooltip
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility

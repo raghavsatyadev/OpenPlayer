@@ -1,5 +1,7 @@
 package io.github.raghavsatyadev.openplayer.di
 
+import io.github.raghavsatyadev.appkit.core.DefaultDispatcherProvider
+import io.github.raghavsatyadev.appkit.core.DispatcherProvider
 import android.content.ComponentName
 import androidx.annotation.OptIn
 import androidx.datastore.core.DataStore
@@ -50,8 +52,7 @@ val appModule = module {
             coerceInputValues = true
         }
     }
-    singleOf(::DefaultDispatcherProvider)
-    single<DispatcherProvider> { get<DefaultDispatcherProvider>() }
+    single<DispatcherProvider> { DefaultDispatcherProvider }
     single(QUALIFIER_APP_SCOPE) { CoroutineScope(SupervisorJob() + get<DispatcherProvider>().io) }
     single<CoroutineScope> { get(QUALIFIER_APP_SCOPE) }
     single { WorkManager.getInstance(androidContext()) }

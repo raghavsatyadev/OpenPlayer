@@ -390,7 +390,7 @@ object SettingsRegistry {
                 category = SettingsCategory.APPEARANCE,
                 subscreenRoute = Screen.SettingsCategory("appearance"),
                 type = SettingType.NAVIGABLE_CARD,
-                keywordsStatic = listOf("dark mode", "light mode", "theme", "system", "night")
+                keywordsStatic = listOf("dark mode", "light mode", "theme", "night")
             ),
             SettingSpec(
                 id = "appearance_theme_preset",

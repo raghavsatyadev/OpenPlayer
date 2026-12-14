@@ -2,7 +2,7 @@ package io.github.raghavsatyadev.openplayer.presentation.screens
 
 import androidx.compose.ui.graphics.vector.ImageVector
 
-import io.github.raghavsatyadev.diagnostics.ui.DiagnosticsSettingsSection
+import io.github.raghavsatyadev.appkit.diagnostics.ui.DiagnosticsSettingsSection
 import io.github.raghavsatyadev.openplayer.presentation.navigation.container
 import io.github.raghavsatyadev.openplayer.presentation.navigation.sharedContainer
 import io.github.raghavsatyadev.openplayer.presentation.utils.AppBackHandler
@@ -16,7 +16,6 @@ import androidx.compose.animation.core.rememberTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column

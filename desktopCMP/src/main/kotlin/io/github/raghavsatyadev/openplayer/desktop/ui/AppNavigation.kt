@@ -9,9 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.NavigationRail
@@ -24,18 +22,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import io.github.raghavsatyadev.openplayer.presentation.components.IconTooltip
+import io.github.raghavsatyadev.appkit.theme.AppThemeMode
+import io.github.raghavsatyadev.appkit.theme.ui.ExpressiveThemeToggleButton
 import io.github.raghavsatyadev.openplayer.resources.Res
-import io.github.raghavsatyadev.openplayer.resources.rounded_dark_mode_filled_24
 import io.github.raghavsatyadev.openplayer.resources.rounded_folder_24
 import io.github.raghavsatyadev.openplayer.resources.rounded_library_music_24
 import io.github.raghavsatyadev.openplayer.resources.rounded_movie_24
 import io.github.raghavsatyadev.openplayer.resources.rounded_queue_music_24
-import io.github.raghavsatyadev.openplayer.resources.rounded_wb_sunny_filled_24
 import io.github.raghavsatyadev.openplayer.resources.setcat_theme_dark
 import io.github.raghavsatyadev.openplayer.resources.setcat_theme_light
 import io.github.raghavsatyadev.openplayer.ui.theme.OpenPlayerTheme
-import io.github.raghavsatyadev.openplayer.ui.theme.rememberThemeRevealTrigger
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -114,26 +110,16 @@ internal fun AppNavigation(
   }
 }
 
-/** Sun while dark, moon while light; a click flips the theme behind a circular reveal. */
+/** Shows the current theme (moon in dark, sun in light); a click flips it behind a circular reveal. */
 @Composable
 private fun ThemeToggle(isDarkTheme: Boolean, onThemeToggle: (Boolean) -> Unit, modifier: Modifier = Modifier) {
-  val reveal = rememberThemeRevealTrigger()
-  val label = stringResource(if (isDarkTheme) Res.string.setcat_theme_light else Res.string.setcat_theme_dark)
-  IconTooltip(label, modifier) {
-    FilledIconButton(
-      onClick = { reveal.run(!isDarkTheme) { onThemeToggle(!isDarkTheme) } },
-      colors = IconButtonDefaults.filledIconButtonColors(
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-      ),
-      modifier = reveal.modifier,
-    ) {
-      Icon(
-        vectorResource(if (isDarkTheme) Res.drawable.rounded_wb_sunny_filled_24 else Res.drawable.rounded_dark_mode_filled_24),
-        contentDescription = label,
-      )
-    }
-  }
+  ExpressiveThemeToggleButton(
+    mode = AppThemeMode.of(isDarkTheme),
+    onModeChange = { onThemeToggle(it.isDark) },
+    modifier = modifier,
+    toLightLabel = stringResource(Res.string.setcat_theme_light),
+    toDarkLabel = stringResource(Res.string.setcat_theme_dark),
+  )
 }
 
 @Preview

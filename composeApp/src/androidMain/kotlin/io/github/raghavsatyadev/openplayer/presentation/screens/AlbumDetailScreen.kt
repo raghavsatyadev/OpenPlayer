@@ -2,6 +2,9 @@
 
 package io.github.raghavsatyadev.openplayer.presentation.screens
 
+import io.github.raghavsatyadev.appkit.components.ExpressiveScrollBar
+import io.github.raghavsatyadev.appkit.components.LocalShowScrollbar
+import io.github.raghavsatyadev.appkit.components.getSegmentedItemShape
 import io.github.raghavsatyadev.openplayer.presentation.components.DetailHeroArtistChip
 import io.github.raghavsatyadev.openplayer.presentation.components.DetailHeroFloatingLayer
 import io.github.raghavsatyadev.openplayer.presentation.components.DetailHeroPinnedActionsHeight
@@ -11,7 +14,6 @@ import io.github.raghavsatyadev.openplayer.presentation.components.MediaDetailHe
 import io.github.raghavsatyadev.openplayer.presentation.components.rememberDetailHeroDock
 import io.github.raghavsatyadev.openplayer.presentation.components.rememberSongCollectionMenuActions
 import io.github.raghavsatyadev.openplayer.presentation.screens.search.components.GenreTypography
-import io.github.raghavsatyadev.openplayer.presentation.utils.getSegmentedItemShape
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -84,7 +86,6 @@ import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPrevie
 import io.github.raghavsatyadev.openplayer.presentation.preview.PreviewFixtures
 import io.github.raghavsatyadev.openplayer.ui.theme.LocalOpenPlayerDarkTheme
 import io.github.raghavsatyadev.openplayer.ui.theme.RoundedSans
-import io.github.raghavsatyadev.openplayer.ui.theme.LocalShowScrollbar
 import io.github.raghavsatyadev.openplayer.ui.theme.OpenPlayerStatusBarStyle
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
@@ -99,7 +100,6 @@ import io.github.raghavsatyadev.openplayer.data.model.Artist
 import io.github.raghavsatyadev.openplayer.data.model.Song
 import io.github.raghavsatyadev.openplayer.data.offline.CloudOfflineRepository
 import io.github.raghavsatyadev.openplayer.presentation.components.CollapsibleCommonTopBar
-import io.github.raghavsatyadev.openplayer.presentation.components.ExpressiveScrollBar
 import io.github.raghavsatyadev.openplayer.presentation.components.MiniPlayerHeight
 import io.github.raghavsatyadev.openplayer.presentation.components.PlaylistBottomSheet
 import io.github.raghavsatyadev.openplayer.presentation.components.SmartImage

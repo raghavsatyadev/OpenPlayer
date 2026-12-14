@@ -129,8 +129,6 @@
     <string name="setup_theme_dark_description">Giao diện nền tối êm dịu cho mắt.</string>
     <string name="setup_theme_light_title">Sáng</string>
     <string name="setup_theme_light_description">Giao diện nền sáng rõ ràng và thanh lịch.</string>
-    <string name="setup_theme_follow_title">Theo hệ thống</string>
-    <string name="setup_theme_follow_description">Tự động đổi theo cài đặt giao diện của thiết bị.</string>
     <string name="setup_compact_mode_pill_hint">Dạng viên thuốc nổi thu gọn</string>
     <string name="setup_compact_mode_tab_hint">Dạng thẻ điều hướng tiêu chuẩn</string>
     <string name="setup_preview_songs_label">Xem trước danh sách bài hát</string>

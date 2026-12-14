@@ -2,6 +2,9 @@
 
 package io.github.raghavsatyadev.openplayer.presentation.components
 
+import io.github.raghavsatyadev.appkit.components.ExpressiveScrollBar
+import io.github.raghavsatyadev.appkit.components.LocalShowScrollbar
+import io.github.raghavsatyadev.appkit.components.animatedScrollbarInset
 import io.github.raghavsatyadev.openplayer.presentation.utils.AppBackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -94,7 +97,6 @@ import androidx.compose.ui.window.DialogProperties
 import io.github.raghavsatyadev.openplayer.presentation.screens.TabAnimation
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.DirectoryEntry
 import io.github.raghavsatyadev.openplayer.ui.theme.RoundedSans
-import io.github.raghavsatyadev.openplayer.ui.theme.LocalShowScrollbar
 import io.github.raghavsatyadev.openplayer.utils.StorageInfo
 import java.io.File
 import kotlinx.collections.immutable.ImmutableList

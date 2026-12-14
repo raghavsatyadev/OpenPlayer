@@ -241,7 +241,6 @@
     <string name="setcat_test_setup_subtitle">Lancer l'écran de configuration initiale pour test.</string>
     <string name="setcat_test_setup_title">Tester le flux de configuration</string>
     <string name="setcat_theme_dark">Thème sombre</string>
-    <string name="setcat_theme_follow_system">Suivre le système</string>
     <string name="setcat_theme_light">Thème clair</string>
     <string name="setcat_trigger_crash_subtitle">Simuler un crash pour tester le système de rapport.</string>
     <string name="setcat_trigger_crash_title">Déclencher un crash de test</string>

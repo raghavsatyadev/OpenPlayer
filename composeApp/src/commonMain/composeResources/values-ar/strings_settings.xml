@@ -241,7 +241,6 @@
     <string name="setcat_test_setup_subtitle">تشغيل شاشة الإعداد والترحيب المبدئية لأغراض الاختبار.</string>
     <string name="setcat_test_setup_title">اختبار تدفق الإعداد الأولية</string>
     <string name="setcat_theme_dark">المظهر الداكن</string>
-    <string name="setcat_theme_follow_system">حسب النظام</string>
     <string name="setcat_theme_light">المظهر الفاتح</string>
     <string name="setcat_trigger_crash_subtitle">محاكاة تعطل مفاجئ للتطبيق لاختبار نظام تقارير الأخطاء.</string>
     <string name="setcat_trigger_crash_title">إطلاق تعطل تجريبي</string>

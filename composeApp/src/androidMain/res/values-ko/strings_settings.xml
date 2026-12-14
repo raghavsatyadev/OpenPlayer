@@ -241,7 +241,6 @@
     <string name="setcat_test_setup_subtitle">테스트를 위해 온보딩 설정 화면을 시작합니다.</string>
     <string name="setcat_test_setup_title">설정 프로세스 테스트</string>
     <string name="setcat_theme_dark">어두운 테마</string>
-    <string name="setcat_theme_follow_system">시스템 설정 따르기</string>
     <string name="setcat_theme_light">밝은 테마</string>
     <string name="setcat_trigger_crash_subtitle">크래시 보고 시스템을 테스트하기 위해 크래시를 시뮬레이션합니다.</string>
     <string name="setcat_trigger_crash_title">테스트 크래시 발생</string>

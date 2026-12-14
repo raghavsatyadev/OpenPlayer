@@ -1,6 +1,7 @@
 package io.github.raghavsatyadev.openplayer
 
 
+import io.github.raghavsatyadev.appkit.components.LocalShowScrollbar
 import android.Manifest
 import android.content.ComponentName
 import android.content.Context
@@ -8,7 +9,7 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
-import io.github.raghavsatyadev.diagnostics.ui.DiagnosticsHost
+import io.github.raghavsatyadev.appkit.diagnostics.ui.DiagnosticsHost
 import io.github.raghavsatyadev.openplayer.utils.traceSection
 import android.provider.Settings
 import android.view.WindowManager
@@ -40,7 +41,6 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -110,7 +110,7 @@ import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.rememberMultiplePermissionsState
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.MoreExecutors
-import io.github.raghavsatyadev.openplayer.data.preferences.AppThemeMode
+import io.github.raghavsatyadev.appkit.theme.AppThemeMode
 import io.github.raghavsatyadev.openplayer.data.preferences.NavBarStyle
 import io.github.raghavsatyadev.openplayer.data.preferences.sanitizeNavBarCornerRadius
 import io.github.raghavsatyadev.openplayer.data.preferences.SidebarShortcutKeys
@@ -142,9 +142,8 @@ import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlayerViewMode
 import io.github.raghavsatyadev.openplayer.presentation.splash.OpenPlayerSplash
 import io.github.raghavsatyadev.openplayer.presentation.splash.remainingIconAnimationMillis
 import io.github.raghavsatyadev.openplayer.ui.theme.OpenPlayerTheme
-import io.github.raghavsatyadev.openplayer.ui.theme.ThemeRevealHost
+import io.github.raghavsatyadev.appkit.theme.ThemeRevealHost
 import io.github.raghavsatyadev.openplayer.ui.theme.resolveAppWideNowPlayingColorSchemePair
-import io.github.raghavsatyadev.openplayer.ui.theme.LocalShowScrollbar
 import io.github.raghavsatyadev.openplayer.utils.AppLocaleManager
 import io.github.raghavsatyadev.openplayer.utils.LogUtils
 import io.github.raghavsatyadev.openplayer.utils.PhoneOrientationPolicy
@@ -289,14 +288,9 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
-            val systemDarkTheme = isSystemInDarkTheme()
-            val appThemeMode by themePreferencesRepository.appThemeModeFlow.collectAsStateWithLifecycle(initialValue = AppThemeMode.FOLLOW_SYSTEM)
+            val appThemeMode by themePreferencesRepository.appThemeModeFlow.collectAsStateWithLifecycle(initialValue = AppThemeMode.DARK)
             val themePreset by themePreferencesRepository.themePresetFlow.collectAsStateWithLifecycle(initialValue = ThemePreset.DEFAULT)
-            val useDarkTheme = when (appThemeMode) {
-                AppThemeMode.DARK -> true
-                AppThemeMode.LIGHT -> false
-                else -> systemDarkTheme
-            }
+            val useDarkTheme = appThemeMode.isDark
             val globalNowPlayingThemeEnabled by themePreferencesRepository
                 .globalNowPlayingThemeEnabledFlow
                 .collectAsStateWithLifecycle(initialValue = false)
@@ -363,7 +357,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            ThemeRevealHost(themeKey = useDarkTheme) {
+            ThemeRevealHost(themeKey = appThemeMode) {
             OpenPlayerTheme(
                 darkTheme = useDarkTheme,
                 colorSchemePairOverride = appWideNowPlayingScheme,

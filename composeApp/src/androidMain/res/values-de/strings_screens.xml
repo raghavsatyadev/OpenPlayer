@@ -242,8 +242,6 @@
     <string name="setup_restoring_backup">Backup wird wiederhergestellt</string>
     <string name="setup_step_format">Schritt %1$d von %2$d</string>
     <string name="setup_theme_dark_title">Dunkel</string>
-    <string name="setup_theme_follow_description">Passt sich dem aktuellen System-Design an.</string>
-    <string name="setup_theme_follow_title">System folgen</string>
     <string name="setup_theme_footer">Änderbar unter Einstellungen &gt; Darstellung &gt; App-Design.</string>
     <string name="setup_theme_light_description">Das helle Material 3 Expressiv-Design.</string>
     <string name="setup_theme_light_title">Hell</string>

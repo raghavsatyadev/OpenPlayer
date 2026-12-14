@@ -135,8 +135,6 @@
     <string name="setup_theme_dark_description">OpenPlayer 默认 Material 3 深色主题。</string>
     <string name="setup_theme_light_title">浅色</string>
     <string name="setup_theme_light_description">全局明亮的 Material 3 界面。</string>
-    <string name="setup_theme_follow_title">跟随系统</string>
-    <string name="setup_theme_follow_description">跟随手机系统外观设置。</string>
     <string name="setup_compact_mode_pill_hint">使用悬浮胶囊导航栏</string>
     <string name="setup_compact_mode_tab_hint">使用标准标签栏</string>
     <string name="setup_preview_songs_label">歌曲</string>

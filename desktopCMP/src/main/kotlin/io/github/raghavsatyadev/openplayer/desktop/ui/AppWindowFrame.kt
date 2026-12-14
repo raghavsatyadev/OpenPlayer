@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.openplayer.desktop.ui
 
+import io.github.raghavsatyadev.appkit.components.IconTooltip
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -52,7 +53,6 @@ import androidx.compose.ui.window.WindowPlacement
 import com.sun.jna.Platform
 import io.github.raghavsatyadev.openplayer.desktop.system.WindowMotion
 import io.github.raghavsatyadev.openplayer.desktop.system.WindowsCaption
-import io.github.raghavsatyadev.openplayer.presentation.components.IconTooltip
 import io.github.raghavsatyadev.openplayer.ui.theme.OpenPlayerTheme
 import java.awt.event.WindowAdapter
 import java.awt.event.WindowEvent

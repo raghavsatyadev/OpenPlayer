@@ -18,7 +18,7 @@ import io.github.raghavsatyadev.openplayer.data.backup.model.RestoreResult
 import io.github.raghavsatyadev.openplayer.data.backup.model.mergeRestoreResults
 import io.github.raghavsatyadev.openplayer.data.backup.model.splitAroundLibraryScan
 import kotlinx.coroutines.withTimeoutOrNull
-import io.github.raghavsatyadev.openplayer.data.preferences.AppThemeMode
+import io.github.raghavsatyadev.appkit.theme.AppThemeMode
 import io.github.raghavsatyadev.openplayer.data.preferences.ThemePreferencesRepository
 import io.github.raghavsatyadev.openplayer.data.preferences.UserPreferencesRepository
 import io.github.raghavsatyadev.openplayer.data.repository.MusicRepository
@@ -45,7 +45,7 @@ data class SetupUiState(
     val externalLyricsEnabled: Boolean = false,
     val externalArtistImagesEnabled: Boolean = false,
     val alarmsPermissionGranted: Boolean = false,
-    val appThemeMode: String = AppThemeMode.DARK,
+    val appThemeMode: AppThemeMode = AppThemeMode.DARK,
     val isInspectingBackup: Boolean = false,
     val isRestoringBackup: Boolean = false,
     val restorePlan: RestorePlan? = null,
@@ -126,7 +126,7 @@ class SetupViewModel(
                     radius = values[3] as Int,
                     externalLyricsEnabled = values[4] as Boolean,
                     externalArtistImagesEnabled = values[5] as Boolean,
-                    appThemeMode = values[6] as String
+                    appThemeMode = values[6] as AppThemeMode
                 )
             }.collect { update ->
                 _uiState.update { state ->
@@ -157,7 +157,7 @@ class SetupViewModel(
         val radius: Int,
         val externalLyricsEnabled: Boolean,
         val externalArtistImagesEnabled: Boolean,
-        val appThemeMode: String
+        val appThemeMode: AppThemeMode
     )
 
     fun checkPermissions(context: Context) {
@@ -279,7 +279,7 @@ class SetupViewModel(
         }
     }
 
-    fun setAppThemeMode(mode: String) {
+    fun setAppThemeMode(mode: AppThemeMode) {
         viewModelScope.launch {
             themePreferencesRepository.setAppThemeMode(mode)
         }

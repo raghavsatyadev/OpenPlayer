@@ -18,7 +18,7 @@ import io.github.raghavsatyadev.openplayer.data.model.AudioOutputMode
 import io.github.raghavsatyadev.openplayer.data.preferences.AppLanguage
 import io.github.raghavsatyadev.openplayer.data.preferences.ListenHistoryPreferences
 import io.github.raghavsatyadev.openplayer.data.history.ListenCountRule
-import io.github.raghavsatyadev.openplayer.data.preferences.AppThemeMode
+import io.github.raghavsatyadev.appkit.theme.AppThemeMode
 import io.github.raghavsatyadev.openplayer.data.preferences.CarouselStyle
 import io.github.raghavsatyadev.openplayer.data.preferences.LibraryNavigationMode
 import io.github.raghavsatyadev.openplayer.data.preferences.PreviousButtonBehavior
@@ -68,7 +68,7 @@ import kotlinx.collections.immutable.toImmutableList
 data class SettingsUiState(
     val isLoadingDirectories: Boolean = false,
     val appLanguageTag: String = AppLanguage.SYSTEM.tag,
-    val appThemeMode: String = AppThemeMode.FOLLOW_SYSTEM,
+    val appThemeMode: AppThemeMode = AppThemeMode.DARK,
     val globalNowPlayingThemeEnabled: Boolean = false,
     val themePreset: String = ThemePreset.DEFAULT,
     val playerThemePreference: String = ThemePreference.ALBUM_ART,
@@ -158,7 +158,7 @@ data class LyricsRefreshProgress(
 private sealed interface SettingsUiUpdate {
     data class Group1(
         val appRebrandDialogShown: Boolean,
-        val appThemeMode: String,
+        val appThemeMode: AppThemeMode,
         val playerThemePreference: String,
         val albumArtPaletteStyle: AlbumArtPaletteStyle,
         val albumArtColorAccuracy: Int,
@@ -304,7 +304,7 @@ class SettingsViewModel(
             ) { values ->
                 SettingsUiUpdate.Group1(
                     appRebrandDialogShown = values[0] as Boolean,
-                    appThemeMode = values[1] as String,
+                    appThemeMode = values[1] as AppThemeMode,
                     playerThemePreference = values[2] as String,
                     albumArtPaletteStyle = values[3] as AlbumArtPaletteStyle,
                     albumArtColorAccuracy = values[4] as Int,
@@ -687,7 +687,7 @@ class SettingsViewModel(
         _uiState.update { it.copy(appLanguageTag = normalized) }
     }
 
-    fun setAppThemeMode(mode: String) {
+    fun setAppThemeMode(mode: AppThemeMode) {
         viewModelScope.launch {
             themePreferencesRepository.setAppThemeMode(mode)
         }

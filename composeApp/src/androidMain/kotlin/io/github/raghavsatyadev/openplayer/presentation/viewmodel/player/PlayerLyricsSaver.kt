@@ -2,7 +2,7 @@ package io.github.raghavsatyadev.openplayer.presentation.viewmodel.player
 
 import io.github.raghavsatyadev.openplayer.data.model.Lyrics
 import io.github.raghavsatyadev.openplayer.data.model.Song
-import io.github.raghavsatyadev.openplayer.di.DispatcherProvider
+import io.github.raghavsatyadev.appkit.core.DispatcherProvider
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlaybackStateHolder
 import io.github.raghavsatyadev.openplayer.resources.*
 import io.github.raghavsatyadev.openplayer.utils.LyricsUtils

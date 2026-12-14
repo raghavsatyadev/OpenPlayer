@@ -10,7 +10,10 @@ plugins {
 /** ProGuard for `packageRelease*`; the Compose plugin's default (7.x) is older. */
 val PROGUARD_VERSION = "7.10.0"
 
-kotlin { jvmToolchain(21) }
+kotlin {
+    jvmToolchain(21)
+    compilerOptions { optIn.add("androidx.compose.material3.ExperimentalMaterial3Api") }
+}
 
 dependencies {
     implementation(compose.desktop.currentOs)

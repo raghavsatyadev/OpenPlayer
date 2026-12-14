@@ -1,8 +1,6 @@
 
 package io.github.raghavsatyadev.openplayer.presentation.screens
 
-import androidx.compose.foundation.isSystemInDarkTheme
-import io.github.raghavsatyadev.openplayer.ui.theme.rememberThemeRevealTrigger
 import android.Manifest
 import io.github.raghavsatyadev.openplayer.presentation.utils.rememberAppToaster
 import android.app.Activity
@@ -110,7 +108,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -134,7 +131,8 @@ import io.github.raghavsatyadev.openplayer.data.backup.model.BackupSection
 import io.github.raghavsatyadev.openplayer.data.backup.model.BackupTransferProgressUpdate
 import io.github.raghavsatyadev.openplayer.data.backup.model.RestorePlan
 import io.github.raghavsatyadev.openplayer.data.preferences.AppLanguage
-import io.github.raghavsatyadev.openplayer.data.preferences.AppThemeMode
+import io.github.raghavsatyadev.appkit.theme.AppThemeMode
+import io.github.raghavsatyadev.appkit.theme.ui.ExpressiveThemeSwitchRow
 import io.github.raghavsatyadev.openplayer.presentation.components.PermissionIconCollage
 import io.github.raghavsatyadev.openplayer.presentation.components.BackupModuleSelectionDialog
 import io.github.raghavsatyadev.openplayer.presentation.components.subcomps.MaterialYouVectorDrawable
@@ -185,7 +183,7 @@ internal class SetupScreenCallbacks(
     val onToggleDirectoryAllowed: (File) -> Unit = {},
     val onDirectorySelectionFinished: () -> Unit = {},
     val onStorageSelected: (Int) -> Unit = {},
-    val onThemeModeSelected: (String) -> Unit = {},
+    val onThemeModeSelected: (AppThemeMode) -> Unit = {},
     val onExternalLyricsChanged: (Boolean) -> Unit = {},
     val onExternalArtistImagesChanged: (Boolean) -> Unit = {},
     val onLibraryModeSelected: (String) -> Unit = {},
@@ -1224,42 +1222,11 @@ fun BackupRestorePage(
     }
 }
 
-private data class ThemeOptionItem(
-    val mode: String,
-    val title: String,
-    val description: String,
-    val icon: ImageVector,
-    val recommended: Boolean = false
-)
-
-@OptIn(ExperimentalAnimationApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun ThemeSelectionPage(
     uiState: SetupUiState,
-    onModeSelected: (String) -> Unit
+    onModeSelected: (AppThemeMode) -> Unit
 ) {
-    val themeOptions = listOf(
-        ThemeOptionItem(
-            mode = AppThemeMode.DARK,
-            title = stringResource(Res.string.setup_theme_dark_title),
-            description = stringResource(Res.string.setup_theme_dark_description),
-            icon = vectorResource(Res.drawable.rounded_dark_mode_filled_24),
-            recommended = true
-        ),
-        ThemeOptionItem(
-            mode = AppThemeMode.LIGHT,
-            title = stringResource(Res.string.setup_theme_light_title),
-            description = stringResource(Res.string.setup_theme_light_description),
-            icon = vectorResource(Res.drawable.rounded_light_mode_24)
-        ),
-        ThemeOptionItem(
-            mode = AppThemeMode.FOLLOW_SYSTEM,
-            title = stringResource(Res.string.setup_theme_follow_title),
-            description = stringResource(Res.string.setup_theme_follow_description),
-            icon = vectorResource(Res.drawable.rounded_phone_android_filled_24)
-        )
-    )
-
     // fillMaxSize before verticalScroll keeps the viewport as the minimum height, so SpaceBetween
     // still spreads the content on tall screens while short screens and large fonts can scroll.
     Column(
@@ -1296,23 +1263,40 @@ fun ThemeSelectionPage(
                 .fillMaxWidth()
                 .padding(top = 20.dp)
         ) {
-            val systemDark = isSystemInDarkTheme()
-            themeOptions.forEach { option ->
-                val themeReveal = rememberThemeRevealTrigger()
-                Box(modifier = themeReveal.modifier) {
-                    ThemeModeOptionCard(
-                        option = option,
-                        selected = uiState.appThemeMode == option.mode,
-                        onClick = {
-                            val targetDark = when (option.mode) {
-                                AppThemeMode.DARK -> true
-                                AppThemeMode.LIGHT -> false
-                                else -> systemDark
-                            }
-                            themeReveal.run(targetDark) { onModeSelected(option.mode) }
-                        }
-                    )
-                }
+            val isDark = uiState.appThemeMode.isDark
+            Card(
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                ),
+                shape = RoundedCornerShape(24.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                // Dark/Light switch; the circular reveal starts at the switch thumb.
+                ExpressiveThemeSwitchRow(
+                    mode = uiState.appThemeMode,
+                    onModeChange = onModeSelected,
+                    title = stringResource(Res.string.setup_theme_title),
+                    lightLabel = stringResource(Res.string.setup_theme_light_title),
+                    darkLabel = stringResource(Res.string.setup_theme_dark_title),
+                    leading = {
+                        Icon(
+                            imageVector = vectorResource(
+                                if (isDark) Res.drawable.rounded_dark_mode_filled_24 else Res.drawable.rounded_light_mode_24
+                            ),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.secondary
+                        )
+                    },
+                    modifier = Modifier.padding(vertical = 4.dp)
+                )
+                Text(
+                    text = stringResource(
+                        if (isDark) Res.string.setup_theme_dark_description else Res.string.setup_theme_light_description
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
+                )
             }
 
             Text(
@@ -1324,129 +1308,6 @@ fun ThemeSelectionPage(
                     .fillMaxWidth()
                     .padding(horizontal = 12.dp, vertical = 6.dp)
             )
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun ThemeModeOptionCard(
-    option: ThemeOptionItem,
-    selected: Boolean,
-    onClick: () -> Unit
-) {
-    Card(
-        onClick = onClick,
-        colors = CardDefaults.cardColors(
-            containerColor = if (selected) {
-                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
-            } else {
-                MaterialTheme.colorScheme.surfaceContainer
-            }
-        ),
-        shape = RoundedCornerShape(24.dp),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 18.dp, vertical = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-            verticalAlignment = Alignment.Top
-        ) {
-            Surface(
-                color = if (selected) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.secondaryContainer
-                },
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier.size(46.dp)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = option.icon,
-                        contentDescription = null,
-                        tint = if (selected) {
-                            MaterialTheme.colorScheme.onPrimary
-                        } else {
-                            MaterialTheme.colorScheme.onSecondaryContainer
-                        }
-                    )
-                }
-            }
-
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = option.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-                if (option.recommended) {
-                    Surface(
-                        color = if (selected) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.primaryContainer
-                        },
-                        contentColor = if (selected) {
-                            MaterialTheme.colorScheme.onPrimary
-                        } else {
-                            MaterialTheme.colorScheme.onPrimaryContainer
-                        },
-                        shape = RoundedCornerShape(999.dp)
-                    ) {
-                        Text(
-                            text = stringResource(Res.string.setup_recommended),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                        )
-                    }
-                }
-                Text(
-                    text = option.description,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-
-            Surface(
-                color = if (selected) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.surfaceContainerHighest
-                },
-                contentColor = if (selected) {
-                    MaterialTheme.colorScheme.onPrimary
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                },
-                shape = CircleShape
-            ) {
-                Box(
-                    modifier = Modifier.size(28.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (selected) {
-                        Icon(
-                            imageVector = vectorResource(Res.drawable.rounded_check_24),
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    } else {
-                        Box(
-                            modifier = Modifier
-                                .size(8.dp)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f))
-                        )
-                    }
-                }
-            }
         }
     }
 }

@@ -47,6 +47,7 @@ kotlin {
     jvmToolchain(21)
 
     compilerOptions {
+        optIn.add("androidx.compose.material3.ExperimentalMaterial3Api")
         freeCompilerArgs.add("-Xannotation-default-target=param-property")
         freeCompilerArgs.add("-Xexpect-actual-classes")
 
@@ -68,8 +69,14 @@ kotlin {
             api(libs.jetbrains.compose.animation)
             api(libs.jetbrains.compose.material3)
             // Opt-in, local-only crash and bug reports. api: the desktop shell initializes it too.
-            api(libs.diagnostics.core)
-            api(libs.diagnostics.ui)
+            // AppKit (com.github.raghavsatyadev.AppKit, catalog alias `appkit`).
+            api(appkit.appkit.diagnostics.core)
+            api(appkit.appkit.diagnostics.ui)
+            api(appkit.appkit.theme.reveal)
+            api(appkit.appkit.theme.ui)
+            api(appkit.appkit.ui.components)
+            implementation(appkit.appkit.core.utils)
+            implementation(appkit.appkit.settings.transfer)
             implementation(libs.jetbrains.compose.material3.adaptive)
             implementation(libs.jetbrains.compose.ui.tooling.preview)
             implementation(libs.jetbrains.lifecycle.viewmodel.compose)

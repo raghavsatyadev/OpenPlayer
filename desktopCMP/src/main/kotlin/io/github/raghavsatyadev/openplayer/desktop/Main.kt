@@ -1,6 +1,5 @@
 package io.github.raghavsatyadev.openplayer.desktop
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -11,15 +10,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
-import io.github.raghavsatyadev.diagnostics.DesktopDiagnosticsPlatform
-import io.github.raghavsatyadev.diagnostics.DiagnosticsConfig
-import io.github.raghavsatyadev.diagnostics.DiagnosticsManager
-import io.github.raghavsatyadev.diagnostics.ui.DiagnosticsHost
+import io.github.raghavsatyadev.appkit.diagnostics.DesktopDiagnosticsPlatform
+import io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsConfig
+import io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsManager
+import io.github.raghavsatyadev.appkit.diagnostics.ui.DiagnosticsHost
 import io.github.raghavsatyadev.openplayer.desktop.library.DesktopSettings
 import io.github.raghavsatyadev.openplayer.desktop.ui.AppWindowFrame
 import io.github.raghavsatyadev.openplayer.desktop.ui.DesktopApp
 import io.github.raghavsatyadev.openplayer.ui.theme.OpenPlayerTheme
-import io.github.raghavsatyadev.openplayer.ui.theme.ThemeRevealHost
+import io.github.raghavsatyadev.appkit.theme.AppThemeMode
+import io.github.raghavsatyadev.appkit.theme.ThemeRevealHost
 import io.github.vinceglb.filekit.FileKit
 import io.github.vinceglb.filekit.dialogs.FileKitDialogParent
 import io.github.vinceglb.filekit.dialogs.FileKitDialogSettings
@@ -69,10 +69,11 @@ private fun runApp() = application {
       }
     }
     var darkOverride by remember { mutableStateOf(settings.darkTheme) }
-    val isDark = darkOverride ?: isSystemInDarkTheme()
-    OpenPlayerTheme(darkTheme = isDark) {
-      DiagnosticsHost()
-      ThemeRevealHost(themeKey = isDark) {
+    // Dark/Light only: no stored choice means dark.
+    val isDark = darkOverride ?: true
+    ThemeRevealHost(themeKey = AppThemeMode.of(isDark)) {
+      OpenPlayerTheme(darkTheme = isDark) {
+        DiagnosticsHost()
         AppWindowFrame(title = "OpenPlayer") {
           DesktopApp(
             settings = settings,

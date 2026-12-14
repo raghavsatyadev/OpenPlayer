@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.openplayer.desktop.ui
 
+import io.github.raghavsatyadev.appkit.components.IconTooltip
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,7 +22,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.openplayer.data.model.Song
-import io.github.raghavsatyadev.openplayer.presentation.components.IconTooltip
 import io.github.raghavsatyadev.openplayer.resources.Res
 import io.github.raghavsatyadev.openplayer.resources.rounded_close_24
 import io.github.raghavsatyadev.openplayer.ui.theme.OpenPlayerTheme

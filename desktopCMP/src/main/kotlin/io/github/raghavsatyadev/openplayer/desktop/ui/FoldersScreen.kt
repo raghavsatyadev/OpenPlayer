@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.openplayer.desktop.ui
 
+import io.github.raghavsatyadev.appkit.components.IconTooltip
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -31,9 +32,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import io.github.raghavsatyadev.diagnostics.ui.DiagnosticsSettingsSection
+import io.github.raghavsatyadev.appkit.diagnostics.ui.DiagnosticsSettingsSection
 import io.github.raghavsatyadev.openplayer.data.model.Song
-import io.github.raghavsatyadev.openplayer.presentation.components.IconTooltip
 import io.github.raghavsatyadev.openplayer.resources.Res
 import io.github.raghavsatyadev.openplayer.resources.rounded_create_new_folder_24
 import io.github.raghavsatyadev.openplayer.resources.rounded_delete_24

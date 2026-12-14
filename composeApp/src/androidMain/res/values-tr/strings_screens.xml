@@ -242,8 +242,6 @@
     <string name="setup_restoring_backup">Yedek geri yükleniyor</string>
     <string name="setup_step_format">Adım %1$d / %2$d</string>
     <string name="setup_theme_dark_title">Koyu</string>
-    <string name="setup_theme_follow_description">Telefonunuzun mevcut görünüm ayarıyla eşleştirin.</string>
-    <string name="setup_theme_follow_title">Sistemi takip et</string>
     <string name="setup_theme_footer">Bunu daha sonra Ayarlar &gt; Görünüm &gt; Uygulama Teması bölümünden değiştirebilirsiniz.</string>
     <string name="setup_theme_light_description">Uygulama genelinde daha parlak bir Material 3 görünümü.</string>
     <string name="setup_theme_light_title">Açık</string>

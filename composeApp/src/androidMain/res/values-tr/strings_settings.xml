@@ -253,7 +253,6 @@
     <string name="setcat_test_setup_subtitle">Test etmek için ilk kurulum ekranını başlatın.</string>
     <string name="setcat_test_setup_title">Kurulum Akışını Test Et</string>
     <string name="setcat_theme_dark">Koyu Tema</string>
-    <string name="setcat_theme_follow_system">Sistemi Takip Et</string>
     <string name="setcat_theme_light">Açık Tema</string>
     <string name="setcat_trigger_crash_subtitle">Çökme raporlama sistemini test etmek için bir çökme simüle edin.</string>
     <string name="setcat_trigger_crash_title">Test Çökmesi Tetikle</string>

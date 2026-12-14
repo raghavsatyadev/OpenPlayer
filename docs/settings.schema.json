@@ -109,7 +109,7 @@
           ]
         },
         "app_theme_mode": {
-          "description": "follow_system, light or dark. Default follow_system.",
+          "description": "light or dark. Default dark. Legacy follow_system reads as dark.",
           "type": [
             "string",
             "null"

@@ -1,5 +1,8 @@
 package io.github.raghavsatyadev.openplayer.presentation.components
 
+import io.github.raghavsatyadev.appkit.components.ExpressiveScrollBar
+import io.github.raghavsatyadev.appkit.components.LocalShowScrollbar
+import io.github.raghavsatyadev.appkit.components.animatedScrollbarInset
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -132,7 +135,6 @@ import io.github.raghavsatyadev.openplayer.presentation.utils.LocalAppHapticsCon
 import io.github.raghavsatyadev.openplayer.presentation.utils.performApp
 import io.github.raghavsatyadev.openplayer.presentation.utils.rememberAppHapticPerformer
 import io.github.raghavsatyadev.openplayer.ui.theme.RoundedSans
-import io.github.raghavsatyadev.openplayer.ui.theme.LocalShowScrollbar
 import io.github.raghavsatyadev.openplayer.utils.PlaybackSpeedUtils
 import racra.compose.smooth_corner_rect_library.AbsoluteSmoothCornerShape
 import sh.calvin.reorderable.ReorderableItem

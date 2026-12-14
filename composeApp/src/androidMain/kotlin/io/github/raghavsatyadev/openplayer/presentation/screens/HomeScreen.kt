@@ -6,7 +6,6 @@ import androidx.activity.compose.ReportDrawnWhen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.DragInteraction
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -80,7 +79,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import io.github.raghavsatyadev.openplayer.R
 import io.github.raghavsatyadev.openplayer.data.model.Song
-import io.github.raghavsatyadev.openplayer.data.preferences.AppThemeMode
+import io.github.raghavsatyadev.appkit.theme.AppThemeMode
 import io.github.raghavsatyadev.openplayer.data.preferences.CollagePattern
 import io.github.raghavsatyadev.openplayer.presentation.components.AlbumArtCollage
 import io.github.raghavsatyadev.openplayer.presentation.components.BetaInfoBottomSheet
@@ -160,7 +159,6 @@ fun HomeScreen(
     val recapEntryViewModel: RecapEntryViewModel = koinViewModel()
     val historyPicksViewModel: io.github.raghavsatyadev.openplayer.presentation.viewmodel.HistoryPicksViewModel = koinViewModel()
     val settingsUiState by settingsViewModel.uiState.collectAsStateWithLifecycle()
-    val systemDark = isSystemInDarkTheme()
     val dailyMixSongs by playerViewModel.dailyMixSongs.collectAsStateWithLifecycle()
     val curatedYourMixSongs by playerViewModel.yourMixSongs.collectAsStateWithLifecycle()
     val homeMixPreviewSongs by playerViewModel.homeMixPreviewSongs.collectAsStateWithLifecycle()
@@ -383,13 +381,9 @@ fun HomeScreen(
         onBetaClick = { showBetaInfoBottomSheet = true },
         onStreamingClick = { showStreamingProviderSheet = true },
         onOpenSidebar = onOpenSidebar,
-        isDarkTheme = when (settingsUiState.appThemeMode) {
-            AppThemeMode.DARK -> true
-            AppThemeMode.LIGHT -> false
-            else -> systemDark
-        },
+        isDarkTheme = settingsUiState.appThemeMode.isDark,
         onThemeToggle = { toDark ->
-            settingsViewModel.setAppThemeMode(if (toDark) AppThemeMode.DARK else AppThemeMode.LIGHT)
+            settingsViewModel.setAppThemeMode(AppThemeMode.of(toDark))
         },
         onRefreshPlaceholder = {
             homePlaceholderRefreshGeneration++

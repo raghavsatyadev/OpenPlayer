@@ -254,8 +254,6 @@
     <string name="setup_restoring_backup">جاري استعادة النسخة الاحتياطية</string>
     <string name="setup_step_format">الخطوة %1$d من أصل %2$d</string>
     <string name="setup_theme_dark_title">داكن</string>
-    <string name="setup_theme_follow_description">مطابقة إعداد المظهر الحالي لهاتفك.</string>
-    <string name="setup_theme_follow_title">تتبع النظام</string>
     <string name="setup_theme_footer">يمكنك تغيير هذا لاحقاً من الإعدادات &gt; المظهر &gt; مظهر التطبيق.</string>
     <string name="setup_theme_light_description">مظهر Material 3 أكثر سطوعاً في جميع أنحاء التطبيق.</string>
     <string name="setup_theme_light_title">فاتح</string>

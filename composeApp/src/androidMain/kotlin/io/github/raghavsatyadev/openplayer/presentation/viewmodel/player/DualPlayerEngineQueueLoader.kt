@@ -4,7 +4,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.util.UnstableApi
 import io.github.raghavsatyadev.openplayer.data.model.Song
 import io.github.raghavsatyadev.openplayer.data.service.player.DualPlayerEngine
-import io.github.raghavsatyadev.openplayer.di.DispatcherProvider
+import io.github.raghavsatyadev.appkit.core.DispatcherProvider
 import io.github.raghavsatyadev.openplayer.utils.MediaItemBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

@@ -248,8 +248,6 @@
     <string name="setup_restoring_backup">Восстановление резервной копии</string>
     <string name="setup_step_format">Шаг %1$d из %2$d</string>
     <string name="setup_theme_dark_title">Тёмная</string>
-    <string name="setup_theme_follow_description">Следовать текущим настройкам оформления телефона.</string>
-    <string name="setup_theme_follow_title">Как в системе</string>
     <string name="setup_theme_footer">Позже это можно изменить в Настройки &gt; Внешний вид &gt; Тема приложения.</string>
     <string name="setup_theme_light_description">Более светлая тема Material 3 для всего приложения.</string>
     <string name="setup_theme_light_title">Светлая</string>

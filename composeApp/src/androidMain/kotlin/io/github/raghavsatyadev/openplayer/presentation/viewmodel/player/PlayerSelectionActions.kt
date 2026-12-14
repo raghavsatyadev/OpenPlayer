@@ -8,7 +8,7 @@ import io.github.raghavsatyadev.openplayer.data.model.Genre
 import io.github.raghavsatyadev.openplayer.data.model.Song
 import io.github.raghavsatyadev.openplayer.data.model.StorageFilter
 import io.github.raghavsatyadev.openplayer.data.repository.MusicRepository
-import io.github.raghavsatyadev.openplayer.di.DispatcherProvider
+import io.github.raghavsatyadev.appkit.core.DispatcherProvider
 import io.github.raghavsatyadev.openplayer.presentation.selection.flattenDistinctGroups
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.MultiSelectionStateHolder
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlayerUiState

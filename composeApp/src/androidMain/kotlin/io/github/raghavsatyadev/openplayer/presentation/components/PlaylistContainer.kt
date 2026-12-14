@@ -1,6 +1,11 @@
 package io.github.raghavsatyadev.openplayer.presentation.components
 
 
+import io.github.raghavsatyadev.appkit.components.ExpressiveScrollBar
+import io.github.raghavsatyadev.appkit.components.LocalShowScrollbar
+import io.github.raghavsatyadev.appkit.components.SegmentedItemShapeDefaults
+import io.github.raghavsatyadev.appkit.components.animatedScrollbarInset
+import io.github.raghavsatyadev.appkit.components.getSegmentedItemShape
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -85,15 +90,12 @@ import io.github.raghavsatyadev.openplayer.presentation.components.subcomps.Sine
 import io.github.raghavsatyadev.openplayer.presentation.navigation.Screen
 import io.github.raghavsatyadev.openplayer.presentation.navigation.playlistContainerKey
 import io.github.raghavsatyadev.openplayer.presentation.navigation.sharedContainer
-import io.github.raghavsatyadev.openplayer.presentation.utils.SegmentedItemShapeDefaults
-import io.github.raghavsatyadev.openplayer.presentation.utils.getSegmentedItemShape
 import io.github.raghavsatyadev.openplayer.presentation.utils.seamlessSelectionScale
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlayerViewModel
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlaylistUiState
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlaylistSelectionStateHolder
 import io.github.raghavsatyadev.openplayer.utils.formatSongCount
 import io.github.raghavsatyadev.openplayer.ui.theme.RoundedSans
-import io.github.raghavsatyadev.openplayer.ui.theme.LocalShowScrollbar
 import kotlinx.coroutines.flow.distinctUntilChanged
 import androidx.compose.foundation.combinedClickable
 import kotlinx.coroutines.flow.map

@@ -39,12 +39,6 @@ object ThemePreference {
     const val GLOBAL = "global"
 }
 
-object AppThemeMode {
-    const val FOLLOW_SYSTEM = "follow_system"
-    const val LIGHT = "light"
-    const val DARK = "dark"
-}
-
 const val MIN_NAV_BAR_CORNER_RADIUS = 0
 const val MAX_NAV_BAR_CORNER_RADIUS = 60
 

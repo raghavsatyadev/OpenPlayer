@@ -241,7 +241,6 @@
     <string name="setcat_test_setup_subtitle">Onboarding-Flow zum Ausprobieren öffnen.</string>
     <string name="setcat_test_setup_title">Setup testen</string>
     <string name="setcat_theme_dark">Dunkel</string>
-    <string name="setcat_theme_follow_system">System folgen</string>
     <string name="setcat_theme_light">Hell</string>
     <string name="setcat_trigger_crash_subtitle">Crash simulieren, um das Absturz-Reporting zu testen.</string>
     <string name="setcat_trigger_crash_title">Test-Absturz auslösen</string>

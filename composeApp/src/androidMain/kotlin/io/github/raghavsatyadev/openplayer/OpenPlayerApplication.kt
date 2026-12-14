@@ -16,9 +16,9 @@ import co.touchlab.kermit.platformLogWriter
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
-import io.github.raghavsatyadev.diagnostics.AndroidDiagnosticsPlatform
-import io.github.raghavsatyadev.diagnostics.DiagnosticsConfig
-import io.github.raghavsatyadev.diagnostics.DiagnosticsManager
+import io.github.raghavsatyadev.appkit.diagnostics.AndroidDiagnosticsPlatform
+import io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsConfig
+import io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsManager
 import io.github.raghavsatyadev.openplayer.data.diagnostics.AdvancedPerformanceDiagnosticsController
 import io.github.raghavsatyadev.openplayer.data.media.SongMetadataEditor
 import io.github.raghavsatyadev.openplayer.data.playlist.M3uSyncCoordinator
@@ -154,7 +154,7 @@ open class OpenPlayerApplication : Application(), SingletonImageLoader.Factory, 
         registerActivityLifecycleCallbacks(PhoneOrientationPolicy)
 
         registerActivityLifecycleCallbacks(
-            io.github.raghavsatyadev.openplayer.data.settings.AgentSettingsDrop(
+            io.github.raghavsatyadev.appkit.settings.AgentSettingsDrop(
                 this, startupScope, { settingsTransfer.exportJson() }, { settingsTransfer.importJson(it) }
             )
         )

@@ -7,7 +7,7 @@ import io.github.raghavsatyadev.openplayer.data.repository.ArtistImageRepository
 import io.github.raghavsatyadev.openplayer.data.repository.MusicRepository
 import io.github.raghavsatyadev.openplayer.data.stats.ListeningRecap
 import io.github.raghavsatyadev.openplayer.data.stats.PlaybackStatsRepository
-import io.github.raghavsatyadev.openplayer.di.DispatcherProvider
+import io.github.raghavsatyadev.appkit.core.DispatcherProvider
 import io.github.raghavsatyadev.openplayer.presentation.recap.RecapSchedule
 import io.github.raghavsatyadev.openplayer.presentation.recap.RecapSlide
 import io.github.raghavsatyadev.openplayer.presentation.recap.RecapUiModel

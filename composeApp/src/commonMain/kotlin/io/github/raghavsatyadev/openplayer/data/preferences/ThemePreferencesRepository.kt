@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import io.github.raghavsatyadev.appkit.theme.AppThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -21,8 +22,9 @@ class ThemePreferencesRepository(
         val THEME_PRESET = stringPreferencesKey("theme_preset")
     }
 
-    val appThemeModeFlow: Flow<String> = dataStore.data.map { preferences ->
-        preferences[Keys.APP_THEME_MODE] ?: AppThemeMode.FOLLOW_SYSTEM
+    /** Dark/Light only; legacy "follow_system" and unknown values read as [AppThemeMode.DARK]. */
+    val appThemeModeFlow: Flow<AppThemeMode> = dataStore.data.map { preferences ->
+        AppThemeMode.fromStorage(preferences[Keys.APP_THEME_MODE])
     }
 
     val playerThemePreferenceFlow: Flow<String> = dataStore.data.map { preferences ->
@@ -50,9 +52,9 @@ class ThemePreferencesRepository(
             preferences[Keys.PLAYER_THEME_PREFERENCE] = themeMode
         }
 
-    suspend fun setAppThemeMode(themeMode: String) =
+    suspend fun setAppThemeMode(themeMode: AppThemeMode) =
         dataStore.edit { preferences ->
-            preferences[Keys.APP_THEME_MODE] = themeMode
+            preferences[Keys.APP_THEME_MODE] = themeMode.name.lowercase()
         }
 
     suspend fun setGlobalNowPlayingThemeEnabled(enabled: Boolean) =
@@ -65,10 +67,10 @@ class ThemePreferencesRepository(
             preferences[Keys.THEME_PRESET] = ThemePreset.sanitize(preset)
         }
 
-    suspend fun initializeAppThemeMode(themeMode: String) =
+    suspend fun initializeAppThemeMode(themeMode: AppThemeMode) =
         dataStore.edit { preferences ->
             if (preferences[Keys.APP_THEME_MODE] == null) {
-                preferences[Keys.APP_THEME_MODE] = themeMode
+                preferences[Keys.APP_THEME_MODE] = themeMode.name.lowercase()
             }
         }
 

@@ -1,7 +1,7 @@
 package io.github.raghavsatyadev.openplayer.presentation.components.subcomps
 
-import io.github.raghavsatyadev.openplayer.presentation.components.IconTooltip
 
+import io.github.raghavsatyadev.appkit.components.IconTooltip
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState

@@ -1,9 +1,9 @@
 package io.github.raghavsatyadev.openplayer.presentation.components
 
+import io.github.raghavsatyadev.appkit.components.IconTooltip
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -39,7 +39,8 @@ import io.github.raghavsatyadev.openplayer.ui.theme.OpenPlayerStatusBarStyle
 import io.github.raghavsatyadev.openplayer.resources.*
 import io.github.raghavsatyadev.openplayer.resources.stringResource
 import io.github.raghavsatyadev.openplayer.ui.theme.ambientHeaderWash
-import io.github.raghavsatyadev.openplayer.ui.theme.rememberThemeRevealTrigger
+import io.github.raghavsatyadev.appkit.theme.AppThemeMode
+import io.github.raghavsatyadev.appkit.theme.ui.ExpressiveThemeToggleButton
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.vectorResource
 
@@ -108,7 +109,7 @@ fun HomeGradientTopBar(
     onStreamingClick: () -> Unit,
     onMenuClick: () -> Unit,
     isScrolled: Boolean = false,
-    isDarkTheme: Boolean = isSystemInDarkTheme(),
+    isDarkTheme: Boolean = true,
     onThemeToggle: ((toDark: Boolean) -> Unit)? = null,
 ) {
     val surfaceContainerHigh = MaterialTheme.colorScheme.surfaceContainerHighest
@@ -175,29 +176,13 @@ fun HomeGradientTopBar(
                 modifier = Modifier.padding(end = 14.dp)
             ) {
                 if (onThemeToggle != null) {
-                    // Sun while dark, moon while light; one tap flips Light <-> Dark with a circular reveal.
-                    val reveal = rememberThemeRevealTrigger()
-                    val themeLabel = stringResource(
-                        if (isDarkTheme) Res.string.setcat_theme_light else Res.string.setcat_theme_dark
+                    // Shows the current theme (moon in dark, sun in light); one tap flips it with a circular reveal.
+                    ExpressiveThemeToggleButton(
+                        mode = AppThemeMode.of(isDarkTheme),
+                        onModeChange = { onThemeToggle(it.isDark) },
+                        toLightLabel = stringResource(Res.string.setcat_theme_light),
+                        toDarkLabel = stringResource(Res.string.setcat_theme_dark)
                     )
-                    IconTooltip(themeLabel) {
-                        FilledIconButton(
-                            colors = IconButtonDefaults.filledIconButtonColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                contentColor = MaterialTheme.colorScheme.onSurface
-                            ),
-                            onClick = { reveal.run(!isDarkTheme) { onThemeToggle(!isDarkTheme) } },
-                            modifier = reveal.modifier
-                        ) {
-                            Icon(
-                                imageVector = vectorResource(
-                                    if (isDarkTheme) Res.drawable.rounded_wb_sunny_filled_24
-                                    else Res.drawable.rounded_dark_mode_filled_24
-                                ),
-                                contentDescription = themeLabel
-                            )
-                        }
-                    }
                 }
                 val streamingLabel = stringResource(Res.string.presentation_batch_g_streaming_title)
                 IconTooltip(streamingLabel) {

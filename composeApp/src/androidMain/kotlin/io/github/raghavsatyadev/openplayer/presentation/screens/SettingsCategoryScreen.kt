@@ -40,7 +40,6 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -140,7 +139,8 @@ import io.github.raghavsatyadev.openplayer.data.backup.model.ModuleRestoreDetail
 import io.github.raghavsatyadev.openplayer.data.backup.model.RestorePlan
 import io.github.raghavsatyadev.openplayer.data.model.AudioOutputMode
 import io.github.raghavsatyadev.openplayer.data.preferences.AppLanguage
-import io.github.raghavsatyadev.openplayer.data.preferences.AppThemeMode
+import io.github.raghavsatyadev.appkit.theme.AppThemeMode
+import io.github.raghavsatyadev.appkit.theme.ui.ExpressiveThemeSwitchRow
 import io.github.raghavsatyadev.openplayer.data.preferences.CollagePattern
 import io.github.raghavsatyadev.openplayer.data.preferences.CarouselStyle
 import io.github.raghavsatyadev.openplayer.data.preferences.LaunchTab
@@ -168,7 +168,6 @@ import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlayerViewMode
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.SettingsViewModel
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.SmartMixViewModel
 import io.github.raghavsatyadev.openplayer.ui.theme.RoundedSans
-import io.github.raghavsatyadev.openplayer.ui.theme.rememberThemeRevealTrigger
 import io.github.raghavsatyadev.openplayer.presentation.components.rememberModalSheetState
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
@@ -198,7 +197,7 @@ internal class SettingsCategoryCallbacks(
     val onExternalLyricsChange: (Boolean) -> Unit = {},
     val onExternalArtistImagesChange: (Boolean) -> Unit = {},
     val onAppLanguageChange: (String) -> Unit = {},
-    val onAppThemeModeChange: (String) -> Unit = {},
+    val onAppThemeModeChange: (AppThemeMode) -> Unit = {},
     val onThemePresetChange: (String) -> Unit = {},
     val onGlobalNowPlayingThemeChange: (Boolean) -> Unit = {},
     val onUseSmoothCornersChange: (Boolean) -> Unit = {},
@@ -1250,30 +1249,15 @@ internal fun SettingsCategoryScreenContent(
                                     leadingIcon = { Icon(vectorResource(Res.drawable.rounded_language_24), null, tint = MaterialTheme.colorScheme.secondary) },
                                     modifier = Modifier.settingHighlight("item_appearance_app_language", highlightKey)
                                 )
-                                // One trigger per option, so the circle starts at the option picked in the sheet.
-                                val themeReveals = listOf(AppThemeMode.LIGHT, AppThemeMode.DARK, AppThemeMode.FOLLOW_SYSTEM)
-                                    .associateWith { rememberThemeRevealTrigger() }
-                                val systemDark = isSystemInDarkTheme()
-                                ThemeSelectorItem(
-                                    label = stringResource(Res.string.setcat_app_theme_label),
-                                    description = stringResource(Res.string.setcat_app_theme_desc),
-                                    options = mapOf(
-                                        AppThemeMode.LIGHT to stringResource(Res.string.setcat_theme_light),
-                                        AppThemeMode.DARK to stringResource(Res.string.setcat_theme_dark),
-                                        AppThemeMode.FOLLOW_SYSTEM to stringResource(Res.string.setcat_theme_follow_system)
-                                    ),
-                                    selectedKey = uiState.appThemeMode,
-                                    onSelectionChanged = { mode ->
-                                        val targetDark = when (mode) {
-                                            AppThemeMode.DARK -> true
-                                            AppThemeMode.LIGHT -> false
-                                            else -> systemDark
-                                        }
-                                        themeReveals.getValue(mode).run(targetDark) { callbacks.onAppThemeModeChange(mode) }
-                                    },
-                                    leadingIcon = { Icon(vectorResource(Res.drawable.rounded_light_mode_24), null, tint = MaterialTheme.colorScheme.secondary) },
-                                    modifier = Modifier.settingHighlight("item_appearance_app_theme", highlightKey),
-                                    optionModifier = { themeReveals.getValue(it).modifier }
+                                // Dark/Light switch; the circular reveal starts at the switch thumb.
+                                ExpressiveThemeSwitchRow(
+                                    mode = uiState.appThemeMode,
+                                    onModeChange = callbacks.onAppThemeModeChange,
+                                    title = stringResource(Res.string.setcat_app_theme_label),
+                                    lightLabel = stringResource(Res.string.setcat_theme_light),
+                                    darkLabel = stringResource(Res.string.setcat_theme_dark),
+                                    leading = { Icon(vectorResource(Res.drawable.rounded_light_mode_24), null, tint = MaterialTheme.colorScheme.secondary) },
+                                    modifier = Modifier.settingHighlight("item_appearance_app_theme", highlightKey)
                                 )
                                 ThemeSelectorItem(
                                     label = stringResource(Res.string.setcat_theme_preset_label),

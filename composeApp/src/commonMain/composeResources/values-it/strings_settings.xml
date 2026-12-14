@@ -241,7 +241,6 @@
     <string name="setcat_test_setup_subtitle">Avvia la schermata di onboarding per i test.</string>
     <string name="setcat_test_setup_title">Flusso setup di test</string>
     <string name="setcat_theme_dark">Tema scuro</string>
-    <string name="setcat_theme_follow_system">Segui sistema</string>
     <string name="setcat_theme_light">Tema chiaro</string>
     <string name="setcat_trigger_crash_subtitle">Simula un crash per testare il sistema di segnalazione crash.</string>
     <string name="setcat_trigger_crash_title">Attiva crash di test</string>

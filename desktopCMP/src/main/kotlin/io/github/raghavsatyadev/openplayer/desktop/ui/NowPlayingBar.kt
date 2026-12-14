@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.openplayer.desktop.ui
 
+import io.github.raghavsatyadev.appkit.components.IconTooltip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,7 +31,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.openplayer.desktop.player.PlayerUiState
 import io.github.raghavsatyadev.openplayer.desktop.player.RepeatMode
-import io.github.raghavsatyadev.openplayer.presentation.components.IconTooltip
 import io.github.raghavsatyadev.openplayer.resources.Res
 import io.github.raghavsatyadev.openplayer.resources.rounded_pause_filled_24
 import io.github.raghavsatyadev.openplayer.resources.rounded_play_arrow_filled_24

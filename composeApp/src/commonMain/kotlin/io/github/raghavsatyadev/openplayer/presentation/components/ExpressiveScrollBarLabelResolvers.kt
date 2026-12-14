@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.openplayer.presentation.components
 
+import io.github.raghavsatyadev.appkit.components.extractFastScrollGlyph
 import io.github.raghavsatyadev.openplayer.data.model.Album
 import io.github.raghavsatyadev.openplayer.data.model.Artist
 import io.github.raghavsatyadev.openplayer.data.model.Playlist
