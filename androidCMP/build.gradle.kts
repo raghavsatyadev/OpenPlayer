@@ -93,13 +93,17 @@ android {
 
     flavorDimensions += "isPlayStoreVersion"
     productFlavors {
+        // Prod is the Google Play build: no GitHub self-updater (Play's Device and Network Abuse
+        // policy). Its manifest entries live in src/debug, which only DevDebug uses.
         create("Prod") {
             dimension = "isPlayStoreVersion"
             applicationId = "io.github.raghavsatyadev.openplayer"
+            buildConfigField("boolean", "SELF_UPDATE_ENABLED", "false")
         }
         create("Dev") {
             dimension = "isPlayStoreVersion"
             applicationId = "io.github.raghavsatyadev.openplayer.debug"
+            buildConfigField("boolean", "SELF_UPDATE_ENABLED", "true")
         }
     }
 

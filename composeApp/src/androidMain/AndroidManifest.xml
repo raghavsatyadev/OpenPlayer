@@ -23,7 +23,6 @@
         android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission
@@ -32,11 +31,10 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"
         android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
-    <!-- In-app updater: installs updates from GitHub releases and opens the uninstall prompt
-         for builds that can't be updated in place. -->
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- The GitHub self-updater (REQUEST_INSTALL/DELETE_PACKAGES, UpdateDownloadService,
+         UpdateInstallReceiver) is declared only in androidCMP/src/debug, so the Play build
+         (ProdRelease) ships none of it. -->
 
     <application
         android:name=".OpenPlayerApplication"
@@ -172,11 +170,6 @@
             </intent-filter>
         </service>
 
-        <service
-            android:name="androidx.work.impl.foreground.SystemForegroundService"
-            android:foregroundServiceType="dataSync"
-            tools:node="merge" />
-
         <receiver
             android:name=".ui.glancewidget.OpenPlayerGlanceWidgetReceiver"
             android:exported="false">
@@ -295,15 +288,6 @@
                 android:name="autoStoreLocales"
                 android:value="true" />
         </service>
-
-        <receiver
-            android:name=".data.update.UpdateInstallReceiver"
-            android:exported="false" />
-
-        <service
-            android:name=".data.update.UpdateDownloadService"
-            android:exported="false"
-            android:foregroundServiceType="dataSync" />
 
     </application>
 

@@ -1885,7 +1885,7 @@ internal fun SettingsCategoryScreenContent(
                                     modifier = Modifier.settingHighlight("item_about_app", highlightKey),
                                     onClick = { callbacks.onNavigate(io.github.raghavsatyadev.openplayer.presentation.navigation.Screen.About()) }
                                 )
-                                SettingsItem(
+                                if (io.github.raghavsatyadev.openplayer.AppBuildInfo.selfUpdateEnabled) SettingsItem(
                                     title = stringResource(Res.string.updates_check_row_title),
                                     subtitle = stringResource(Res.string.updates_settings_subtitle),
                                     leadingIcon = { Icon(vectorResource(Res.drawable.rounded_system_update_filled_24), null, tint = MaterialTheme.colorScheme.secondary) },

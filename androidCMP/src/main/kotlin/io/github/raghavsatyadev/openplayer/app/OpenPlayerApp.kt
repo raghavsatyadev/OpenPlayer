@@ -18,6 +18,7 @@ class OpenPlayerApp : OpenPlayerApplication() {
             debug = BuildConfig.DEBUG,
             versionCode = BuildConfig.VERSION_CODE,
             versionName = BuildConfig.VERSION_NAME,
+            selfUpdateEnabled = BuildConfig.SELF_UPDATE_ENABLED,
         )
         super.onCreate()
     }

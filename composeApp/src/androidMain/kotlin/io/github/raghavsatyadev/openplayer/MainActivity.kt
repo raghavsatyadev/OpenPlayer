@@ -485,7 +485,8 @@ class MainActivity : ComponentActivity() {
             }
 
             intent.action == MainActivityIntentContract.ACTION_OPEN_UPDATES -> {
-                _pendingUpdatesNavigation.value = true
+                // MainActivity is exported; the Play build has no Updates screen to open.
+                _pendingUpdatesNavigation.value = io.github.raghavsatyadev.openplayer.AppBuildInfo.selfUpdateEnabled
                 intent.action = null
             }
 

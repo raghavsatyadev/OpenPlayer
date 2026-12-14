@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.openplayer.presentation.settings.search
 
+import io.github.raghavsatyadev.openplayer.AppBuildInfo
 import io.github.raghavsatyadev.openplayer.presentation.model.SettingsCategory
 import io.github.raghavsatyadev.openplayer.presentation.navigation.Screen
 import io.github.raghavsatyadev.openplayer.resources.*
@@ -1045,6 +1046,6 @@ object SettingsRegistry {
                 type = SettingType.NAVIGABLE_CARD,
                 keywordsStatic = listOf("licenses", "open source", "third party", "notices", "attribution", "fonts")
             )
-        )
+        ).filter { AppBuildInfo.selfUpdateEnabled || it.id != "updates" }
     }
 }

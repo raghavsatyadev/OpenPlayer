@@ -8,6 +8,7 @@ import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import io.github.raghavsatyadev.openplayer.AppBuildInfo
 import io.github.raghavsatyadev.openplayer.data.preferences.UserPreferencesRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -26,6 +27,8 @@ class UpdateCheckWorker(
 ) : CoroutineWorker(appContext, workerParams) {
 
     override suspend fun doWork(): Result {
+        // Work enqueued by an older build keeps running after an update; the Play build never checks.
+        if (!AppBuildInfo.selfUpdateEnabled) return Result.success()
         val update = try {
             updateManager.findUpdate()
         } catch (error: Exception) {
@@ -56,6 +59,10 @@ class UpdateCheckScheduler(
 
     fun start() {
         if (!started.compareAndSet(false, true)) return
+        if (!AppBuildInfo.selfUpdateEnabled) {
+            workManager.cancelUniqueWork(WORK_NAME)
+            return
+        }
         scope.launch {
             updateManager.autoCheckEnabled.distinctUntilChanged().collect { enabled ->
                 if (enabled) {

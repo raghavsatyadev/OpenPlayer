@@ -20,17 +20,26 @@ object AppBuildInfo {
     var versionName: String = ""
         private set
 
+    /**
+     * Whether the GitHub APK self-updater (Updates screen, background check, install/uninstall
+     * prompts) is available. Off for the Google Play build (ProdRelease) and on desktop.
+     */
+    var selfUpdateEnabled: Boolean = false
+        private set
+
     fun init(
         applicationId: String,
         buildType: String,
         debug: Boolean,
         versionCode: Int,
         versionName: String,
+        selfUpdateEnabled: Boolean = false,
     ) {
         this.applicationId = applicationId
         this.buildType = buildType
         this.debug = debug
         this.versionCode = versionCode
         this.versionName = versionName
+        this.selfUpdateEnabled = selfUpdateEnabled
     }
 }
