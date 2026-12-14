@@ -28,8 +28,8 @@ class BaselineProfileGenerator {
         rule.collect(
             packageName = packageName,
             includeInStartupProfile = true,
-            maxIterations = 5,
-            stableIterations = 3
+            maxIterations = 1,
+            stableIterations = 1
         ) {
             try {
                 setupBenchmarkPermissions(packageName)
@@ -54,8 +54,8 @@ class BaselineProfileGenerator {
         rule.collect(
             packageName = packageName,
             includeInStartupProfile = false,
-            maxIterations = 5,
-            stableIterations = 3
+            maxIterations = 1,
+            stableIterations = 1
         ) {
             try {
                 setupBenchmarkPermissions(packageName)
@@ -618,11 +618,11 @@ class BaselineProfileGenerator {
         private const val TAG = "BaselineProfileGenerator"
         private const val BACK_NAV_ALTERNATIVES = "Back|Navigate up|Atr[aá]s|Volver"
         private const val APP_START_TIMEOUT_MS = 15_000L
-        private const val IDLE_WAIT_MS = 3_000L
-        private const val TINY_WAIT_MS = 500L
-        private const val SHORT_WAIT_MS = 1_500L
-        private const val DEFAULT_UI_WAIT_MS = 900L
-        private const val EXTRA_UI_WAIT_MS = 1_800L
-        private const val LIBRARY_SYNC_MIN_WAIT_MS = 12_000L
+        private const val IDLE_WAIT_MS = 1_000L
+        private const val TINY_WAIT_MS = 150L
+        private const val SHORT_WAIT_MS = 400L
+        private const val DEFAULT_UI_WAIT_MS = 250L
+        private const val EXTRA_UI_WAIT_MS = 500L
+        private const val LIBRARY_SYNC_MIN_WAIT_MS = 4_000L
     }
 }
