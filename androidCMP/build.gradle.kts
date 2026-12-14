@@ -1,8 +1,8 @@
 import java.util.Properties
 
 plugins {
-    alias(libs.plugins.android.application)
-    alias(libs.plugins.baselineprofile)
+    alias(appkit.plugins.android.application)
+    alias(appkit.plugins.baselineprofile)
 }
 
 // Compose HotSwan hot reload is opt-in (-Photswan=true): its interpreter crashes on API 37
@@ -211,28 +211,28 @@ kotlin {
 
 dependencies {
     implementation(projects.composeApp)
-    coreLibraryDesugaring(libs.desugar.jdk.libs)
-    implementation(libs.androidx.profileinstaller)
+    coreLibraryDesugaring(appkit.desugar.jdk.libs)
+    implementation(appkit.androidx.profileinstaller)
     // Keeps Compose artifacts aligned across every build type (release has no ui-tooling to lift them).
-    implementation(platform(libs.androidx.compose.bom))
-    implementation(libs.androidx.foundation)
+    implementation(platform(appkit.androidx.compose.bom))
+    implementation(appkit.androidx.compose.foundation)
     "baselineProfile"(project(":baselineprofile"))
 
-    androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(appkit.androidx.junit)
     androidTestImplementation(platform(libs.koin.bom))
-    androidTestImplementation(libs.koin.core)
-    androidTestImplementation(libs.koin.android)
-    androidTestImplementation(libs.koin.test)
-    androidTestImplementation(libs.kotlinx.coroutines.test)
-    androidTestImplementation(libs.androidx.test.core)
-    androidTestImplementation(libs.androidx.test.rules)
-    androidTestImplementation(libs.androidx.room3.runtime)
-    androidTestImplementation(libs.androidx.room3.testing)
-    androidTestImplementation(libs.androidx.sqlite.bundled)
+    androidTestImplementation(appkit.koin.core)
+    androidTestImplementation(appkit.koin.android)
+    androidTestImplementation(appkit.koin.test)
+    androidTestImplementation(appkit.kotlinx.coroutines.test)
+    androidTestImplementation(appkit.androidx.test.core.java)
+    androidTestImplementation(appkit.androidx.rules)
+    androidTestImplementation(appkit.room3.runtime.mp)
+    androidTestImplementation(appkit.room3.testing)
+    androidTestImplementation(appkit.room.sqlite.bundled.mp)
     androidTestImplementation(libs.truth)
-    androidTestImplementation(libs.androidx.work.runtime.ktx)
+    androidTestImplementation(appkit.androidx.work.runtime)
 
-    debugImplementation(libs.androidx.ui.tooling)
+    debugImplementation(appkit.androidx.compose.ui.tooling)
 
     constraints {
         implementation(libs.netty.common)

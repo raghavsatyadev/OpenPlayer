@@ -2,9 +2,9 @@ import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 
 // Desktop app: a local music library and player built on the shared theme, resources and models.
 plugins {
-    alias(libs.plugins.kotlin.jvm)
-    alias(libs.plugins.compose.multiplatform)
-    alias(libs.plugins.compose.compiler)
+    alias(appkit.plugins.kotlin.jvm)
+    alias(appkit.plugins.compose.multiplatform)
+    alias(appkit.plugins.compose.compiler)
 }
 
 /** ProGuard for `packageRelease*`; the Compose plugin's default (7.x) is older. */
@@ -18,8 +18,8 @@ kotlin {
 dependencies {
     implementation(compose.desktop.currentOs)
     implementation(projects.composeApp)
-    implementation(libs.jna.platform)
-    implementation(libs.filekit.dialogs)
+    implementation(appkit.jna.platform)
+    implementation(appkit.filekit.dialogs)
     // Tags, artwork and durations for the local library.
     implementation(libs.jaudiotagger)
     // Pure-Java JavaSound decoders: MP3, Ogg Vorbis and FLAC play with no native libraries.

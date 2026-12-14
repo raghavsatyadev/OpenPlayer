@@ -1,6 +1,6 @@
 plugins {
-    alias(libs.plugins.android.test)
-    alias(libs.plugins.baselineprofile)
+    alias(appkit.plugins.android.test)
+    alias(appkit.plugins.baselineprofile)
 }
 
 kotlin {
@@ -61,13 +61,12 @@ baselineProfile {
 }
 
 dependencies {
-    implementation(libs.androidx.junit)
-    implementation(libs.androidx.espresso.core)
-    implementation(libs.androidx.uiautomator)
-    implementation(libs.androidx.benchmark.macro.junit4)
-    implementation(libs.androidx.test.core)
-    implementation(libs.androidx.datastore.preferences)
-    implementation(libs.kotlinx.coroutines.android)
+    implementation(appkit.androidx.junit)
+    implementation(appkit.androidx.espresso.core)
+    implementation(appkit.bundles.benchmark)
+    implementation(appkit.androidx.test.core.java)
+    implementation(appkit.androidx.datastore.preferences)
+    implementation(appkit.kotlinx.coroutines.android)
 }
 
 androidComponents {
