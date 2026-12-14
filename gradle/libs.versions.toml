@@ -1,4 +1,5 @@
 [versions]
+localDiagnostics = "0.1.1"
 accompanistDrawablepainter = "0.37.3"
 agp = "9.6.0-alpha09"
 compose-multiplatform = "1.13.0"
@@ -91,6 +92,8 @@ profileinstaller = "1.4.1"
 
 
 [libraries]
+diagnostics-core = { module = "com.github.raghavsatyadev.LocalDiagnostics:diagnostics-core", version.ref = "localDiagnostics" }
+diagnostics-ui = { module = "com.github.raghavsatyadev.LocalDiagnostics:diagnostics-ui", version.ref = "localDiagnostics" }
 accompanist-drawablepainter = { module = "com.google.accompanist:accompanist-drawablepainter", version.ref = "accompanistDrawablepainter" }
 jna-platform = { module = "net.java.dev.jna:jna-platform", version.ref = "jna" }
 

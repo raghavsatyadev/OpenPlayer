@@ -25,7 +25,7 @@ OpenPlayer requests media/file permissions to scan and play local music, read ar
 
 ## Crash Reports
 
-The app keeps crash logs locally for troubleshooting. It does not automatically upload crash reports.
+Crash and diagnostic logs are off until you turn them on. When on, they are redacted and kept only on your device. Nothing is uploaded automatically: a bug report leaves the device only when you choose to open it as a GitHub issue, copy it or share it.
 
 ## Contact
 

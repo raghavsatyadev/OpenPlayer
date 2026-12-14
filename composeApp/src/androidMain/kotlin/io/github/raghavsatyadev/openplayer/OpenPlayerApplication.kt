@@ -16,6 +16,9 @@ import co.touchlab.kermit.platformLogWriter
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
+import io.github.raghavsatyadev.diagnostics.AndroidDiagnosticsPlatform
+import io.github.raghavsatyadev.diagnostics.DiagnosticsConfig
+import io.github.raghavsatyadev.diagnostics.DiagnosticsManager
 import io.github.raghavsatyadev.openplayer.data.diagnostics.AdvancedPerformanceDiagnosticsController
 import io.github.raghavsatyadev.openplayer.data.media.SongMetadataEditor
 import io.github.raghavsatyadev.openplayer.data.playlist.M3uSyncCoordinator
@@ -26,7 +29,6 @@ import io.github.raghavsatyadev.openplayer.presentation.viewmodel.LibraryStateHo
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.ThemeStateHolder
 import io.github.raghavsatyadev.openplayer.utils.AlbumArtCacheManager
 import io.github.raghavsatyadev.openplayer.utils.AppLocaleManager
-import io.github.raghavsatyadev.openplayer.utils.CrashHandler
 import io.github.raghavsatyadev.openplayer.utils.FolderArtworkSettingsCoordinator
 import io.github.raghavsatyadev.openplayer.utils.MediaMetadataRetrieverPool
 import io.github.raghavsatyadev.openplayer.utils.PhoneOrientationPolicy
@@ -108,15 +110,26 @@ open class OpenPlayerApplication : Application(), SingletonImageLoader.Factory, 
     override fun onCreate() {
         super.onCreate()
 
+        // Versions up to 0.4.1 saved crash traces here without asking; drop what they left.
+        deleteSharedPreferences("crash_handler_prefs")
+
+        // Strictly opt-in: no crash handler or log file until the user agrees.
+        DiagnosticsManager.initialize(
+            config = DiagnosticsConfig(
+                appName = "OpenPlayer",
+                appVersion = AppBuildInfo.versionName,
+                githubRepo = "raghavsatyadev/OpenPlayer",
+            ),
+            platform = AndroidDiagnosticsPlatform(this),
+            // Profile and benchmark builds must not be blocked by a first-run dialog.
+            promptOnFirstRun = AppBuildInfo.buildType == "debug" || AppBuildInfo.buildType == "release",
+        )
+
         startKoin {
             androidLogger()
             androidContext(this@OpenPlayerApplication)
             workManagerFactory()
             modules(allModules)
-        }
-
-        if (AppBuildInfo.buildType != "benchmark") {
-            CrashHandler.install(this)
         }
 
         Logger.setLogWriters(platformLogWriter())

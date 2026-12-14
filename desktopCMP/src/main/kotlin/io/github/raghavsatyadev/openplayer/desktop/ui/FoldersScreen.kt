@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.diagnostics.ui.DiagnosticsSettingsSection
 import io.github.raghavsatyadev.openplayer.data.model.Song
 import io.github.raghavsatyadev.openplayer.presentation.components.IconTooltip
 import io.github.raghavsatyadev.openplayer.resources.Res
@@ -115,6 +116,8 @@ internal fun FoldersScreen(
           FolderRow(folder, selected = folder.path == selectedFolder, onClick = { onSelectFolder(folder.path) })
         }
       }
+      // The desktop app has no settings screen; library management is the closest place.
+      DiagnosticsSettingsSection(Modifier.padding(top = 12.dp))
     }
     val selected = mediaFolders.firstOrNull { it.path == selectedFolder }
     Surface(

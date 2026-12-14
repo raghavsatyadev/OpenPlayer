@@ -67,6 +67,9 @@ kotlin {
             api(libs.jetbrains.compose.foundation)
             api(libs.jetbrains.compose.animation)
             api(libs.jetbrains.compose.material3)
+            // Opt-in, local-only crash and bug reports. api: the desktop shell initializes it too.
+            api(libs.diagnostics.core)
+            api(libs.diagnostics.ui)
             implementation(libs.jetbrains.compose.material3.adaptive)
             implementation(libs.jetbrains.compose.ui.tooling.preview)
             implementation(libs.jetbrains.lifecycle.viewmodel.compose)

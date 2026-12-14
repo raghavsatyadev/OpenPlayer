@@ -2,6 +2,7 @@ package io.github.raghavsatyadev.openplayer.presentation.screens
 
 import androidx.compose.ui.graphics.vector.ImageVector
 
+import io.github.raghavsatyadev.diagnostics.ui.DiagnosticsSettingsSection
 import io.github.raghavsatyadev.openplayer.presentation.navigation.container
 import io.github.raghavsatyadev.openplayer.presentation.navigation.sharedContainer
 import io.github.raghavsatyadev.openplayer.presentation.utils.AppBackHandler
@@ -343,6 +344,8 @@ internal fun SettingsScreenContent(
                     }
                 }
 
+                Spacer(modifier = Modifier.height(8.dp))
+                DiagnosticsSettingsSection()
                 Spacer(modifier = Modifier.height(32.dp))
             }
         }

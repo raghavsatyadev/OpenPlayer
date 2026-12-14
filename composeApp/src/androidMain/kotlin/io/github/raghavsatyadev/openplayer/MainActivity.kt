@@ -8,6 +8,7 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
+import io.github.raghavsatyadev.diagnostics.ui.DiagnosticsHost
 import io.github.raghavsatyadev.openplayer.utils.traceSection
 import android.provider.Settings
 import android.view.WindowManager
@@ -121,7 +122,6 @@ import io.github.raghavsatyadev.openplayer.data.worker.SyncManager
 import io.github.raghavsatyadev.openplayer.data.worker.SyncProgress
 import io.github.raghavsatyadev.openplayer.presentation.components.AllFilesAccessDialog
 import io.github.raghavsatyadev.openplayer.presentation.components.AppSidebarDrawer
-import io.github.raghavsatyadev.openplayer.presentation.components.CrashReportDialog
 import io.github.raghavsatyadev.openplayer.presentation.components.DismissUndoBar
 import io.github.raghavsatyadev.openplayer.presentation.components.DrawerDestination
 import io.github.raghavsatyadev.openplayer.presentation.components.MiniPlayerBottomSpacer
@@ -146,7 +146,6 @@ import io.github.raghavsatyadev.openplayer.ui.theme.ThemeRevealHost
 import io.github.raghavsatyadev.openplayer.ui.theme.resolveAppWideNowPlayingColorSchemePair
 import io.github.raghavsatyadev.openplayer.ui.theme.LocalShowScrollbar
 import io.github.raghavsatyadev.openplayer.utils.AppLocaleManager
-import io.github.raghavsatyadev.openplayer.utils.CrashHandler
 import io.github.raghavsatyadev.openplayer.utils.LogUtils
 import io.github.raghavsatyadev.openplayer.utils.PhoneOrientationPolicy
 import io.github.raghavsatyadev.openplayer.utils.shouldKeepScreenAwake
@@ -163,7 +162,6 @@ import racra.compose.smooth_corner_rect_library.AbsoluteSmoothCornerShape
 import io.github.raghavsatyadev.openplayer.presentation.utils.AppHapticsConfig
 import io.github.raghavsatyadev.openplayer.presentation.utils.LocalAppHapticsConfig
 import io.github.raghavsatyadev.openplayer.presentation.utils.NoOpHapticFeedback
-import io.github.raghavsatyadev.openplayer.utils.CrashLogData
 import androidx.compose.runtime.Immutable
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.combine
@@ -342,9 +340,6 @@ class MainActivity : ComponentActivity() {
             )
             val isSetupComplete by mainViewModel.isSetupComplete.collectAsStateWithLifecycle()
             
-            var showCrashReportDialog by remember { mutableStateOf(false) }
-            var crashLogData by remember { mutableStateOf<CrashLogData?>(null) }
-            
             val permissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 listOf(Manifest.permission.READ_MEDIA_AUDIO, Manifest.permission.POST_NOTIFICATIONS)
             } else {
@@ -365,13 +360,6 @@ class MainActivity : ComponentActivity() {
                 if (showSetupScreen == false) {
                      LogUtils.i(this, "Setup complete/skipped and permissions valid. Starting sync.")
                      mainViewModel.startSync()
-                }
-            }
-
-            LaunchedEffect(Unit) {
-                if (!isBenchmarkMode && CrashHandler.hasCrashLog()) {
-                    crashLogData = CrashHandler.getCrashLog()
-                    showCrashReportDialog = true
                 }
             }
 
@@ -425,17 +413,6 @@ class MainActivity : ComponentActivity() {
                         }
                         io.github.raghavsatyadev.openplayer.presentation.components.player.PipVideoOverlay(playerVideoViewModel)
                         io.github.raghavsatyadev.openplayer.presentation.components.player.FullscreenVideoOverlay(playerVideoViewModel)
-
-                        if (showCrashReportDialog && crashLogData != null) {
-                            CrashReportDialog(
-                                crashLog = crashLogData!!,
-                                onDismiss = {
-                                    CrashHandler.clearCrashLog()
-                                    crashLogData = null
-                                    showCrashReportDialog = false
-                                }
-                            )
-                        }
                     }
 
                     if (showAnimatedSplash) {
@@ -444,6 +421,9 @@ class MainActivity : ComponentActivity() {
                             onFinished = { showAnimatedSplash = false }
                         )
                     }
+
+                    // Dialogs open in their own window, so wait for the splash to leave.
+                    if (!isBenchmarkMode && !showAnimatedSplash) DiagnosticsHost()
                 }
             }
             }

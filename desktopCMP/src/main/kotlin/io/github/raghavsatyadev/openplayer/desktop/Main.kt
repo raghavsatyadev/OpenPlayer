@@ -11,6 +11,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import io.github.raghavsatyadev.diagnostics.DesktopDiagnosticsPlatform
+import io.github.raghavsatyadev.diagnostics.DiagnosticsConfig
+import io.github.raghavsatyadev.diagnostics.DiagnosticsManager
+import io.github.raghavsatyadev.diagnostics.ui.DiagnosticsHost
 import io.github.raghavsatyadev.openplayer.desktop.library.DesktopSettings
 import io.github.raghavsatyadev.openplayer.desktop.ui.AppWindowFrame
 import io.github.raghavsatyadev.openplayer.desktop.ui.DesktopApp
@@ -25,7 +29,23 @@ import java.awt.Window
 import java.io.File
 import javax.imageio.ImageIO
 
-fun main() = application {
+fun main() {
+  // Strictly opt-in: no crash handler or log file until the user agrees.
+  DiagnosticsManager.initialize(
+    config =
+      DiagnosticsConfig(
+        appName = "OpenPlayer",
+        // Set by the jpackage launcher; absent in `gradlew run`.
+        appVersion = System.getProperty("jpackage.app-version") ?: "dev",
+        githubRepo = "raghavsatyadev/OpenPlayer",
+      ),
+    // Not "OpenPlayer": %LOCALAPPDATA%\OpenPlayer is where the per-user MSI installs the app.
+    platform = DesktopDiagnosticsPlatform("io.github.raghavsatyadev.openplayer"),
+  )
+  runApp()
+}
+
+private fun runApp() = application {
   val settings = remember { DesktopSettings() }
   Window(
     onCloseRequest = ::exitApplication,
@@ -51,6 +71,7 @@ fun main() = application {
     var darkOverride by remember { mutableStateOf(settings.darkTheme) }
     val isDark = darkOverride ?: isSystemInDarkTheme()
     OpenPlayerTheme(darkTheme = isDark) {
+      DiagnosticsHost()
       ThemeRevealHost(themeKey = isDark) {
         AppWindowFrame(title = "OpenPlayer") {
           DesktopApp(
