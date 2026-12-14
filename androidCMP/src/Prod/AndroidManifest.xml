@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Prod = the Google Play build. Guard: strip the self-updater permissions even if a
      dependency's manifest ever adds them back. The updater itself is declared only in
-     src/debug (DevDebug). -->
+     src/debug (DevDebug) and src/Git (GitRelease). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 

@@ -33,8 +33,8 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- The GitHub self-updater (REQUEST_INSTALL/DELETE_PACKAGES, UpdateDownloadService,
-         UpdateInstallReceiver) is declared only in androidCMP/src/debug, so the Play build
-         (ProdRelease) ships none of it. -->
+         UpdateInstallReceiver) is declared only in androidCMP/src/debug and src/Git, so the
+         Play build (ProdRelease) ships none of it. -->
 
     <application
         android:name=".OpenPlayerApplication"

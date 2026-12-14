@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- DevDebug only (ProdDebug is disabled): the GitHub self-updater. The Play build (ProdRelease)
+<!-- DevDebug only (ProdDebug and GitDebug are disabled): the GitHub self-updater, mirrored in
+     src/Git for GitRelease. The Play build (ProdRelease)
      must not declare REQUEST_INSTALL_PACKAGES / REQUEST_DELETE_PACKAGES or the update services,
      so they live here instead of :composeApp's shared manifest. Runtime entry points are gated
      by AppBuildInfo.selfUpdateEnabled (BuildConfig.SELF_UPDATE_ENABLED). -->

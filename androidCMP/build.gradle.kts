@@ -94,11 +94,19 @@ android {
     flavorDimensions += "isPlayStoreVersion"
     productFlavors {
         // Prod is the Google Play build: no GitHub self-updater (Play's Device and Network Abuse
-        // policy). Its manifest entries live in src/debug, which only DevDebug uses.
+        // policy). Git is the GitHub release APK: same app, with the self-updater. The updater's
+        // manifest entries live in src/Git (GitRelease) and src/debug (DevDebug).
         create("Prod") {
             dimension = "isPlayStoreVersion"
             applicationId = "io.github.raghavsatyadev.openplayer"
             buildConfigField("boolean", "SELF_UPDATE_ENABLED", "false")
+        }
+        create("Git") {
+            dimension = "isPlayStoreVersion"
+            applicationId = "io.github.raghavsatyadev.openplayer"
+            buildConfigField("boolean", "SELF_UPDATE_ENABLED", "true")
+            // :baselineprofile has no Git flavor: GitRelease reuses the Prod-generated profile.
+            matchingFallbacks += listOf("Prod")
         }
         create("Dev") {
             dimension = "isPlayStoreVersion"
@@ -178,7 +186,7 @@ androidComponents {
     beforeVariants { variant ->
         if (
             (variant.flavorName == "Dev" && variant.buildType != "debug") ||
-                (variant.flavorName == "Prod" && variant.buildType == "debug")
+                (variant.flavorName != "Dev" && variant.buildType == "debug")
         ) {
             variant.enable = false
         }

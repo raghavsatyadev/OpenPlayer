@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GitRelease (the GitHub release APK): the GitHub self-updater. Keep in step with src/debug
+     (DevDebug). The Play build (ProdRelease) must not declare any of this. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Installs updates from GitHub releases and opens the uninstall prompt for builds that
+         can't be updated in place. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <!-- Only UpdateDownloadService runs a dataSync foreground service. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+
+    <application>
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:foregroundServiceType="dataSync"
+            tools:node="merge" />
+
+        <receiver
+            android:name="io.github.raghavsatyadev.openplayer.data.update.UpdateInstallReceiver"
+            android:exported="false" />
+
+        <service
+            android:name="io.github.raghavsatyadev.openplayer.data.update.UpdateDownloadService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+    </application>
+</manifest>
