@@ -1,51 +1,31 @@
 package io.github.raghavsatyadev.openplayer.presentation.screens
 
-
-import android.content.Intent
 import androidx.activity.compose.ReportDrawnWhen
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LargeExtendedFloatingActionButton
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -53,93 +33,49 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.ExperimentalTextApi
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import org.koin.compose.viewmodel.koinViewModel
-import io.github.raghavsatyadev.openplayer.presentation.navigation.AppNavigator
-import io.github.raghavsatyadev.openplayer.presentation.preview.AndroidPreviewFixtures
-import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
-import io.github.raghavsatyadev.openplayer.presentation.preview.PreviewFixtures
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.currentStateAsState
-import io.github.raghavsatyadev.openplayer.R
-import io.github.raghavsatyadev.openplayer.data.model.Song
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.appkit.theme.AppThemeMode
-import io.github.raghavsatyadev.openplayer.data.preferences.CollagePattern
-import io.github.raghavsatyadev.openplayer.presentation.components.AlbumArtCollage
-import io.github.raghavsatyadev.openplayer.presentation.components.BetaInfoBottomSheet
-import io.github.raghavsatyadev.openplayer.presentation.components.ChangelogBottomSheet
-import io.github.raghavsatyadev.openplayer.presentation.components.DailyMixSection
-import io.github.raghavsatyadev.openplayer.presentation.components.DailyMixSectionContent
+import io.github.raghavsatyadev.openplayer.data.model.Song
 import io.github.raghavsatyadev.openplayer.presentation.components.HomeGradientTopBar
-import io.github.raghavsatyadev.openplayer.presentation.components.HomeOptionsBottomSheet
 import io.github.raghavsatyadev.openplayer.presentation.components.MiniPlayerHeight
-import io.github.raghavsatyadev.openplayer.presentation.components.RecentlyPlayedSection
-import io.github.raghavsatyadev.openplayer.presentation.components.RecentlyPlayedSectionMinSongsToShow
 import io.github.raghavsatyadev.openplayer.presentation.components.RecentlyPlayedSongOptionsSheet
-import io.github.raghavsatyadev.openplayer.presentation.components.SmartImage
-import io.github.raghavsatyadev.openplayer.presentation.components.StatsOverviewCard
+import io.github.raghavsatyadev.openplayer.presentation.components.StreamingProviderSheet
 import io.github.raghavsatyadev.openplayer.presentation.components.resolveMainScreenBottomGradientHeight
-import io.github.raghavsatyadev.openplayer.presentation.model.RecentlyPlayedSongUiModel
 import io.github.raghavsatyadev.openplayer.presentation.model.collectRecentlyPlayedSongIds
 import io.github.raghavsatyadev.openplayer.presentation.model.mapRecentlyPlayedSongs
 import io.github.raghavsatyadev.openplayer.presentation.model.withUpdatedSongs
 import io.github.raghavsatyadev.openplayer.presentation.model.withoutSong
-import io.github.raghavsatyadev.openplayer.presentation.components.subcomps.PlayingEqIcon
-import io.github.raghavsatyadev.openplayer.presentation.navigation.HomeCardCorner
-import io.github.raghavsatyadev.openplayer.presentation.navigation.STATS_CONTAINER_KEY
+import io.github.raghavsatyadev.openplayer.presentation.navigation.AppNavigator
 import io.github.raghavsatyadev.openplayer.presentation.navigation.Screen
-import io.github.raghavsatyadev.openplayer.presentation.navigation.recapContainerKey
-import io.github.raghavsatyadev.openplayer.presentation.navigation.sharedContainer
-import io.github.raghavsatyadev.openplayer.presentation.components.StreamingProviderSheet
-import io.github.raghavsatyadev.openplayer.presentation.recap.RecapEntry
-import io.github.raghavsatyadev.openplayer.presentation.recap.RecapHomeCard
-import io.github.raghavsatyadev.openplayer.presentation.viewmodel.HistoryPicksState
-import io.github.raghavsatyadev.openplayer.presentation.viewmodel.HomeStatsOverviewState
+import io.github.raghavsatyadev.openplayer.presentation.onboarding.OpenPlayerOnboardingIds
+import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
+import io.github.raghavsatyadev.openplayer.presentation.preview.PreviewFixtures
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlayerViewModel
-import io.github.raghavsatyadev.openplayer.presentation.components.HistoryPickActions
-import io.github.raghavsatyadev.openplayer.presentation.components.historyPickSections
-import io.github.raghavsatyadev.openplayer.presentation.viewmodel.RecapEntryViewModel
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.SettingsViewModel
-import io.github.raghavsatyadev.openplayer.presentation.viewmodel.StatsViewModel
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.StreamingProviderLoginViewModel
-import io.github.raghavsatyadev.openplayer.presentation.viewmodel.ThemeStateHolder
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.sharedPlayerViewModel
-import io.github.raghavsatyadev.openplayer.ui.theme.ExpTitleTypography
+import io.github.raghavsatyadev.openplayer.resources.Res
+import io.github.raghavsatyadev.openplayer.resources.home_your_mix_queue_name
+import io.github.raghavsatyadev.openplayer.resources.presentation_batch_b_queue_recently_played
+import io.github.raghavsatyadev.openplayer.resources.stringResource
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filterIsInstance
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
-import io.github.raghavsatyadev.openplayer.ui.theme.ShapeCache
-import racra.compose.smooth_corner_rect_library.AbsoluteSmoothCornerShape
-import io.github.raghavsatyadev.openplayer.presentation.components.rememberModalSheetState
-import io.github.raghavsatyadev.openplayer.resources.*
-import io.github.raghavsatyadev.openplayer.resources.stringResource
-import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.vectorResource
+import org.koin.compose.viewmodel.koinViewModel
 
-private const val HomeLoadingPlaceholderMinDurationMillis = 1200L
-private const val HomeScrollRestoreGraceMillis = 1_500L
+private const val HomeLoadingPlaceholderMinDurationMillis = 900L
+private const val HomeQuickTracksLimit = 12
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -149,16 +85,14 @@ fun HomeScreen(
     playerViewModel: PlayerViewModel = sharedPlayerViewModel(),
     settingsViewModel: SettingsViewModel = koinViewModel(),
     streamingLoginViewModel: StreamingProviderLoginViewModel = koinViewModel(),
-    onOpenSidebar: () -> Unit
+    onOpenSidebar: () -> Unit,
 ) {
     val context = LocalContext.current
     val isBenchmarkMode = remember {
         (context as? android.app.Activity)?.intent?.getBooleanExtra("is_benchmark", false) ?: false
     }
-    val statsViewModel: StatsViewModel = koinViewModel()
-    val recapEntryViewModel: RecapEntryViewModel = koinViewModel()
-    val historyPicksViewModel: io.github.raghavsatyadev.openplayer.presentation.viewmodel.HistoryPicksViewModel = koinViewModel()
     val settingsUiState by settingsViewModel.uiState.collectAsStateWithLifecycle()
+    val onboardingPrimaryMode by settingsViewModel.onboardingPrimaryMode.collectAsStateWithLifecycle()
     val dailyMixSongs by playerViewModel.dailyMixSongs.collectAsStateWithLifecycle()
     val curatedYourMixSongs by playerViewModel.yourMixSongs.collectAsStateWithLifecycle()
     val homeMixPreviewSongs by playerViewModel.homeMixPreviewSongs.collectAsStateWithLifecycle()
@@ -175,6 +109,7 @@ fun HomeScreen(
             else -> homeMixPreviewSongs
         }
     }
+
     var homePlaceholderRefreshGeneration by rememberSaveable { mutableIntStateOf(0) }
     var hasHomeLoadingMinimumElapsed by rememberSaveable(homePlaceholderRefreshGeneration) {
         mutableStateOf(false)
@@ -190,37 +125,25 @@ fun HomeScreen(
         }
     }
 
-    val shouldShowYourMixLoadingPlaceholder = yourMixSongs.isEmpty() && !hasHomeLoadingMinimumElapsed
     val recentSongIds = remember(playbackHistory) {
-        collectRecentlyPlayedSongIds(
-            playbackHistory = playbackHistory,
-            maxItems = 64
-        )
-    }
-    val recentlyPlayedSourceSongsInitialValue = remember(recentSongIds) {
-        if (recentSongIds.isEmpty()) persistentListOf<Song>() else null
+        collectRecentlyPlayedSongIds(playbackHistory = playbackHistory, maxItems = 24)
     }
     val recentlyPlayedSourceSongs by remember(recentSongIds, playerViewModel) {
-        playerViewModel.observeSongs(recentSongIds)
-            .map<List<Song>, List<Song>?> { it }
-    }.collectAsStateWithLifecycle(initialValue = recentlyPlayedSourceSongsInitialValue)
+        playerViewModel.observeSongs(recentSongIds).map<List<Song>, List<Song>?> { it }
+    }.collectAsStateWithLifecycle(initialValue = if (recentSongIds.isEmpty()) persistentListOf() else null)
+
     val latestRecentlyPlayedSongs = remember(playbackHistory, recentlyPlayedSourceSongs) {
         val sourceSongs = recentlyPlayedSourceSongs ?: return@remember emptyList()
-        mapRecentlyPlayedSongs(
-            playbackHistory = playbackHistory,
-            songs = sourceSongs,
-            maxItems = 64
-        )
+        mapRecentlyPlayedSongs(playbackHistory = playbackHistory, songs = sourceSongs, maxItems = 24)
     }
     var recentlyPlayedSongs by rememberSaveable { mutableStateOf(latestRecentlyPlayedSongs) }
-    val latestRecentlyPlayedSongsState = rememberUpdatedState(latestRecentlyPlayedSongs)
+    val latestRecentlyPlayedState = rememberUpdatedState(latestRecentlyPlayedSongs)
 
     LaunchedEffect(latestRecentlyPlayedSongs, lifecycleOwner) {
         val isHomeVisible = lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
         recentlyPlayedSongs = if (recentlyPlayedSongs.isEmpty() || !isHomeVisible) {
             latestRecentlyPlayedSongs
         } else {
-            // Keep the pills in place while Home is on screen, but show edits to their songs.
             recentlyPlayedSongs.withUpdatedSongs(latestRecentlyPlayedSongs)
         }
     }
@@ -228,13 +151,11 @@ fun HomeScreen(
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_STOP) {
-                recentlyPlayedSongs = latestRecentlyPlayedSongsState.value
+                recentlyPlayedSongs = latestRecentlyPlayedState.value
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(observer)
-        }
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     val recentlyPlayedQueue = remember(recentlyPlayedSongs) {
@@ -242,155 +163,68 @@ fun HomeScreen(
     }
 
     ReportDrawnWhen {
-        yourMixSongs.isNotEmpty() || hasHomeLoadingMinimumElapsed || isBenchmarkMode
+        yourMixSongs.isNotEmpty() || recentlyPlayedQueue.isNotEmpty() || hasHomeLoadingMinimumElapsed || isBenchmarkMode
     }
 
     val yourMixQueueName = stringResource(Res.string.home_your_mix_queue_name)
     val recentlyPlayedQueueName = stringResource(Res.string.presentation_batch_b_queue_recently_played)
 
-    // Seed with the live value: starting from null made the bottom padding grow one frame
-    // after returning to Home, once the scroll position was already restored, which left the
-    // last section under the mini player and nav bar. The seed is read once inside remember
-    // so the StateFlow is not read during composition.
     val initialCurrentSong = remember(playerViewModel) {
         playerViewModel.stablePlayerState.value.currentSong
     }
     val currentSong by remember(playerViewModel.stablePlayerState) {
         playerViewModel.stablePlayerState.map { it.currentSong }
     }.collectAsStateWithLifecycle(initialValue = initialCurrentSong)
-
-    val isShuffleEnabled by remember(playerViewModel.stablePlayerState) {
-        playerViewModel.stablePlayerState
-            .map { it.isShuffleEnabled }
-            .distinctUntilChanged()
+    val isPlaying by remember(playerViewModel.stablePlayerState) {
+        playerViewModel.stablePlayerState.map { it.isPlaying }.distinctUntilChanged()
     }.collectAsStateWithLifecycle(initialValue = false)
 
-    val bottomPadding = if (currentSong != null) MiniPlayerHeight else 0.dp
     val navBarCompactMode by playerViewModel.navBarCompactMode.collectAsStateWithLifecycle()
-
-    var showOptionsBottomSheet by remember { mutableStateOf(false) }
-    var showChangelogBottomSheet by remember { mutableStateOf(false) }
-    var showBetaInfoBottomSheet by remember { mutableStateOf(false) }
     var showStreamingProviderSheet by remember { mutableStateOf(false) }
     var recentSongForOptions by remember { mutableStateOf<Song?>(null) }
-    val historyPickActions = remember(playerViewModel, historyPicksViewModel) {
-        HistoryPickActions(
-            play = { songs, start, name ->
-                playerViewModel.playSongs(songsToPlay = songs, startSong = start, queueName = name)
-            },
-            onSongLongClick = { recentSongForOptions = it },
-            selectYear = historyPicksViewModel::selectYear,
-            selectMode = historyPicksViewModel::selectMode,
-        )
+
+    val featuredSong = currentSong ?: recentlyPlayedQueue.firstOrNull() ?: yourMixSongs.firstOrNull()
+    val hasRecentHistory = recentlyPlayedQueue.isNotEmpty()
+    val quickTracks = remember(recentlyPlayedQueue, yourMixSongs) {
+        val source = if (recentlyPlayedQueue.isNotEmpty()) recentlyPlayedQueue else yourMixSongs
+        source.take(HomeQuickTracksLimit).toImmutableList()
     }
-    val sheetState = rememberModalSheetState()
-    val betaSheetState = rememberModalSheetState()
-    val scope = rememberCoroutineScope()
-    LocalContext.current
-
-    val homeStatsOverviewState by statsViewModel.homeOverviewState.collectAsStateWithLifecycle()
-    val recapHomeCard by recapEntryViewModel.homeCard.collectAsStateWithLifecycle()
-    val historyPicks by historyPicksViewModel.state.collectAsStateWithLifecycle()
-
-    val listState = rememberSaveable(saver = LazyListState.Saver) { LazyListState() }
-
-    var savedScrollIndex by rememberSaveable { mutableIntStateOf(0) }
-    var savedScrollOffset by rememberSaveable { mutableIntStateOf(0) }
-    var needsScrollRestore by rememberSaveable { mutableStateOf(false) }
-    // ON_PAUSE fires while Home is still composed (during its exit transition, or before the
-    // window hides), so restoring right away would only re-apply the current position and save
-    // the flag as false. Wait until Home is resumed again; the grace window starts there too.
-    val lifecycleState = lifecycleOwner.lifecycle.currentStateAsState()
-    val isHomeResumed by remember(lifecycleState) {
-        derivedStateOf { lifecycleState.value.isAtLeast(Lifecycle.State.RESUMED) }
-    }
-
-    DisposableEffect(lifecycleOwner, listState) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_PAUSE) {
-                savedScrollIndex = listState.firstVisibleItemIndex
-                savedScrollOffset = listState.firstVisibleItemScrollOffset
-                needsScrollRestore = true
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
-
-    // Sections can re-emit empty values for a moment when returning, so the list is briefly
-    // shorter than when we left it. Keep re-applying the saved position as content arrives
-    // until it is actually reached, the user drags the list, or a short grace window ends.
-    LaunchedEffect(
-        needsScrollRestore,
-        isHomeResumed,
-        yourMixSongs.isNotEmpty(),
-        dailyMixSongs.isNotEmpty(),
-        recentlyPlayedSongs.size,
-        homeStatsOverviewState,
-        recapHomeCard,
-        historyPicks.timeOfDay.isNotEmpty(),
-        historyPicks.seedPicks.isNotEmpty(),
-        historyPicks.lostMemories.isNotEmpty(),
-        bottomPadding
-    ) {
-        if (!needsScrollRestore || !isHomeResumed) return@LaunchedEffect
-        val totalItems = listState.layoutInfo.totalItemsCount
-        if (totalItems == 0) return@LaunchedEffect
-        val targetIndex = savedScrollIndex.coerceIn(0, (totalItems - 1).coerceAtLeast(0))
-        listState.scrollToItem(targetIndex, savedScrollOffset)
-        if (listState.firstVisibleItemIndex == savedScrollIndex &&
-            listState.firstVisibleItemScrollOffset == savedScrollOffset
-        ) {
-            needsScrollRestore = false
-        }
-    }
-
-    LaunchedEffect(needsScrollRestore, isHomeResumed) {
-        if (!needsScrollRestore || !isHomeResumed) return@LaunchedEffect
-        launch {
-            listState.interactionSource.interactions
-                .filterIsInstance<DragInteraction.Start>()
-                .first()
-            needsScrollRestore = false
-        }
-        delay(HomeScrollRestoreGraceMillis)
-        needsScrollRestore = false
-    }
-
-    val immutableRecentlyPlayed = remember(recentlyPlayedSongs) { recentlyPlayedSongs.toImmutableList() }
+    val shouldShowLoadingPlaceholder = featuredSong == null && !hasHomeLoadingMinimumElapsed
 
     HomeScreenContent(
         paddingValuesParent = paddingValuesParent,
-        yourMixSongs = yourMixSongs,
-        dailyMixSongs = dailyMixSongs,
-        recentlyPlayedSongs = immutableRecentlyPlayed,
-        historyPicks = historyPicks,
-        historyPickActions = historyPickActions,
-        homeStatsOverviewState = homeStatsOverviewState,
-        recapHomeCard = recapHomeCard,
-        collagePattern = settingsUiState.collagePattern,
-        collageAutoRotate = settingsUiState.collageAutoRotate,
+        featuredSong = featuredSong,
+        quickTracks = quickTracks,
+        hasRecentHistory = hasRecentHistory,
         currentSongId = currentSong?.id,
-        isShuffleEnabled = isShuffleEnabled,
-        shouldShowYourMixLoadingPlaceholder = shouldShowYourMixLoadingPlaceholder,
+        isPlaying = isPlaying,
+        onboardingPrimaryMode = onboardingPrimaryMode,
+        shouldShowLoadingPlaceholder = shouldShowLoadingPlaceholder,
         navBarCompactMode = navBarCompactMode,
-        themeStateHolder = playerViewModel.themeStateHolder,
-        listState = listState,
-        onSettingsClick = { navController.navigateSafely(Screen.Settings) },
-        onChangelogClick = { showChangelogBottomSheet = true },
-        onBetaClick = { showBetaInfoBottomSheet = true },
-        onStreamingClick = { showStreamingProviderSheet = true },
-        onOpenSidebar = onOpenSidebar,
         isDarkTheme = settingsUiState.appThemeMode.isDark,
-        onThemeToggle = { toDark ->
-            settingsViewModel.setAppThemeMode(AppThemeMode.of(toDark))
-        },
+        onThemeToggle = { toDark -> settingsViewModel.setAppThemeMode(AppThemeMode.of(toDark)) },
+        onOpenSidebar = onOpenSidebar,
+        onStreamingClick = { showStreamingProviderSheet = true },
+        onSettingsClick = { navController.navigateSafely(Screen.Settings) },
         onRefreshPlaceholder = {
             homePlaceholderRefreshGeneration++
             settingsViewModel.refreshLibrary()
             playerViewModel.forceUpdateDailyMix()
         },
-        onYourMixPlayShuffled = {
+        onPrimaryHeroClick = {
+            val hero = featuredSong ?: return@HomeScreenContent
+            if (currentSong?.id == hero.id) {
+                if (!isPlaying) playerViewModel.transport.playPause()
+                playerViewModel.expandPlayerSheet()
+            } else if (hasRecentHistory) {
+                playerViewModel.playSongs(recentlyPlayedQueue, hero, recentlyPlayedQueueName)
+            } else if (usesFallbackHomeMix) {
+                playerViewModel.showAndPlaySongFromLibrary(hero, queueName = yourMixQueueName)
+            } else {
+                playerViewModel.showAndPlaySong(hero, yourMixSongs, yourMixQueueName)
+            }
+        },
+        onShuffleAllClick = {
             if (usesFallbackHomeMix) {
                 playerViewModel.shuffleAllSongs(queueName = yourMixQueueName)
             } else {
@@ -401,111 +235,46 @@ fun HomeScreen(
                 )
             }
         },
-        onYourMixSongClick = { song ->
-            if (usesFallbackHomeMix) {
+        onTrackClick = { song ->
+            if (hasRecentHistory) {
+                playerViewModel.playSongs(recentlyPlayedQueue, song, recentlyPlayedQueueName)
+            } else if (usesFallbackHomeMix) {
                 playerViewModel.showAndPlaySongFromLibrary(song, queueName = yourMixQueueName)
             } else {
                 playerViewModel.showAndPlaySong(song, yourMixSongs, yourMixQueueName)
             }
         },
-        onOpenRecap = { year -> navController.navigateSafely(Screen.Recap(year, fromCard = true)) },
-        onDismissRecap = { year -> recapEntryViewModel.dismissHomeCard(year) },
-        dailyMixSectionContent = { songs ->
-            DailyMixSection(
-                songs = songs,
-                onClickOpen = {
-                    navController.navigateSafely(Screen.DailyMixScreen)
-                },
-                onNavigateToAlbum = { song ->
-                    navController.navigateSafelyReplacing(
-                        route = Screen.AlbumDetail(song.albumId),
-                        patternToPop = Screen.AlbumDetail::class
-                    )
-                },
-                onNavigateToArtist = { song ->
-                    navController.navigateSafelyReplacing(
-                        route = Screen.ArtistDetail(song.artistId),
-                        patternToPop = Screen.ArtistDetail::class
-                    )
-                },
-                onNavigateToGenre = { song ->
-                    song.genre?.let {
-                        navController.navigateSafely(Screen.GenreDetail(java.net.URLEncoder.encode(it, "UTF-8")))
-                    }
-                },
-                playerViewModel = playerViewModel
-            )
-        },
-        onRecentlyPlayedSongClick = { song ->
-            if (recentlyPlayedQueue.isNotEmpty()) {
-                playerViewModel.playSongs(
-                    songsToPlay = recentlyPlayedQueue,
-                    startSong = song,
-                    queueName = recentlyPlayedQueueName
-                )
+        onTrackLongClick = { song -> recentSongForOptions = song },
+        onSeeAllTracksClick = {
+            if (hasRecentHistory) {
+                navController.navigateSafely(Screen.RecentlyPlayed)
+            } else {
+                navController.navigateToTabRoot(Screen.Library)
             }
         },
-        onRecentlyPlayedSongLongClick = { song ->
-            recentSongForOptions = song
-        },
-        onRecentlyPlayedOpenAllClick = { navController.navigateSafely(Screen.RecentlyPlayed) },
-        onStatsClick = { navController.navigateSafely(Screen.Stats(fromCard = true)) },
+        onOpenDailyMix = { navController.navigateSafely(Screen.DailyMixScreen) },
+        onOpenLibrary = { navController.navigateToTabRoot(Screen.Library) },
+        onOpenStats = { navController.navigateSafely(Screen.Stats(fromCard = true)) },
+        onOpenEqualizer = { navController.navigateSafely(Screen.Equalizer()) },
         overlaysContent = {
-            if (showOptionsBottomSheet) {
-                ModalBottomSheet(
-                    onDismissRequest = { showOptionsBottomSheet = false },
-                    sheetState = sheetState
-                ) {
-                    HomeOptionsBottomSheet(
-                        onNavigateToMashup = {
-                            scope.launch {
-                                sheetState.hide()
-                            }.invokeOnCompletion {
-                                if (!sheetState.isVisible) {
-                                    showOptionsBottomSheet = false
-                                    navController.navigateSafely(Screen.DJSpace)
-                                }
-                            }
-                        }
-                    )
-                }
-            }
-            if (showChangelogBottomSheet) {
-                ModalBottomSheet(
-                    onDismissRequest = { showChangelogBottomSheet = false },
-                    sheetState = sheetState
-                ) {
-                    ChangelogBottomSheet()
-                }
-            }
-            if (showBetaInfoBottomSheet) {
-                ModalBottomSheet(
-                    onDismissRequest = { showBetaInfoBottomSheet = false },
-                    sheetState = betaSheetState,
-                ) {
-                    BetaInfoBottomSheet()
-                }
-            }
             if (showStreamingProviderSheet) {
                 val isNavidromeLoggedIn by streamingLoginViewModel.isNavidromeLoggedIn.collectAsStateWithLifecycle()
                 val isJellyfinLoggedIn by streamingLoginViewModel.isJellyfinLoggedIn.collectAsStateWithLifecycle()
                 StreamingProviderSheet(
                     onDismissRequest = { showStreamingProviderSheet = false },
                     isNavidromeLoggedIn = isNavidromeLoggedIn,
-                    onNavigateToNavidromeDashboard = {
-                        navController.navigateSafely(Screen.NavidromeDashboard)
-                    },
+                    onNavigateToNavidromeDashboard = { navController.navigateSafely(Screen.NavidromeDashboard) },
                     isJellyfinLoggedIn = isJellyfinLoggedIn,
-                    onNavigateToJellyfinDashboard = {
-                        navController.navigateSafely(Screen.JellyfinDashboard)
-                    }
+                    onNavigateToJellyfinDashboard = { navController.navigateSafely(Screen.JellyfinDashboard) },
                 )
             }
             recentSongForOptions?.let { song ->
+                val activeQueue = if (hasRecentHistory) recentlyPlayedQueue else yourMixSongs
+                val activeQueueName = if (hasRecentHistory) recentlyPlayedQueueName else yourMixQueueName
                 RecentlyPlayedSongOptionsSheet(
                     song = song,
-                    queueSongs = recentlyPlayedQueue,
-                    queueName = recentlyPlayedQueueName,
+                    queueSongs = activeQueue,
+                    queueName = activeQueueName,
                     playerViewModel = playerViewModel,
                     onDismiss = { recentSongForOptions = null },
                     onSongDeleted = { deletedSong ->
@@ -514,20 +283,20 @@ fun HomeScreen(
                     onNavigateToAlbum = { selectedSong ->
                         navController.navigateSafelyReplacing(
                             route = Screen.AlbumDetail(selectedSong.albumId),
-                            patternToPop = Screen.AlbumDetail::class
+                            patternToPop = Screen.AlbumDetail::class,
                         )
                     },
                     onNavigateToArtist = { artistId ->
                         navController.navigateSafelyReplacing(
                             route = Screen.ArtistDetail(artistId),
-                            patternToPop = Screen.ArtistDetail::class
+                            patternToPop = Screen.ArtistDetail::class,
                         )
                     },
                     onNavigateToGenre = { selectedSong ->
                         selectedSong.genre?.let {
                             navController.navigateSafely(Screen.GenreDetail(java.net.URLEncoder.encode(it, "UTF-8")))
                         }
-                    }
+                    },
                 )
             }
         },
@@ -538,71 +307,55 @@ fun HomeScreen(
 @Composable
 internal fun HomeScreenContent(
     paddingValuesParent: PaddingValues = PaddingValues(),
-    yourMixSongs: ImmutableList<Song>,
-    dailyMixSongs: ImmutableList<Song> = persistentListOf(),
-    recentlyPlayedSongs: kotlinx.collections.immutable.ImmutableList<RecentlyPlayedSongUiModel> = persistentListOf(),
-    historyPicks: HistoryPicksState = HistoryPicksState(),
-    historyPickActions: HistoryPickActions = HistoryPickActions({ _, _, _ -> }, {}, {}, {}),
-    homeStatsOverviewState: HomeStatsOverviewState = HomeStatsOverviewState.Empty,
-    recapHomeCard: RecapEntry? = null,
-    collagePattern: CollagePattern = CollagePattern.default,
-    collageAutoRotate: Boolean = false,
+    featuredSong: Song? = null,
+    quickTracks: ImmutableList<Song> = persistentListOf(),
+    hasRecentHistory: Boolean = false,
     currentSongId: String? = null,
     isPlaying: Boolean = false,
-    isShuffleEnabled: Boolean = false,
-    shouldShowYourMixLoadingPlaceholder: Boolean = false,
+    onboardingPrimaryMode: String = OpenPlayerOnboardingIds.MODE_LOCAL_DEVICE,
+    shouldShowLoadingPlaceholder: Boolean = false,
     navBarCompactMode: Boolean = false,
-    themeStateHolder: ThemeStateHolder? = null,
     listState: LazyListState = rememberSaveable(saver = LazyListState.Saver) { LazyListState() },
-    onSettingsClick: () -> Unit = {},
-    onChangelogClick: () -> Unit = {},
-    onBetaClick: () -> Unit = {},
-    onStreamingClick: () -> Unit = {},
-    onOpenSidebar: () -> Unit = {},
     isDarkTheme: Boolean = false,
     onThemeToggle: ((Boolean) -> Unit)? = null,
+    onOpenSidebar: () -> Unit = {},
+    onStreamingClick: () -> Unit = {},
+    onSettingsClick: () -> Unit = {},
     onRefreshPlaceholder: () -> Unit = {},
-    onYourMixPlayShuffled: () -> Unit = {},
-    onYourMixSongClick: (Song) -> Unit = {},
-    onOpenRecap: (Int) -> Unit = {},
-    onDismissRecap: (Int) -> Unit = {},
-    dailyMixSectionContent: (@Composable (kotlinx.collections.immutable.ImmutableList<Song>) -> Unit)? = null,
-    onDailyMixOpenClick: () -> Unit = {},
-    onDailyMixSongClick: (Song) -> Unit = {},
-    onDailyMixSongMoreOptions: (Song) -> Unit = {},
-    onRecentlyPlayedSongClick: (Song) -> Unit = {},
-    onRecentlyPlayedSongLongClick: (Song) -> Unit = {},
-    onRecentlyPlayedOpenAllClick: () -> Unit = {},
-    onStatsClick: () -> Unit = {},
+    onPrimaryHeroClick: () -> Unit = {},
+    onShuffleAllClick: () -> Unit = {},
+    onTrackClick: (Song) -> Unit = {},
+    onTrackLongClick: (Song) -> Unit = {},
+    onSeeAllTracksClick: () -> Unit = {},
+    onOpenDailyMix: () -> Unit = {},
+    onOpenLibrary: () -> Unit = {},
+    onOpenStats: () -> Unit = {},
+    onOpenEqualizer: () -> Unit = {},
     overlaysContent: @Composable () -> Unit = {},
 ) {
-    val yourMixSubtitle = stringResource(Res.string.home_your_mix_subtitle)
     val bottomPadding = if (currentSongId != null) MiniPlayerHeight else 0.dp
     val bottomGradientHeight = resolveMainScreenBottomGradientHeight(navBarCompactMode)
-
     val density = LocalDensity.current
-    val scrollThresholdPx = remember(density) { with(density) { 180.dp.toPx() } }
+    val scrollThresholdPx = remember(density) { with(density) { 120.dp.toPx() } }
     val isScrolledPastThreshold = remember {
         derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > scrollThresholdPx }
     }
 
-    Box(
-        modifier = Modifier.fillMaxSize()
-    ) {
+    Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
             modifier = Modifier.fillMaxSize(),
             topBar = {
                 HomeGradientTopBar(
                     onNavigationIconClick = onSettingsClick,
-                    onMoreOptionsClick = onChangelogClick,
-                    onBetaClick = onBetaClick,
                     onStreamingClick = onStreamingClick,
                     onMenuClick = onOpenSidebar,
                     isScrolled = isScrolledPastThreshold.value,
                     isDarkTheme = isDarkTheme,
-                    onThemeToggle = onThemeToggle
+                    onThemeToggle = onThemeToggle,
+                    showBuildBadge = false,
+                    showChangelogButton = false,
                 )
-            }
+            },
         ) { innerPadding ->
             LazyColumn(
                 state = listState,
@@ -610,139 +363,77 @@ internal fun HomeScreenContent(
                     .fillMaxSize()
                     .background(MaterialTheme.colorScheme.background),
                 contentPadding = PaddingValues(
-                    top = innerPadding.calculateTopPadding(),
-                    bottom = paddingValuesParent.calculateBottomPadding()
-                            + 38.dp + bottomPadding
+                    top = innerPadding.calculateTopPadding() + 8.dp,
+                    bottom = paddingValuesParent.calculateBottomPadding() + 36.dp + bottomPadding,
                 ),
-                verticalArrangement = Arrangement.spacedBy(24.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                if (yourMixSongs.isEmpty()) {
-                    item(
-                        key = "your_mix_placeholder",
-                        contentType = "your_mix_placeholder"
-                    ) {
-                        if (shouldShowYourMixLoadingPlaceholder) {
-                            YourMixLoadingPlaceholder()
-                        } else {
-                            YourMixEmptyPlaceholder(
-                                onRefresh = onRefreshPlaceholder
-                            )
-                        }
-                    }
-                } else {
-                    item(
-                        key = "your_mix_header",
-                        contentType = "your_mix_header"
-                    ) {
-                        YourMixHeader(
-                            song = yourMixSubtitle,
-                            isShuffleEnabled = isShuffleEnabled,
-                            onPlayShuffled = onYourMixPlayShuffled
+                item(key = "hero_section", contentType = "hero_section") {
+                    when {
+                        featuredSong != null -> ContinueListeningHeroCard(
+                            featuredSong = featuredSong,
+                            isCurrentSong = featuredSong.id == currentSongId,
+                            isPlaying = isPlaying,
+                            onboardingPrimaryMode = onboardingPrimaryMode,
+                            onPrimaryPlayClick = onPrimaryHeroClick,
+                            onShuffleAllClick = onShuffleAllClick,
+                        )
+                        shouldShowLoadingPlaceholder -> HomeHeroLoadingPlaceholder()
+                        else -> HomeEmptyLibraryCard(
+                            onRefresh = onRefreshPlaceholder,
+                            onConnectServer = onStreamingClick,
                         )
                     }
                 }
 
-                if (yourMixSongs.isNotEmpty()) {
-                    item(
-                        key = "album_art_collage",
-                        contentType = "album_art_collage"
-                    ) {
-                        val patterns = remember { CollagePattern.entries }
-
-                        val activePattern = if (collageAutoRotate) {
-                            var rotationIndex by rememberSaveable { mutableIntStateOf(-1) }
-                            LaunchedEffect(Unit) { rotationIndex++ }
-                            remember(rotationIndex) {
-                                patterns[rotationIndex.coerceAtLeast(0) % patterns.size]
-                            }
-                        } else {
-                            collagePattern
-                        }
-
-                        AlbumArtCollage(
-                            modifier = Modifier.fillMaxWidth(),
-                            songs = yourMixSongs,
-                            padding = 14.dp,
-                            height = 400.dp,
-                            pattern = activePattern,
-                            onSongClick = onYourMixSongClick
-                        )
-                    }
-                }
-
-                // Seasonal: December to mid-January, until dismissed for that year.
-                recapHomeCard?.let { entry ->
-                    item(
-                        key = "recap_home_card",
-                        contentType = "recap_home_card"
-                    ) {
-                        RecapHomeCard(
-                            entry = entry,
-                            onOpen = { onOpenRecap(entry.year) },
-                            onDismiss = { onDismissRecap(entry.year) },
-                            modifier = Modifier.animateItem(),
-                            containerModifier = Modifier.sharedContainer(recapContainerKey(entry.year), cardCorner = HomeCardCorner)
-                        )
-                    }
-                }
-
-                if (dailyMixSongs.isNotEmpty()) {
-                    item(
-                        key = "daily_mix_section",
-                        contentType = "daily_mix_section"
-                    ) {
-                        if (dailyMixSectionContent != null) {
-                            dailyMixSectionContent(dailyMixSongs)
-                        } else {
-                            DailyMixSectionContent(
-                                songs = dailyMixSongs,
-                                currentSongId = currentSongId,
-                                isPlaying = isPlaying,
-                                onClickOpen = onDailyMixOpenClick,
-                                onSongClick = onDailyMixSongClick,
-                                onSongMoreOptions = onDailyMixSongMoreOptions,
-                            )
-                        }
-                    }
-                }
-
-                if (recentlyPlayedSongs.size >= RecentlyPlayedSectionMinSongsToShow) {
-                    item(
-                        key = "recently_played_section",
-                        contentType = "recently_played_section"
-                    ) {
-                        RecentlyPlayedSection(
-                            songs = recentlyPlayedSongs,
-                            onSongClick = onRecentlyPlayedSongClick,
-                            onSongLongClick = onRecentlyPlayedSongLongClick,
-                            onOpenAllClick = onRecentlyPlayedOpenAllClick,
-                            themeStateHolder = themeStateHolder,
-                            currentSongId = currentSongId,
-                            contentPadding = PaddingValues(start = 8.dp, end = 24.dp)
-                        )
-                    }
-                }
-
-                historyPickSections(
-                    state = historyPicks,
-                    actions = historyPickActions,
-                    themeStateHolder = themeStateHolder,
-                    currentSongId = currentSongId,
-                )
-
-                // Always shown, even before any listening history, so Stats stays reachable.
-                item(
-                    key = "listening_stats_preview",
-                    contentType = "listening_stats_preview"
-                ) {
-                    StatsOverviewCard(
-                        state = homeStatsOverviewState,
-                        onClick = onStatsClick,
-                        containerModifier = Modifier.sharedContainer(STATS_CONTAINER_KEY, cardCorner = HomeCardCorner)
+                item(key = "explore_strip", contentType = "explore_strip") {
+                    HomeExploreStrip(
+                        onOpenDailyMix = onOpenDailyMix,
+                        onOpenLibrary = onOpenLibrary,
+                        onOpenServers = onStreamingClick,
+                        onOpenStats = onOpenStats,
+                        onOpenEqualizer = onOpenEqualizer,
                     )
+                }
+
+                if (quickTracks.isNotEmpty()) {
+                    item(key = "quick_tracks_header", contentType = "quick_tracks_header") {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(start = 20.dp, end = 12.dp, top = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Text(
+                                text = if (hasRecentHistory) "Jump Back In" else "Quick Play",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            TextButton(onClick = onSeeAllTracksClick) {
+                                Text(if (hasRecentHistory) "See all" else "Browse library")
+                            }
+                        }
+                    }
+
+                    items(
+                        items = quickTracks,
+                        key = { it.id },
+                        contentType = { "home_track_row" },
+                    ) { song ->
+                        HomeTrackRow(
+                            song = song,
+                            isCurrentSong = song.id == currentSongId,
+                            isPlaying = isPlaying,
+                            onClick = { onTrackClick(song) },
+                            onLongClick = { onTrackLongClick(song) },
+                        )
+                    }
                 }
             }
         }
+
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -754,337 +445,39 @@ internal fun HomeScreenContent(
                             0.0f to Color.Transparent,
                             0.2f to Color.Transparent,
                             0.8f to MaterialTheme.colorScheme.surfaceContainerLowest,
-                            1.0f to MaterialTheme.colorScheme.surfaceContainerLowest
+                            1.0f to MaterialTheme.colorScheme.surfaceContainerLowest,
                         )
                     )
                 )
-        ) {
-
-        }
+        )
     }
     overlaysContent()
 }
 
-@Preview
+@Preview(name = "Home Hero Light", showBackground = true)
 @Composable
 private fun HomeScreenLightPreview() {
-    val recentSongs = PreviewFixtures.sampleSongs
-        .mapIndexed { idx, song ->
-            RecentlyPlayedSongUiModel(
-                song = song,
-                lastPlayedTimestamp = 1_720_000_000_000L - idx * 1_800_000L,
-            )
-        }
-        .toImmutableList()
     OpenPlayerPreview(darkTheme = false) {
         HomeScreenContent(
-            yourMixSongs = PreviewFixtures.sampleSongs,
-            dailyMixSongs = PreviewFixtures.sampleSongs,
-            recentlyPlayedSongs = recentSongs,
-            historyPicks = HistoryPicksState(
-                timeOfDay = PreviewFixtures.sampleSongs.take(4),
-            ),
-            homeStatsOverviewState = HomeStatsOverviewState.Ready(AndroidPreviewFixtures.sampleStatsSummary),
-            recapHomeCard = RecapEntry(year = 2026, isSoFar = true),
+            featuredSong = PreviewFixtures.sampleSongs.first(),
+            quickTracks = PreviewFixtures.sampleSongs,
+            hasRecentHistory = true,
             currentSongId = PreviewFixtures.sampleSongs.first().id,
             isPlaying = true,
+            isDarkTheme = false,
         )
     }
 }
 
-@Preview
+@Preview(name = "Home Hero Dark Empty", showBackground = true)
 @Composable
 private fun HomeScreenDarkEmptyPreview() {
     OpenPlayerPreview(darkTheme = true) {
         HomeScreenContent(
-            yourMixSongs = persistentListOf(),
-            dailyMixSongs = persistentListOf(),
-            recentlyPlayedSongs = persistentListOf(),
-            homeStatsOverviewState = HomeStatsOverviewState.Empty,
-            shouldShowYourMixLoadingPlaceholder = false,
-        )
-    }
-}
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun YourMixLoadingPlaceholder() {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(256.dp)
-            .padding(16.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        LoadingIndicator(
-            modifier = Modifier.size(128.dp),
-            color = MaterialTheme.colorScheme.primary
-        )
-    }
-}
-
-@Composable
-private fun YourMixEmptyPlaceholder(
-    onRefresh: () -> Unit
-) {
-    val colors = MaterialTheme.colorScheme
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 256.dp)
-            .padding(horizontal = 24.dp, vertical = 16.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Surface(
-                modifier = Modifier.size(76.dp),
-                shape = ShapeCache.expressiveHero,
-                color = colors.secondaryContainer,
-                contentColor = colors.onSecondaryContainer
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = vectorResource(Res.drawable.rounded_music_note_24),
-                        contentDescription = null,
-                        modifier = Modifier.size(34.dp)
-                    )
-                }
-            }
-
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Text(
-                    text = stringResource(Res.string.home_empty_placeholder_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = colors.onSurface,
-                    textAlign = TextAlign.Center
-                )
-                Text(
-                    text = stringResource(Res.string.home_empty_placeholder_subtitle),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-
-            FilledTonalButton(
-                onClick = onRefresh,
-                shape = AbsoluteSmoothCornerShape(
-                    cornerRadiusTL = 22.dp,
-                    smoothnessAsPercentTR = 60,
-                    cornerRadiusBR = 22.dp,
-                    smoothnessAsPercentTL = 60,
-                    cornerRadiusBL = 22.dp,
-                    smoothnessAsPercentBR = 60,
-                    cornerRadiusTR = 22.dp,
-                    smoothnessAsPercentBL = 60,
-                )
-            ) {
-                Icon(
-                    imageVector = vectorResource(Res.drawable.rounded_refresh_24),
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(text = stringResource(Res.string.home_empty_placeholder_refresh))
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-fun YourMixHeader(
-    song: String,
-    isShuffleEnabled: Boolean = false,
-    onPlayShuffled: () -> Unit
-) {
-    val buttonCorners = 68.dp
-    val colors = MaterialTheme.colorScheme
-
-    val titleStyle = rememberYourMixTitleStyle()
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(256.dp)
-            .padding(16.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .padding(top = 48.dp, start = 12.dp)
-        ) {
-            Text(
-                text = stringResource(Res.string.home_your_mix_title),
-                style = titleStyle,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier
-            )
-
-            Text(
-                text = song,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                modifier = Modifier.padding(start = 8.dp)
-            )
-        }
-        LargeExtendedFloatingActionButton(
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(end = 12.dp),
-            onClick = onPlayShuffled,
-            containerColor = if (isShuffleEnabled) colors.primary else colors.tertiaryContainer,
-            contentColor = if (isShuffleEnabled) colors.onPrimary else colors.onTertiaryContainer,
-            shape = AbsoluteSmoothCornerShape(
-                cornerRadiusTL = buttonCorners,
-                smoothnessAsPercentTR = 60,
-                cornerRadiusBR = buttonCorners,
-                smoothnessAsPercentTL = 60,
-                cornerRadiusBL = buttonCorners,
-                smoothnessAsPercentBR = 60,
-                cornerRadiusTR = buttonCorners,
-                smoothnessAsPercentBL = 60,
-            )
-        ) {
-            Icon(
-                painter = painterResource(Res.drawable.rounded_shuffle_24),
-                contentDescription = stringResource(Res.string.cd_shuffle_play),
-                modifier = Modifier.size(36.dp)
-            )
-        }
-    }
-}
-
-
-@Composable
-fun SongListItemFavs(
-    modifier: Modifier = Modifier,
-    cardCorners: Dp = 12.dp,
-    title: String,
-    artist: String,
-    albumArtUrl: String?,
-    isPlaying: Boolean,
-    isCurrentSong: Boolean,
-    onClick: () -> Unit
-) {
-    val colors = MaterialTheme.colorScheme
-    val containerColor = if (isCurrentSong) colors.primaryContainer.copy(alpha = 0.46f) else colors.surfaceContainer
-    val contentColor = if (isCurrentSong) colors.primary else colors.onSurface
-
-    Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(cardCorners),
-        colors = CardDefaults.cardColors(containerColor = containerColor),
-        elevation = CardDefaults.cardElevation(0.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .padding(12.dp)
-                .fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(
-                modifier = Modifier
-                    .weight(0.9f),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                SmartImage(
-                    model = albumArtUrl,
-                    contentDescription = stringResource(Res.string.cd_album_art_for_title, title),
-                    contentScale = ContentScale.Crop,
-                    shape = RoundedCornerShape(8.dp),
-                    modifier = Modifier.size(48.dp)
-                )
-                Spacer(Modifier.width(16.dp))
-                Column(modifier = Modifier) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = if (isCurrentSong) FontWeight.Bold else FontWeight.Normal,
-                        color = contentColor,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        text = artist, style = MaterialTheme.typography.bodyMedium,
-                        color = contentColor.copy(alpha = 0.7f),
-                        maxLines = 1, overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
-            Spacer(Modifier.width(16.dp))
-            if (isCurrentSong) {
-                PlayingEqIcon(
-                    modifier = Modifier
-                        .weight(0.1f)
-                        .padding(start = 8.dp)
-                        .size(width = 18.dp, height = 16.dp),
-                    color = colors.primary,
-                    isPlaying = isPlaying
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun SongListItemFavsWrapper(
-    song: Song,
-    playerViewModel: PlayerViewModel,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val stablePlayerState by playerViewModel.stablePlayerState.collectAsStateWithLifecycle()
-
-    val isThisSongPlaying = remember(song.id, stablePlayerState.currentSong?.id, stablePlayerState.isPlaying) {
-        song.id == stablePlayerState.currentSong?.id
-    }
-
-    SongListItemFavs(
-        modifier = modifier,
-        cardCorners = 0.dp,
-        title = song.title,
-        artist = song.displayArtist,
-        albumArtUrl = song.albumArtUriString,
-        isPlaying = stablePlayerState.isPlaying,
-        isCurrentSong = song.id == stablePlayerState.currentSong?.id,
-        onClick = onClick
-    )
-}
-
-
-@OptIn(ExperimentalTextApi::class)
-@Composable
-private fun rememberYourMixTitleStyle(): TextStyle {
-    return remember {
-        TextStyle(
-            fontFamily = FontFamily(
-                Font(
-                    resId = R.font.gflex_variable,
-                    variationSettings = FontVariation.Settings(
-                        FontVariation.weight(636),
-                        FontVariation.width(152f),
-                        FontVariation.Setting("ROND", 50f),
-                        FontVariation.Setting("XTRA", 520f),
-                        FontVariation.Setting("YOPQ", 90f),
-                        FontVariation.Setting("YTLC", 505f)
-                    )
-                )
-            ),
-            fontWeight = FontWeight(760),
-            fontSize = 64.sp,
-            lineHeight = 62.sp
+            featuredSong = null,
+            quickTracks = persistentListOf(),
+            shouldShowLoadingPlaceholder = false,
+            isDarkTheme = true,
         )
     }
 }

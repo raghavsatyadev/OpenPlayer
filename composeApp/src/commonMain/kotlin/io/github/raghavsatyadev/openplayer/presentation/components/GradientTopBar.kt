@@ -104,13 +104,15 @@ fun GenreGradientTopBar(
 @Composable
 fun HomeGradientTopBar(
     onNavigationIconClick: () -> Unit,
-    onMoreOptionsClick: () -> Unit,
-    onBetaClick: () -> Unit,
+    onMoreOptionsClick: () -> Unit = {},
+    onBetaClick: () -> Unit = {},
     onStreamingClick: () -> Unit,
     onMenuClick: () -> Unit,
     isScrolled: Boolean = false,
     isDarkTheme: Boolean = true,
     onThemeToggle: ((toDark: Boolean) -> Unit)? = null,
+    showBuildBadge: Boolean = false,
+    showChangelogButton: Boolean = false,
 ) {
     val surfaceContainerHigh = MaterialTheme.colorScheme.surfaceContainerHighest
 
@@ -149,24 +151,26 @@ fun HomeGradientTopBar(
                         )
                     }
                 }
-                FilledTonalButton(
-                    shape = CircleShape,
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
-                    colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        contentColor = MaterialTheme.colorScheme.onSurface
-                    ),
-                    onClick = onBetaClick
-                ) {
-                    Text(
-                        text = when (AppBuildInfo.buildType) {
-                            "release" -> stringResource(Res.string.presentation_batch_g_topbar_build_stable)
-                            "debug" -> stringResource(Res.string.presentation_batch_g_topbar_build_debug)
-                            else -> AppBuildInfo.buildType.replaceFirstChar { it.uppercase() }
-                        },
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold
-                    )
+                if (showBuildBadge) {
+                    FilledTonalButton(
+                        shape = CircleShape,
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            contentColor = MaterialTheme.colorScheme.onSurface
+                        ),
+                        onClick = onBetaClick
+                    ) {
+                        Text(
+                            text = when (AppBuildInfo.buildType) {
+                                "release" -> stringResource(Res.string.presentation_batch_g_topbar_build_stable)
+                                "debug" -> stringResource(Res.string.presentation_batch_g_topbar_build_debug)
+                                else -> AppBuildInfo.buildType.replaceFirstChar { it.uppercase() }
+                            },
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
                 }
             }
         },
@@ -199,19 +203,21 @@ fun HomeGradientTopBar(
                         )
                     }
                 }
-                val changelogLabel = stringResource(Res.string.presentation_batch_g_topbar_cd_changelog)
-                IconTooltip(changelogLabel) {
-                    FilledIconButton(
-                        colors = IconButtonDefaults.filledIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            contentColor = MaterialTheme.colorScheme.onSurface
-                        ),
-                        onClick = onMoreOptionsClick
-                    ) {
-                        Icon(
-                            painter = painterResource(Res.drawable.round_newspaper_24),
-                            contentDescription = changelogLabel
-                        )
+                if (showChangelogButton) {
+                    val changelogLabel = stringResource(Res.string.presentation_batch_g_topbar_cd_changelog)
+                    IconTooltip(changelogLabel) {
+                        FilledIconButton(
+                            colors = IconButtonDefaults.filledIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                contentColor = MaterialTheme.colorScheme.onSurface
+                            ),
+                            onClick = onMoreOptionsClick
+                        ) {
+                            Icon(
+                                painter = painterResource(Res.drawable.round_newspaper_24),
+                                contentDescription = changelogLabel
+                            )
+                        }
                     }
                 }
                 val settingsLabel = stringResource(Res.string.settings_top_bar_title)

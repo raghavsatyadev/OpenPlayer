@@ -70,6 +70,7 @@ kotlin {
             api(appkit.appkit.theme.reveal)
             api(appkit.appkit.theme.ui)
             api(appkit.appkit.ui.components)
+            api(appkit.appkit.onboarding)
             implementation(appkit.appkit.core.utils)
             implementation(appkit.appkit.settings.transfer)
             implementation(appkit.compose.adaptive.mp)

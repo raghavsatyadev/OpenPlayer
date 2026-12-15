@@ -46,6 +46,7 @@ data class SetupUiState(
     val externalArtistImagesEnabled: Boolean = false,
     val alarmsPermissionGranted: Boolean = false,
     val appThemeMode: AppThemeMode = AppThemeMode.DARK,
+    val onboardingPrimaryMode: String = "local_device",
     val isInspectingBackup: Boolean = false,
     val isRestoringBackup: Boolean = false,
     val restorePlan: RestorePlan? = null,
@@ -146,6 +147,12 @@ class SetupViewModel(
         viewModelScope.launch {
             fileExplorerStateHolder.isLoading.collect { loading ->
                 _uiState.update { it.copy(isLoadingDirectories = loading) }
+            }
+        }
+
+        viewModelScope.launch {
+            userPreferencesRepository.onboardingPrimaryModeFlow.collect { mode ->
+                _uiState.update { it.copy(onboardingPrimaryMode = mode) }
             }
         }
     }
@@ -285,8 +292,15 @@ class SetupViewModel(
         }
     }
 
-    fun setSetupComplete() {
+    fun setOnboardingPrimaryMode(mode: String) {
         viewModelScope.launch {
+            userPreferencesRepository.setOnboardingPrimaryMode(mode)
+        }
+    }
+
+    fun setSetupComplete(primaryMode: String? = null) {
+        viewModelScope.launch {
+            primaryMode?.let { userPreferencesRepository.setOnboardingPrimaryMode(it) }
             completeSetup(syncAfter = true)
         }
     }

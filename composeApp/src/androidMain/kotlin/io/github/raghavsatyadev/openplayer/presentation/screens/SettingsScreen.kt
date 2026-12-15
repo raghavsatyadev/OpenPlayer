@@ -119,6 +119,7 @@ fun SettingsScreen(
     SettingsScreenContent(
         onNavigationIconClick = onNavigationIconClick,
         onNavigate = { navController.navigateSafely(it) },
+        onReplayOnboarding = settingsViewModel::resetSetupFlow,
         searchResultsContent = { query, results, contentPadding, modifier ->
             SettingsSearchResultsContent(
                 query = query,
@@ -138,6 +139,7 @@ fun SettingsScreen(
 internal fun SettingsScreenContent(
     onNavigationIconClick: () -> Unit = {},
     onNavigate: (Screen) -> Unit = {},
+    onReplayOnboarding: () -> Unit = {},
     searchResultsContent: @Composable (query: String, results: List<SearchResultSection>, contentPadding: PaddingValues, modifier: Modifier) -> Unit = { _, _, _, _ -> },
 ) {
     val inPreview = androidx.compose.ui.platform.LocalInspectionMode.current
@@ -341,6 +343,18 @@ internal fun SettingsScreenContent(
                             Spacer(modifier = Modifier.height(2.dp))
                         }
                     }
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+                ExpressiveSettingsGroup {
+                    ExpressiveNavigationItem(
+                        title = "Re-run Setup Guide",
+                        subtitle = "Tailor your listening mode, permissions, folders & servers",
+                        icon = vectorResource(Res.drawable.rounded_refresh_24),
+                        colors = colorScheme.primaryContainer to colorScheme.onPrimaryContainer,
+                        onClick = onReplayOnboarding,
+                        shape = RoundedCornerShape(24.dp),
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))
