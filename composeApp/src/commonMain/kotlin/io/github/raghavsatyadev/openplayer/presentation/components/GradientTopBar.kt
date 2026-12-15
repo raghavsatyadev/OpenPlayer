@@ -177,17 +177,9 @@ fun HomeGradientTopBar(
         actions = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
                 modifier = Modifier.padding(end = 14.dp)
             ) {
-                if (onThemeToggle != null) {
-                    // Shows the current theme (moon in dark, sun in light); one tap flips it with a circular reveal.
-                    ExpressiveThemeToggleButton(
-                        mode = AppThemeMode.of(isDarkTheme),
-                        onModeChange = { onThemeToggle(it.isDark) },
-                        toLightLabel = stringResource(Res.string.setcat_theme_light),
-                        toDarkLabel = stringResource(Res.string.setcat_theme_dark)
-                    )
-                }
                 val streamingLabel = stringResource(Res.string.presentation_batch_g_streaming_title)
                 IconTooltip(streamingLabel) {
                     FilledIconButton(
@@ -219,6 +211,15 @@ fun HomeGradientTopBar(
                             )
                         }
                     }
+                }
+                if (onThemeToggle != null) {
+                    // Standard top-right slot: Dark/Light theme toggle immediately beside Settings.
+                    ExpressiveThemeToggleButton(
+                        mode = AppThemeMode.of(isDarkTheme),
+                        onModeChange = { onThemeToggle(it.isDark) },
+                        toLightLabel = stringResource(Res.string.setcat_theme_light),
+                        toDarkLabel = stringResource(Res.string.setcat_theme_dark)
+                    )
                 }
                 val settingsLabel = stringResource(Res.string.settings_top_bar_title)
                 IconTooltip(settingsLabel) {

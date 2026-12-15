@@ -1,8 +1,8 @@
 package io.github.raghavsatyadev.openplayer.presentation.screens
 
-import androidx.compose.ui.graphics.vector.ImageVector
-
 import io.github.raghavsatyadev.appkit.diagnostics.ui.DiagnosticsSettingsSection
+import io.github.raghavsatyadev.appkit.theme.AppThemeMode
+import io.github.raghavsatyadev.appkit.theme.ui.ExpressiveThemeSwitchRow
 import io.github.raghavsatyadev.openplayer.presentation.navigation.container
 import io.github.raghavsatyadev.openplayer.presentation.navigation.sharedContainer
 import io.github.raghavsatyadev.openplayer.presentation.utils.AppBackHandler
@@ -15,10 +15,8 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.rememberTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -31,28 +29,15 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -64,31 +49,21 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
-import org.jetbrains.compose.resources.painterResource
 import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import io.github.raghavsatyadev.openplayer.presentation.components.CollapsibleCommonTopBar
-import io.github.raghavsatyadev.openplayer.presentation.components.ExpressiveTopBarContent
 import io.github.raghavsatyadev.openplayer.presentation.components.MiniPlayerHeight
-import io.github.raghavsatyadev.openplayer.presentation.model.SettingsCategory
 import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
 import io.github.raghavsatyadev.openplayer.presentation.settings.search.SearchResultSection
 import io.github.raghavsatyadev.openplayer.presentation.settings.search.SettingsFuzzySearchEngine
@@ -101,7 +76,6 @@ import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import io.github.raghavsatyadev.openplayer.presentation.navigation.AppNavigator
 import io.github.raghavsatyadev.openplayer.presentation.navigation.Screen
-import io.github.raghavsatyadev.openplayer.data.preferences.LaunchTab
 import io.github.raghavsatyadev.openplayer.resources.*
 import io.github.raghavsatyadev.openplayer.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -117,6 +91,8 @@ fun SettingsScreen(
     val uiState by settingsViewModel.uiState.collectAsStateWithLifecycle()
 
     SettingsScreenContent(
+        appThemeMode = uiState.appThemeMode,
+        onAppThemeModeChange = settingsViewModel::setAppThemeMode,
         onNavigationIconClick = onNavigationIconClick,
         onNavigate = { navController.navigateSafely(it) },
         onReplayOnboarding = settingsViewModel::resetSetupFlow,
@@ -137,6 +113,8 @@ fun SettingsScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SettingsScreenContent(
+    appThemeMode: AppThemeMode = AppThemeMode.DARK,
+    onAppThemeModeChange: (AppThemeMode) -> Unit = {},
     onNavigationIconClick: () -> Unit = {},
     onNavigate: (Screen) -> Unit = {},
     onReplayOnboarding: () -> Unit = {},
@@ -315,6 +293,29 @@ internal fun SettingsScreenContent(
 
             item {
                 val colorScheme = MaterialTheme.colorScheme
+                SettingsSectionHeader("Appearance")
+                Surface(
+                    shape = RoundedCornerShape(24.dp),
+                    color = colorScheme.surfaceContainer,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    ExpressiveThemeSwitchRow(
+                        mode = appThemeMode,
+                        onModeChange = onAppThemeModeChange,
+                        title = stringResource(Res.string.setcat_app_theme_label),
+                        lightLabel = stringResource(Res.string.setcat_theme_light),
+                        darkLabel = stringResource(Res.string.setcat_theme_dark),
+                        leading = {
+                            Icon(
+                                imageVector = vectorResource(Res.drawable.rounded_light_mode_24),
+                                contentDescription = null,
+                                tint = colorScheme.secondary,
+                            )
+                        },
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
                 ExpressiveSettingsGroup {
                     mainSettingsEntries.forEachIndexed { index, entry ->
                         val shape = settingsGroupItemShape(index, mainSettingsEntries.size)
@@ -346,6 +347,7 @@ internal fun SettingsScreenContent(
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))
+                SettingsSectionHeader("Re-run Setup Guide")
                 ExpressiveSettingsGroup {
                     ExpressiveNavigationItem(
                         title = "Re-run Setup Guide",
@@ -358,6 +360,7 @@ internal fun SettingsScreenContent(
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))
+                SettingsSectionHeader("Diagnostics & Logs")
                 DiagnosticsSettingsSection()
                 Spacer(modifier = Modifier.height(32.dp))
             }
@@ -369,92 +372,18 @@ internal fun SettingsScreenContent(
                 onBackClick = onNavigationIconClick
         )
 
-        // Fullscreen expanded search overlay with auto-focus
-        AnimatedVisibility(
+        SettingsSearchOverlay(
             visible = isSearchActive,
-            enter = fadeIn(tween(250)) + slideInVertically(initialOffsetY = { -it / 4 }),
-            exit = fadeOut(tween(200)) + slideOutVertically(targetOffsetY = { -it / 4 }),
-            modifier = Modifier
-                .fillMaxSize()
-                .zIndex(100f)
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.surface)
-            ) {
-                Column(modifier = Modifier.fillMaxSize()) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier
-                                .statusBarsPadding()
-                                .fillMaxWidth()
-                                .height(64.dp)
-                                .padding(horizontal = 8.dp)
-                        ) {
-                            IconButton(onClick = {
-                                isSearchActive = false
-                                searchFieldValue = TextFieldValue("")
-                            }) {
-                                Icon(
-                                    imageVector = vectorResource(Res.drawable.rounded_arrow_back_24),
-                                    contentDescription = stringResource(Res.string.auth_cd_back),
-                                    tint = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-
-                            OutlinedTextField(
-                                value = searchFieldValue,
-                                onValueChange = { searchFieldValue = it },
-                                placeholder = {
-                                    Text(
-                                        text = stringResource(Res.string.settings_search_hint),
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
-                                    )
-                                },
-                                singleLine = true,
-                                colors = TextFieldDefaults.colors(
-                                    focusedContainerColor = Color.Transparent,
-                                    unfocusedContainerColor = Color.Transparent,
-                                    focusedIndicatorColor = Color.Transparent,
-                                    unfocusedIndicatorColor = Color.Transparent
-                                ),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .focusRequester(searchFocusRequester)
-                            )
-
-                            if (searchQuery.isNotEmpty()) {
-                                IconButton(onClick = { searchFieldValue = TextFieldValue("") }) {
-                                    Icon(
-                                        imageVector = vectorResource(Res.drawable.rounded_close_24),
-                                        contentDescription = stringResource(Res.string.cd_clear_search_query),
-                                        tint = MaterialTheme.colorScheme.onSurface
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    searchResultsContent(
-                        searchQuery,
-                        searchResults,
-                        PaddingValues(
-                            top = 16.dp,
-                            bottom = 16.dp + MiniPlayerHeight,
-                            start = 16.dp,
-                            end = 16.dp
-                        ),
-                        Modifier.weight(1f)
-                    )
-                }
-            }
-        }
+            searchFieldValue = searchFieldValue,
+            onSearchFieldValueChange = { searchFieldValue = it },
+            searchFocusRequester = searchFocusRequester,
+            searchResults = searchResults,
+            onClose = {
+                isSearchActive = false
+                searchFieldValue = TextFieldValue("")
+            },
+            searchResultsContent = searchResultsContent,
+        )
 
         var isTransitioning by remember { mutableStateOf(!inPreview) }
         LaunchedEffect(Unit) {
@@ -481,7 +410,7 @@ internal fun SettingsScreenContent(
 @Composable
 private fun SettingsScreenLightPreview() {
     OpenPlayerPreview(darkTheme = false) {
-        SettingsScreenContent()
+        SettingsScreenContent(appThemeMode = AppThemeMode.LIGHT)
     }
 }
 
@@ -489,133 +418,6 @@ private fun SettingsScreenLightPreview() {
 @Composable
 private fun SettingsScreenDarkPreview() {
     OpenPlayerPreview(darkTheme = true) {
-        SettingsScreenContent()
-    }
-}
-
-@Composable
-fun ExpressiveNavigationItem(
-    title: String,
-    subtitle: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    colors: Pair<Color, Color>,
-    onClick: () -> Unit,
-    shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(24.dp)
-) {
-    Surface(
-        onClick = onClick,
-        shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = Modifier.fillMaxWidth().height(88.dp)
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(16.dp).fillMaxSize()
-        ) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(56.dp)
-                    .clip(CircleShape)
-                    .background(colors.first)
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = colors.second,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-
-            Spacer(modifier = Modifier.width(16.dp))
-
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1
-                )
-                Text(
-                    text = subtitle,
-                    overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f),
-                    maxLines = 2
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun ExpressiveCategoryItem(
-    category: SettingsCategory,
-    onClick: () -> Unit,
-    shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(24.dp),
-    customColors: Pair<Color, Color>? = null
-) {
-    Surface(
-        onClick = onClick,
-        shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = Modifier.fillMaxWidth().height(88.dp) 
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(16.dp).fillMaxSize()
-        ) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(56.dp)
-                    .clip(CircleShape)
-                    .background(customColors?.first ?: MaterialTheme.colorScheme.primaryContainer)
-            ) {
-                Icon(
-                    painter = painterResource(category.iconRes),
-                    contentDescription = null,
-                    tint = customColors?.second ?: MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-            
-            Spacer(modifier = Modifier.width(16.dp))
-            
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(category.titleRes),
-                    overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1
-                )
-                Text(
-                    text = stringResource(category.subtitleRes),
-                    overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f),
-                    maxLines = 2
-                )
-            }
-            
-            Spacer(modifier = Modifier.width(8.dp))
-            
-        }
-    }
-}
-
-@Composable
-fun ExpressiveSettingsGroup(content: @Composable () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .background(Color.Transparent)
-    ) {
-        content()
+        SettingsScreenContent(appThemeMode = AppThemeMode.DARK)
     }
 }

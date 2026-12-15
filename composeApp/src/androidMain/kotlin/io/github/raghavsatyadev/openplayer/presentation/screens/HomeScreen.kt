@@ -465,6 +465,7 @@ private fun HomeScreenLightPreview() {
             currentSongId = PreviewFixtures.sampleSongs.first().id,
             isPlaying = true,
             isDarkTheme = false,
+            onThemeToggle = {},
         )
     }
 }
@@ -478,6 +479,7 @@ private fun HomeScreenDarkEmptyPreview() {
             quickTracks = persistentListOf(),
             shouldShowLoadingPlaceholder = false,
             isDarkTheme = true,
+            onThemeToggle = {},
         )
     }
 }
