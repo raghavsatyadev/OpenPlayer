@@ -274,6 +274,7 @@ import io.github.raghavsatyadev.openplayer.resources.stringResource
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.vectorResource
+import androidx.compose.foundation.layout.widthIn
 
 val ListExtraBottomGap = 30.dp
 val PlayerSheetCollapsedCornerRadius = 32.dp
@@ -1895,6 +1896,8 @@ fun LibraryScreen(
         var mergePlaylistName by remember { mutableStateOf("") }
 
         AlertDialog(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+            properties = DialogProperties(usePlatformDefaultWidth = false),
             onDismissRequest = {
                 showMergePlaylistDialog = false
                 pendingMergePlaylistIds = emptyList()

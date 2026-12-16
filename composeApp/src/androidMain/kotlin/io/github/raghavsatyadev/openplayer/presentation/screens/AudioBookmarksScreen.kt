@@ -158,6 +158,8 @@ import io.github.raghavsatyadev.openplayer.resources.pluralStringResource
 import io.github.raghavsatyadev.openplayer.resources.stringResource
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.vectorResource
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.window.DialogProperties
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -1642,6 +1644,8 @@ private fun ConfirmDeleteBookmarksDialog(
     onConfirm: () -> Unit
 ) {
     AlertDialog(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+        properties = DialogProperties(usePlatformDefaultWidth = false),
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(28.dp),
         title = {
@@ -2415,6 +2419,8 @@ private fun RenameBookmarkDialog(
     val canRename = trimmedTitle.isNotEmpty() && trimmedTitle != bookmark.title
 
     AlertDialog(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+        properties = DialogProperties(usePlatformDefaultWidth = false),
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(28.dp),
         title = {

@@ -1182,6 +1182,8 @@ fun QueueBottomSheet(
 
         if (showClearQueueDialog) {
             AlertDialog(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+                properties = DialogProperties(usePlatformDefaultWidth = false),
                 onDismissRequest = { showClearQueueDialog = false },
                 title = { Text(stringResource(Res.string.presentation_batch_e_clear_queue_dialog_title)) },
                 text = { Text(stringResource(Res.string.presentation_batch_e_clear_queue_dialog_message)) },

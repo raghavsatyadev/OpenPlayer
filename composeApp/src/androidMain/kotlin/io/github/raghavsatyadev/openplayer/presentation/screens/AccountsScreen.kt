@@ -110,6 +110,8 @@ import io.github.raghavsatyadev.openplayer.resources.*
 import io.github.raghavsatyadev.openplayer.resources.stringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.vectorResource
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.window.DialogProperties
 
 @Composable
 fun AccountsScreen(
@@ -1120,6 +1122,8 @@ private fun ListenBrainzTokenDialog(
     val failedState = connectState as? ListenBrainzConnectState.Failed
 
     AlertDialog(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+        properties = DialogProperties(usePlatformDefaultWidth = false),
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.accounts_listenbrainz_token_dialog_title)) },
         text = {

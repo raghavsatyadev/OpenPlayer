@@ -20,6 +20,8 @@ import io.github.raghavsatyadev.openplayer.ui.theme.RoundedSans
 import androidx.compose.ui.text.style.TextOverflow
 import io.github.raghavsatyadev.openplayer.resources.*
 import io.github.raghavsatyadev.openplayer.resources.stringResource
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.window.DialogProperties
 
 @Composable
 fun SavePresetDialog(
@@ -30,6 +32,8 @@ fun SavePresetDialog(
     var isError by remember { mutableStateOf(false) }
 
     AlertDialog(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+        properties = DialogProperties(usePlatformDefaultWidth = false),
         onDismissRequest = onDismiss,
         title = {
             Text(text = stringResource(Res.string.equalizer_save_custom_preset_title), fontFamily = RoundedSans)
@@ -94,6 +98,8 @@ fun RenamePresetDialog(
     var isError by remember { mutableStateOf(false) }
 
     AlertDialog(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+        properties = DialogProperties(usePlatformDefaultWidth = false),
         onDismissRequest = onDismiss,
         title = {
             Text(text = stringResource(Res.string.equalizer_rename_preset_title), fontFamily = RoundedSans)

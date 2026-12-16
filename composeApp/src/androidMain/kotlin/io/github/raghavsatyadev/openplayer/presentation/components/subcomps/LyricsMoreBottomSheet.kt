@@ -48,6 +48,8 @@ import io.github.raghavsatyadev.openplayer.resources.*
 import io.github.raghavsatyadev.openplayer.resources.stringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.vectorResource
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.window.DialogProperties
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -205,6 +207,8 @@ fun LyricsMoreBottomSheet(
 
             if (showResetDialog) {
                 androidx.compose.material3.AlertDialog(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+                    properties = DialogProperties(usePlatformDefaultWidth = false),
                     onDismissRequest = { showResetDialog = false },
                     title = { Text(stringResource(Res.string.lyrics_more_dialog_reset_title)) },
                     text = { Text(stringResource(Res.string.lyrics_more_dialog_reset_message)) },

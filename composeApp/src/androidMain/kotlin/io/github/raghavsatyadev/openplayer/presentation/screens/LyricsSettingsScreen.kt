@@ -75,6 +75,8 @@ import io.github.raghavsatyadev.openplayer.resources.*
 import io.github.raghavsatyadev.openplayer.resources.stringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.vectorResource
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.window.DialogProperties
 
 private const val MIN_LYRICS_BLUR_STRENGTH = 0.1f
 private const val MAX_LYRICS_BLUR_STRENGTH = 2f
@@ -357,6 +359,8 @@ internal fun LyricsSettingsScreenContent(
 
     if (showClearLyricsDialog) {
         AlertDialog(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+            properties = DialogProperties(usePlatformDefaultWidth = false),
             icon = { Icon(vectorResource(Res.drawable.rounded_warning_24), null) },
             title = { Text(stringResource(Res.string.dialog_reset_lyrics_title)) },
             text = { Text(stringResource(Res.string.dialog_cannot_undo)) },

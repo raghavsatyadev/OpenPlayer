@@ -55,6 +55,9 @@ import io.github.raghavsatyadev.openplayer.utils.PlaybackSpeedUtils
 import io.github.raghavsatyadev.openplayer.resources.*
 import io.github.raghavsatyadev.openplayer.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.window.DialogProperties
 
 const val PLAYBACK_SPEED_SLIDER_TEST_TAG = "playback_speed_slider"
 
@@ -275,6 +278,8 @@ fun PlaybackSpeedInputDialog(
     }
 
     AlertDialog(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+        properties = DialogProperties(usePlatformDefaultWidth = false),
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.playback_speed_custom_title)) },
         text = {

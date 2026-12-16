@@ -74,6 +74,7 @@ import io.github.raghavsatyadev.openplayer.resources.*
 import io.github.raghavsatyadev.openplayer.resources.stringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.vectorResource
+import androidx.compose.foundation.layout.widthIn
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -89,6 +90,8 @@ fun ReorderPresetsSheet(
 
     if (showResetDialog) {
         AlertDialog(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+            properties = DialogProperties(usePlatformDefaultWidth = false),
             onDismissRequest = { showResetDialog = false },
             title = { Text(stringResource(Res.string.presentation_batch_e_reset_presets_title)) },
             text = { Text(stringResource(Res.string.presentation_batch_e_reset_presets_message)) },

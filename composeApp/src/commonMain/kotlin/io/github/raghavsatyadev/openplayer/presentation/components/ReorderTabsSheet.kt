@@ -66,6 +66,8 @@ import io.github.raghavsatyadev.openplayer.resources.stringResource
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.vectorResource
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.window.DialogProperties
 
 /**
  * The stored order *is* the list of visible tabs, so every known tab missing from it is hidden.
@@ -104,6 +106,8 @@ fun ReorderTabsSheet(
 
     if (showResetDialog) {
         AlertDialog(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+            properties = DialogProperties(usePlatformDefaultWidth = false),
             onDismissRequest = { showResetDialog = false },
             title = { Text(stringResource(Res.string.reorder_tabs_reset_dialog_title)) },
             text = { Text(stringResource(Res.string.reorder_tabs_reset_dialog_body)) },

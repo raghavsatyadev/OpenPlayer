@@ -39,6 +39,8 @@ import io.github.raghavsatyadev.openplayer.resources.*
 import io.github.raghavsatyadev.openplayer.resources.pluralStringResource
 import io.github.raghavsatyadev.openplayer.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.window.DialogProperties
 
 /** Default name for a new saved queue: the current date and time. */
 fun defaultSavedQueueName(nowMs: Long): String =
@@ -53,6 +55,8 @@ fun SaveQueueDialog(
 ) {
     var name by rememberSaveable { mutableStateOf(defaultName) }
     AlertDialog(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+        properties = DialogProperties(usePlatformDefaultWidth = false),
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.saved_queues_save_title)) },
         text = {
@@ -130,6 +134,8 @@ fun SavedQueuesContent(
 
     pendingDelete?.let { queue ->
         AlertDialog(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+            properties = DialogProperties(usePlatformDefaultWidth = false),
             onDismissRequest = { pendingDelete = null },
             title = { Text(stringResource(Res.string.saved_queues_delete_title)) },
             text = { Text(stringResource(Res.string.saved_queues_delete_message, queue.name)) },
