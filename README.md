@@ -19,6 +19,12 @@
   <img src="docs/screenshots/online-services.png" width="23%" alt="Music Management settings with online cover and genre lookups switched off">
 </p>
 
+## In action
+
+<p align="center">
+  <img src="docs/media/demo.gif" alt="OpenPlayer demo walking through theme, library layout, and navigation setup" width="260" />
+</p>
+
 ## What It Does
 
 OpenPlayer plays music stored on your phone and connects to your own Navidrome, Subsonic, or Jellyfin server when you want to stream or download tracks for offline listening. Adaptive onboarding lets you start with local files, connect a self-hosted server, or restore an existing backup right from the setup screen, while keeping optional online metadata lookups turned off until you enable them.
