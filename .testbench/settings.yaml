@@ -1,0 +1,178 @@
+# Theme, diagnostics, backup dialogs and Back parity. All start fresh (emulators only).
+# Home toggle content-desc names the action; the Settings "App Theme" row names the current theme.
+# No file picker is opened and no GitHub issue is submitted.
+
+- id: openplayer_settings_theme_persistence
+  project_id: openplayer
+  name: "Settings — Dark/Light toggle survives a relaunch"
+  journey: settings
+  driver: androidworld
+  tier: nightly
+  precondition: fresh_install
+  destructive: true
+  privacy_blur: true
+  timeout_sec: 300
+  component_tags: ["ThemeStateHolder", "MainActivity"]
+  steps:
+    - {action: grant_permission, value: "android.permission.READ_MEDIA_AUDIO", screenshot: false}
+    - {action: grant_permission, value: "android.permission.POST_NOTIFICATIONS", screenshot: false}
+    - {action: launch, value: "4"}
+    - {action: wait_for_ui_text, value: "Enable local crash & bug logs?", timeout_sec: 20}
+    - {action: tap_text, target: "Not now"}
+    - {action: wait_for_ui_text, value: "How do you play most?", timeout_sec: 20}
+    - {action: tap_text, target: "Continue"}
+    - {action: wait_for_ui_text, value: "Grant access & pick folders"}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Gestures, lyrics & PiP"}
+    - {action: tap_text, target: "Almost done"}
+    - {action: wait_for_ui_text, value: "Ready to press play"}
+    - {action: tap_text, target: "Start Listening"}
+    - {action: wait, value: "2"}
+    - {action: wait_for_ui_text, value: "Open menu", timeout_sec: 25}
+    - {action: assert_ui_text, value: "Light Theme", note: "fresh install is dark"}
+    - {action: tap_text, target: "Light Theme"}
+    - {action: wait, value: "1.5"}
+    - {action: wait_for_ui_text, value: "Dark Theme"}
+    - {action: relaunch, value: "4"}
+    - {action: tap_text_optional, target: "Not now"}
+    - {action: wait_for_ui_text, value: "Dark Theme", timeout_sec: 25}
+    - {action: assert_ui_not_text, value: "Light Theme"}
+    - {action: tap_text, target: "Settings"}
+    - {action: wait, value: "1.5"}
+    - {action: wait_for_ui_text, value: "App Theme"}
+    - {action: assert_ui_text, value: "Light Theme"}
+    - {action: tap_text, target: "App Theme"}
+    - {action: wait, value: "1.5"}
+    - {action: wait_for_ui_text, value: "Dark Theme"}
+    - {action: tap_text, target: "Back"}
+    - {action: wait, value: "1.5"}
+    - {action: wait_for_ui_text, value: "Light Theme", note: "Home toggle agrees with Settings"}
+    - {action: assert_foreground}
+  visual_expectations:
+    - "Tapping the Home toggle turns the app light with a circular reveal"
+    - "The app is still light after relaunch"
+    - "The Settings switch turns it dark again and Home matches"
+  forbidden_visuals:
+    - "Crash or ANR dialog"
+    - "Theme reverting after relaunch"
+    - "Half-themed screen or unreadable text after the transition"
+    - "A Follow System option"
+
+- id: openplayer_settings_backup_diagnostics
+  project_id: openplayer
+  name: "Settings — backup export/import screens and Diagnostics & Logs"
+  journey: settings
+  driver: androidworld
+  tier: nightly
+  precondition: fresh_install
+  destructive: true
+  privacy_blur: true
+  timeout_sec: 360
+  component_tags: ["MainActivity"]
+  steps:
+    - {action: grant_permission, value: "android.permission.READ_MEDIA_AUDIO", screenshot: false}
+    - {action: grant_permission, value: "android.permission.POST_NOTIFICATIONS", screenshot: false}
+    - {action: launch, value: "4"}
+    - {action: wait_for_ui_text, value: "Enable local crash & bug logs?", timeout_sec: 20}
+    - {action: tap_text, target: "Not now"}
+    - {action: wait_for_ui_text, value: "How do you play most?", timeout_sec: 20}
+    - {action: tap_text, target: "Continue"}
+    - {action: wait_for_ui_text, value: "Grant access & pick folders"}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Gestures, lyrics & PiP"}
+    - {action: tap_text, target: "Almost done"}
+    - {action: wait_for_ui_text, value: "Ready to press play"}
+    - {action: tap_text, target: "Start Listening"}
+    - {action: wait, value: "2"}
+    - {action: wait_for_ui_text, value: "Open menu", timeout_sec: 25}
+    - {action: tap_text, target: "Settings"}
+    - {action: wait, value: "1.5"}
+    - {action: scroll_to_text, target: "Export and recover your personal app data", value: "4"}
+    - {action: tap_text, target: "Export and recover your personal app data"}
+    - {action: wait, value: "1.5"}
+    - {action: scroll_to_text, target: "Select & Export", value: "3"}
+    - {action: tap_text, target: "Select & Export"}
+    - {action: wait, value: "1.5"}
+    - {action: wait_for_ui_text, value: "Export .pxpl"}
+    - {action: press_back}
+    - {action: wait, value: "1"}
+    - {action: assert_ui_not_text, value: "Export .pxpl"}
+    - {action: scroll_to_text, target: "Select & Restore", value: "3"}
+    - {action: tap_text, target: "Select & Restore"}
+    - {action: wait, value: "1.5"}
+    - {action: wait_for_ui_text, value: "Browse for file"}
+    - {action: assert_ui_text, value: "No recent backups|Recent Backups"}
+    - {action: tap_text, target: "Close"}
+    - {action: wait, value: "1"}
+    - {action: assert_ui_not_text, value: "Browse for file"}
+    - {action: tap_text, target: "Back"}
+    - {action: wait, value: "1.5"}
+    - {action: scroll_to_text, target: "Report Bug / Feedback", value: "6"}
+    - {action: assert_ui_text, value: "Local crash & diagnostic logs"}
+    - {action: tap_text, target: "Report Bug / Feedback"}
+    - {action: wait, value: "1.5"}
+    - {action: wait_for_ui_text, value: "Open GitHub Issue|Report Bug or Feedback"}
+    - {action: press_back}
+    - {action: wait, value: "1"}
+    - {action: assert_ui_not_text, value: "Open GitHub Issue"}
+    - {action: assert_foreground}
+  visual_expectations:
+    - "Backup & Restore shows export and import cards, the export dialog lists sections and the import screen opens and closes"
+    - "Diagnostics & Logs shows local logging off and the bug report dialog opens and dismisses"
+  forbidden_visuals:
+    - "Crash or ANR dialog"
+    - "System file picker or web browser opening"
+    - "Dialog that cannot be dismissed"
+
+- id: openplayer_settings_back_parity
+  project_id: openplayer
+  name: "Settings — in-app Back and system Back lead to the same screens"
+  journey: settings
+  driver: androidworld
+  tier: nightly
+  precondition: fresh_install
+  destructive: true
+  privacy_blur: true
+  timeout_sec: 300
+  component_tags: ["MainActivity"]
+  steps:
+    - {action: grant_permission, value: "android.permission.READ_MEDIA_AUDIO", screenshot: false}
+    - {action: grant_permission, value: "android.permission.POST_NOTIFICATIONS", screenshot: false}
+    - {action: launch, value: "4"}
+    - {action: wait_for_ui_text, value: "Enable local crash & bug logs?", timeout_sec: 20}
+    - {action: tap_text, target: "Not now"}
+    - {action: wait_for_ui_text, value: "How do you play most?", timeout_sec: 20}
+    - {action: tap_text, target: "Continue"}
+    - {action: wait_for_ui_text, value: "Grant access & pick folders"}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Gestures, lyrics & PiP"}
+    - {action: tap_text, target: "Almost done"}
+    - {action: wait_for_ui_text, value: "Ready to press play"}
+    - {action: tap_text, target: "Start Listening"}
+    - {action: wait, value: "2"}
+    - {action: wait_for_ui_text, value: "Open menu", timeout_sec: 25}
+    - {action: tap_text, target: "Settings"}
+    - {action: wait, value: "1.5"}
+    - {action: tap_text, target: "Themes, layout, and visual styles"}
+    - {action: wait, value: "1.5"}
+    - {action: wait_for_ui_text, value: "Global Theme"}
+    - {action: tap_text, target: "Back"}
+    - {action: wait, value: "1.5"}
+    - {action: wait_for_ui_text, value: "Search settings"}
+    - {action: tap_text, target: "Themes, layout, and visual styles"}
+    - {action: wait, value: "1.5"}
+    - {action: wait_for_ui_text, value: "Global Theme"}
+    - {action: press_back}
+    - {action: wait, value: "1.5"}
+    - {action: wait_for_ui_text, value: "Search settings"}
+    - {action: press_back}
+    - {action: wait, value: "1.5"}
+    - {action: wait_for_ui_text, value: "Open menu"}
+    - {action: assert_foreground}
+  visual_expectations:
+    - "The Appearance row grows into its screen and shrinks back the same way for both kinds of Back"
+    - "Back from Settings lands on Home"
+  forbidden_visuals:
+    - "Crash or ANR dialog"
+    - "App exiting to the launcher"
+    - "Screen frozen mid-transition"

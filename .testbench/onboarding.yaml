@@ -1,0 +1,147 @@
+# Adaptive setup guide. Every flow clears app data (emulators only).
+# The debug build asks for diagnostics consent on a fresh install, so "Not now" comes first.
+# The guide has no Skip button and no system-Back handler, so only its in-app Back arrow is tested.
+
+- id: openplayer_onboarding_local_permissions
+  project_id: openplayer
+  name: "Onboarding — local library branch with real permission dialogs"
+  journey: onboarding
+  driver: androidworld
+  tier: nightly
+  precondition: fresh_install
+  destructive: true
+  privacy_blur: true
+  timeout_sec: 300
+  component_tags: ["MainActivity", "ThemeStateHolder", "SyncWorker", "SyncManager"]
+  steps:
+    - {action: launch, value: "4"}
+    - {action: wait_for_ui_text, value: "Enable local crash & bug logs?", timeout_sec: 20}
+    - {action: tap_text, target: "Not now"}
+    - {action: wait_for_ui_text, value: "How do you play most?", timeout_sec: 20}
+    - {action: assert_ui_text, value: "Music & videos on this device"}
+    - {action: tap_text, target: "Continue"}
+    - {action: wait_for_ui_text, value: "Grant access & pick folders"}
+    - {action: assert_ui_text, value: "Complete 2 required setup items to continue"}
+    - {action: scroll_to_text, target: "Allow", value: "2"}
+    - {action: tap_text, target: "Allow", note: "audio row in the app"}
+    - {action: wait, value: "1.5"}
+    - {action: tap_text, target: "Allow", note: "system permission dialog"}
+    - {action: wait, value: "1.5"}
+    - {action: scroll_to_text, target: "Playback controls & notifications", value: "2"}
+    - {action: tap_text, target: "Allow", note: "notifications row in the app"}
+    - {action: wait, value: "1.5"}
+    - {action: tap_text, target: "Allow", note: "system permission dialog"}
+    - {action: wait, value: "1.5"}
+    - {action: assert_ui_not_text, value: "required setup item"}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Gestures, lyrics & PiP"}
+    - {action: tap_text, target: "Almost done"}
+    - {action: wait_for_ui_text, value: "Ready to press play"}
+    - {action: scroll_to_text, target: "Local device music & videos", value: "3"}
+    - {action: tap_text, target: "Start Listening"}
+    - {action: wait, value: "2"}
+    - {action: wait_for_ui_text, value: "Open menu", timeout_sec: 25}
+    - {action: assert_foreground}
+  visual_expectations:
+    - "A four-step setup guide with a segmented progress bar, choice cards, then a permission checklist"
+    - "Each Allow button opens a system permission dialog and the matching row then reads Allowed"
+    - "The guide ends on a summary screen and lands on the dark Home screen"
+  forbidden_visuals:
+    - "Crash or ANR dialog"
+    - "Next enabled while a required permission is still missing"
+    - "Setup guide reappearing after Start Listening"
+    - "Blank screen for more than a few seconds"
+
+- id: openplayer_onboarding_branching_back
+  project_id: openplayer
+  name: "Onboarding — the three branches swap the setup step, Back returns to the choice"
+  journey: onboarding
+  driver: androidworld
+  tier: nightly
+  precondition: fresh_install
+  destructive: true
+  timeout_sec: 300
+  component_tags: ["MainActivity"]
+  steps:
+    - {action: launch, value: "4"}
+    - {action: wait_for_ui_text, value: "Enable local crash & bug logs?", timeout_sec: 20}
+    - {action: tap_text, target: "Not now"}
+    - {action: wait_for_ui_text, value: "How do you play most?", timeout_sec: 20}
+    - {action: tap_text, target: "Continue"}
+    - {action: wait_for_ui_text, value: "Grant access & pick folders"}
+    - {action: assert_ui_text, value: "Complete 2 required setup items to continue"}
+    - {action: tap_text, target: "Back"}
+    - {action: wait_for_ui_text, value: "How do you play most?"}
+    - {action: tap_text, target: "Self-hosted Navidrome or Jellyfin"}
+    - {action: tap_text, target: "Continue"}
+    - {action: wait_for_ui_text, value: "Connect your media server"}
+    - {action: scroll_to_text, target: "Jellyfin server", value: "3"}
+    - {action: tap_text, target: "Back"}
+    - {action: wait_for_ui_text, value: "How do you play most?"}
+    - {action: scroll_to_text, target: "Music videos, lyrics & gestures", value: "3"}
+    - {action: tap_text, target: "Music videos, lyrics & gestures"}
+    - {action: tap_text, target: "Continue"}
+    - {action: wait_for_ui_text, value: "Tune video, PiP & lyrics"}
+    - {action: scroll_to_text, target: "Online synced lyrics", value: "3"}
+    - {action: assert_foreground}
+  visual_expectations:
+    - "The second step changes with the chosen card: local folders, media servers, then video and lyrics"
+    - "The back arrow returns to the choice cards each time"
+    - "Next stays disabled with a hint that required items are missing"
+  forbidden_visuals:
+    - "Crash or ANR dialog"
+    - "The same setup checklist shown for two different choices"
+    - "Back arrow closing the app"
+
+- id: openplayer_onboarding_rerun_from_settings
+  project_id: openplayer
+  name: "Onboarding — Settings > Re-run Setup Guide, switch to the server branch"
+  journey: onboarding
+  driver: androidworld
+  tier: nightly
+  precondition: fresh_install
+  destructive: true
+  privacy_blur: true
+  timeout_sec: 360
+  component_tags: ["MainActivity", "SyncWorker", "SyncManager"]
+  steps:
+    - {action: grant_permission, value: "android.permission.READ_MEDIA_AUDIO", screenshot: false}
+    - {action: grant_permission, value: "android.permission.POST_NOTIFICATIONS", screenshot: false}
+    - {action: launch, value: "4"}
+    - {action: wait_for_ui_text, value: "Enable local crash & bug logs?", timeout_sec: 20}
+    - {action: tap_text, target: "Not now"}
+    - {action: wait_for_ui_text, value: "How do you play most?", timeout_sec: 20}
+    - {action: tap_text, target: "Continue"}
+    - {action: wait_for_ui_text, value: "Grant access & pick folders"}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Gestures, lyrics & PiP"}
+    - {action: tap_text, target: "Almost done"}
+    - {action: wait_for_ui_text, value: "Ready to press play"}
+    - {action: tap_text, target: "Start Listening"}
+    - {action: wait, value: "2"}
+    - {action: wait_for_ui_text, value: "Open menu", timeout_sec: 25}
+    - {action: tap_text, target: "Settings"}
+    - {action: wait, value: "1.5"}
+    - {action: scroll_to_text, target: "Tailor your listening mode", value: "5"}
+    - {action: tap_text, target: "Tailor your listening mode"}
+    - {action: wait, value: "1.5"}
+    - {action: wait_for_ui_text, value: "How do you play most?"}
+    - {action: tap_text, target: "Self-hosted Navidrome or Jellyfin"}
+    - {action: tap_text, target: "Continue"}
+    - {action: wait_for_ui_text, value: "Connect your media server"}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Gestures, lyrics & PiP"}
+    - {action: tap_text, target: "Almost done"}
+    - {action: wait_for_ui_text, value: "Ready to press play"}
+    - {action: scroll_to_text, target: "Self-hosted Navidrome / Jellyfin", value: "3"}
+    - {action: tap_text, target: "Start Listening"}
+    - {action: wait, value: "2"}
+    - {action: wait_for_ui_text, value: "Open menu|Search settings", timeout_sec: 25}
+    - {action: assert_foreground}
+  visual_expectations:
+    - "Re-run Setup Guide in Settings reopens the choice step"
+    - "The server branch finishes without connecting a server and returns to the app"
+  forbidden_visuals:
+    - "Crash or ANR dialog"
+    - "Setup guide looping after Start Listening"
+    - "Server login screen opening on its own"

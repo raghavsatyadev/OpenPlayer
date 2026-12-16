@@ -1,0 +1,30 @@
+# Read-only source guards. No device, no Gradle.
+- id: openplayer_static_play_safe_manifest
+  project_id: openplayer
+  name: "Static — ProdRelease manifests stay free of self-update permissions"
+  journey: static
+  driver: static_cmd
+  tier: smoke
+  target_surface: host
+  command: 'python .testbench\static_guard.py play_safe'
+  timeout_sec: 60
+
+- id: openplayer_static_string_format_parity
+  project_id: openplayer
+  name: "Static — translated strings keep English format placeholders"
+  journey: static
+  driver: static_cmd
+  tier: smoke
+  target_surface: host
+  command: 'python .testbench\static_guard.py string_formats'
+  timeout_sec: 60
+
+- id: openplayer_static_dark_light_only
+  project_id: openplayer
+  name: "Static — no Follow System theme regression"
+  journey: static
+  driver: static_cmd
+  tier: smoke
+  target_surface: host
+  command: 'python .testbench\static_guard.py theme'
+  timeout_sec: 60

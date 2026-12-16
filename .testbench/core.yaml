@@ -1,0 +1,176 @@
+# Primary journeys. Only the launch smoke keeps app data; the rest start fresh (emulators only).
+# A fresh emulator may have no media, so content checks accept the empty state or real items.
+
+- id: openplayer_core_launch_smoke
+  project_id: openplayer
+  name: "Core — cold launch reaches Home or the setup guide"
+  journey: release_smoke
+  driver: androidworld
+  tier: smoke
+  precondition: none
+  privacy_blur: true
+  component_tags: ["MainActivity", "ThemeStateHolder"]
+  steps:
+    - {action: launch, value: "4"}
+    - {action: wait_for_ui_text, value: "Open menu|How do you play most?|Enable local crash & bug logs?|Grant access & pick folders", timeout_sec: 25}
+    - {action: assert_foreground}
+  visual_expectations:
+    - "The splash gives way to the Home screen, the setup guide or the diagnostics consent dialog"
+  forbidden_visuals:
+    - "Crash or ANR dialog"
+    - "Splash or blank screen that never goes away"
+    - "Stacktrace or error banner"
+
+- id: openplayer_core_home_library
+  project_id: openplayer
+  name: "Core — Home hero, explore pills and Library tabs"
+  journey: core
+  driver: androidworld
+  tier: nightly
+  precondition: fresh_install
+  destructive: true
+  privacy_blur: true
+  timeout_sec: 300
+  component_tags: ["MainActivity", "MediaStoreSongRepository", "SyncWorker", "SyncManager", "PlayerViewModel"]
+  steps:
+    - {action: grant_permission, value: "android.permission.READ_MEDIA_AUDIO", screenshot: false}
+    - {action: grant_permission, value: "android.permission.POST_NOTIFICATIONS", screenshot: false}
+    - {action: launch, value: "4"}
+    - {action: wait_for_ui_text, value: "Enable local crash & bug logs?", timeout_sec: 20}
+    - {action: tap_text, target: "Not now"}
+    - {action: wait_for_ui_text, value: "How do you play most?", timeout_sec: 20}
+    - {action: tap_text, target: "Continue"}
+    - {action: wait_for_ui_text, value: "Grant access & pick folders"}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Gestures, lyrics & PiP"}
+    - {action: tap_text, target: "Almost done"}
+    - {action: wait_for_ui_text, value: "Ready to press play"}
+    - {action: tap_text, target: "Start Listening"}
+    - {action: wait, value: "2"}
+    - {action: wait_for_ui_text, value: "No data to show yet|Continue Listening|Jump Back In", timeout_sec: 30}
+    - {action: assert_ui_text, value: "Daily Mix"}
+    - {action: assert_ui_text, value: "Servers"}
+    - {action: assert_ui_text, value: "Cloud Streaming"}
+    - {action: tap_text, target: "Library"}
+    - {action: wait, value: "1.5"}
+    - {action: wait_for_ui_text, value: "No songs yet|No local songs found|More options for"}
+    - {action: tap_text, target: "Albums"}
+    - {action: wait_for_ui_text, value: "No albums available|No local albums found|Album art for"}
+    - {action: tap_text, target: "Playlists"}
+    - {action: wait_for_ui_text, value: "No playlists yet|Create new playlist"}
+    - {action: tap_text, target: "Home"}
+    - {action: wait, value: "1.5"}
+    - {action: wait_for_ui_text, value: "Daily Mix"}
+    - {action: assert_foreground}
+  visual_expectations:
+    - "Home shows a hero card (empty-library message or a track) with a row of explore pills and a bottom bar"
+    - "Library switches between Songs, Albums and Playlists, each showing items or a clear empty state"
+  forbidden_visuals:
+    - "Crash or ANR dialog"
+    - "Loading spinner that never finishes"
+    - "Blank tab with neither content nor an empty-state message"
+    - "Overlapping or clipped top bar buttons"
+
+- id: openplayer_core_search_sort
+  project_id: openplayer
+  name: "Core — search with no matches, clear it, open Library sort options"
+  journey: core
+  driver: androidworld
+  tier: nightly
+  precondition: fresh_install
+  destructive: true
+  privacy_blur: true
+  timeout_sec: 300
+  component_tags: ["MainActivity", "SearchScreen", "MediaStoreSongRepository"]
+  steps:
+    - {action: grant_permission, value: "android.permission.READ_MEDIA_AUDIO", screenshot: false}
+    - {action: grant_permission, value: "android.permission.POST_NOTIFICATIONS", screenshot: false}
+    - {action: launch, value: "4"}
+    - {action: wait_for_ui_text, value: "Enable local crash & bug logs?", timeout_sec: 20}
+    - {action: tap_text, target: "Not now"}
+    - {action: wait_for_ui_text, value: "How do you play most?", timeout_sec: 20}
+    - {action: tap_text, target: "Continue"}
+    - {action: wait_for_ui_text, value: "Grant access & pick folders"}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Gestures, lyrics & PiP"}
+    - {action: tap_text, target: "Almost done"}
+    - {action: wait_for_ui_text, value: "Ready to press play"}
+    - {action: tap_text, target: "Start Listening"}
+    - {action: wait, value: "2"}
+    - {action: wait_for_ui_text, value: "Open menu", timeout_sec: 25}
+    - {action: tap_text, target: "Search"}
+    - {action: wait, value: "1.5"}
+    - {action: tap_text, target: "Search…"}
+    - {action: type, value: "zzqxnomatch"}
+    - {action: wait, value: "2"}
+    - {action: wait_for_ui_text, value: "No results for|No results found"}
+    - {action: tap_text, target: "Clear search"}
+    - {action: wait, value: "1"}
+    - {action: assert_ui_not_text, value: "No results for", note: "the query may still show in recent searches"}
+    - {action: press_back, note: "close the keyboard"}
+    - {action: tap_text, target: "Library"}
+    - {action: wait, value: "1.5"}
+    - {action: tap_text, target: "Sort options"}
+    - {action: wait, value: "1.5"}
+    - {action: wait_for_ui_text, value: "Sort by"}
+    - {action: press_back}
+    - {action: assert_ui_not_text, value: "Sort by"}
+    - {action: assert_foreground}
+  visual_expectations:
+    - "An unmatched query shows a no-results illustration and message, and clearing it restores the search screen"
+    - "The sort sheet opens over Library and Back closes it"
+  forbidden_visuals:
+    - "Crash or ANR dialog"
+    - "Sort sheet stuck open or the app exiting on Back"
+    - "Keyboard covering the no-results message completely"
+
+- id: openplayer_core_sidebar_streaming
+  project_id: openplayer
+  name: "Core — sidebar to Listening Stats and the Cloud Streaming sheet"
+  journey: core
+  driver: androidworld
+  tier: nightly
+  precondition: fresh_install
+  destructive: true
+  privacy_blur: true
+  timeout_sec: 300
+  component_tags: ["MainActivity", "PlayerViewModel"]
+  steps:
+    - {action: grant_permission, value: "android.permission.READ_MEDIA_AUDIO", screenshot: false}
+    - {action: grant_permission, value: "android.permission.POST_NOTIFICATIONS", screenshot: false}
+    - {action: launch, value: "4"}
+    - {action: wait_for_ui_text, value: "Enable local crash & bug logs?", timeout_sec: 20}
+    - {action: tap_text, target: "Not now"}
+    - {action: wait_for_ui_text, value: "How do you play most?", timeout_sec: 20}
+    - {action: tap_text, target: "Continue"}
+    - {action: wait_for_ui_text, value: "Grant access & pick folders"}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Gestures, lyrics & PiP"}
+    - {action: tap_text, target: "Almost done"}
+    - {action: wait_for_ui_text, value: "Ready to press play"}
+    - {action: tap_text, target: "Start Listening"}
+    - {action: wait, value: "2"}
+    - {action: wait_for_ui_text, value: "Open menu", timeout_sec: 25}
+    - {action: tap_text, target: "Open menu"}
+    - {action: wait, value: "1.5"}
+    - {action: assert_ui_text, value: "Edit shortcuts"}
+    - {action: tap_text, target: "Listening Stats"}
+    - {action: wait, value: "2"}
+    - {action: assert_ui_text, value: "Listening Stats"}
+    - {action: press_back}
+    - {action: wait_for_ui_text, value: "Daily Mix"}
+    - {action: tap_text, target: "Cloud Streaming"}
+    - {action: wait, value: "1.5"}
+    - {action: wait_for_ui_text, value: "Connect Navidrome & others"}
+    - {action: assert_ui_text, value: "Connect your Jellyfin server"}
+    - {action: press_back}
+    - {action: wait, value: "1"}
+    - {action: assert_ui_not_text, value: "Connect your Jellyfin server"}
+    - {action: assert_foreground}
+  visual_expectations:
+    - "The sidebar slides in with shortcuts, and Listening Stats opens with an empty or populated dashboard"
+    - "The Cloud Streaming sheet lists Subsonic and Jellyfin and closes on Back"
+  forbidden_visuals:
+    - "Crash or ANR dialog"
+    - "Sidebar stuck open over the destination"
+    - "Back exiting the app from Listening Stats"
