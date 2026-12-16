@@ -53,6 +53,7 @@
     - "The app is still light after relaunch"
     - "The Settings switch turns it dark again and Home matches"
   forbidden_visuals:
+    - "A flash, jump or stutter during or right after the circular theme reveal"
     - "Crash or ANR dialog"
     - "Theme reverting after relaunch"
     - "Half-themed screen or unreadable text after the transition"

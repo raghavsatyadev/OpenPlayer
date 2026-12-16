@@ -3,6 +3,7 @@ package io.github.raghavsatyadev.openplayer
 import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.UiModeManager
 import android.content.ComponentCallbacks2
 import android.content.Context
 import android.os.Build
@@ -22,6 +23,7 @@ import io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsManager
 import io.github.raghavsatyadev.openplayer.data.diagnostics.AdvancedPerformanceDiagnosticsController
 import io.github.raghavsatyadev.openplayer.data.media.SongMetadataEditor
 import io.github.raghavsatyadev.openplayer.data.playlist.M3uSyncCoordinator
+import io.github.raghavsatyadev.openplayer.data.preferences.ThemePreferencesRepository
 import io.github.raghavsatyadev.openplayer.data.preferences.UserPreferencesRepository
 import io.github.raghavsatyadev.openplayer.data.repository.ArtistImageRepository
 import io.github.raghavsatyadev.openplayer.di.allModules
@@ -35,6 +37,7 @@ import io.github.raghavsatyadev.openplayer.utils.PhoneOrientationPolicy
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
@@ -61,6 +64,8 @@ open class OpenPlayerApplication : Application(), SingletonImageLoader.Factory, 
     private val libraryStateHolder: LibraryStateHolder by inject()
 
     private val userPreferencesRepository: UserPreferencesRepository by inject()
+
+    private val themePreferencesRepository: ThemePreferencesRepository by inject()
 
     private val folderArtworkSettingsCoordinator: FolderArtworkSettingsCoordinator by inject()
 
@@ -166,6 +171,20 @@ open class OpenPlayerApplication : Application(), SingletonImageLoader.Factory, 
         updateCheckScheduler.start()
 
         advancedPerformanceDiagnosticsController.start(startupScope)
+
+        // The system splash is drawn before the app runs, so it only matches the app's Dark/Light
+        // choice if the platform has been told about it. It persists the value for later launches.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            startupScope.launch {
+                val uiModeManager = getSystemService(UiModeManager::class.java)
+                themePreferencesRepository.appThemeModeFlow.distinctUntilChanged().collect { mode ->
+                    uiModeManager.setApplicationNightMode(
+                        if (mode.isDark) UiModeManager.MODE_NIGHT_YES
+                        else UiModeManager.MODE_NIGHT_NO
+                    )
+                }
+            }
+        }
 
         startupScope.launch {
             val savedLimit = runCatching {

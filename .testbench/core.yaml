@@ -14,11 +14,16 @@
     - {action: launch, value: "4"}
     - {action: wait_for_ui_text, value: "Open menu|How do you play most?|Enable local crash & bug logs?|Grant access & pick folders", timeout_sec: 25}
     - {action: assert_foreground}
+    - {action: relaunch, value: "4", note: "the splash only follows the app theme from the second launch"}
+    - {action: wait_for_ui_text, value: "Open menu|How do you play most?|Enable local crash & bug logs?|Grant access & pick folders", timeout_sec: 25}
+    - {action: assert_foreground}
   visual_expectations:
     - "The splash gives way to the Home screen, the setup guide or the diagnostics consent dialog"
+    - "On the relaunch the splash background matches the app's dark or light theme"
   forbidden_visuals:
     - "Crash or ANR dialog"
     - "Splash or blank screen that never goes away"
+    - "A white splash flashing before a dark app on the relaunch (the first launch may follow the system theme)"
     - "Stacktrace or error banner"
 
 - id: openplayer_core_home_library

@@ -87,11 +87,13 @@
   visual_expectations:
     - "The second step changes with the chosen card: local folders, media servers, then video and lyrics"
     - "The back arrow returns to the choice cards each time"
+    - "The Popular badge on the first card reads horizontally on a single line"
     - "Next stays disabled with a hint that required items are missing"
   forbidden_visuals:
     - "Crash or ANR dialog"
     - "The same setup checklist shown for two different choices"
     - "Back arrow closing the app"
+    - "The Popular badge squeezed into a tall pill with one letter per line"
 
 - id: openplayer_onboarding_rerun_from_settings
   project_id: openplayer
