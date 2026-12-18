@@ -592,7 +592,7 @@ fun SettingsCategoryScreen(
 
     if (showRegenerateAllPalettesDialog) {
         AlertDialog(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+            modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
             properties = DialogProperties(usePlatformDefaultWidth = false),
             icon = {
                 Icon(
@@ -713,7 +713,7 @@ fun SettingsCategoryScreen(
 
     if (showRebuildDatabaseWarning) {
         AlertDialog(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+            modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
             properties = DialogProperties(usePlatformDefaultWidth = false),
             icon = { Icon(vectorResource(Res.drawable.rounded_warning_24), null, tint = MaterialTheme.colorScheme.error) },
             title = { Text(stringResource(Res.string.dialog_rebuild_database_title)) },
@@ -740,7 +740,7 @@ fun SettingsCategoryScreen(
 
     if (showRegenerateDailyMixDialog) {
         AlertDialog(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+            modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
             properties = DialogProperties(usePlatformDefaultWidth = false),
             icon = { Icon(painterResource(Res.drawable.rounded_instant_mix_24), null, tint = MaterialTheme.colorScheme.primary) },
             title = { Text(stringResource(Res.string.dialog_regenerate_daily_mix_title)) },
@@ -763,7 +763,7 @@ fun SettingsCategoryScreen(
 
     if (showRegenerateStatsDialog) {
         AlertDialog(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+            modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
             properties = DialogProperties(usePlatformDefaultWidth = false),
             icon = { Icon(painterResource(Res.drawable.rounded_monitoring_24), null, tint = MaterialTheme.colorScheme.primary) },
             title = { Text(stringResource(Res.string.dialog_regenerate_stats_title)) },
@@ -3072,7 +3072,7 @@ private fun BackupEncryptionDialog(
     val canConfirm = !encryptEnabled || (password.length >= 4 && password == confirmPassword)
 
     AlertDialog(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+        modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
         properties = DialogProperties(usePlatformDefaultWidth = false),
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.backup_encrypt_title)) },
@@ -3145,7 +3145,7 @@ private fun BackupPasswordPromptDialog(
     var password by remember { mutableStateOf("") }
 
     AlertDialog(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+        modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
         properties = DialogProperties(usePlatformDefaultWidth = false),
         onDismissRequest = { if (!isInspecting) onDismiss() },
         title = { Text(stringResource(Res.string.backup_encrypted_prompt_title)) },

@@ -20,17 +20,20 @@
     - {action: wait_for_ui_text, value: "Enable local crash & bug logs?", timeout_sec: 20}
     - {action: tap_text, target: "Not now"}
     - {action: wait_for_ui_text, value: "All your music in one player", timeout_sec: 20}
-    - {action: tap_text, target: "Continue"}
-    - {action: wait_for_ui_text, value: "Grant access & pick folders"}
     - {action: tap_text, target: "Next"}
-    - {action: wait_for_ui_text, value: "Connect your media server"}
+    - {action: wait_for_ui_text, value: "Let OpenPlayer read your music"}
     - {action: tap_text, target: "Next"}
-    - {action: wait_for_ui_text, value: "Tune video, PiP & lyrics"}
+    - {action: wait_for_ui_text, value: "Show playback notifications"}
     - {action: tap_text, target: "Next"}
-    - {action: wait_for_ui_text, value: "Gestures, lyrics & PiP"}
-    - {action: tap_text, target: "Almost done"}
-    - {action: wait_for_ui_text, value: "Ready to press play"}
-    - {action: tap_text, target: "Start Listening"}
+    - {action: wait_for_ui_text, value: "Choose what goes in your library"}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Connect your music server"}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Building your library"}
+    - {action: wait_for_ui_text, value: "found|Scan finished", timeout_sec: 60}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Ready to play"}
+    - {action: tap_text, target: "Start listening"}
     - {action: wait, value: "2"}
     - {action: wait_for_ui_text, value: "Open menu", timeout_sec: 25}
     - {action: assert_ui_text, value: "Light Theme", note: "fresh install is dark"}
@@ -83,17 +86,20 @@
     - {action: wait_for_ui_text, value: "Enable local crash & bug logs?", timeout_sec: 20}
     - {action: tap_text, target: "Not now"}
     - {action: wait_for_ui_text, value: "All your music in one player", timeout_sec: 20}
-    - {action: tap_text, target: "Continue"}
-    - {action: wait_for_ui_text, value: "Grant access & pick folders"}
     - {action: tap_text, target: "Next"}
-    - {action: wait_for_ui_text, value: "Connect your media server"}
+    - {action: wait_for_ui_text, value: "Let OpenPlayer read your music"}
     - {action: tap_text, target: "Next"}
-    - {action: wait_for_ui_text, value: "Tune video, PiP & lyrics"}
+    - {action: wait_for_ui_text, value: "Show playback notifications"}
     - {action: tap_text, target: "Next"}
-    - {action: wait_for_ui_text, value: "Gestures, lyrics & PiP"}
-    - {action: tap_text, target: "Almost done"}
-    - {action: wait_for_ui_text, value: "Ready to press play"}
-    - {action: tap_text, target: "Start Listening"}
+    - {action: wait_for_ui_text, value: "Choose what goes in your library"}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Connect your music server"}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Building your library"}
+    - {action: wait_for_ui_text, value: "found|Scan finished", timeout_sec: 60}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Ready to play"}
+    - {action: tap_text, target: "Start listening"}
     - {action: wait, value: "2"}
     - {action: wait_for_ui_text, value: "Open menu", timeout_sec: 25}
     - {action: tap_text, target: "More options"}
@@ -155,17 +161,20 @@
     - {action: wait_for_ui_text, value: "Enable local crash & bug logs?", timeout_sec: 20}
     - {action: tap_text, target: "Not now"}
     - {action: wait_for_ui_text, value: "All your music in one player", timeout_sec: 20}
-    - {action: tap_text, target: "Continue"}
-    - {action: wait_for_ui_text, value: "Grant access & pick folders"}
     - {action: tap_text, target: "Next"}
-    - {action: wait_for_ui_text, value: "Connect your media server"}
+    - {action: wait_for_ui_text, value: "Let OpenPlayer read your music"}
     - {action: tap_text, target: "Next"}
-    - {action: wait_for_ui_text, value: "Tune video, PiP & lyrics"}
+    - {action: wait_for_ui_text, value: "Show playback notifications"}
     - {action: tap_text, target: "Next"}
-    - {action: wait_for_ui_text, value: "Gestures, lyrics & PiP"}
-    - {action: tap_text, target: "Almost done"}
-    - {action: wait_for_ui_text, value: "Ready to press play"}
-    - {action: tap_text, target: "Start Listening"}
+    - {action: wait_for_ui_text, value: "Choose what goes in your library"}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Connect your music server"}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Building your library"}
+    - {action: wait_for_ui_text, value: "found|Scan finished", timeout_sec: 60}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Ready to play"}
+    - {action: tap_text, target: "Start listening"}
     - {action: wait, value: "2"}
     - {action: wait_for_ui_text, value: "Open menu", timeout_sec: 25}
     - {action: tap_text, target: "More options"}

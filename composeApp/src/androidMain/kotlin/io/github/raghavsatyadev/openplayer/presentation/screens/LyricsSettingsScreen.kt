@@ -359,7 +359,7 @@ internal fun LyricsSettingsScreenContent(
 
     if (showClearLyricsDialog) {
         AlertDialog(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+            modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
             properties = DialogProperties(usePlatformDefaultWidth = false),
             icon = { Icon(vectorResource(Res.drawable.rounded_warning_24), null) },
             title = { Text(stringResource(Res.string.dialog_reset_lyrics_title)) },

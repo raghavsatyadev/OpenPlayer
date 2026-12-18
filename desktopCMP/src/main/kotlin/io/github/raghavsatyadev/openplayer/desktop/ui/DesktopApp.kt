@@ -20,7 +20,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -46,6 +49,20 @@ internal fun DesktopApp(
   val addFolder = {
     scope.launch { pickFolder()?.let(appState::addFolder) }
     Unit
+  }
+  var showGuide by remember { mutableStateOf(!settings.setupGuideDone) }
+  if (showGuide) {
+    DesktopSetupGuide(
+      appState = appState,
+      isDarkTheme = isDarkTheme,
+      onThemeToggle = onThemeToggle,
+      onAddFolder = addFolder,
+      onFinish = {
+        settings.setupGuideDone = true
+        showGuide = false
+      },
+    )
+    return
   }
   DesktopAppContent(
     model =
@@ -74,6 +91,7 @@ internal fun DesktopApp(
         onRemoveFolder = appState::removeFolder,
         onRescan = appState::rescan,
         onSelectFolder = { appState.selectedFolder = it },
+        onOpenGuide = { showGuide = true },
         onPlayQueueIndex = appState.player::playQueueIndex,
         onRemoveFromQueue = appState.player::removeFromQueue,
         onClearQueue = appState.player::clearQueue,
@@ -120,6 +138,7 @@ internal class DesktopEvents(
   val onRemoveFolder: (String) -> Unit = {},
   val onRescan: () -> Unit = {},
   val onSelectFolder: (String) -> Unit = {},
+  val onOpenGuide: () -> Unit = {},
   val onPlayQueueIndex: (Int) -> Unit = {},
   val onRemoveFromQueue: (Int) -> Unit = {},
   val onClearQueue: () -> Unit = {},
@@ -229,6 +248,7 @@ private fun SectionContent(section: DesktopSection, model: DesktopUiModel, event
         onRemoveFolder = events.onRemoveFolder,
         onRescan = events.onRescan,
         onSelectFolder = events.onSelectFolder,
+        onOpenGuide = events.onOpenGuide,
         onPlay = events.onPlay,
       )
     DesktopSection.Queue ->

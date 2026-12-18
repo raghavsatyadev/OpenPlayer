@@ -207,7 +207,7 @@ fun LyricsMoreBottomSheet(
 
             if (showResetDialog) {
                 androidx.compose.material3.AlertDialog(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+                    modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
                     properties = DialogProperties(usePlatformDefaultWidth = false),
                     onDismissRequest = { showResetDialog = false },
                     title = { Text(stringResource(Res.string.lyrics_more_dialog_reset_title)) },

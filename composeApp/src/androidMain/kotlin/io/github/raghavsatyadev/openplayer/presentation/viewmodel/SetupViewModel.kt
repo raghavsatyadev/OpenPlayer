@@ -23,14 +23,19 @@ import io.github.raghavsatyadev.openplayer.data.preferences.ThemePreferencesRepo
 import io.github.raghavsatyadev.openplayer.data.preferences.UserPreferencesRepository
 import io.github.raghavsatyadev.openplayer.data.repository.MusicRepository
 import io.github.raghavsatyadev.openplayer.data.worker.SyncManager
+import io.github.raghavsatyadev.openplayer.presentation.onboarding.LibraryScanState
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -50,14 +55,7 @@ data class SetupUiState(
     val isRestoringBackup: Boolean = false,
     val restorePlan: RestorePlan? = null,
     val backupTransferProgress: BackupTransferProgressUpdate? = null
-) {
-    val allPermissionsGranted: Boolean
-        get() {
-            val mediaOk = mediaPermissionGranted
-            val notificationsOk = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) notificationsPermissionGranted else true
-            return mediaOk && notificationsOk
-        }
-}
+)
 
 sealed interface SetupEvent {
     data class Message(val value: String) : SetupEvent
@@ -78,13 +76,21 @@ class SetupViewModel(
     private val _events = Channel<SetupEvent>(Channel.BUFFERED)
     val events = _events.receiveAsFlow()
     
-    /**
-     * Expose sync progress for UI to show during initial setup
-     */
-    /**
-     * Expose sync progress for UI to show during initial setup
-     */
-    val isSyncing = syncManager.isSyncing
+    private val scanPhase = MutableStateFlow(LibraryScanState.Phase.Idle)
+    private var scanJob: Job? = null
+
+    /** The first library scan, shown live on its own setup page. */
+    val libraryScan: StateFlow<LibraryScanState> = combine(
+        scanPhase,
+        syncManager.syncProgress,
+        musicRepository.getSongCountFlow()
+    ) { phase, sync, songCount ->
+        LibraryScanState(
+            phase = phase,
+            progress = sync.progress.takeIf { sync.isRunning && sync.hasProgress },
+            songCount = songCount
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LibraryScanState())
 
     private val fileExplorerStateHolder = FileExplorerStateHolder(userPreferencesRepository, viewModelScope, context)
 
@@ -287,17 +293,29 @@ class SetupViewModel(
 
     fun setSetupComplete() {
         viewModelScope.launch {
-            completeSetup(syncAfter = true)
+            // The setup page already scanned (or is scanning) the library; don't start over.
+            val scanned = scanPhase.value == LibraryScanState.Phase.Done ||
+                scanPhase.value == LibraryScanState.Phase.Running
+            completeSetup(syncAfter = !scanned)
         }
     }
     
-    /**
-     * Retry the initial sync if it failed.
-     * Can be called from UI when user wants to retry after a failure.
-     */
-    fun retrySync() {
-        viewModelScope.launch {
-            syncManager.fullSync(deepScan = false)
+    /** Starts the first library scan unless one is running or already finished. */
+    fun startLibraryScan() {
+        if (scanJob?.isActive == true || scanPhase.value == LibraryScanState.Phase.Done) return
+        scanPhase.value = LibraryScanState.Phase.Running
+        scanJob = viewModelScope.launch {
+            var failed = false
+            val failureWatch = launch { syncManager.syncFailed.collect { failed = true } }
+            val finished = scanLibraryAndWait()
+            // A failed run ends its sync state and reports the failure separately.
+            delay(SCAN_FAILURE_GRACE_MS)
+            failureWatch.cancel()
+            scanPhase.value = if (finished && !failed) {
+                LibraryScanState.Phase.Done
+            } else {
+                LibraryScanState.Phase.Failed
+            }
         }
     }
 
@@ -437,15 +455,16 @@ class SetupViewModel(
     }
 
     /** Runs a library scan and waits for it to end (or time out, so setup never hangs). */
-    private suspend fun scanLibraryAndWait() {
+    private suspend fun scanLibraryAndWait(): Boolean {
         syncManager.fullSync(deepScan = false)
         withTimeoutOrNull(SCAN_START_TIMEOUT_MS) { syncManager.isSyncing.first { it } }
-        withTimeoutOrNull(SCAN_FINISH_TIMEOUT_MS) { syncManager.isSyncing.first { !it } }
+        return withTimeoutOrNull(SCAN_FINISH_TIMEOUT_MS) { syncManager.isSyncing.first { !it } } != null
     }
 
     private companion object {
         const val SCAN_START_TIMEOUT_MS = 15_000L
         const val SCAN_FINISH_TIMEOUT_MS = 10 * 60_000L
+        const val SCAN_FAILURE_GRACE_MS = 300L
     }
 
     private suspend fun completeSetup(syncAfter: Boolean) {

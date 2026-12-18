@@ -20,7 +20,7 @@ fun AllFilesAccessDialog(
     onConfirm: () -> Unit
 ) {
     AlertDialog(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+        modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
         properties = DialogProperties(usePlatformDefaultWidth = false),
         onDismissRequest = onDismiss,
         title = { Text(text = stringResource(Res.string.all_files_access_title)) },

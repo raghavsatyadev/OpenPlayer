@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -52,9 +53,10 @@ import io.github.raghavsatyadev.openplayer.presentation.components.BackupModuleS
 import io.github.raghavsatyadev.openplayer.presentation.components.FileExplorerDialog
 import io.github.raghavsatyadev.openplayer.presentation.jellyfin.auth.JellyfinLoginActivity
 import io.github.raghavsatyadev.openplayer.presentation.navidrome.auth.NavidromeLoginActivity
+import io.github.raghavsatyadev.openplayer.presentation.onboarding.LibraryScanState
 import io.github.raghavsatyadev.openplayer.presentation.onboarding.OpenPlayerOnboardingActions
 import io.github.raghavsatyadev.openplayer.presentation.onboarding.OpenPlayerOnboardingSnapshot
-import io.github.raghavsatyadev.openplayer.presentation.onboarding.buildOpenPlayerOnboardingSteps
+import io.github.raghavsatyadev.openplayer.presentation.onboarding.openPlayerOnboardingSteps
 import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
 import io.github.raghavsatyadev.openplayer.presentation.utils.rememberAppToaster
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.SetupEvent
@@ -71,9 +73,8 @@ import org.jetbrains.compose.resources.vectorResource
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
- * Stateful entry point for OpenPlayer's adaptive branching onboarding journey.
- * Wires live permissions, folder exclusion, music videos, synced lyrics, and Navidrome/Jellyfin
- * server login directly inside onboarding before landing on the focused hero Home screen.
+ * Stateful entry point for the setup guide. Permissions, folders, videos, lyrics, server login and
+ * the first library scan all happen inside it.
  */
 @Composable
 fun SetupScreen(
@@ -92,6 +93,8 @@ fun SetupScreen(
     val isNavidromeLoggedIn by streamingLoginViewModel.isNavidromeLoggedIn.collectAsStateWithLifecycle()
     val isJellyfinLoggedIn by streamingLoginViewModel.isJellyfinLoggedIn.collectAsStateWithLifecycle()
 
+    val libraryScan by setupViewModel.libraryScan.collectAsStateWithLifecycle()
+
     val currentPath by setupViewModel.currentPath.collectAsStateWithLifecycle()
     val directoryChildren by setupViewModel.currentDirectoryChildren.collectAsStateWithLifecycle()
     val availableStorages by setupViewModel.availableStorages.collectAsStateWithLifecycle()
@@ -101,6 +104,8 @@ fun SetupScreen(
     val isCurrentDirectoryResolved by setupViewModel.isCurrentDirectoryResolved.collectAsStateWithLifecycle()
 
     var showFolderPicker by remember { mutableStateOf(false) }
+    var mediaPermissionDenied by remember { mutableStateOf(false) }
+    var notificationsPermissionDenied by remember { mutableStateOf(false) }
     var selectedBackupUri by remember { mutableStateOf<Uri?>(null) }
 
     val backupPickerLauncher = rememberLauncherForActivityResult(
@@ -128,13 +133,15 @@ fun SetupScreen(
 
     val audioPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) {
+    ) { granted ->
+        mediaPermissionDenied = !granted
         setupViewModel.checkPermissions(context)
     }
 
     val notificationsPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) {
+    ) { granted ->
+        notificationsPermissionDenied = !granted
         setupViewModel.checkPermissions(context)
     }
 
@@ -177,6 +184,8 @@ fun SetupScreen(
 
     val snapshot = OpenPlayerOnboardingSnapshot(
         mediaPermissionGranted = uiState.mediaPermissionGranted,
+        mediaPermissionDenied = mediaPermissionDenied,
+        notificationsPermissionDenied = notificationsPermissionDenied,
         notificationsPermissionGranted = uiState.notificationsPermissionGranted,
         requiresNotificationsPermission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU,
         excludedFoldersCount = uiState.blockedDirectories.size,
@@ -186,6 +195,7 @@ fun SetupScreen(
         externalLyricsEnabled = uiState.externalLyricsEnabled,
         isNavidromeConnected = isNavidromeLoggedIn,
         isJellyfinConnected = isJellyfinLoggedIn,
+        scan = libraryScan,
         isDarkTheme = uiState.appThemeMode.isDark,
     )
 
@@ -195,6 +205,14 @@ fun SetupScreen(
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 notificationsPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
+        },
+        onOpenAppSettings = {
+            context.startActivity(
+                Intent(
+                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.fromParts("package", context.packageName, null),
+                )
+            )
         },
         onOpenFolderPicker = {
             setupViewModel.loadMusicDirectories()
@@ -219,6 +237,8 @@ fun SetupScreen(
         onConnectJellyfin = {
             context.startActivity(Intent(context, JellyfinLoginActivity::class.java))
         },
+        onStartScan = setupViewModel::startLibraryScan,
+        onRetryScan = setupViewModel::startLibraryScan,
     )
 
     SetupScreenContent(
@@ -290,7 +310,7 @@ fun SetupScreen(
 }
 
 /**
- * Stateless adaptive onboarding screen driven by AppKit's [OnboardingFlowScaffold].
+ * Stateless setup guide driven by AppKit's [OnboardingFlowScaffold].
  */
 @Composable
 internal fun SetupScreenContent(
@@ -301,9 +321,8 @@ internal fun SetupScreenContent(
     onThemeModeChange: (AppThemeMode) -> Unit = {},
     onComplete: () -> Unit = {},
 ) {
-    val flowState = rememberOnboardingFlowState(onComplete = { onComplete() }) {
-        buildOpenPlayerOnboardingSteps(snapshot = snapshot, actions = actions)
-    }
+    val steps = openPlayerOnboardingSteps(snapshot = snapshot, actions = actions)
+    val flowState = rememberOnboardingFlowState(onComplete = { onComplete() }) { steps }
 
     OnboardingFlowScaffold(
         state = flowState,
@@ -311,14 +330,14 @@ internal fun SetupScreenContent(
             back = "Back",
             next = "Next",
             skip = "Skip",
-            done = "Start Listening",
+            done = "Start listening",
         ),
         topBarTrailing = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                IconTooltip("Restore Backup") {
+                IconTooltip("Restore backup") {
                     FilledTonalIconButton(
                         onClick = onRestoreBackupClick,
                         enabled = !isBackupBusy,
@@ -335,7 +354,7 @@ internal fun SetupScreenContent(
                         } else {
                             Icon(
                                 imageVector = vectorResource(Res.drawable.rounded_upload_file_24),
-                                contentDescription = "Restore Backup",
+                                contentDescription = "Restore backup",
                             )
                         }
                     }
@@ -402,9 +421,9 @@ private fun SetupScreenFeaturesLightPreview() {
     }
 }
 
-@Preview(name = "Setup Adaptive Local Setup Dark", showBackground = true)
+@Preview(name = "Setup Features Dark", showBackground = true)
 @Composable
-private fun SetupScreenLocalSetupDarkPreview() {
+private fun SetupScreenFeaturesDarkPreview() {
     OpenPlayerPreview(darkTheme = true) {
         SetupScreenContent(
             snapshot = OpenPlayerOnboardingSnapshot(
@@ -414,6 +433,7 @@ private fun SetupScreenLocalSetupDarkPreview() {
                 excludedFoldersCount = 3,
                 videoPermissionGranted = true,
                 videoAddToLibraryEnabled = true,
+                scan = LibraryScanState(LibraryScanState.Phase.Done, songCount = 812),
                 isDarkTheme = true,
             ),
         )

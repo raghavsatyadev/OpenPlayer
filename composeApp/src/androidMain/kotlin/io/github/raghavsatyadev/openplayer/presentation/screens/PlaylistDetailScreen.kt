@@ -1278,7 +1278,7 @@ internal fun PlaylistDetailScreenContent(
 
     if (showDeleteConfirmation && currentPlaylist != null) {
         AlertDialog(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+            modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
             properties = DialogProperties(usePlatformDefaultWidth = false),
             onDismissRequest = { showDeleteConfirmation = false },
             title = { Text(deletePlaylistConfirmTitle) },
@@ -1385,7 +1385,7 @@ fun RenamePlaylistDialog(currentName: String, onDismiss: () -> Unit, onRename: (
     val newNameLabel = stringResource(Res.string.presentation_batch_b_new_name)
     val renameAction = stringResource(Res.string.action_rename)
     AlertDialog(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+        modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
         properties = DialogProperties(usePlatformDefaultWidth = false),
         onDismissRequest = onDismiss,
         title = { Text(renameTitle) },

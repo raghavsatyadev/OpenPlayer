@@ -27,7 +27,7 @@
 
 ## What It Does
 
-OpenPlayer plays music stored on your phone and connects to your own Navidrome, Subsonic, or Jellyfin server when you want to stream or download tracks for offline listening. The setup guide covers local files, self-hosted servers, and synced lyrics, and you can restore an existing backup from the same screen. Online metadata lookups stay off until you turn them on.
+OpenPlayer plays music stored on your phone and connects to your own Navidrome, Subsonic, or Jellyfin server when you want to stream or download tracks for offline listening. The setup guide asks for music access, lets you leave folders out and sign in to a server, then scans your songs; you can restore an existing backup from the same screen. On a computer it asks for your music folders and scans them. Online metadata lookups stay off until you turn them on.
 
 OpenPlayer keeps to open-source components and leaves out proprietary cloud, tracking, and billing SDKs (such as Telegram, NetEase, QQ Music, Google Drive, Gemini, Cast, Play Store billing, Firebase, Crashlytics, and Google Play Services).
 

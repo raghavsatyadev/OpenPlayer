@@ -24,6 +24,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -69,6 +70,7 @@ internal fun FoldersScreen(
   onRemoveFolder: (String) -> Unit,
   onRescan: () -> Unit,
   onSelectFolder: (String) -> Unit,
+  onOpenGuide: () -> Unit,
   onPlay: (List<Song>, Int) -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -117,6 +119,7 @@ internal fun FoldersScreen(
         }
       }
       // The desktop app has no settings screen; library management is the closest place.
+      TextButton(onClick = onOpenGuide, modifier = Modifier.padding(top = 12.dp)) { Text("Open setup guide") }
       DiagnosticsSettingsSection(Modifier.padding(top = 12.dp))
     }
     val selected = mediaFolders.firstOrNull { it.path == selectedFolder }
@@ -188,6 +191,7 @@ private fun FoldersPreview(dark: Boolean) {
         onRemoveFolder = {},
         onRescan = {},
         onSelectFolder = {},
+        onOpenGuide = {},
         onPlay = { _, _ -> },
       )
     }

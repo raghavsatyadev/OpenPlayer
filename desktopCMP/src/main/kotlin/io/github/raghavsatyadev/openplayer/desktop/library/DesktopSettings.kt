@@ -20,7 +20,7 @@ internal class DesktopSettings(
     get() = props.getProperty(KEY_FOLDERS).orEmpty().split('\n').filter { it.isNotBlank() }
     set(value) = put(KEY_FOLDERS, value.distinct().joinToString("\n"))
 
-  /** Null follows the system theme. */
+  /** Null means no choice yet; the app then starts dark. */
   var darkTheme: Boolean?
     get() = props.getProperty(KEY_DARK)?.toBooleanStrictOrNull()
     set(value) = put(KEY_DARK, value?.toString())
@@ -35,6 +35,11 @@ internal class DesktopSettings(
       ?: SortOption.SongTitleAZ
     set(value) = put(KEY_SORT, value.storageKey)
 
+  /** Whether the setup guide is finished. People who already added folders never see it. */
+  var setupGuideDone: Boolean
+    get() = props.getProperty(KEY_GUIDE)?.toBooleanStrictOrNull() ?: folders.isNotEmpty()
+    set(value) = put(KEY_GUIDE, value.toString())
+
   private fun put(key: String, value: String?) {
     if (value == null) props.remove(key) else props.setProperty(key, value)
     runCatching {
@@ -47,6 +52,7 @@ internal class DesktopSettings(
     const val KEY_FOLDERS = "library.folders"
     const val KEY_DARK = "theme.dark"
     const val KEY_VOLUME = "player.volume"
+    const val KEY_GUIDE = "onboarding.done"
     const val KEY_SORT = "library.sort"
   }
 }

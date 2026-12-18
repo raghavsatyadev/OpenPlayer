@@ -55,7 +55,7 @@ fun SaveQueueDialog(
 ) {
     var name by rememberSaveable { mutableStateOf(defaultName) }
     AlertDialog(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+        modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
         properties = DialogProperties(usePlatformDefaultWidth = false),
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.saved_queues_save_title)) },
@@ -134,7 +134,7 @@ fun SavedQueuesContent(
 
     pendingDelete?.let { queue ->
         AlertDialog(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+            modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
             properties = DialogProperties(usePlatformDefaultWidth = false),
             onDismissRequest = { pendingDelete = null },
             title = { Text(stringResource(Res.string.saved_queues_delete_title)) },

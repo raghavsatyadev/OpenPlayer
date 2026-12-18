@@ -1896,7 +1896,7 @@ fun LibraryScreen(
         var mergePlaylistName by remember { mutableStateOf("") }
 
         AlertDialog(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+            modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
             properties = DialogProperties(usePlatformDefaultWidth = false),
             onDismissRequest = {
                 showMergePlaylistDialog = false

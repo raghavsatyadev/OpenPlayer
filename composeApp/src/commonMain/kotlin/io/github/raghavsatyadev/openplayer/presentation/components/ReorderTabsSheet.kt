@@ -106,7 +106,7 @@ fun ReorderTabsSheet(
 
     if (showResetDialog) {
         AlertDialog(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).widthIn(max = 520.dp),
+            modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
             properties = DialogProperties(usePlatformDefaultWidth = false),
             onDismissRequest = { showResetDialog = false },
             title = { Text(stringResource(Res.string.reorder_tabs_reset_dialog_title)) },

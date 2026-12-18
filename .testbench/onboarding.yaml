@@ -18,42 +18,40 @@
     - {action: wait_for_ui_text, value: "Enable local crash & bug logs?", timeout_sec: 20}
     - {action: tap_text, target: "Not now"}
     - {action: wait_for_ui_text, value: "All your music in one player", timeout_sec: 20}
-    - {action: assert_ui_text, value: "Streams from your own Navidrome, Subsonic or Jellyfin server"}
-    - {action: tap_text, target: "Continue"}
-    - {action: wait_for_ui_text, value: "Grant access & pick folders"}
-    - {action: assert_ui_text, value: "Complete 2 required setup items to continue"}
-    - {action: scroll_to_text, target: "Allow", value: "2"}
-    - {action: tap_text, target: "Allow", note: "audio row in the app"}
+    - {action: assert_ui_text, value: "Stream or download from Navidrome, Subsonic or Jellyfin."}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Let OpenPlayer read your music"}
+    - {action: tap_text, target: "Allow music access"}
     - {action: wait, value: "1.5"}
     - {action: tap_text, target: "Allow", note: "system permission dialog"}
     - {action: wait, value: "1.5"}
-    - {action: scroll_to_text, target: "Playback controls & notifications", value: "2"}
-    - {action: tap_text, target: "Allow", note: "notifications row in the app"}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Show playback notifications"}
+    - {action: tap_text, target: "Allow notifications"}
     - {action: wait, value: "1.5"}
     - {action: tap_text, target: "Allow", note: "system permission dialog"}
     - {action: wait, value: "1.5"}
-    - {action: assert_ui_not_text, value: "required setup item"}
     - {action: tap_text, target: "Next"}
-    - {action: wait_for_ui_text, value: "Connect your media server"}
+    - {action: wait_for_ui_text, value: "Choose what goes in your library"}
     - {action: tap_text, target: "Next"}
-    - {action: wait_for_ui_text, value: "Tune video, PiP & lyrics"}
+    - {action: wait_for_ui_text, value: "Connect your music server"}
     - {action: tap_text, target: "Next"}
-    - {action: wait_for_ui_text, value: "Gestures, lyrics & PiP"}
-    - {action: tap_text, target: "Almost done"}
-    - {action: wait_for_ui_text, value: "Ready to press play"}
-    - {action: scroll_to_text, target: "Streaming servers", value: "3"}
-    - {action: tap_text, target: "Start Listening"}
+    - {action: wait_for_ui_text, value: "Building your library"}
+    - {action: wait_for_ui_text, value: "found|Scan finished", timeout_sec: 60}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Ready to play"}
+    - {action: tap_text, target: "Start listening"}
     - {action: wait, value: "2"}
     - {action: wait_for_ui_text, value: "Open menu", timeout_sec: 25}
     - {action: assert_foreground}
   visual_expectations:
-    - "A six-step setup guide: feature list (nothing to pick), permission checklist, servers, video and lyrics, gestures, summary"
-    - "Each Allow button opens a system permission dialog and the matching row then reads Allowed"
+    - "A seven-step setup guide: features, music access, notifications, library options, servers, first scan, summary"
+    - "Each permission has its own page; its button opens the system dialog and the page then shows the access is on"
     - "The guide ends on a summary screen and lands on the dark Home screen"
   forbidden_visuals:
     - "Crash or ANR dialog"
     - "Next enabled while a required permission is still missing"
-    - "Setup guide reappearing after Start Listening"
+    - "Setup guide reappearing after Start listening"
     - "Blank screen for more than a few seconds"
 
 - id: openplayer_onboarding_branching_back
@@ -73,21 +71,24 @@
     - {action: wait_for_ui_text, value: "Enable local crash & bug logs?", timeout_sec: 20}
     - {action: tap_text, target: "Not now"}
     - {action: wait_for_ui_text, value: "All your music in one player", timeout_sec: 20}
-    - {action: tap_text, target: "Continue"}
-    - {action: wait_for_ui_text, value: "Grant access & pick folders"}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Let OpenPlayer read your music"}
     - {action: tap_text, target: "Back"}
     - {action: wait_for_ui_text, value: "All your music in one player"}
-    - {action: tap_text, target: "Continue"}
-    - {action: wait_for_ui_text, value: "Grant access & pick folders"}
     - {action: tap_text, target: "Next"}
-    - {action: wait_for_ui_text, value: "Connect your media server"}
-    - {action: scroll_to_text, target: "Jellyfin server", value: "3"}
+    - {action: wait_for_ui_text, value: "Let OpenPlayer read your music"}
     - {action: tap_text, target: "Next"}
-    - {action: wait_for_ui_text, value: "Tune video, PiP & lyrics"}
-    - {action: scroll_to_text, target: "Online synced lyrics", value: "3"}
+    - {action: wait_for_ui_text, value: "Show playback notifications"}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Choose what goes in your library"}
+    - {action: scroll_to_text, target: "Online lyrics", value: "3"}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Connect your music server"}
+    - {action: assert_ui_text, value: "Navidrome or Subsonic"}
+    - {action: assert_ui_text, value: "Jellyfin"}
     - {action: assert_foreground}
   visual_expectations:
-    - "Local folders, media servers, then video and lyrics show one after another"
+    - "Music access, notifications, library options, then music servers show one after another"
     - "The back arrow returns to the previous step"
   forbidden_visuals:
     - "Crash or ANR dialog"
@@ -113,17 +114,20 @@
     - {action: wait_for_ui_text, value: "Enable local crash & bug logs?", timeout_sec: 20}
     - {action: tap_text, target: "Not now"}
     - {action: wait_for_ui_text, value: "All your music in one player", timeout_sec: 20}
-    - {action: tap_text, target: "Continue"}
-    - {action: wait_for_ui_text, value: "Grant access & pick folders"}
     - {action: tap_text, target: "Next"}
-    - {action: wait_for_ui_text, value: "Connect your media server"}
+    - {action: wait_for_ui_text, value: "Let OpenPlayer read your music"}
     - {action: tap_text, target: "Next"}
-    - {action: wait_for_ui_text, value: "Tune video, PiP & lyrics"}
+    - {action: wait_for_ui_text, value: "Show playback notifications"}
     - {action: tap_text, target: "Next"}
-    - {action: wait_for_ui_text, value: "Gestures, lyrics & PiP"}
-    - {action: tap_text, target: "Almost done"}
-    - {action: wait_for_ui_text, value: "Ready to press play"}
-    - {action: tap_text, target: "Start Listening"}
+    - {action: wait_for_ui_text, value: "Choose what goes in your library"}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Connect your music server"}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Building your library"}
+    - {action: wait_for_ui_text, value: "found|Scan finished", timeout_sec: 60}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Ready to play"}
+    - {action: tap_text, target: "Start listening"}
     - {action: wait, value: "2"}
     - {action: wait_for_ui_text, value: "Open menu", timeout_sec: 25}
     - {action: tap_text, target: "More options"}
@@ -134,18 +138,20 @@
     - {action: tap_text, target: "Permissions, folders, servers & lyrics"}
     - {action: wait, value: "1.5"}
     - {action: wait_for_ui_text, value: "All your music in one player"}
-    - {action: tap_text, target: "Continue"}
-    - {action: wait_for_ui_text, value: "Grant access & pick folders"}
     - {action: tap_text, target: "Next"}
-    - {action: wait_for_ui_text, value: "Connect your media server"}
+    - {action: wait_for_ui_text, value: "Let OpenPlayer read your music"}
     - {action: tap_text, target: "Next"}
-    - {action: wait_for_ui_text, value: "Tune video, PiP & lyrics"}
+    - {action: wait_for_ui_text, value: "Show playback notifications"}
     - {action: tap_text, target: "Next"}
-    - {action: wait_for_ui_text, value: "Gestures, lyrics & PiP"}
-    - {action: tap_text, target: "Almost done"}
-    - {action: wait_for_ui_text, value: "Ready to press play"}
-    - {action: scroll_to_text, target: "Streaming servers", value: "3"}
-    - {action: tap_text, target: "Start Listening"}
+    - {action: wait_for_ui_text, value: "Choose what goes in your library"}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Connect your music server"}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Building your library"}
+    - {action: wait_for_ui_text, value: "found|Scan finished", timeout_sec: 60}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Ready to play"}
+    - {action: tap_text, target: "Start listening"}
     - {action: wait, value: "2"}
     - {action: wait_for_ui_text, value: "Open menu|Search settings", timeout_sec: 25}
     - {action: assert_foreground}
@@ -154,5 +160,5 @@
     - "The guide finishes without connecting a server and returns to the app"
   forbidden_visuals:
     - "Crash or ANR dialog"
-    - "Setup guide looping after Start Listening"
+    - "Setup guide looping after Start listening"
     - "Server login screen opening on its own"

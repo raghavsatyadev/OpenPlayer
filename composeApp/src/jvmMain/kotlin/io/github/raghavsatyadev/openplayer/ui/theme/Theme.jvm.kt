@@ -1,6 +1,5 @@
 package io.github.raghavsatyadev.openplayer.ui.theme
 
-import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
@@ -12,6 +11,3 @@ actual fun OpenPlayerStatusBarStyle(
     navigationColor: Color?,
     useDarkNavigationIcons: Boolean
 ) = Unit
-
-@Composable
-internal actual fun platformDynamicColorScheme(darkTheme: Boolean): ColorScheme? = null

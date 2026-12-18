@@ -112,7 +112,7 @@ internal fun AppNavigation(
 
 /** Shows the current theme (moon in dark, sun in light); a click flips it behind a circular reveal. */
 @Composable
-private fun ThemeToggle(isDarkTheme: Boolean, onThemeToggle: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+internal fun ThemeToggle(isDarkTheme: Boolean, onThemeToggle: (Boolean) -> Unit, modifier: Modifier = Modifier) {
   ExpressiveThemeToggleButton(
     mode = AppThemeMode.of(isDarkTheme),
     onModeChange = { onThemeToggle(it.isDark) },
