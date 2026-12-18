@@ -1045,9 +1045,6 @@ class SettingsViewModel(
         }
     }
 
-    val onboardingPrimaryMode: StateFlow<String> = userPreferencesRepository.onboardingPrimaryModeFlow
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "local_device")
-
     val albumArtQuality: StateFlow<AlbumArtQuality> = userPreferencesRepository.albumArtQualityFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AlbumArtQuality.MEDIUM)
 

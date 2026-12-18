@@ -41,7 +41,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.raghavsatyadev.appkit.components.IconTooltip
-import io.github.raghavsatyadev.appkit.onboarding.OnboardingAnswers
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingFlowLabels
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingFlowScaffold
 import io.github.raghavsatyadev.appkit.onboarding.rememberOnboardingFlowState
@@ -54,7 +53,6 @@ import io.github.raghavsatyadev.openplayer.presentation.components.FileExplorerD
 import io.github.raghavsatyadev.openplayer.presentation.jellyfin.auth.JellyfinLoginActivity
 import io.github.raghavsatyadev.openplayer.presentation.navidrome.auth.NavidromeLoginActivity
 import io.github.raghavsatyadev.openplayer.presentation.onboarding.OpenPlayerOnboardingActions
-import io.github.raghavsatyadev.openplayer.presentation.onboarding.OpenPlayerOnboardingIds
 import io.github.raghavsatyadev.openplayer.presentation.onboarding.OpenPlayerOnboardingSnapshot
 import io.github.raghavsatyadev.openplayer.presentation.onboarding.buildOpenPlayerOnboardingSteps
 import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
@@ -127,13 +125,6 @@ fun SetupScreen(
             Manifest.permission.READ_EXTERNAL_STORAGE
         }
     }
-    val corePermissions = remember {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            arrayOf(Manifest.permission.READ_MEDIA_AUDIO, Manifest.permission.POST_NOTIFICATIONS)
-        } else {
-            arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
-        }
-    }
 
     val audioPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -143,12 +134,6 @@ fun SetupScreen(
 
     val notificationsPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) {
-        setupViewModel.checkPermissions(context)
-    }
-
-    val corePermissionsLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
     ) {
         setupViewModel.checkPermissions(context)
     }
@@ -211,7 +196,6 @@ fun SetupScreen(
                 notificationsPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
         },
-        onRequestCorePermissions = { corePermissionsLauncher.launch(corePermissions) },
         onOpenFolderPicker = {
             setupViewModel.loadMusicDirectories()
             setupViewModel.openExplorer()
@@ -237,25 +221,15 @@ fun SetupScreen(
         },
     )
 
-    val initialAnswers = remember(uiState.onboardingPrimaryMode) {
-        OnboardingAnswers().withOption(
-            OpenPlayerOnboardingIds.STEP_PRIMARY_MODE,
-            uiState.onboardingPrimaryMode,
-        )
-    }
-
     SetupScreenContent(
         snapshot = snapshot,
         actions = actions,
-        initialAnswers = initialAnswers,
         isBackupBusy = uiState.isInspectingBackup || uiState.isRestoringBackup,
         onRestoreBackupClick = { backupPickerLauncher.launch(arrayOf("*/*")) },
         onThemeModeChange = setupViewModel::setAppThemeMode,
-        onComplete = { finalAnswers ->
-            val mode = finalAnswers.selectedOption(OpenPlayerOnboardingIds.STEP_PRIMARY_MODE)
-                ?: OpenPlayerOnboardingIds.MODE_LOCAL_DEVICE
+        onComplete = {
             setupViewModel.applyPendingDirectoryRuleChanges()
-            setupViewModel.setSetupComplete(primaryMode = mode)
+            setupViewModel.setSetupComplete()
             onSetupComplete()
         },
     )
@@ -322,24 +296,13 @@ fun SetupScreen(
 internal fun SetupScreenContent(
     snapshot: OpenPlayerOnboardingSnapshot,
     actions: OpenPlayerOnboardingActions = OpenPlayerOnboardingActions(),
-    initialAnswers: OnboardingAnswers = OnboardingAnswers().withOption(
-        OpenPlayerOnboardingIds.STEP_PRIMARY_MODE,
-        OpenPlayerOnboardingIds.MODE_LOCAL_DEVICE,
-    ),
     isBackupBusy: Boolean = false,
     onRestoreBackupClick: () -> Unit = {},
     onThemeModeChange: (AppThemeMode) -> Unit = {},
-    onComplete: (OnboardingAnswers) -> Unit = {},
+    onComplete: () -> Unit = {},
 ) {
-    val flowState = rememberOnboardingFlowState(
-        initialAnswers = initialAnswers,
-        onComplete = onComplete,
-    ) { answers ->
-        buildOpenPlayerOnboardingSteps(
-            answers = answers,
-            snapshot = snapshot,
-            actions = actions,
-        )
+    val flowState = rememberOnboardingFlowState(onComplete = { onComplete() }) {
+        buildOpenPlayerOnboardingSteps(snapshot = snapshot, actions = actions)
     }
 
     OnboardingFlowScaffold(
@@ -429,9 +392,9 @@ private fun SetupBackupProgressDialog(progress: BackupTransferProgressUpdate) {
     }
 }
 
-@Preview(name = "Setup Adaptive Choice Light", showBackground = true)
+@Preview(name = "Setup Features Light", showBackground = true)
 @Composable
-private fun SetupScreenChoiceLightPreview() {
+private fun SetupScreenFeaturesLightPreview() {
     OpenPlayerPreview(darkTheme = false) {
         SetupScreenContent(
             snapshot = OpenPlayerOnboardingSnapshot(isDarkTheme = false),

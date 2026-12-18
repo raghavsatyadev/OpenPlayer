@@ -418,7 +418,7 @@ private fun EditMultipleSongsContent(
                     content = {
                         FilledTonalButton(
                             onClick = onDismiss,
-                            modifier = Modifier.height(48.dp),
+                            modifier = Modifier.heightIn(min = 48.dp),
                             colors = ButtonDefaults.filledTonalButtonColors(
                                 containerColor = MaterialTheme.colorScheme.secondaryContainer,
                                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer
@@ -445,7 +445,7 @@ private fun EditMultipleSongsContent(
                                     coverArtUpdate
                                 )
                             },
-                            modifier = Modifier.height(48.dp)
+                            modifier = Modifier.heightIn(min = 48.dp)
                         ) {
                             Text(stringResource(Res.string.action_save))
                         }

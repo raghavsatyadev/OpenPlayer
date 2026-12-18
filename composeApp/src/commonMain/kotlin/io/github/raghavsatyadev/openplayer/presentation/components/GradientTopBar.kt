@@ -1,15 +1,14 @@
 package io.github.raghavsatyadev.openplayer.presentation.components
 
-import io.github.raghavsatyadev.appkit.components.IconTooltip
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -33,14 +32,17 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.github.raghavsatyadev.openplayer.AppBuildInfo
-import io.github.raghavsatyadev.openplayer.ui.theme.RoundedSans
-import io.github.raghavsatyadev.openplayer.ui.theme.OpenPlayerStatusBarStyle
-import io.github.raghavsatyadev.openplayer.resources.*
-import io.github.raghavsatyadev.openplayer.resources.stringResource
-import io.github.raghavsatyadev.openplayer.ui.theme.ambientHeaderWash
+import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.components.OverflowMenu
+import io.github.raghavsatyadev.appkit.components.OverflowMenuItem
 import io.github.raghavsatyadev.appkit.theme.AppThemeMode
 import io.github.raghavsatyadev.appkit.theme.ui.ExpressiveThemeToggleButton
+import io.github.raghavsatyadev.openplayer.AppBuildInfo
+import io.github.raghavsatyadev.openplayer.resources.*
+import io.github.raghavsatyadev.openplayer.resources.stringResource
+import io.github.raghavsatyadev.openplayer.ui.theme.OpenPlayerStatusBarStyle
+import io.github.raghavsatyadev.openplayer.ui.theme.RoundedSans
+import io.github.raghavsatyadev.openplayer.ui.theme.ambientHeaderWash
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.vectorResource
 
@@ -180,40 +182,8 @@ fun HomeGradientTopBar(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 modifier = Modifier.padding(end = 14.dp)
             ) {
-                val streamingLabel = stringResource(Res.string.presentation_batch_g_streaming_title)
-                IconTooltip(streamingLabel) {
-                    FilledIconButton(
-                        colors = IconButtonDefaults.filledIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            contentColor = MaterialTheme.colorScheme.onSurface
-                        ),
-                        onClick = onStreamingClick
-                    ) {
-                        Icon(
-                            imageVector = vectorResource(Res.drawable.rounded_cloud_filled_24),
-                            contentDescription = streamingLabel
-                        )
-                    }
-                }
-                if (showChangelogButton) {
-                    val changelogLabel = stringResource(Res.string.presentation_batch_g_topbar_cd_changelog)
-                    IconTooltip(changelogLabel) {
-                        FilledIconButton(
-                            colors = IconButtonDefaults.filledIconButtonColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                contentColor = MaterialTheme.colorScheme.onSurface
-                            ),
-                            onClick = onMoreOptionsClick
-                        ) {
-                            Icon(
-                                painter = painterResource(Res.drawable.round_newspaper_24),
-                                contentDescription = changelogLabel
-                            )
-                        }
-                    }
-                }
                 if (onThemeToggle != null) {
-                    // Standard top-right slot: Dark/Light theme toggle immediately beside Settings.
+                    // Standard top-right slot: Dark/Light theme toggle immediately beside the menu.
                     ExpressiveThemeToggleButton(
                         mode = AppThemeMode.of(isDarkTheme),
                         onModeChange = { onThemeToggle(it.isDark) },
@@ -221,21 +191,29 @@ fun HomeGradientTopBar(
                         toDarkLabel = stringResource(Res.string.setcat_theme_dark)
                     )
                 }
-                val settingsLabel = stringResource(Res.string.settings_top_bar_title)
-                IconTooltip(settingsLabel) {
-                    FilledIconButton(
-                        colors = IconButtonDefaults.filledIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            contentColor = MaterialTheme.colorScheme.onSurface
-                        ),
-                        onClick = onNavigationIconClick
-                    ) {
-                        Icon(
-                            painter = painterResource(Res.drawable.rounded_settings_24),
-                            contentDescription = settingsLabel
-                        )
-                    }
-                }
+                // Phones are narrow: everything but the theme toggle lives in the menu.
+                val streaming = OverflowMenuItem(
+                    label = stringResource(Res.string.presentation_batch_g_streaming_title),
+                    icon = painterResource(Res.drawable.rounded_cloud_filled_24),
+                    onClick = onStreamingClick
+                )
+                val changelog = OverflowMenuItem(
+                    label = stringResource(Res.string.presentation_batch_g_topbar_cd_changelog),
+                    icon = painterResource(Res.drawable.round_newspaper_24),
+                    onClick = onMoreOptionsClick
+                )
+                val settings = OverflowMenuItem(
+                    label = stringResource(Res.string.settings_top_bar_title),
+                    icon = painterResource(Res.drawable.rounded_settings_24),
+                    onClick = onNavigationIconClick
+                )
+                OverflowMenu(
+                    items = listOfNotNull(streaming, changelog.takeIf { showChangelogButton }, settings),
+                    colors = IconButtonDefaults.iconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        contentColor = MaterialTheme.colorScheme.onSurface
+                    )
+                )
             }
         },
         colors = topAppBarColors(

@@ -398,7 +398,7 @@ fun TimerOptionsBottomSheet(
                     ),
                     modifier = Modifier
                         .weight(1f)
-                        .height(buttonHeight)
+                        .heightIn(min = buttonHeight)
                 ) {
                     Text(stringResource(Res.string.sleep_timer_ui_custom_time))
                 }
@@ -421,7 +421,7 @@ fun TimerOptionsBottomSheet(
                     enabled = activeTimerValueDisplay != null || counterSliderPosition != 1f,
                     modifier = Modifier
                         .weight(1f)
-                        .height(buttonHeight)
+                        .heightIn(min = buttonHeight)
                 ) {
                     Text(stringResource(Res.string.sleep_timer_ui_cancel_timer))
                 }

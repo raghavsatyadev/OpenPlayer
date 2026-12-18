@@ -43,7 +43,6 @@ import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.openplayer.data.model.Song
 import io.github.raghavsatyadev.openplayer.presentation.components.SmartImage
 import io.github.raghavsatyadev.openplayer.presentation.components.subcomps.PlayingEqIcon
-import io.github.raghavsatyadev.openplayer.presentation.onboarding.OpenPlayerOnboardingIds
 import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
 import io.github.raghavsatyadev.openplayer.presentation.preview.PreviewFixtures
 import io.github.raghavsatyadev.openplayer.resources.Res
@@ -74,7 +73,6 @@ internal fun ContinueListeningHeroCard(
     featuredSong: Song,
     isCurrentSong: Boolean,
     isPlaying: Boolean,
-    onboardingPrimaryMode: String,
     onPrimaryPlayClick: () -> Unit,
     onShuffleAllClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -83,8 +81,6 @@ internal fun ContinueListeningHeroCard(
     val eyebrow = when {
         isCurrentSong && isPlaying -> "Now Playing"
         isCurrentSong -> "Continue Listening"
-        onboardingPrimaryMode == OpenPlayerOnboardingIds.MODE_NETWORK_STREAMING -> "Ready to Stream"
-        onboardingPrimaryMode == OpenPlayerOnboardingIds.MODE_VIDEOS_LYRICS -> "Jump Back In · Videos & Lyrics"
         else -> "Continue Listening"
     }
     val primaryLabel = when {
@@ -441,7 +437,6 @@ private fun ContinueListeningHeroLightPreview() {
                 featuredSong = PreviewFixtures.sampleSongs.first(),
                 isCurrentSong = true,
                 isPlaying = true,
-                onboardingPrimaryMode = OpenPlayerOnboardingIds.MODE_LOCAL_DEVICE,
                 onPrimaryPlayClick = {},
                 onShuffleAllClick = {},
             )

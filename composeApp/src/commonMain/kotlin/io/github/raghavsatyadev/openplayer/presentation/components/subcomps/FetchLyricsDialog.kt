@@ -238,7 +238,7 @@ private fun IdleContent(
     ) {
         Button(
             onClick = onSearch,
-            modifier = Modifier.fillMaxWidth().height(52.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
             shape = CircleShape
         ) {
             Icon(vectorResource(Res.drawable.rounded_search_24), contentDescription = null, modifier = Modifier.size(20.dp))
@@ -248,7 +248,7 @@ private fun IdleContent(
 
         Button(
             onClick = onImport,
-            modifier = Modifier.fillMaxWidth().height(52.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
             shape = RoundedCornerShape(12.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = MaterialTheme.colorScheme.secondary,
@@ -262,7 +262,7 @@ private fun IdleContent(
 
         TextButton(
             onClick = onCancel,
-            modifier = Modifier.fillMaxWidth().height(52.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
             shape = RoundedCornerShape(18.dp)
         ) {
             Text(stringResource(Res.string.cancel), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -518,7 +518,7 @@ fun NotFoundContent(
             enabled = title.isNotBlank(),
             modifier = Modifier
                 .fillMaxWidth()
-                .height(52.dp),
+                .heightIn(min = 52.dp),
             shape = RoundedCornerShape(18.dp)
         ) {
             Icon(vectorResource(Res.drawable.rounded_search_24), null)
@@ -528,7 +528,7 @@ fun NotFoundContent(
 
         TextButton(
             onClick = onCancel,
-            modifier = Modifier.fillMaxWidth().height(52.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
             shape = RoundedCornerShape(18.dp)
         ) {
             Text(stringResource(Res.string.cancel), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -577,7 +577,7 @@ private fun ErrorContent(
 
     Button(
         onClick = onDismiss,
-        modifier = Modifier.fillMaxWidth().height(50.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.error,
             contentColor = MaterialTheme.colorScheme.onError

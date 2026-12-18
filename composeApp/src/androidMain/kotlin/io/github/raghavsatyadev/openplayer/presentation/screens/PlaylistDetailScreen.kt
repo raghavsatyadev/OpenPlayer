@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.paddingFromBaseline
@@ -742,7 +743,7 @@ internal fun PlaylistDetailScreenContent(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(62.dp)
+                        .heightIn(min = 62.dp)
                         .padding(horizontal = 20.dp)
                         .padding(bottom = playbackControlBottomPadding),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -751,7 +752,7 @@ internal fun PlaylistDetailScreenContent(
                         onClick = { onPlayAll(localReorderableSongs) },
                         modifier = Modifier
                             .weight(1f)
-                            .height(76.dp),
+                            .heightIn(min = 62.dp - playbackControlBottomPadding),
                         enabled = localReorderableSongs.isNotEmpty(),
                         shape = AbsoluteSmoothCornerShape(
                             cornerRadiusTL = 60.dp,
@@ -783,7 +784,7 @@ internal fun PlaylistDetailScreenContent(
                         onClick = { onShuffleAll(localReorderableSongs) },
                         modifier = Modifier
                             .weight(1f)
-                            .height(76.dp),
+                            .heightIn(min = 62.dp - playbackControlBottomPadding),
                         enabled = localReorderableSongs.isNotEmpty(),
                         shape = AbsoluteSmoothCornerShape(
                             cornerRadiusTL = 14.dp,
@@ -856,7 +857,7 @@ internal fun PlaylistDetailScreenContent(
                                 contentColor = MaterialTheme.colorScheme.onTertiaryContainer
                             ),
                             modifier = Modifier
-                                .height(actionButtonsHeight)
+                                .heightIn(min = actionButtonsHeight)
                                 .animateContentSize()
                         ) {
                             Icon(
@@ -925,7 +926,7 @@ internal fun PlaylistDetailScreenContent(
                                             contentColor = removeIconColor
                                         ),
                                         modifier = Modifier
-                                            .height(actionButtonsHeight)
+                                            .heightIn(min = actionButtonsHeight)
                                             .animateContentSize()
                                             .clip(RoundedCornerShape(removeCornerRadius))
                                     ) {
@@ -955,7 +956,7 @@ internal fun PlaylistDetailScreenContent(
                                             contentColor = reorderIconColor
                                         ),
                                         modifier = Modifier
-                                            .height(actionButtonsHeight)
+                                            .heightIn(min = actionButtonsHeight)
                                             .animateContentSize()
                                             .clip(RoundedCornerShape(reorderCornerRadius))
                                     ) {

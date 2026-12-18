@@ -1776,7 +1776,7 @@ fun SaveQueueAsPlaylistSheet(
                                         }
                                     },
                                     enabled = hasSelection,
-                                    modifier = Modifier.height(48.dp),
+                                    modifier = Modifier.heightIn(min = 48.dp),
                                     shape = CircleShape,
                                     colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                                         containerColor = MaterialTheme.colorScheme.primary,

@@ -36,6 +36,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -194,7 +195,7 @@ private fun LibraryActionRowContent(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(48.dp)
+            .heightIn(min = 48.dp)
             .padding(start = 4.dp),
         horizontalArrangement = Arrangement.Absolute.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
@@ -237,7 +238,7 @@ private fun LibraryActionRowContent(
                         ),
                         elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp, pressedElevation = 6.dp),
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
-                        modifier = Modifier.minimumInteractiveComponentSize().height(genHeight)
+                        modifier = Modifier.minimumInteractiveComponentSize().heightIn(min = genHeight)
                     ) {
                         val icon = if (isPlaylistTab) vectorResource(Res.drawable.rounded_playlist_add_24) else vectorResource(Res.drawable.rounded_shuffle_24)
                         val text = if (isPlaylistTab) {
@@ -312,7 +313,7 @@ private fun LibraryActionRowContent(
                                     horizontal = 14.dp,
                                     vertical = 10.dp
                                 ),
-                                modifier = Modifier.minimumInteractiveComponentSize().height(genHeight)
+                                modifier = Modifier.minimumInteractiveComponentSize().heightIn(min = genHeight)
                             ) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,

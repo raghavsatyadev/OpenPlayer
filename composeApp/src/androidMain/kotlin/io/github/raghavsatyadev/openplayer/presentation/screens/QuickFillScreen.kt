@@ -196,7 +196,7 @@ fun QuickFillContent(
                 .padding(16.dp)
                 .padding(bottom = 16.dp)
                 .fillMaxWidth()
-                .height(64.dp)
+                .heightIn(min = 64.dp)
                 .imePadding(),
             shape = AbsoluteSmoothCornerShape(32.dp, 60),
             color = MaterialTheme.colorScheme.surfaceContainerHighest,
@@ -204,12 +204,12 @@ fun QuickFillContent(
             shadowElevation = 4.dp
         ) {
             Row(
-                modifier = Modifier.fillMaxSize().padding(horizontal = 10.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (step == 0) {
                     Row(
-                        modifier = Modifier.height(44.dp),
+                        modifier = Modifier.heightIn(min = 44.dp).height(IntrinsicSize.Min),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         FilledTonalButton(
@@ -277,7 +277,7 @@ fun QuickFillContent(
                     ),
                     shape = CircleShape,
                     modifier = Modifier
-                        .height(44.dp)
+                        .heightIn(min = 44.dp)
                 ) {
                     Text(
                         text = if (step == 0) stringResource(Res.string.cd_next_step)

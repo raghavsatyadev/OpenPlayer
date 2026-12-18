@@ -12,10 +12,10 @@
   component_tags: ["MainActivity", "ThemeStateHolder"]
   steps:
     - {action: launch, value: "4"}
-    - {action: wait_for_ui_text, value: "Open menu|How do you play most?|Enable local crash & bug logs?|Grant access & pick folders", timeout_sec: 25}
+    - {action: wait_for_ui_text, value: "Open menu|All your music in one player|Enable local crash & bug logs?|Grant access & pick folders", timeout_sec: 25}
     - {action: assert_foreground}
     - {action: relaunch, value: "4", note: "the splash only follows the app theme from the second launch"}
-    - {action: wait_for_ui_text, value: "Open menu|How do you play most?|Enable local crash & bug logs?|Grant access & pick folders", timeout_sec: 25}
+    - {action: wait_for_ui_text, value: "Open menu|All your music in one player|Enable local crash & bug logs?|Grant access & pick folders", timeout_sec: 25}
     - {action: assert_foreground}
   visual_expectations:
     - "The splash gives way to the Home screen, the setup guide or the diagnostics consent dialog"
@@ -43,9 +43,13 @@
     - {action: launch, value: "4"}
     - {action: wait_for_ui_text, value: "Enable local crash & bug logs?", timeout_sec: 20}
     - {action: tap_text, target: "Not now"}
-    - {action: wait_for_ui_text, value: "How do you play most?", timeout_sec: 20}
+    - {action: wait_for_ui_text, value: "All your music in one player", timeout_sec: 20}
     - {action: tap_text, target: "Continue"}
     - {action: wait_for_ui_text, value: "Grant access & pick folders"}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Connect your media server"}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Tune video, PiP & lyrics"}
     - {action: tap_text, target: "Next"}
     - {action: wait_for_ui_text, value: "Gestures, lyrics & PiP"}
     - {action: tap_text, target: "Almost done"}
@@ -55,7 +59,7 @@
     - {action: wait_for_ui_text, value: "No data to show yet|Continue Listening|Jump Back In", timeout_sec: 30}
     - {action: assert_ui_text, value: "Daily Mix"}
     - {action: assert_ui_text, value: "Servers"}
-    - {action: assert_ui_text, value: "Cloud Streaming"}
+    - {action: assert_ui_text, value: "More options"}
     - {action: tap_text, target: "Library"}
     - {action: wait, value: "1.5"}
     - {action: wait_for_ui_text, value: "No songs yet|No local songs found|More options for"}
@@ -93,9 +97,13 @@
     - {action: launch, value: "4"}
     - {action: wait_for_ui_text, value: "Enable local crash & bug logs?", timeout_sec: 20}
     - {action: tap_text, target: "Not now"}
-    - {action: wait_for_ui_text, value: "How do you play most?", timeout_sec: 20}
+    - {action: wait_for_ui_text, value: "All your music in one player", timeout_sec: 20}
     - {action: tap_text, target: "Continue"}
     - {action: wait_for_ui_text, value: "Grant access & pick folders"}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Connect your media server"}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Tune video, PiP & lyrics"}
     - {action: tap_text, target: "Next"}
     - {action: wait_for_ui_text, value: "Gestures, lyrics & PiP"}
     - {action: tap_text, target: "Almost done"}
@@ -146,9 +154,13 @@
     - {action: launch, value: "4"}
     - {action: wait_for_ui_text, value: "Enable local crash & bug logs?", timeout_sec: 20}
     - {action: tap_text, target: "Not now"}
-    - {action: wait_for_ui_text, value: "How do you play most?", timeout_sec: 20}
+    - {action: wait_for_ui_text, value: "All your music in one player", timeout_sec: 20}
     - {action: tap_text, target: "Continue"}
     - {action: wait_for_ui_text, value: "Grant access & pick folders"}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Connect your media server"}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Tune video, PiP & lyrics"}
     - {action: tap_text, target: "Next"}
     - {action: wait_for_ui_text, value: "Gestures, lyrics & PiP"}
     - {action: tap_text, target: "Almost done"}
@@ -164,6 +176,8 @@
     - {action: assert_ui_text, value: "Listening Stats"}
     - {action: press_back}
     - {action: wait_for_ui_text, value: "Daily Mix"}
+    - {action: tap_text, target: "More options"}
+    - {action: wait, value: "1"}
     - {action: tap_text, target: "Cloud Streaming"}
     - {action: wait, value: "1.5"}
     - {action: wait_for_ui_text, value: "Connect Navidrome & others"}

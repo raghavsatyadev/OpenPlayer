@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -298,7 +299,7 @@ internal fun DailyMixScreenContent(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(76.dp)
+                            .heightIn(min = 76.dp)
                             .padding(horizontal = 20.dp, vertical = 8.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
@@ -306,7 +307,7 @@ internal fun DailyMixScreenContent(
                             onClick = onPlayAll,
                             modifier = Modifier
                                 .weight(1f)
-                                .height(76.dp),
+                                .heightIn(min = 60.dp),
                             enabled = dailyMixSongs.isNotEmpty(),
                             shape = RoundedCornerShape(
                                 topStart = 60.dp,
@@ -324,7 +325,7 @@ internal fun DailyMixScreenContent(
                             onClick = onShuffleAll,
                             modifier = Modifier
                                 .weight(1f)
-                                .height(76.dp),
+                                .heightIn(min = 60.dp),
                             enabled = dailyMixSongs.isNotEmpty(),
                             shape = RoundedCornerShape(
                                 topStart = 14.dp,

@@ -97,7 +97,6 @@ class UserPreferencesRepository(
         val ALLOWED_DIRECTORIES = stringSetPreferencesKey("allowed_directories")
         val BLOCKED_DIRECTORIES = stringSetPreferencesKey("blocked_directories")
         val INITIAL_SETUP_DONE = booleanPreferencesKey("initial_setup_done")
-        val ONBOARDING_PRIMARY_MODE = stringPreferencesKey("onboarding_primary_mode")
         val PLAYER_THEME_PREFERENCE = stringPreferencesKey("player_theme_preference_v2")
         val ALBUM_ART_PALETTE_STYLE = stringPreferencesKey("album_art_palette_style_v1")
         val APP_THEME_MODE = stringPreferencesKey("app_theme_mode")
@@ -953,11 +952,6 @@ class UserPreferencesRepository(
                 preferences[PreferencesKeys.INITIAL_SETUP_DONE] ?: false
             }
 
-    val onboardingPrimaryModeFlow: Flow<String> =
-            dataStore.data.map { preferences ->
-                preferences[PreferencesKeys.ONBOARDING_PRIMARY_MODE] ?: "local_device"
-            }.distinctUntilChanged()
-
     val keepPlayingInBackgroundFlow: Flow<Boolean> =
             dataStore.data.map { preferences ->
                 preferences[PreferencesKeys.KEEP_PLAYING_IN_BACKGROUND] ?: true
@@ -1156,10 +1150,6 @@ class UserPreferencesRepository(
 
     suspend fun setInitialSetupDone(isDone: Boolean) {
         dataStore.edit { preferences -> preferences[PreferencesKeys.INITIAL_SETUP_DONE] = isDone }
-    }
-
-    suspend fun setOnboardingPrimaryMode(mode: String) {
-        dataStore.edit { preferences -> preferences[PreferencesKeys.ONBOARDING_PRIMARY_MODE] = mode }
     }
 
     val songsSortOptionFlow: Flow<String> =

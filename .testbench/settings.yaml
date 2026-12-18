@@ -19,9 +19,13 @@
     - {action: launch, value: "4"}
     - {action: wait_for_ui_text, value: "Enable local crash & bug logs?", timeout_sec: 20}
     - {action: tap_text, target: "Not now"}
-    - {action: wait_for_ui_text, value: "How do you play most?", timeout_sec: 20}
+    - {action: wait_for_ui_text, value: "All your music in one player", timeout_sec: 20}
     - {action: tap_text, target: "Continue"}
     - {action: wait_for_ui_text, value: "Grant access & pick folders"}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Connect your media server"}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Tune video, PiP & lyrics"}
     - {action: tap_text, target: "Next"}
     - {action: wait_for_ui_text, value: "Gestures, lyrics & PiP"}
     - {action: tap_text, target: "Almost done"}
@@ -37,6 +41,8 @@
     - {action: tap_text_optional, target: "Not now"}
     - {action: wait_for_ui_text, value: "Dark Theme", timeout_sec: 25}
     - {action: assert_ui_not_text, value: "Light Theme"}
+    - {action: tap_text, target: "More options"}
+    - {action: wait, value: "1"}
     - {action: tap_text, target: "Settings"}
     - {action: wait, value: "1.5"}
     - {action: wait_for_ui_text, value: "App Theme"}
@@ -76,9 +82,13 @@
     - {action: launch, value: "4"}
     - {action: wait_for_ui_text, value: "Enable local crash & bug logs?", timeout_sec: 20}
     - {action: tap_text, target: "Not now"}
-    - {action: wait_for_ui_text, value: "How do you play most?", timeout_sec: 20}
+    - {action: wait_for_ui_text, value: "All your music in one player", timeout_sec: 20}
     - {action: tap_text, target: "Continue"}
     - {action: wait_for_ui_text, value: "Grant access & pick folders"}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Connect your media server"}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Tune video, PiP & lyrics"}
     - {action: tap_text, target: "Next"}
     - {action: wait_for_ui_text, value: "Gestures, lyrics & PiP"}
     - {action: tap_text, target: "Almost done"}
@@ -86,6 +96,8 @@
     - {action: tap_text, target: "Start Listening"}
     - {action: wait, value: "2"}
     - {action: wait_for_ui_text, value: "Open menu", timeout_sec: 25}
+    - {action: tap_text, target: "More options"}
+    - {action: wait, value: "1"}
     - {action: tap_text, target: "Settings"}
     - {action: wait, value: "1.5"}
     - {action: scroll_to_text, target: "Export and recover your personal app data", value: "4"}
@@ -142,9 +154,13 @@
     - {action: launch, value: "4"}
     - {action: wait_for_ui_text, value: "Enable local crash & bug logs?", timeout_sec: 20}
     - {action: tap_text, target: "Not now"}
-    - {action: wait_for_ui_text, value: "How do you play most?", timeout_sec: 20}
+    - {action: wait_for_ui_text, value: "All your music in one player", timeout_sec: 20}
     - {action: tap_text, target: "Continue"}
     - {action: wait_for_ui_text, value: "Grant access & pick folders"}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Connect your media server"}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Tune video, PiP & lyrics"}
     - {action: tap_text, target: "Next"}
     - {action: wait_for_ui_text, value: "Gestures, lyrics & PiP"}
     - {action: tap_text, target: "Almost done"}
@@ -152,6 +168,8 @@
     - {action: tap_text, target: "Start Listening"}
     - {action: wait, value: "2"}
     - {action: wait_for_ui_text, value: "Open menu", timeout_sec: 25}
+    - {action: tap_text, target: "More options"}
+    - {action: wait, value: "1"}
     - {action: tap_text, target: "Settings"}
     - {action: wait, value: "1.5"}
     - {action: tap_text, target: "Themes, layout, and visual styles"}

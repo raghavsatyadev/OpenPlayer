@@ -27,7 +27,7 @@
 
 ## What It Does
 
-OpenPlayer plays music stored on your phone and connects to your own Navidrome, Subsonic, or Jellyfin server when you want to stream or download tracks for offline listening. Adaptive onboarding lets you start with local files, connect a self-hosted server, or restore an existing backup right from the setup screen, while keeping optional online metadata lookups turned off until you enable them.
+OpenPlayer plays music stored on your phone and connects to your own Navidrome, Subsonic, or Jellyfin server when you want to stream or download tracks for offline listening. The setup guide covers local files, self-hosted servers, and synced lyrics, and you can restore an existing backup from the same screen. Online metadata lookups stay off until you turn them on.
 
 OpenPlayer keeps to open-source components and leaves out proprietary cloud, tracking, and billing SDKs (such as Telegram, NetEase, QQ Music, Google Drive, Gemini, Cast, Play Store billing, Firebase, Crashlytics, and Google Play Services).
 
@@ -38,7 +38,7 @@ OpenPlayer keeps to open-source components and leaves out proprietary cloud, tra
 | Self-hosted | Navidrome/Subsonic and Jellyfin login, sync, streaming, cover art, and app-private offline downloads |
 | Lyrics | Reads embedded lyrics and local `.lrc` files, imports or edits lyrics, and optionally searches LRCLIB |
 | Artwork and tags | Extracts colors from album covers, fetches artist photos from Deezer when enabled, and matches track IDs on MusicBrainz on request |
-| Backup & setup | Adaptive branching onboarding with direct backup restore; exports and restores settings, playlists, favorites, lyrics, and listening history |
+| Backup & setup | Setup guide with direct backup restore; exports and restores settings, playlists, favorites, lyrics, and listening history |
 | Look and speed | Light/Dark expressive theme with a Home sun/moon toggle, circular reveal, and synced Android splash screen; shared-element container transitions; bundled Android baseline/startup profiles; and a Windows desktop companion build with class-cache startup |
 | Diagnostics & updates | Opt-in local crash and diagnostic logs (redacted on-device, never uploaded automatically) and optional GitHub Releases self-update on GitHub APK builds |
 

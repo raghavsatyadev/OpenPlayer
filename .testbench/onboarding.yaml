@@ -4,7 +4,7 @@
 
 - id: openplayer_onboarding_local_permissions
   project_id: openplayer
-  name: "Onboarding — local library branch with real permission dialogs"
+  name: "Onboarding — full guide with real permission dialogs"
   journey: onboarding
   driver: androidworld
   tier: nightly
@@ -17,8 +17,8 @@
     - {action: launch, value: "4"}
     - {action: wait_for_ui_text, value: "Enable local crash & bug logs?", timeout_sec: 20}
     - {action: tap_text, target: "Not now"}
-    - {action: wait_for_ui_text, value: "How do you play most?", timeout_sec: 20}
-    - {action: assert_ui_text, value: "Music & videos on this device"}
+    - {action: wait_for_ui_text, value: "All your music in one player", timeout_sec: 20}
+    - {action: assert_ui_text, value: "Streams from your own Navidrome, Subsonic or Jellyfin server"}
     - {action: tap_text, target: "Continue"}
     - {action: wait_for_ui_text, value: "Grant access & pick folders"}
     - {action: assert_ui_text, value: "Complete 2 required setup items to continue"}
@@ -34,16 +34,20 @@
     - {action: wait, value: "1.5"}
     - {action: assert_ui_not_text, value: "required setup item"}
     - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Connect your media server"}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Tune video, PiP & lyrics"}
+    - {action: tap_text, target: "Next"}
     - {action: wait_for_ui_text, value: "Gestures, lyrics & PiP"}
     - {action: tap_text, target: "Almost done"}
     - {action: wait_for_ui_text, value: "Ready to press play"}
-    - {action: scroll_to_text, target: "Local device music & videos", value: "3"}
+    - {action: scroll_to_text, target: "Streaming servers", value: "3"}
     - {action: tap_text, target: "Start Listening"}
     - {action: wait, value: "2"}
     - {action: wait_for_ui_text, value: "Open menu", timeout_sec: 25}
     - {action: assert_foreground}
   visual_expectations:
-    - "A four-step setup guide with a segmented progress bar, choice cards, then a permission checklist"
+    - "A six-step setup guide: feature list (nothing to pick), permission checklist, servers, video and lyrics, gestures, summary"
     - "Each Allow button opens a system permission dialog and the matching row then reads Allowed"
     - "The guide ends on a summary screen and lands on the dark Home screen"
   forbidden_visuals:
@@ -54,7 +58,7 @@
 
 - id: openplayer_onboarding_branching_back
   project_id: openplayer
-  name: "Onboarding — the three branches swap the setup step, Back returns to the choice"
+  name: "Onboarding — every setup step shows for everyone, Back returns a step"
   journey: onboarding
   driver: androidworld
   tier: nightly
@@ -63,41 +67,37 @@
   timeout_sec: 300
   component_tags: ["MainActivity"]
   steps:
+    - {action: grant_permission, value: "android.permission.READ_MEDIA_AUDIO", screenshot: false}
+    - {action: grant_permission, value: "android.permission.POST_NOTIFICATIONS", screenshot: false}
     - {action: launch, value: "4"}
     - {action: wait_for_ui_text, value: "Enable local crash & bug logs?", timeout_sec: 20}
     - {action: tap_text, target: "Not now"}
-    - {action: wait_for_ui_text, value: "How do you play most?", timeout_sec: 20}
+    - {action: wait_for_ui_text, value: "All your music in one player", timeout_sec: 20}
     - {action: tap_text, target: "Continue"}
     - {action: wait_for_ui_text, value: "Grant access & pick folders"}
-    - {action: assert_ui_text, value: "Complete 2 required setup items to continue"}
     - {action: tap_text, target: "Back"}
-    - {action: wait_for_ui_text, value: "How do you play most?"}
-    - {action: tap_text, target: "Self-hosted Navidrome or Jellyfin"}
+    - {action: wait_for_ui_text, value: "All your music in one player"}
     - {action: tap_text, target: "Continue"}
+    - {action: wait_for_ui_text, value: "Grant access & pick folders"}
+    - {action: tap_text, target: "Next"}
     - {action: wait_for_ui_text, value: "Connect your media server"}
     - {action: scroll_to_text, target: "Jellyfin server", value: "3"}
-    - {action: tap_text, target: "Back"}
-    - {action: wait_for_ui_text, value: "How do you play most?"}
-    - {action: scroll_to_text, target: "Music videos, lyrics & gestures", value: "3"}
-    - {action: tap_text, target: "Music videos, lyrics & gestures"}
-    - {action: tap_text, target: "Continue"}
+    - {action: tap_text, target: "Next"}
     - {action: wait_for_ui_text, value: "Tune video, PiP & lyrics"}
     - {action: scroll_to_text, target: "Online synced lyrics", value: "3"}
     - {action: assert_foreground}
   visual_expectations:
-    - "The second step changes with the chosen card: local folders, media servers, then video and lyrics"
-    - "The back arrow returns to the choice cards each time"
-    - "The Popular badge on the first card reads horizontally on a single line"
-    - "Next stays disabled with a hint that required items are missing"
+    - "Local folders, media servers, then video and lyrics show one after another"
+    - "The back arrow returns to the previous step"
   forbidden_visuals:
     - "Crash or ANR dialog"
-    - "The same setup checklist shown for two different choices"
+    - "Cards that let the user pick only one feature"
     - "Back arrow closing the app"
-    - "The Popular badge squeezed into a tall pill with one letter per line"
+
 
 - id: openplayer_onboarding_rerun_from_settings
   project_id: openplayer
-  name: "Onboarding — Settings > Re-run Setup Guide, switch to the server branch"
+  name: "Onboarding — Settings > Re-run Setup Guide"
   journey: onboarding
   driver: androidworld
   tier: nightly
@@ -112,9 +112,13 @@
     - {action: launch, value: "4"}
     - {action: wait_for_ui_text, value: "Enable local crash & bug logs?", timeout_sec: 20}
     - {action: tap_text, target: "Not now"}
-    - {action: wait_for_ui_text, value: "How do you play most?", timeout_sec: 20}
+    - {action: wait_for_ui_text, value: "All your music in one player", timeout_sec: 20}
     - {action: tap_text, target: "Continue"}
     - {action: wait_for_ui_text, value: "Grant access & pick folders"}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Connect your media server"}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Tune video, PiP & lyrics"}
     - {action: tap_text, target: "Next"}
     - {action: wait_for_ui_text, value: "Gestures, lyrics & PiP"}
     - {action: tap_text, target: "Almost done"}
@@ -122,27 +126,32 @@
     - {action: tap_text, target: "Start Listening"}
     - {action: wait, value: "2"}
     - {action: wait_for_ui_text, value: "Open menu", timeout_sec: 25}
+    - {action: tap_text, target: "More options"}
+    - {action: wait, value: "1"}
     - {action: tap_text, target: "Settings"}
     - {action: wait, value: "1.5"}
-    - {action: scroll_to_text, target: "Tailor your listening mode", value: "5"}
-    - {action: tap_text, target: "Tailor your listening mode"}
+    - {action: scroll_to_text, target: "Permissions, folders, servers & lyrics", value: "5"}
+    - {action: tap_text, target: "Permissions, folders, servers & lyrics"}
     - {action: wait, value: "1.5"}
-    - {action: wait_for_ui_text, value: "How do you play most?"}
-    - {action: tap_text, target: "Self-hosted Navidrome or Jellyfin"}
+    - {action: wait_for_ui_text, value: "All your music in one player"}
     - {action: tap_text, target: "Continue"}
+    - {action: wait_for_ui_text, value: "Grant access & pick folders"}
+    - {action: tap_text, target: "Next"}
     - {action: wait_for_ui_text, value: "Connect your media server"}
+    - {action: tap_text, target: "Next"}
+    - {action: wait_for_ui_text, value: "Tune video, PiP & lyrics"}
     - {action: tap_text, target: "Next"}
     - {action: wait_for_ui_text, value: "Gestures, lyrics & PiP"}
     - {action: tap_text, target: "Almost done"}
     - {action: wait_for_ui_text, value: "Ready to press play"}
-    - {action: scroll_to_text, target: "Self-hosted Navidrome / Jellyfin", value: "3"}
+    - {action: scroll_to_text, target: "Streaming servers", value: "3"}
     - {action: tap_text, target: "Start Listening"}
     - {action: wait, value: "2"}
     - {action: wait_for_ui_text, value: "Open menu|Search settings", timeout_sec: 25}
     - {action: assert_foreground}
   visual_expectations:
-    - "Re-run Setup Guide in Settings reopens the choice step"
-    - "The server branch finishes without connecting a server and returns to the app"
+    - "Re-run Setup Guide in Settings reopens the first step"
+    - "The guide finishes without connecting a server and returns to the app"
   forbidden_visuals:
     - "Crash or ANR dialog"
     - "Setup guide looping after Start Listening"

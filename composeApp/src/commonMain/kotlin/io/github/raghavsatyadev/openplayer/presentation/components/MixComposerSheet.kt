@@ -578,7 +578,7 @@ private fun MixPreviewActionBar(
     val primaryLabel = stringResource(if (isDailyMix) Res.string.mix_use_today else Res.string.mix_play)
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Surface(
-            modifier = Modifier.weight(1f).height(PreviewBarHeight),
+            modifier = Modifier.weight(1f).heightIn(min = PreviewBarHeight).height(IntrinsicSize.Min),
             shape = CircleShape,
             color = colors.secondaryContainer,
             contentColor = colors.onSecondaryContainer,

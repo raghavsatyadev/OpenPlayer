@@ -55,7 +55,6 @@ import io.github.raghavsatyadev.openplayer.presentation.model.withUpdatedSongs
 import io.github.raghavsatyadev.openplayer.presentation.model.withoutSong
 import io.github.raghavsatyadev.openplayer.presentation.navigation.AppNavigator
 import io.github.raghavsatyadev.openplayer.presentation.navigation.Screen
-import io.github.raghavsatyadev.openplayer.presentation.onboarding.OpenPlayerOnboardingIds
 import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
 import io.github.raghavsatyadev.openplayer.presentation.preview.PreviewFixtures
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlayerViewModel
@@ -92,7 +91,6 @@ fun HomeScreen(
         (context as? android.app.Activity)?.intent?.getBooleanExtra("is_benchmark", false) ?: false
     }
     val settingsUiState by settingsViewModel.uiState.collectAsStateWithLifecycle()
-    val onboardingPrimaryMode by settingsViewModel.onboardingPrimaryMode.collectAsStateWithLifecycle()
     val dailyMixSongs by playerViewModel.dailyMixSongs.collectAsStateWithLifecycle()
     val curatedYourMixSongs by playerViewModel.yourMixSongs.collectAsStateWithLifecycle()
     val homeMixPreviewSongs by playerViewModel.homeMixPreviewSongs.collectAsStateWithLifecycle()
@@ -198,7 +196,6 @@ fun HomeScreen(
         hasRecentHistory = hasRecentHistory,
         currentSongId = currentSong?.id,
         isPlaying = isPlaying,
-        onboardingPrimaryMode = onboardingPrimaryMode,
         shouldShowLoadingPlaceholder = shouldShowLoadingPlaceholder,
         navBarCompactMode = navBarCompactMode,
         isDarkTheme = settingsUiState.appThemeMode.isDark,
@@ -312,7 +309,6 @@ internal fun HomeScreenContent(
     hasRecentHistory: Boolean = false,
     currentSongId: String? = null,
     isPlaying: Boolean = false,
-    onboardingPrimaryMode: String = OpenPlayerOnboardingIds.MODE_LOCAL_DEVICE,
     shouldShowLoadingPlaceholder: Boolean = false,
     navBarCompactMode: Boolean = false,
     listState: LazyListState = rememberSaveable(saver = LazyListState.Saver) { LazyListState() },
@@ -374,7 +370,6 @@ internal fun HomeScreenContent(
                             featuredSong = featuredSong,
                             isCurrentSong = featuredSong.id == currentSongId,
                             isPlaying = isPlaying,
-                            onboardingPrimaryMode = onboardingPrimaryMode,
                             onPrimaryPlayClick = onPrimaryHeroClick,
                             onShuffleAllClick = onShuffleAllClick,
                         )

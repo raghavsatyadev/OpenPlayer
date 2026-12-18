@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -1040,7 +1041,7 @@ private fun PlaylistFormContent(
                         modifier = Modifier
                             .align(Alignment.End)
                             .padding(24.dp)
-                            .height(56.dp),
+                            .heightIn(min = 56.dp),
                         shape = CircleShape
                     ) {
                         Icon(vectorResource(Res.drawable.rounded_check_24), contentDescription = null)
@@ -1072,7 +1073,7 @@ private fun PlaylistFormContent(
              Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(240.dp),
+                    .heightIn(min = 240.dp),
                 contentAlignment = Alignment.Center
             ) {
                 when (targetTab) {
@@ -1126,7 +1127,7 @@ private fun PlaylistFormContent(
                                      FilledTonalButton(
                                          onClick = { imagePickerLauncher.launch("image/*") },
                                          contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                                         modifier = Modifier.height(40.dp).weight(1f)
+                                         modifier = Modifier.heightIn(min = 40.dp).weight(1f)
                                      ) {
                                          Icon(vectorResource(Res.drawable.rounded_add_photo_alternate_filled_24), contentDescription = null, modifier = Modifier.size(18.dp))
                                          Spacer(Modifier.width(8.dp))
@@ -1135,7 +1136,7 @@ private fun PlaylistFormContent(
                                      Button(
                                          onClick = { onImageUriChange(null) },
                                          contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                                         modifier = Modifier.height(40.dp).weight(1f),
+                                         modifier = Modifier.heightIn(min = 40.dp).weight(1f),
                                          colors = ButtonDefaults.buttonColors(
                                              containerColor = MaterialTheme.colorScheme.error,
                                              contentColor = MaterialTheme.colorScheme.onError

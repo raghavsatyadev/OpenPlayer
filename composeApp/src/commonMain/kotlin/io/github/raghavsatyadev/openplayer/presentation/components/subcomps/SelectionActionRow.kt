@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -113,7 +113,7 @@ fun SelectionActionRow(
                     contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                 ),
                 contentPadding = PaddingValues(horizontal = 14.dp),
-                modifier = Modifier.height(buttonHeight)
+                modifier = Modifier.heightIn(min = buttonHeight)
             ) {
                 Icon(
                     imageVector = vectorResource(Res.drawable.rounded_select_all_24),
@@ -137,7 +137,7 @@ fun SelectionActionRow(
                     contentColor = MaterialTheme.colorScheme.onSecondary
                 ),
                 contentPadding = PaddingValues(horizontal = 14.dp),
-                modifier = Modifier.height(buttonHeight)
+                modifier = Modifier.heightIn(min = buttonHeight)
             ) {
                 Icon(
                     imageVector = vectorResource(Res.drawable.rounded_deselect_24),
@@ -162,7 +162,7 @@ fun SelectionActionRow(
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer
             ),
             contentPadding = PaddingValues(horizontal = 2.dp),
-            modifier = Modifier.height(buttonHeight).width(36.dp)
+            modifier = Modifier.heightIn(min = buttonHeight).width(36.dp)
         ) {
             Icon(
                 imageVector = vectorResource(Res.drawable.rounded_more_vert_24),

@@ -3,6 +3,8 @@ package io.github.raghavsatyadev.openplayer.presentation.screens
 
 import io.github.raghavsatyadev.openplayer.utils.traceSection
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -549,7 +551,8 @@ private fun RecentlyPlayedActions(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(52.dp),
+            .heightIn(min = 52.dp)
+            .height(IntrinsicSize.Min),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Button(

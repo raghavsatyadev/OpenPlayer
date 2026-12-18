@@ -332,7 +332,7 @@ fun InteractivePlayerGestureDemo(
     val colors = MaterialTheme.colorScheme
     var selectedTab by remember { mutableIntStateOf(0) }
     var seekPosition by remember { mutableFloatStateOf(0.38f) }
-    val tabs = listOf("Swipe Seek", "Synced Lyrics", "PiP Video")
+    val tabs = listOf("Seek", "Lyrics", "PiP")
 
     Column(
         modifier = modifier,

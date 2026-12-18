@@ -351,7 +351,7 @@ internal fun SettingsScreenContent(
                 ExpressiveSettingsGroup {
                     ExpressiveNavigationItem(
                         title = "Re-run Setup Guide",
-                        subtitle = "Tailor your listening mode, permissions, folders & servers",
+                        subtitle = "Permissions, folders, servers & lyrics",
                         icon = vectorResource(Res.drawable.rounded_refresh_24),
                         colors = colorScheme.primaryContainer to colorScheme.onPrimaryContainer,
                         onClick = onReplayOnboarding,
