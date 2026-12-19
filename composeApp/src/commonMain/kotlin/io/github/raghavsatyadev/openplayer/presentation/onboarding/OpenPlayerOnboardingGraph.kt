@@ -59,6 +59,10 @@ data class OpenPlayerOnboardingSnapshot(
 ) {
     val videosReady: Boolean
         get() = videoPermissionGranted && (videoAddToLibraryEnabled || videoShowInPlayerEnabled)
+
+    /** True once there is something to play: songs on the phone or a signed-in server. */
+    val hasMusic: Boolean
+        get() = scan.songCount > 0 || isNavidromeConnected || isJellyfinConnected
 }
 
 /** Callbacks invoked directly from the guide's steps. */
@@ -300,8 +304,17 @@ fun libraryScanStep(
 @Composable
 private fun readyStep(snapshot: OpenPlayerOnboardingSnapshot) = OnboardingStep.ReadyStep(
     id = OpenPlayerOnboardingIds.STEP_READY,
-    title = "Ready to play",
-    subtitle = "Open this guide again from Settings whenever you need it.",
+    title = when {
+        snapshot.hasMusic -> "Ready to play"
+        snapshot.scan.phase == LibraryScanState.Phase.Running -> "Still looking for songs"
+        else -> "No songs yet"
+    },
+    subtitle = when {
+        snapshot.hasMusic -> "Open this guide again from Settings whenever you need it."
+        snapshot.scan.phase == LibraryScanState.Phase.Running -> "They show up in your library as they are found."
+        snapshot.mediaPermissionGranted -> "Copy music to this phone or sign in to a server. New songs show up by themselves."
+        else -> "Allow music access or sign in to a server. You can do both later from Settings."
+    },
     summaryItems = listOf(
         OnboardingSummaryHighlight(
             label = "On this phone",
@@ -330,7 +343,7 @@ private fun readyStep(snapshot: OpenPlayerOnboardingSnapshot) = OnboardingStep.R
             icon = vectorResource(Res.drawable.rounded_dns_filled_24),
         ),
     ),
-    primaryActionLabel = "Start listening",
+    primaryActionLabel = if (snapshot.hasMusic) "Start listening" else "Open my library",
 )
 
 private fun songs(count: Int) = if (count == 1) "1 song" else "$count songs"

@@ -161,7 +161,13 @@ private fun foldersStep(folders: List<String>, onAdd: () -> Unit, onRemove: (Str
 private fun readyStep(folderCount: Int, scan: LibraryScanState) =
   OnboardingStep.ReadyStep(
     id = "ready",
-    title = if (folderCount == 0) "No folders yet" else "Ready to play",
+    title =
+      when {
+        folderCount == 0 -> "No folders yet"
+        scan.songCount > 0 -> "Ready to play"
+        scan.phase == LibraryScanState.Phase.Running -> "Still looking for music"
+        else -> "No music found yet"
+      },
     subtitle =
       if (folderCount == 0) "Your library is empty until you add one. You can do that under Folders."
       else "Add or remove folders any time under Folders. This guide is there too.",

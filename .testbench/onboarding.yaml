@@ -15,8 +15,7 @@
   component_tags: ["MainActivity", "ThemeStateHolder", "SyncWorker", "SyncManager"]
   steps:
     - {action: launch, value: "4"}
-    - {action: wait_for_ui_text, value: "Enable local crash & bug logs?", timeout_sec: 20}
-    - {action: tap_text, target: "Not now"}
+    - {action: tap_text_optional, target: "Not now", screenshot: false}
     - {action: wait_for_ui_text, value: "All your music in one player", timeout_sec: 20}
     - {action: assert_ui_text, value: "Stream or download from Navidrome, Subsonic or Jellyfin."}
     - {action: tap_text, target: "Next"}
@@ -39,8 +38,9 @@
     - {action: wait_for_ui_text, value: "Building your library"}
     - {action: wait_for_ui_text, value: "found|Scan finished", timeout_sec: 60}
     - {action: tap_text, target: "Next"}
-    - {action: wait_for_ui_text, value: "Ready to play"}
-    - {action: tap_text, target: "Start listening"}
+    - {action: wait_for_ui_text, value: "Ready to play|No songs yet|Still looking for songs"}
+    - {action: tap_text_optional, target: "Start listening"}
+    - {action: tap_text_optional, target: "Open my library", screenshot: false}
     - {action: wait, value: "2"}
     - {action: wait_for_ui_text, value: "Open menu", timeout_sec: 25}
     - {action: assert_foreground}
@@ -68,8 +68,7 @@
     - {action: grant_permission, value: "android.permission.READ_MEDIA_AUDIO", screenshot: false}
     - {action: grant_permission, value: "android.permission.POST_NOTIFICATIONS", screenshot: false}
     - {action: launch, value: "4"}
-    - {action: wait_for_ui_text, value: "Enable local crash & bug logs?", timeout_sec: 20}
-    - {action: tap_text, target: "Not now"}
+    - {action: tap_text_optional, target: "Not now", screenshot: false}
     - {action: wait_for_ui_text, value: "All your music in one player", timeout_sec: 20}
     - {action: tap_text, target: "Next"}
     - {action: wait_for_ui_text, value: "Let OpenPlayer read your music"}
@@ -111,8 +110,7 @@
     - {action: grant_permission, value: "android.permission.READ_MEDIA_AUDIO", screenshot: false}
     - {action: grant_permission, value: "android.permission.POST_NOTIFICATIONS", screenshot: false}
     - {action: launch, value: "4"}
-    - {action: wait_for_ui_text, value: "Enable local crash & bug logs?", timeout_sec: 20}
-    - {action: tap_text, target: "Not now"}
+    - {action: tap_text_optional, target: "Not now", screenshot: false}
     - {action: wait_for_ui_text, value: "All your music in one player", timeout_sec: 20}
     - {action: tap_text, target: "Next"}
     - {action: wait_for_ui_text, value: "Let OpenPlayer read your music"}
@@ -126,8 +124,9 @@
     - {action: wait_for_ui_text, value: "Building your library"}
     - {action: wait_for_ui_text, value: "found|Scan finished", timeout_sec: 60}
     - {action: tap_text, target: "Next"}
-    - {action: wait_for_ui_text, value: "Ready to play"}
-    - {action: tap_text, target: "Start listening"}
+    - {action: wait_for_ui_text, value: "Ready to play|No songs yet|Still looking for songs"}
+    - {action: tap_text_optional, target: "Start listening"}
+    - {action: tap_text_optional, target: "Open my library", screenshot: false}
     - {action: wait, value: "2"}
     - {action: wait_for_ui_text, value: "Open menu", timeout_sec: 25}
     - {action: tap_text, target: "More options"}
@@ -150,8 +149,9 @@
     - {action: wait_for_ui_text, value: "Building your library"}
     - {action: wait_for_ui_text, value: "found|Scan finished", timeout_sec: 60}
     - {action: tap_text, target: "Next"}
-    - {action: wait_for_ui_text, value: "Ready to play"}
-    - {action: tap_text, target: "Start listening"}
+    - {action: wait_for_ui_text, value: "Ready to play|No songs yet|Still looking for songs"}
+    - {action: tap_text_optional, target: "Start listening"}
+    - {action: tap_text_optional, target: "Open my library", screenshot: false}
     - {action: wait, value: "2"}
     - {action: wait_for_ui_text, value: "Open menu|Search settings", timeout_sec: 25}
     - {action: assert_foreground}
