@@ -611,7 +611,9 @@ internal fun PlaylistDetailScreenContent(
 
     LaunchedEffect(reorderableState.isAnyItemDragging, isEditablePlaylist) {
         if (isEditablePlaylist && !reorderableState.isAnyItemDragging && lastMovedFrom != null && lastMovedTo != null) {
-            onReorderSongs(lastMovedFrom!!, lastMovedTo!!)
+            if (lastMovedFrom != lastMovedTo) {
+                onReorderSongs(lastMovedFrom!!, lastMovedTo!!)
+            }
             lastMovedFrom = null
             lastMovedTo = null
         } else if (!isEditablePlaylist && !reorderableState.isAnyItemDragging) {

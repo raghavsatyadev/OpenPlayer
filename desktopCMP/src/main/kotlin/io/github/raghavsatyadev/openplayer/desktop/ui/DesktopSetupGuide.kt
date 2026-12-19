@@ -3,6 +3,7 @@ package io.github.raghavsatyadev.openplayer.desktop.ui
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,8 +38,11 @@ internal fun DesktopSetupGuide(
   onAddFolder: () -> Unit,
   onFinish: () -> Unit,
 ) {
-  // A finished scan that found nothing looks the same as one that has not started, so remember it.
-  var scanSeen by remember { mutableStateOf(false) }
+  // Track whether any scan has run or completed (including auto-scans started when a folder was added).
+  var scanSeen by remember { mutableStateOf(appState.scanning || appState.media.isNotEmpty()) }
+  LaunchedEffect(appState.scanning, appState.media.size) {
+    if (appState.scanning || appState.media.isNotEmpty()) scanSeen = true
+  }
   DesktopSetupGuideContent(
     folders = appState.folders,
     scan =
@@ -55,8 +59,10 @@ internal fun DesktopSetupGuide(
     onThemeToggle = onThemeToggle,
     onAddFolder = onAddFolder,
     onRemoveFolder = appState::removeFolder,
-    // Adding a folder already started a scan; its progress shows here.
-    onStartScan = { scanSeen = true },
+    onStartScan = {
+      scanSeen = true
+      appState.rescan()
+    },
     onRetryScan = appState::rescan,
     onFinish = onFinish,
   )
@@ -141,7 +147,7 @@ private fun foldersStep(folders: List<String>, onAdd: () -> Unit, onRemove: (Str
           title = File(path).name.ifBlank { path },
           subtitle = path,
           actionLabel = "Remove",
-          status = OnboardingSetupStatus.Pending,
+          status = OnboardingSetupStatus.Completed,
           icon = vectorResource(Res.drawable.rounded_folder_24),
           onAction = { onRemove(path) },
         )

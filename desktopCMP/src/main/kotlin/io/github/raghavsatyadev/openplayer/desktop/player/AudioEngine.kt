@@ -21,6 +21,7 @@ internal class AudioEngine(
   private val onFinished: (generation: Int) -> Unit,
   private val onError: (generation: Int, message: String) -> Unit,
 ) {
+  private val lock = Any()
   @Volatile private var generation = 0
   @Volatile private var line: SourceDataLine? = null
   @Volatile private var startOffsetMs = 0L
@@ -31,7 +32,7 @@ internal class AudioEngine(
   var volume: Float = 0.8f
     set(value) {
       field = value.coerceIn(0f, 1f)
-      line?.let(::applyVolume)
+      synchronized(lock) { line?.let(::applyVolume) }
     }
 
   val positionMs: Long
@@ -39,19 +40,21 @@ internal class AudioEngine(
 
   /** Plays [file] from [startMs]; with [startPaused] it loads and waits for [resume]. */
   fun play(file: File, startMs: Long = 0L, startPaused: Boolean = false) {
-    stop()
-    val gen = generation
-    paused = startPaused
-    startOffsetMs = startMs.coerceAtLeast(0L)
+    val gen = synchronized(lock) {
+      stopLocked()
+      paused = startPaused
+      startOffsetMs = startMs.coerceAtLeast(0L)
+      generation
+    }
     thread(name = "openplayer-audio", isDaemon = true) { decode(file, gen) }
   }
 
-  fun pause() {
+  fun pause() = synchronized(lock) {
     paused = true
     line?.stop()
   }
 
-  fun resume() {
+  fun resume() = synchronized(lock) {
     paused = false
     line?.start()
   }
@@ -59,7 +62,9 @@ internal class AudioEngine(
   /** True while [gen] is still the playing generation, i.e. no newer [play] or [stop] happened. */
   fun isCurrent(gen: Int): Boolean = gen == generation
 
-  fun stop() {
+  fun stop() = synchronized(lock) { stopLocked() }
+
+  private fun stopLocked() {
     generation++
     line?.let { runCatching { it.stop(); it.flush(); it.close() } }
     line = null
@@ -76,18 +81,24 @@ internal class AudioEngine(
       val format = decoded.format
       skipTo(decoded, format, startOffsetMs)
       if (gen != generation) return
-      output = AudioSystem.getSourceDataLine(format).apply { open(format, bufferBytes(format)) }
-      applyVolume(output)
-      line = output
-      if (!paused) output.start()
+      val opened = AudioSystem.getSourceDataLine(format).apply { open(format, bufferBytes(format)) }
+      output = opened
+      val shouldStart = synchronized(lock) {
+        if (gen != generation) return
+        applyVolume(opened)
+        line = opened
+        !paused
+      }
+      if (shouldStart) opened.start()
       val buffer = ByteArray(bufferBytes(format) / 2)
       while (gen == generation) {
         val read = decoded.read(buffer, 0, buffer.size)
         if (read < 0) break
-        if (read > 0) output.write(buffer, 0, read - read % format.frameSize.coerceAtLeast(1))
+        if (read > 0) opened.write(buffer, 0, read - read % format.frameSize.coerceAtLeast(1))
       }
+      while (paused && gen == generation) Thread.sleep(25L)
       if (gen == generation) {
-        output.drain()
+        opened.drain()
         if (gen == generation) onFinished(gen)
       }
     } catch (e: Exception) {
@@ -96,7 +107,7 @@ internal class AudioEngine(
       output?.let { runCatching { it.close() } }
       runCatching { decoded?.close() }
       runCatching { encoded?.close() }
-      if (line === output) line = null
+      synchronized(lock) { if (line === output) line = null }
     }
   }
 

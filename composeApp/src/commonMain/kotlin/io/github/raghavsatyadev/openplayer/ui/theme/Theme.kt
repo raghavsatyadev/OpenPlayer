@@ -65,7 +65,8 @@ fun OpenPlayerTheme(
     themePreset: String = ThemePreset.DEFAULT,
     content: @Composable () -> Unit
 ) {
-    val isAmoled = isAmoledThemePreset(themePreset)
+    // AMOLED preset applies in dark mode only so the Light theme toggle always renders light surfaces.
+    val isAmoled = darkTheme && isAmoledThemePreset(themePreset)
     val rawColorScheme = when {
         isAmoled -> remember(colorSchemePairOverride) {
             resolveAmoledColorScheme(colorSchemePairOverride)

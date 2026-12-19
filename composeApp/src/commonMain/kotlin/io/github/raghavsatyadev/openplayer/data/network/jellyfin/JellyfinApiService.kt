@@ -243,9 +243,10 @@ class JellyfinApiService(
      */
     suspend fun getArtists(): Result<List<JSONObject>> {
         val cred = credentials ?: return Result.failure(Exception("No credentials"))
+        val userId = cred.userId ?: return Result.failure(Exception("Missing Jellyfin user ID"))
         val params = mapOf(
             "Fields" to "PrimaryImageAspectRatio",
-            "UserId" to cred.userId!!
+            "UserId" to userId
         )
 
         return requestJson("/Artists", params).map { response ->

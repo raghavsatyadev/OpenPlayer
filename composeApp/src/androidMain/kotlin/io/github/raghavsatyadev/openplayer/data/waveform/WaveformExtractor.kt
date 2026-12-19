@@ -89,7 +89,7 @@ class WaveformExtractor {
             if (!inputDone) {
                 val inIdx = codec.dequeueInputBuffer(TIMEOUT_US)
                 if (inIdx >= 0) {
-                    val buf = codec.getInputBuffer(inIdx)!!
+                    val buf = codec.getInputBuffer(inIdx) ?: continue
                     val size = extractor.readSampleData(buf, 0)
                     if (size < 0) {
                         codec.queueInputBuffer(inIdx, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)

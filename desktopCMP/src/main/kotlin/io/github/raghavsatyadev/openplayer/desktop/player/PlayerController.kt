@@ -172,17 +172,22 @@ internal class PlayerController(private val scope: CoroutineScope, initialVolume
   /** Opens [song] in the system's default app: videos and audio formats JavaSound can't decode. */
   fun openExternally(song: Song) {
     scope.launch(Dispatchers.IO) {
+      val file = File(song.path)
+      if (!file.exists()) {
+        _state.update { it.copy(message = "File not found: ${file.name}") }
+        return@launch
+      }
       val opened =
         runCatching {
             if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.OPEN)) {
-              Desktop.getDesktop().open(File(song.path))
+              Desktop.getDesktop().open(file)
               true
             } else {
               false
             }
           }
           .getOrDefault(false)
-      if (!opened) _state.update { it.copy(message = "No app on this computer opens ${File(song.path).name}") }
+      if (!opened) _state.update { it.copy(message = "No app on this computer opens ${file.name}") }
     }
   }
 
