@@ -27,6 +27,7 @@ media = "1.8.0"
 paletteKtx = "1.1.0"
 paging = "3.6.0-alpha01"
 securityCrypto = "1.1.0"
+sealite = "1.0.2"
 taglib = "1.0.6"
 jaudiotagger = "3.0.1"
 vorbisjava = "0.10"
@@ -77,6 +78,7 @@ androidx-paging-common = { module = "androidx.paging:paging-common", version.ref
 androidx-paging-runtime = { module = "androidx.paging:paging-runtime", version.ref = "paging" }
 androidx-paging-compose = { module = "androidx.paging:paging-compose", version.ref = "paging" }
 androidx-security-crypto = { module = "androidx.security:security-crypto", version.ref = "securityCrypto" }
+sealite = { module = "io.github.pasichdev:sealite", version.ref = "sealite" }
 accompanist-drawablepainter = { module = "com.google.accompanist:accompanist-drawablepainter", version.ref = "accompanist" }
 accompanist-permissions = { module = "com.google.accompanist:accompanist-permissions", version.ref = "accompanist" }
 capturable = { module = "dev.shreyaspatil:capturable", version.ref = "capturable" }

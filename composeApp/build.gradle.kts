@@ -86,7 +86,6 @@ kotlin {
 
             implementation(appkit.room3.runtime.mp)
             implementation(libs.androidx.room3.paging)
-            implementation(appkit.room.sqlite.bundled.mp)
             implementation(libs.androidx.paging.common)
             implementation(libs.androidx.paging.compose)
             implementation(libs.androidx.datastore.preferences.core)
@@ -155,6 +154,7 @@ kotlin {
 
             implementation(appkit.androidx.work.runtime)
             implementation(libs.androidx.security.crypto)
+            implementation(libs.sealite)
 
             implementation(libs.androidx.glance)
             implementation(appkit.bundles.glance)

@@ -94,7 +94,7 @@ Inside `composeApp/src/`:
 | Language | Kotlin Multiplatform |
 | UI & Design | Compose Multiplatform, Material 3 Expressive, Google Sans Flex |
 | Playback | AndroidX Media3, ExoPlayer, FFmpeg |
-| Storage | Room 3, DataStore |
+| Storage | Room 3 in an encrypted database (Sealite, SQLCipher), DataStore |
 | DI & Async | Koin, Coroutines, WorkManager |
 | Networking & Images | Ktor / Retrofit, OkHttp, Coil 3 |
 | Metadata | TagLib |

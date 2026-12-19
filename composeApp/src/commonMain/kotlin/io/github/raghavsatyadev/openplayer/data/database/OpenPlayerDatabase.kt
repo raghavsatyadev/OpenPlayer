@@ -7,7 +7,7 @@ import androidx.room3.RoomDatabase
 import androidx.room3.RoomDatabaseConstructor
 import androidx.room3.paging.PagingSourceDaoReturnTypeConverter
 import androidx.sqlite.SQLiteConnection
-import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import androidx.sqlite.SQLiteDriver
 import androidx.sqlite.execSQL
 import io.github.raghavsatyadev.openplayer.AppBuildInfo
 import kotlinx.coroutines.Dispatchers
@@ -64,11 +64,17 @@ abstract class OpenPlayerDatabase : RoomDatabase() {
     abstract fun genreFillDao(): GenreFillDao
 
     companion object {
-        const val DATABASE_NAME = "openplayer_database"
+        const val DATABASE_NAME = "openplayer_encrypted.db"
 
-        fun build(builder: RoomDatabase.Builder<OpenPlayerDatabase>): OpenPlayerDatabase {
+        /** Unencrypted database of 0.4.3 and older; only read to move its data across. */
+        const val PLAIN_DATABASE_NAME = "openplayer_database"
+
+        fun build(
+            builder: RoomDatabase.Builder<OpenPlayerDatabase>,
+            driver: SQLiteDriver,
+        ): OpenPlayerDatabase {
             return builder
-                .setDriver(BundledSQLiteDriver())
+                .setDriver(driver)
                 .setQueryCoroutineContext(Dispatchers.IO)
                 .addCallback(createRuntimeArtifactsCallback())
                 .addMigrations(

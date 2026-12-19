@@ -41,7 +41,8 @@ The Jellyfin FFmpeg decoder bundled in the APK is GPL-3.0, consistent with the O
 
 | Family | Examples | Typical license/source |
 | --- | --- | --- |
-| AndroidX and Jetpack Compose | Activity, AppCompat, Benchmark, Compose, Glance, Lifecycle, Media3, Navigation, Paging, Room 3, SQLite (bundled), Security, WorkManager | Apache-2.0, AOSP/AndroidX source |
+| AndroidX and Jetpack Compose | Activity, AppCompat, Benchmark, Compose, Glance, Lifecycle, Media3, Navigation, Paging, Room 3, SQLite, Security, WorkManager | Apache-2.0, AOSP/AndroidX source |
+| Encrypted database | Sealite (pasichdev), with SQLCipher (Zetetic LLC) and OpenSSL inside its native library | Apache-2.0 (Sealite, OpenSSL), BSD-3-Clause (SQLCipher) |
 | Google libraries | Material Components, Gson, Guava transitive pieces, KSP/Gradle plugin ecosystem pieces where applicable | Apache-2.0 or compatible Google-published licenses |
 | JetBrains/Kotlin libraries | Kotlin stdlib, coroutines, serialization, immutable collections | Apache-2.0 |
 | Square libraries | OkHttp, Okio, Retrofit | Apache-2.0 |

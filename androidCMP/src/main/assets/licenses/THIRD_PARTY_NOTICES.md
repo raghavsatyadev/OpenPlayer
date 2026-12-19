@@ -21,6 +21,9 @@ The full text of every license listed here is bundled in `licenses/texts/`.
 | Material Components for Android | Google | Apache 2.0 |
 | Kotlin standard library and kotlinx (coroutines, serialization, collections-immutable) | JetBrains s.r.o. and Kotlin contributors | Apache 2.0 |
 | Koin | Kotzilla | Apache 2.0 |
+| Sealite (`libsealite_jni.so`) | pasichdev · `https://github.com/pasichdev/sealite` | Apache 2.0 |
+| OpenSSL (in Sealite) | The OpenSSL Project Authors | Apache 2.0 |
+| SQLCipher (in Sealite) | Zetetic LLC | BSD 3-Clause |
 | Accompanist (permissions, drawable-painter) | Google | Apache 2.0 |
 | Coil | Coil Contributors | Apache 2.0 |
 | Gson | Google | Apache 2.0 |

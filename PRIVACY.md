@@ -17,7 +17,7 @@ Network features are optional and user-controlled:
 - ListenBrainz scrobbling is optional and disabled by default. It activates only after the user connects a ListenBrainz account with their own user token. While connected, the app submits listening activity (track title, artist, album, duration, listen timestamps, and MusicBrainz identifiers when available) to the configured ListenBrainz server for the playback sources the user has enabled — listenbrainz.org by default, or a user-supplied custom URL for self-hosted ListenBrainz-compatible servers such as Maloja; per-source toggles cover local files, Navidrome/Subsonic, and Jellyfin playback. Disconnecting stops submissions and deletes any queued listens. Last.fm is not supported.
 - Development (debug) builds only, not the Google Play or release builds: update checks contact the GitHub Releases API (Stable and Alpha channels) when the user opens the Updates screen or taps Check, and once a day if automatic checks are enabled. Installing an update downloads the APK from GitHub. These requests carry no account or library data, only the standard request headers including the app version.
 
-Server credentials and preferences are stored locally. The app does not sell or share user data.
+Server credentials and preferences are stored locally. The music library database (favorites, playlists, listening history and other library data) is encrypted on your device with a key protected by the Android Keystore. That key cannot leave the device, so this database is not part of Android cloud backup or device transfer. Use the backup and restore screen in the app to move it to another phone. The app does not sell or share user data.
 
 ## Files And Media
 
