@@ -33,7 +33,6 @@ benchmark-results/
 
 androidCMP/build/
 composeApp/build/
-desktopCMP/build/
 androidCMP/release/
 wear/build/
 wear/release/

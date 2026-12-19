@@ -1,6 +1,6 @@
 package io.github.raghavsatyadev.openplayer.utils
 
-/** System tracing and the monotonic clock: android.os.Trace / SystemClock on Android, no-op / nanoTime on desktop. */
+/** System tracing and the monotonic clock, backed by android.os.Trace and SystemClock. */
 expect object PlatformTrace {
     fun beginSection(name: String)
     fun endSection()

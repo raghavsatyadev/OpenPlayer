@@ -8,7 +8,6 @@ plugins {
     alias(appkit.plugins.baselineprofile) apply false
     alias(appkit.plugins.kotlin.serialization) apply false
     alias(appkit.plugins.room3) apply false
-    alias(appkit.plugins.kotlin.jvm) apply false
     alias(appkit.plugins.kotlin.multiplatform) apply false
     alias(appkit.plugins.kotlin.multiplatform.library) apply false
     alias(appkit.plugins.compose.multiplatform) apply false

@@ -15,7 +15,7 @@ internal expect fun platformUriString(value: Any?): String?
 /** A platform bitmap (android.graphics.Bitmap / java.awt.image.BufferedImage) as ImageBitmap, else null. */
 internal expect fun platformBitmapAsImageBitmap(value: Any?): ImageBitmap?
 
-/** Android: allowHardware(enabled); desktop: no-op. */
+/** Sets allowHardware(enabled). */
 internal expect fun ImageRequest.Builder.allowHardwareCompat(enabled: Boolean): ImageRequest.Builder
 
 /** Draws [painter] tinted with [color] (used where a slot takes a Painter but the icon must be tinted). */

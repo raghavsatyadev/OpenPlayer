@@ -32,7 +32,7 @@ data class SyncProgress(
 
 /**
  * Keeps the local library database in step with the files on the device. Android runs the scan
- * through WorkManager; desktop gets its own implementation in Phase 7.
+ * through WorkManager.
  */
 interface SyncManager {
     val isSyncing: Flow<Boolean>

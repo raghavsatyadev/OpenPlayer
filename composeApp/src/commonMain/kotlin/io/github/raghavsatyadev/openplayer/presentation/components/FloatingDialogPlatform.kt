@@ -10,7 +10,7 @@ internal class FloatingBackEvent(val progress: Float, val fromLeftEdge: Boolean)
 /**
  * Call first inside the Dialog content. Android: configures the dialog window (edge-to-edge, no dim, no window animation,
  * transparent bars, light/dark bar icons from [lightBars]) and returns a handle whose awaitFirstDraw() suspends until the
- * dialog view's next pre-draw. Desktop: nothing to configure; awaitFirstDraw() returns at once.
+ * dialog view's next pre-draw.
  */
 @Composable internal expect fun rememberFloatingDialogWindow(lightBars: Boolean): FloatingDialogWindow
 internal fun interface FloatingDialogWindow { suspend fun awaitFirstDraw() }
@@ -18,7 +18,7 @@ internal fun interface FloatingDialogWindow { suspend fun awaitFirstDraw() }
 /**
  * Predictive back for the dialog. Android: provides the dialog's own OnBackPressedDispatcherOwner (from the dialog view,
  * as the old code did) around [content] and runs androidx.activity.compose.PredictiveBackHandler, mapping each BackEventCompat
- * to FloatingBackEvent(progress, swipeEdge == BackEventCompat.EDGE_LEFT /* == 0 */). Desktop: just renders [content]
+ * to FloatingBackEvent(progress, swipeEdge == BackEventCompat.EDGE_LEFT /* == 0 */).
  * (back gestures come in Phase 7).
  */
 @Composable internal expect fun FloatingDialogBackHandler(

@@ -27,7 +27,7 @@
 
 ## What It Does
 
-OpenPlayer plays music stored on your phone and connects to your own Navidrome, Subsonic, or Jellyfin server when you want to stream or download tracks for offline listening. The setup guide asks for music access, lets you leave folders out and sign in to a server, then scans your songs; you can restore an existing backup from the same screen. On a computer it asks for your music folders and scans them. Online metadata lookups stay off until you turn them on.
+OpenPlayer plays music stored on your phone and connects to your own Navidrome, Subsonic, or Jellyfin server when you want to stream or download tracks for offline listening. The setup guide asks for music access, lets you leave folders out and sign in to a server, then scans your songs; you can restore an existing backup from the same screen. Online metadata lookups stay off until you turn them on.
 
 OpenPlayer keeps to open-source components and leaves out proprietary cloud, tracking, and billing SDKs (such as Telegram, NetEase, QQ Music, Google Drive, Gemini, Cast, Play Store billing, Firebase, Crashlytics, and Google Play Services).
 
@@ -39,7 +39,7 @@ OpenPlayer keeps to open-source components and leaves out proprietary cloud, tra
 | Lyrics | Reads embedded lyrics and local `.lrc` files, imports or edits lyrics, and optionally searches LRCLIB |
 | Artwork and tags | Extracts colors from album covers, fetches artist photos from Deezer when enabled, and matches track IDs on MusicBrainz on request |
 | Backup & setup | Setup guide with direct backup restore; exports and restores settings, playlists, favorites, lyrics, and listening history |
-| Look and speed | Light/Dark expressive theme with a Home sun/moon toggle, circular reveal, and synced Android splash screen; shared-element container transitions; bundled Android baseline/startup profiles; and a Windows desktop companion build with class-cache startup |
+| Look and speed | Light/Dark expressive theme with a Home sun/moon toggle, circular reveal, and synced Android splash screen; shared-element container transitions; and bundled baseline/startup profiles |
 | Diagnostics & updates | Opt-in local crash and diagnostic logs (redacted on-device, never uploaded automatically) and optional GitHub Releases self-update on GitHub APK builds |
 
 ## Online Services
@@ -75,9 +75,8 @@ Stable releases use tags like `v1.2.3`, while preview builds use `v1.2.3-alpha.N
 ### Project Structure
 
 ```text
-composeApp/          Shared Compose Multiplatform module (commonMain, androidMain, jvmMain)
+composeApp/          Shared Compose Multiplatform module (commonMain, androidMain)
 androidCMP/          Android app entry point, signing, build types, baseline profiles
-desktopCMP/          Desktop app entry point
 baselineprofile/     Macrobenchmark and baseline profile generation
 ```
 

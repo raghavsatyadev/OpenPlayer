@@ -3,7 +3,7 @@
 Thanks for taking the time to contribute!
 
 ## Stack
-- Compose Multiplatform (Android, Desktop)
+- Compose Multiplatform (Android)
 
 ## Reporting Bugs & Crashes
 1. Check [existing issues](https://github.com/raghavsatyadev/OpenPlayer/issues) first to avoid duplicates.

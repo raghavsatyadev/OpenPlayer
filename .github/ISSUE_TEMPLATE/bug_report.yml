@@ -14,7 +14,7 @@ body:
     id: version
     attributes:
       label: App / Tool Version & OS
-      placeholder: e.g. v1.0.0 on Android 15 / Windows 11
+      placeholder: e.g. v1.0.0 on Android 15
   - type: textarea
     id: logs
     attributes:

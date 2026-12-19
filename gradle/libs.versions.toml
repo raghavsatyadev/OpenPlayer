@@ -30,9 +30,6 @@ securityCrypto = "1.1.0"
 taglib = "1.0.6"
 jaudiotagger = "3.0.1"
 vorbisjava = "0.10"
-mp3spi = "1.9.5.4"
-vorbisspi = "1.0.3.3"
-jflac = "1.5.2"
 kuromoji = "0.9.0"
 pinyin4j = "2.5.1"
 materialKolorUtilities = "6.1.0"
@@ -86,10 +83,6 @@ capturable = { module = "dev.shreyaspatil:capturable", version.ref = "capturable
 taglib = { module = "io.github.kyant0:taglib", version.ref = "taglib" }
 jaudiotagger = { module = "net.jthink:jaudiotagger", version.ref = "jaudiotagger" }
 vorbisjava-core = { module = "org.gagravarr:vorbis-java-core", version.ref = "vorbisjava" }
-# Desktop playback: pure-Java JavaSound decoders (no native libraries).
-mp3spi = { module = "com.googlecode.soundlibs:mp3spi", version.ref = "mp3spi" }
-vorbisspi = { module = "com.googlecode.soundlibs:vorbisspi", version.ref = "vorbisspi" }
-jflac-codec = { module = "org.jflac:jflac-codec", version.ref = "jflac" }
 kuromoji-ipadic = { module = "com.atilika.kuromoji:kuromoji-ipadic", version.ref = "kuromoji" }
 pinyin4j-core = { module = "com.belerweb:pinyin4j", version.ref = "pinyin4j" }
 materialkolor-color-utilities = { module = "com.materialkolor:material-color-utilities", version.ref = "materialKolorUtilities" }

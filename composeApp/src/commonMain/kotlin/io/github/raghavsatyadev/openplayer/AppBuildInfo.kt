@@ -22,7 +22,7 @@ object AppBuildInfo {
 
     /**
      * Whether the GitHub APK self-updater (Updates screen, background check, install/uninstall
-     * prompts) is available. Off for the Google Play build (ProdRelease) and on desktop.
+     * prompts) is available. Off for the Google Play build (ProdRelease).
      */
     var selfUpdateEnabled: Boolean = false
         private set

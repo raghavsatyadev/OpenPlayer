@@ -40,9 +40,9 @@ kotlin {
                     "io.github.raghavsatyadev.openplayer.utils.parcel.CommonParcelize",
             )
         }
+        // Runs commonTest on the host JVM.
+        withHostTest {}
     }
-
-    jvm { compilerOptions { jvmTarget.set(JvmTarget.JVM_21) } }
 
     jvmToolchain(21)
 
@@ -63,7 +63,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(appkit.bundles.compose.mp)
-            // Opt-in, local-only crash and bug reports. api: the desktop shell initializes it too.
+            // Opt-in, local-only crash and bug reports. api: the app module initializes it too.
             // AppKit (com.github.raghavsatyadev.AppKit, catalog alias `appkit`).
             api(appkit.appkit.diagnostics.core)
             api(appkit.appkit.diagnostics.ui)
@@ -99,7 +99,7 @@ kotlin {
             implementation(libs.materialkolor.color.utilities)
             implementation(appkit.reorderable)
 
-            // Plain JVM libraries: commonMain sees the JDK and JVM jars because every target is JVM-based.
+            // Plain JVM libraries: commonMain sees the JDK and JVM jars because Android is the only target.
             implementation(libs.retrofit)
             implementation(libs.converter.gson)
             implementation(appkit.okhttp)
@@ -113,7 +113,7 @@ kotlin {
             implementation(libs.kermit)
             implementation(libs.kuromoji.ipadic)
             implementation(libs.pinyin4j.core)
-            // Android has org.json in the platform; jvmMain ships the jar.
+            // Android has org.json in the platform.
             compileOnly(libs.org.json)
         }
         androidMain.dependencies {
@@ -168,9 +168,6 @@ kotlin {
                 exclude(group = "androidx.compose.ui")
             }
         }
-        jvmMain.dependencies {
-            implementation(libs.org.json)
-        }
         commonTest.dependencies {
             implementation(kotlin("test"))
         }
@@ -198,5 +195,4 @@ composeCompiler {
 dependencies {
     add("kspAndroid", appkit.room3.compiler.mp)
     add("kspAndroid", appkit.androidx.appfunctions.compiler)
-    add("kspJvm", appkit.room3.compiler.mp)
 }

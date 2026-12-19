@@ -7,7 +7,7 @@ enum class PlaybackEngineState { IDLE, BUFFERING, READY, ENDED }
 
 /**
  * Platform-neutral view of the player a screen drives: transport, position and queue edits.
- * Android backs it with the Media3 `MediaController`; a desktop player implements it directly.
+ * Android backs it with the Media3 `MediaController`.
  *
  * Every member is safe to call while no player is connected: reads return the idle defaults
  * documented below and commands are dropped.

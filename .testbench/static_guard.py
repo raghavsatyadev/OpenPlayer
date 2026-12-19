@@ -68,7 +68,7 @@ def theme():
     """Dark/Light only: no system-theme lookup and no Follow System option."""
     banned = re.compile(r"isSystemInDarkTheme\s*\(|[\">]Follow [Ss]ystem|ThemeMode\.(SYSTEM|FOLLOW_SYSTEM)")
     errors = []
-    for module in ("composeApp", "desktopCMP", "androidCMP"):
+    for module in ("composeApp", "androidCMP"):
         for file in (ROOT / module / "src").rglob("*"):
             if file.suffix not in (".kt", ".xml") or "test" in file.relative_to(ROOT).parts[2].lower():
                 continue

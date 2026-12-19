@@ -5,7 +5,7 @@ import java.io.OutputStream
 
 /**
  * Reads, writes and deletes user-picked documents by their string address. On Android the address is a
- * content:// or file:// Uri string (ContentResolver); on desktop it is a file path or file: URI.
+ * content:// or file:// Uri string (ContentResolver).
  */
 interface DocumentStreams {
     fun openInput(uri: String): InputStream?

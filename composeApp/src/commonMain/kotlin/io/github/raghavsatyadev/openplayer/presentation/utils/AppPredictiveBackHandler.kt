@@ -15,7 +15,7 @@ data class AppBackEvent(val progress: Float, val swipeEdge: Int) {
 /**
  * Predictive back with gesture progress. The flow emits while the gesture runs, completes when it
  * is committed and throws CancellationException when it is cancelled (same contract as
- * androidx.activity.compose.PredictiveBackHandler). Desktop has no back gesture, so it does nothing there.
+ * androidx.activity.compose.PredictiveBackHandler).
  */
 @Composable
 expect fun AppPredictiveBackHandler(enabled: Boolean = true, onBack: suspend (progress: Flow<AppBackEvent>) -> Unit)
