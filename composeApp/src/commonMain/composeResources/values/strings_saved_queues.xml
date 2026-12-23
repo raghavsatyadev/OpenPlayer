@@ -11,8 +11,8 @@
     <string name="saved_queues_title">Saved queues</string>
     <string name="saved_queues_empty">No saved queues yet. Use Save queue from the queue menu.</string>
     <plurals name="saved_queues_song_count">
-        <item quantity="one">%d song</item>
-        <item quantity="other">%d songs</item>
+        <item quantity="one">%1$d song</item>
+        <item quantity="other">%1$d songs</item>
     </plurals>
     <string name="saved_queues_item_summary">%1$s - %2$s</string>
     <string name="saved_queues_item_position">Resumes at %1$s</string>

@@ -1297,8 +1297,8 @@ internal fun SettingsCategoryScreenContent(
                                     mode = uiState.appThemeMode,
                                     onModeChange = callbacks.onAppThemeModeChange,
                                     title = stringResource(Res.string.setcat_app_theme_label),
-                                    lightLabel = stringResource(Res.string.setcat_theme_light),
-                                    darkLabel = stringResource(Res.string.setcat_theme_dark),
+                                    lightLabel = stringResource(Res.string.setup_theme_light_title),
+                                    darkLabel = stringResource(Res.string.setup_theme_dark_title),
                                     leading = { Icon(vectorResource(Res.drawable.rounded_light_mode_24), null, tint = MaterialTheme.colorScheme.secondary) },
                                     modifier = Modifier.settingHighlight("item_appearance_app_theme", highlightKey)
                                 )

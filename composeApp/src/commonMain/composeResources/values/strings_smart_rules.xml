@@ -24,8 +24,8 @@
     <string name="smart_rules_range_from">From</string>
     <string name="smart_rules_range_to">To</string>
     <plurals name="smart_rules_preview_count">
-        <item quantity="one">%d song matches</item>
-        <item quantity="other">%d songs match</item>
+        <item quantity="one">%1$d song matches</item>
+        <item quantity="other">%1$d songs match</item>
     </plurals>
     <string name="smart_rules_preview_loading">Counting songs</string>
 

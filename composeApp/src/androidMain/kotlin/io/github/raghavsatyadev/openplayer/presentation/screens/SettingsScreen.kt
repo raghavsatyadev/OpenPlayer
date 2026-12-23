@@ -303,8 +303,8 @@ internal fun SettingsScreenContent(
                         mode = appThemeMode,
                         onModeChange = onAppThemeModeChange,
                         title = stringResource(Res.string.setcat_app_theme_label),
-                        lightLabel = stringResource(Res.string.setcat_theme_light),
-                        darkLabel = stringResource(Res.string.setcat_theme_dark),
+                        lightLabel = stringResource(Res.string.setup_theme_light_title),
+                        darkLabel = stringResource(Res.string.setup_theme_dark_title),
                         leading = {
                             Icon(
                                 imageVector = vectorResource(Res.drawable.rounded_light_mode_24),
