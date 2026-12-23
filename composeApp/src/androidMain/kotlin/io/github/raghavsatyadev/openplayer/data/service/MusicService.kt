@@ -14,11 +14,13 @@ import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.view.ViewConfiguration
 import io.github.raghavsatyadev.openplayer.utils.elapsedRealtimeMs
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toBitmap
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.updateAppWidgetState
@@ -64,7 +66,6 @@ import io.github.raghavsatyadev.openplayer.data.service.player.grantedSessionCom
 import io.github.raghavsatyadev.openplayer.data.service.player.MappingPlayer
 import io.github.raghavsatyadev.openplayer.data.service.player.PreviousButtonPlayer
 import io.github.raghavsatyadev.openplayer.data.service.player.TransitionController
-import io.github.raghavsatyadev.openplayer.data.service.player.selectCanonicalCloudPlaybackUri
 import io.github.raghavsatyadev.openplayer.ui.glancewidget.ControlWidget4x2
 import io.github.raghavsatyadev.openplayer.ui.glancewidget.OpenPlayerGlanceWidget
 import io.github.raghavsatyadev.openplayer.ui.glancewidget.PlayerActions
@@ -245,8 +246,27 @@ class MusicService : MediaLibraryService() {
     }
     private var playbackSnapshotPersistJob: Job? = null
     private var playbackSnapshotUnloadWriteJob: Job? = null
+    private var playbackRestoreJob: Job? = null
+    private var pendingTransportActionCount: Int = 0
+    private var pendingTemporaryForegroundStartId: Int? = null
+    private var pendingTemporaryForegroundNeedsStopSelf: Boolean = false
     private val playbackSnapshotItemCache =
         PlaybackSnapshotItemCache<PlaybackQueueItemSnapshot>()
+    private val playbackResumptionHelper by lazy {
+        MusicServicePlaybackResumptionHelper(
+            context = this,
+            engine = engine,
+            userPreferencesRepository = userPreferencesRepository,
+            playbackSnapshotItemCache = playbackSnapshotItemCache,
+            resolveStoredArtworkUriString = ::resolveStoredArtworkUriString,
+            isManualShuffleEnabled = { isManualShuffleEnabled },
+            setManualShuffleEnabled = { isManualShuffleEnabled = it },
+            keepPlayingInBackgroundDefault = { keepPlayingInBackground },
+            setRestoringPlaybackSnapshot = { isRestoringPlaybackSnapshot = it },
+            onSnapshotRestored = { schedulePlaybackSnapshotPersist(immediate = true) },
+            requestWidgetFullUpdate = { force -> requestWidgetFullUpdate(force = force) },
+        )
+    }
     private var isRestoringPlaybackSnapshot = false
     private var isPlaybackUnloadInProgress = false
     private val audioManager by lazy {
@@ -269,7 +289,7 @@ class MusicService : MediaLibraryService() {
         private const val FORCED_WIDGET_STATE_DEBOUNCE_MS = 250L
         private const val MEDIA_SESSION_BUTTON_DEBOUNCE_MS = 250L
         private const val DEFERRED_SERVICE_STARTUP_WORK_DELAY_MS = 1_000L
-        private const val PAUSED_RESTORE_PREPARE_QUEUE_LIMIT = 50
+        private const val POST_RESUMPTION_CLEANUP_DELAY_MS = 250L
         private val pendingTemporaryForegroundStarts = AtomicInteger(0)
 
         private const val APP_PACKAGE_PREFIX = "io.github.raghavsatyadev.openplayer"
@@ -768,6 +788,29 @@ class MusicService : MediaLibraryService() {
                     )
                 }
             }
+
+            override fun onPlaybackResumption(
+                mediaSession: MediaSession,
+                controller: MediaSession.ControllerInfo,
+            ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+                pendingTransportActionCount++
+                val future = serviceScope.future {
+                    playbackResumptionHelper.resolvePlaybackResumption(playbackRestoreJob)
+                }
+                future.addListener(
+                    {
+                        serviceScope.launch {
+                            delay(POST_RESUMPTION_CLEANUP_DELAY_MS)
+                            finishPendingTransportAction(
+                                startId = pendingTemporaryForegroundStartId,
+                                stopSelfIfIdle = pendingTemporaryForegroundNeedsStopSelf,
+                            )
+                        }
+                    },
+                    ContextCompat.getMainExecutor(this@MusicService),
+                )
+                return future
+            }
         }
 
         mediaSession = MediaLibrarySession.Builder(this, wrapSessionPlayer(engine.masterPlayer), callback)
@@ -782,13 +825,15 @@ class MusicService : MediaLibraryService() {
         if (temporaryForegroundStartedInOnCreate) {
             serviceScope.launch {
                 delay(2_000L)
-                if (mediaSession?.player?.hasForegroundPlaybackIntent() != true) {
+                if (pendingTransportActionCount == 0 &&
+                    mediaSession?.player?.hasForegroundPlaybackIntent() != true
+                ) {
                     stopForeground(STOP_FOREGROUND_REMOVE)
                     clearTemporaryForegroundNotification()
                 }
             }
         }
-        serviceScope.launch {
+        playbackRestoreJob = serviceScope.launch {
             restorePlaybackQueueSnapshotIfNeeded()
             mediaSession?.let { refreshMediaSessionUi(it) }
             requestWidgetFullUpdate(force = true)
@@ -881,83 +926,120 @@ class MusicService : MediaLibraryService() {
             startedTemporaryForegroundInOnCreate = startedTemporaryForegroundInOnCreate,
             serviceAlreadyForeground = isServiceAlreadyForeground()
         )
+        if (needsTemporaryForeground || startedTemporaryForegroundInOnCreate) {
+            pendingTemporaryForegroundStartId = startId
+            pendingTemporaryForegroundNeedsStopSelf =
+                pendingTemporaryForegroundNeedsStopSelf || needsTemporaryForeground
+        }
         if (needsTemporaryForeground && !startedTemporaryForegroundInOnCreate) {
             startTemporaryForegroundForCommand()
+        }
+
+        val initialPlayer = mediaSession?.player ?: engine.masterPlayer
+        if (isMediaButtonIntent &&
+            (needsTemporaryForeground ||
+                startedTemporaryForegroundInOnCreate ||
+                (initialPlayer.mediaItemCount == 0 && playbackRestoreJob?.isActive == true))
+        ) {
+            pendingTransportActionCount++
+            serviceScope.launch {
+                try {
+                    playbackRestoreJob?.join()
+                    // Media3 holds PLAY_PAUSE/HEADSETHOOK for getDoubleTapTimeout() to detect
+                    // double-taps before invoking playback/onPlaybackResumption; keep foreground
+                    // alive past that window.
+                    delay(ViewConfiguration.getDoubleTapTimeout() + 500L)
+                } finally {
+                    finishPendingTransportAction(
+                        startId = startId,
+                        stopSelfIfIdle = needsTemporaryForeground,
+                    )
+                }
+            }
         }
 
         intent?.action?.let { action ->
             Logger.withTag(TAG).d { String.format("onStartCommand widget action: %s", action) }
             val player = mediaSession?.player ?: engine.masterPlayer
-            when (action) {
-                PlayerActions.PLAY_PAUSE -> {
-                    if (player.playbackState == Player.STATE_IDLE) {
-                        player.prepare()
+            val isColdTransportAction = player.mediaItemCount == 0 &&
+                playbackRestoreJob?.isActive == true &&
+                (action == PlayerActions.PLAY_PAUSE ||
+                    action == PlayerActions.NEXT ||
+                    action == PlayerActions.PREVIOUS ||
+                    action == PlayerActions.PLAY_FROM_QUEUE)
+            if (isColdTransportAction) {
+                val songIdExtra = intent.getLongExtra("song_id", -1L)
+                val queueIndexExtra = intent.getIntExtra("queue_index", -1)
+                pendingTransportActionCount++
+                serviceScope.launch {
+                    try {
+                        playbackRestoreJob?.join()
+                        val readyPlayer = mediaSession?.player ?: engine.masterPlayer
+                        playbackResumptionHelper.applyWidgetTransportAction(
+                            player = readyPlayer,
+                            action = action,
+                            songId = songIdExtra,
+                            queueIndex = queueIndexExtra,
+                            fromColdRestore = true,
+                        )
+                    } finally {
+                        finishPendingTransportAction(
+                            startId = startId,
+                            stopSelfIfIdle = needsTemporaryForeground,
+                        )
                     }
-                    player.playWhenReady = !player.playWhenReady
-                    requestWidgetFullUpdate(force = true)
                 }
-                PlayerActions.NEXT -> {
-                    player.seekToNext()
-                    requestWidgetFullUpdate(force = true)
-                }
-                PlayerActions.PREVIOUS -> {
-                    player.seekToPrevious()
-                    requestWidgetFullUpdate(force = true)
-                }
-                PlayerActions.FAVORITE -> {
-                    val songId = player.currentMediaItem?.mediaId
-                    if (!songId.isNullOrBlank()) {
-                        serviceScope.launch {
-                            val updatedFavorite = musicRepository.toggleFavoriteStatus(songId)
-                            favoriteSongIds = if (updatedFavorite) {
-                                favoriteSongIds + songId
-                            } else {
-                                favoriteSongIds - songId
+            } else {
+                when (action) {
+                    PlayerActions.PLAY_PAUSE,
+                    PlayerActions.NEXT,
+                    PlayerActions.PREVIOUS,
+                    PlayerActions.PLAY_FROM_QUEUE -> {
+                        playbackResumptionHelper.applyWidgetTransportAction(
+                            player = player,
+                            action = action,
+                            songId = intent.getLongExtra("song_id", -1L),
+                            queueIndex = intent.getIntExtra("queue_index", -1),
+                            fromColdRestore = false,
+                        )
+                    }
+                    PlayerActions.FAVORITE -> {
+                        val songId = player.currentMediaItem?.mediaId
+                        if (!songId.isNullOrBlank()) {
+                            serviceScope.launch {
+                                val updatedFavorite = musicRepository.toggleFavoriteStatus(songId)
+                                favoriteSongIds = if (updatedFavorite) {
+                                    favoriteSongIds + songId
+                                } else {
+                                    favoriteSongIds - songId
+                                }
+                                mediaSession?.let { refreshMediaSessionUi(it) }
+                                requestWidgetFullUpdate(force = true)
                             }
-                            mediaSession?.let { refreshMediaSessionUi(it) }
+                        }
+                    }
+                    PlayerActions.SHUFFLE -> {
+                        val newState = !isManualShuffleEnabled
+                        mediaSession?.let { session ->
+                            updateManualShuffleState(session, enabled = newState, broadcast = true)
+                        } ?: run {
+                            isManualShuffleEnabled = newState
                             requestWidgetFullUpdate(force = true)
                         }
                     }
-                }
-                PlayerActions.PLAY_FROM_QUEUE -> {
-                    val songId = intent.getLongExtra("song_id", -1L)
-                    if (songId != -1L) {
-                        val timeline = player.currentTimeline
-                        if (!timeline.isEmpty) {
-                            val window = Timeline.Window()
-                            for (i in 0 until timeline.windowCount) {
-                                timeline.getWindow(i, window)
-                                if (window.mediaItem.mediaId.toLongOrNull() == songId) {
-                                    player.seekTo(i, C.TIME_UNSET)
-                                    player.prepare()
-                                    player.play()
-                                    break
-                                }
-                            }
+                    PlayerActions.REPEAT -> {
+                        val newMode = when (player.repeatMode) {
+                            Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ONE
+                            Player.REPEAT_MODE_ONE -> Player.REPEAT_MODE_ALL
+                            else -> Player.REPEAT_MODE_OFF
                         }
-                    }
-                }
-                PlayerActions.SHUFFLE -> {
-                    val newState = !isManualShuffleEnabled
-                    mediaSession?.let { session ->
-                        updateManualShuffleState(session, enabled = newState, broadcast = true)
-                    } ?: run {
-                        isManualShuffleEnabled = newState
+                        player.repeatMode = newMode
                         requestWidgetFullUpdate(force = true)
                     }
-                }
-                PlayerActions.REPEAT -> {
-                    val newMode = when (player.repeatMode) {
-                        Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ONE
-                        Player.REPEAT_MODE_ONE -> Player.REPEAT_MODE_ALL
-                        else -> Player.REPEAT_MODE_OFF
+                    ACTION_SLEEP_TIMER_EXPIRED -> {
+                        Logger.withTag(TAG).d { "Sleep timer backstop alarm received." }
+                        sleepTimerController.onDurationExpired()
                     }
-                    player.repeatMode = newMode
-                    requestWidgetFullUpdate(force = true)
-                }
-                ACTION_SLEEP_TIMER_EXPIRED -> {
-                    Logger.withTag(TAG).d { "Sleep timer backstop alarm received." }
-                    sleepTimerController.onDurationExpired()
                 }
             }
         }
@@ -975,15 +1057,39 @@ class MusicService : MediaLibraryService() {
             return START_NOT_STICKY
         }
         if (needsTemporaryForeground || startedTemporaryForegroundInOnCreate) {
-            if (mediaSession?.player?.hasForegroundPlaybackIntent() != true) {
-                stopForeground(STOP_FOREGROUND_REMOVE)
-                clearTemporaryForegroundNotification()
-                if (needsTemporaryForeground) {
-                    stopSelfResult(startId)
-                }
-            }
+            cleanupTemporaryForegroundIfIdle(
+                startId = startId,
+                stopSelfIfIdle = needsTemporaryForeground,
+            )
         }
         return startCommandResult
+    }
+
+    private fun finishPendingTransportAction(startId: Int?, stopSelfIfIdle: Boolean) {
+        pendingTransportActionCount = (pendingTransportActionCount - 1).coerceAtLeast(0)
+        cleanupTemporaryForegroundIfIdle(startId = startId, stopSelfIfIdle = stopSelfIfIdle)
+    }
+
+    private fun cleanupTemporaryForegroundIfIdle(startId: Int?, stopSelfIfIdle: Boolean) {
+        if (pendingTransportActionCount != 0) return
+        if (mediaSession?.player?.hasForegroundPlaybackIntent() == true) {
+            pendingTemporaryForegroundStartId = null
+            pendingTemporaryForegroundNeedsStopSelf = false
+            return
+        }
+        val hadTemporaryForeground = temporaryForegroundNotificationVisible ||
+            pendingTemporaryForegroundStartId != null ||
+            stopSelfIfIdle
+        if (!hadTemporaryForeground) return
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        clearTemporaryForegroundNotification()
+        val shouldStop = stopSelfIfIdle || pendingTemporaryForegroundNeedsStopSelf
+        val targetStartId = startId ?: pendingTemporaryForegroundStartId
+        pendingTemporaryForegroundStartId = null
+        pendingTemporaryForegroundNeedsStopSelf = false
+        if (shouldStop && targetStartId != null) {
+            stopSelfResult(targetStartId)
+        }
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? =
@@ -1460,217 +1566,11 @@ class MusicService : MediaLibraryService() {
 
     private fun capturePlaybackSnapshotFromPlayer(
         playWhenReadyOverride: Boolean? = null
-    ): PlaybackQueueSnapshot? {
-        val player = engine.masterPlayer
-        // A crossfade prepares the incoming player with only a window of the queue. If we
-        // persist while that player is master, its timeline is not the queue; persisting it
-        // would shrink the restored queue to the window. Use the engine's full queue instead.
-        val isWindowed = engine.isUsingWindowedQueue()
-        val fullQueue = if (isWindowed) engine.getFullQueue() else null
-        val mediaItemCount = fullQueue?.size ?: player.mediaItemCount
-        if (mediaItemCount <= 0) {
-            return null
-        }
-
-        val snapshotItems = playbackSnapshotItemCache.getOrBuild {
-            buildPlaybackSnapshotItems(mediaItemCount) { index ->
-                fullQueue?.get(index) ?: player.getMediaItemAt(index)
-            }
-        }
-
-        if (snapshotItems.isEmpty()) {
-            return null
-        }
-
-        val currentMediaId = player.currentMediaItem?.mediaId
-        val indexFromMediaId = currentMediaId
-            ?.let { id -> snapshotItems.indexOfFirst { it.mediaId == id } }
-            ?.takeIf { it >= 0 }
-
-        // player.currentMediaItemIndex is window-relative while a crossfade window is in
-        // place, so only trust it when the timeline really is the whole queue.
-        val playerIndex = if (isWindowed) engine.getCurrentAbsoluteIndex() else player.currentMediaItemIndex
-        val safeCurrentIndex = when {
-            indexFromMediaId != null -> indexFromMediaId
-            playerIndex in snapshotItems.indices -> playerIndex
-            else -> 0
-        }
-
-        val safeRepeatMode = when (player.repeatMode) {
-            Player.REPEAT_MODE_OFF,
-            Player.REPEAT_MODE_ONE,
-            Player.REPEAT_MODE_ALL -> player.repeatMode
-            else -> Player.REPEAT_MODE_OFF
-        }
-
-        return PlaybackQueueSnapshot(
-            items = snapshotItems,
-            currentMediaId = currentMediaId,
-            currentIndex = safeCurrentIndex,
-            currentPositionMs = player.currentPosition.coerceAtLeast(0L),
-            playWhenReady = playWhenReadyOverride ?: player.playWhenReady,
-            repeatMode = safeRepeatMode,
-            shuffleEnabled = isManualShuffleEnabled,
-        )
-    }
-
-    private fun buildPlaybackSnapshotItems(
-        mediaItemCount: Int,
-        mediaItemAt: (Int) -> MediaItem,
-    ): List<PlaybackQueueItemSnapshot> {
-        val snapshotItems = ArrayList<PlaybackQueueItemSnapshot>(mediaItemCount)
-        for (index in 0 until mediaItemCount) {
-            val mediaItem = mediaItemAt(index)
-            val metadata = mediaItem.mediaMetadata
-            val playerUri = mediaItem.localConfiguration?.uri?.toString()
-            val originalContentUri = metadata.extras
-                ?.getString(MediaItemBuilder.EXTERNAL_EXTRA_CONTENT_URI)
-            // Persist the provider URI for cloud items. Proxy ports die with the process and an
-            // app-private offline file can be removed while this item remains in the queue.
-            val uri = selectCanonicalCloudPlaybackUri(playerUri, originalContentUri)
-            if (mediaItem.mediaId.isBlank() || uri.isNullOrBlank()) continue
-
-            snapshotItems += PlaybackQueueItemSnapshot(
-                mediaId = mediaItem.mediaId,
-                uri = uri,
-                title = metadata.title?.toString(),
-                artist = metadata.artist?.toString(),
-                albumTitle = metadata.albumTitle?.toString(),
-                artworkUri = resolveStoredArtworkUriString(metadata),
-                durationMs = metadata.extras
-                    ?.getLong(MediaItemBuilder.EXTERNAL_EXTRA_DURATION)
-                    ?.takeIf { it > 0L },
-                playlistId = MediaItemBuilder.playlistIdOf(mediaItem),
-            )
-        }
-        return snapshotItems
-    }
+    ): PlaybackQueueSnapshot? =
+        playbackResumptionHelper.capturePlaybackSnapshotFromPlayer(playWhenReadyOverride)
 
     private suspend fun restorePlaybackQueueSnapshotIfNeeded() {
-        val alreadyHasQueue = withContext(Dispatchers.Main.immediate) {
-            engine.masterPlayer.mediaItemCount > 0
-        }
-        if (alreadyHasQueue) return
-
-        val snapshot = runCatching {
-            userPreferencesRepository.getPlaybackQueueSnapshotOnce()
-        }.getOrNull() ?: return
-
-        if (snapshot.items.isEmpty()) {
-            return
-        }
-
-        val allowBackgroundPlayback = runCatching {
-            userPreferencesRepository.keepPlayingInBackgroundFlow.first()
-        }.getOrDefault(keepPlayingInBackground)
-        val shouldRestorePlaying = snapshot.playWhenReady && allowBackgroundPlayback
-
-        val restoredItems = snapshot.items.mapNotNull(::buildMediaItemFromSnapshot)
-        if (restoredItems.isEmpty()) {
-            userPreferencesRepository.setPlaybackQueueSnapshot(null)
-            return
-        }
-
-        val resolvedIndex = when {
-            snapshot.currentIndex in restoredItems.indices -> snapshot.currentIndex
-            !snapshot.currentMediaId.isNullOrBlank() -> {
-                restoredItems.indexOfFirst { it.mediaId == snapshot.currentMediaId }
-                    .takeIf { it >= 0 } ?: 0
-            }
-            else -> 0
-        }
-
-        val preparedItems = restoredItems.toMutableList()
-        preparedItems.getOrNull(resolvedIndex)?.let { currentItem ->
-            val resolvedCurrentItem = runCatching { engine.resolveMediaItem(currentItem) }.getOrNull()
-            if (resolvedCurrentItem != null && resolvedCurrentItem != currentItem) {
-                preparedItems[resolvedIndex] = resolvedCurrentItem
-            }
-        }
-
-        withContext(Dispatchers.Main.immediate) {
-            val player = engine.masterPlayer
-            if (player.mediaItemCount > 0) {
-                return@withContext
-            }
-
-            val safeRepeatMode = when (snapshot.repeatMode) {
-                Player.REPEAT_MODE_OFF,
-                Player.REPEAT_MODE_ONE,
-                Player.REPEAT_MODE_ALL -> snapshot.repeatMode
-                else -> Player.REPEAT_MODE_OFF
-            }
-
-            isRestoringPlaybackSnapshot = true
-            try {
-                player.setMediaItems(
-                    preparedItems,
-                    resolvedIndex,
-                    snapshot.currentPositionMs.coerceAtLeast(0L)
-                )
-                if (shouldRestorePlaying || preparedItems.size <= PAUSED_RESTORE_PREPARE_QUEUE_LIMIT) {
-                    player.prepare()
-                }
-                player.repeatMode = safeRepeatMode
-                player.shuffleModeEnabled = false
-                isManualShuffleEnabled = snapshot.shuffleEnabled
-                if (shouldRestorePlaying) {
-                    player.playWhenReady = true
-                } else {
-                    player.playWhenReady = false
-                }
-            } finally {
-                isRestoringPlaybackSnapshot = false
-            }
-        }
-
-        Logger.withTag(TAG).i { String.format("Restored playback snapshot: items=%d index=%d playWhenReady=%s", restoredItems.size, snapshot.currentIndex, shouldRestorePlaying) }
-        schedulePlaybackSnapshotPersist(immediate = true)
-    }
-
-    private fun buildMediaItemFromSnapshot(snapshotItem: PlaybackQueueItemSnapshot): MediaItem? {
-        if (snapshotItem.mediaId.isBlank() || snapshotItem.uri.isBlank()) {
-            return null
-        }
-
-        val metadataBuilder = MediaMetadata.Builder()
-        snapshotItem.title?.takeIf { it.isNotBlank() }?.let { metadataBuilder.setTitle(it) }
-        snapshotItem.artist?.takeIf { it.isNotBlank() }?.let { metadataBuilder.setArtist(it) }
-        snapshotItem.albumTitle?.takeIf { it.isNotBlank() }?.let { metadataBuilder.setAlbumTitle(it) }
-        val restoredArtworkUri = MediaItemBuilder.externalControllerArtworkUri(
-            context = this,
-            rawArtworkUri = snapshotItem.artworkUri
-        )
-        restoredArtworkUri?.let { metadataBuilder.setArtworkUri(it) }
-
-        val extras = Bundle().apply {
-            putBoolean(
-                MediaItemBuilder.EXTERNAL_EXTRA_FLAG,
-                snapshotItem.mediaId.startsWith("external:")
-            )
-            putString(MediaItemBuilder.EXTERNAL_EXTRA_CONTENT_URI, snapshotItem.uri)
-            snapshotItem.albumTitle?.takeIf { it.isNotBlank() }?.let {
-                putString(MediaItemBuilder.EXTERNAL_EXTRA_ALBUM, it)
-            }
-            (restoredArtworkUri?.toString() ?: snapshotItem.artworkUri)
-                ?.takeIf { it.isNotBlank() }
-                ?.let {
-                    putString(MediaItemBuilder.EXTERNAL_EXTRA_ALBUM_ART, it)
-                }
-            snapshotItem.durationMs?.takeIf { it > 0L }?.let {
-                putLong(MediaItemBuilder.EXTERNAL_EXTRA_DURATION, it)
-            }
-            snapshotItem.playlistId?.takeIf { it.isNotBlank() }?.let {
-                putString(MediaItemBuilder.EXTRA_PLAYLIST_ID, it)
-            }
-        }
-        metadataBuilder.setExtras(extras)
-
-        return MediaItem.Builder()
-            .setMediaId(snapshotItem.mediaId)
-            .setUri(MediaItemBuilder.playbackUri(snapshotItem.uri))
-            .setMediaMetadata(metadataBuilder.build())
-            .build()
+        playbackResumptionHelper.restorePlaybackQueueSnapshotIfNeeded()
     }
 
     private fun getOpenAppPendingIntent(): PendingIntent {
@@ -1898,6 +1798,7 @@ class MusicService : MediaLibraryService() {
                         .ifBlank { getString(R.string.unknown_song_title) },
                     fallbackArtist = repositorySong?.displayArtist.orEmpty(),
                     fallbackArtworkUri = queueArtworkUri?.toString(),
+                    queueIndex = index,
                 )?.let(queueItems::add)
             }
         }

@@ -21,6 +21,5 @@
     <string name="saved_queues_delete_title">Delete saved queue</string>
     <string name="saved_queues_delete_message">Delete \"%1$s\"? This cannot be undone.</string>
     <string name="saved_queues_delete_confirm">Delete</string>
-    <string name="saved_queues_restore_missing">%1$d songs were not found and were skipped</string>
     <string name="saved_queues_restore_empty">None of the songs in this queue are in your library</string>
 </resources>

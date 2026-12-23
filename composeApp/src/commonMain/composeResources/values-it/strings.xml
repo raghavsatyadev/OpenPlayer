@@ -43,7 +43,6 @@
     <string name="backup_progress_starting_backup_task">Avvio del processo di backup.</string>
     <string name="backup_progress_starting_task">Avvio del processo di ripristino.</string>
     <string name="batch_edit_cover_art_heading">Copertina di gruppo</string>
-    <string name="batch_edit_cover_art_hint">Questo sostituirà la copertina di tutti i %d brani selezionati</string>
     <string name="batch_edit_failed">Impossibile aggiornare i brani</string>
     <string name="batch_edit_info_message">Verranno aggiornati solo i campi modificati. Lascia i campi vuoti per mantenere i valori esistenti.</string>
     <string name="batch_edit_mixed_values">(Valori misti)</string>
@@ -52,7 +51,6 @@
     <string name="batch_edit_partial_success">Aggiornati %1$d di %2$d brani. Impossibile modificare alcuni file.</string>
     <string name="batch_edit_remove_all_art">Rimuovi tutte le copertine</string>
     <string name="batch_edit_set_cover_art">Imposta copertina per tutti</string>
-    <string name="batch_edit_success">Aggiornati correttamente %d brani</string>
     <string name="batch_edit_toolbar_title">Modifica %d brani</string>
     <string name="cancel">Annulla</string>
     <string name="cd_switch_on">Accendi</string>
@@ -69,7 +67,6 @@
     <string name="duplicates_group_count">%1$d copie</string>
     <string name="duplicates_group_title_format">%1$s — %2$s</string>
     <string name="duplicates_none">Nessuna traccia duplicata trovata.</string>
-    <string name="duplicates_summary">%1$d gruppi · %2$d tracce</string>
     <string name="duplicates_title">Tracce duplicate</string>
     <string name="error">Errore</string>
     <string name="error_loading_album">Errore durante il caricamento dei dati dell'album: %s</string>
@@ -118,13 +115,9 @@
     <string name="ok">OK</string>
     <string name="open_full_player">Apri lettore completo</string>
     <string name="play_playback">Riproduci</string>
-    <string name="player_albums_added_to_queue_format">%1$d album aggiunti alla coda</string>
-    <string name="player_albums_queued_format">%1$d album aggiunti alla coda (%2$d brani)</string>
-    <string name="player_albums_will_play_next_format">%1$d album saranno riprodotti dopo</string>
     <string name="player_all_songs_already_in_favorites">Tutti i brani sono già nei preferiti</string>
     <string name="player_batch_delete_files_deleted_skipped_format">%1$d file eliminati (%2$d ignorati - in riproduzione)</string>
     <string name="player_batch_delete_partial_format">%1$d di %2$d file eliminati</string>
-    <string name="player_batch_genre_updated_all">Aggiornati correttamente %1$d brani!</string>
     <string name="player_batch_genre_updated_partial">Aggiornati %1$d brani. Non riusciti: %2$d</string>
     <string name="player_cannot_delete_currently_playing">Impossibile eliminare il brano attualmente in riproduzione</string>
     <string name="player_could_not_add_albums_next">Impossibile aggiungere come successivi gli album selezionati</string>
@@ -163,7 +156,6 @@
     <string name="player_queue_name_selected_albums">Album selezionati</string>
     <string name="player_share_zip_failed_format">Condivisione non riuscita: %1$s</string>
     <string name="player_song_not_found_in_list">Brano non trovato nella lista attuale</string>
-    <string name="player_updating_n_songs">Aggiornamento di %1$d brani in corso…</string>
     <string name="playlist_export_failed">Esportazione non riuscita: %1$s</string>
     <string name="playlist_none_to_export">Nessuna playlist da esportare</string>
     <string name="playlist_none_to_share">Nessuna playlist da condividere</string>
@@ -199,8 +191,6 @@
     <string name="sleep_timer_eot_stop_at_end_toast">La riproduzione si interromperà alla fine della traccia.</string>
     <string name="sleep_timer_label_current_track">Traccia attuale</string>
     <string name="sleep_timer_label_previous_track">Traccia precedente</string>
-    <string name="sleep_timer_n_minutes_format">%1$d minuti</string>
-    <string name="sleep_timer_set_for_minutes_toast">Timer impostato per %1$d minuti.</string>
     <string name="sleep_timer_ui_cancel_timer">Annulla timer</string>
     <string name="sleep_timer_ui_custom_time">Tempo personalizzato</string>
     <string name="sleep_timer_ui_end_of_current_track">Fine traccia attuale</string>
@@ -253,7 +243,6 @@
     <string name="cloud_downloads_empty_title">Nessun download offline</string>
     <string name="cloud_downloads_empty_subtitle">Le tracce cloud che scarichi appariranno qui.</string>
     <string name="cloud_download_selected">Scarica le tracce cloud selezionate</string>
-    <string name="cloud_download_selected_count">Scarica %1$d tracce cloud</string>
     <string name="musicbrainz_lookup">Cerca su MusicBrainz</string>
     <string name="musicbrainz_searching">Ricerca di registrazioni corrispondenti…</string>
     <string name="musicbrainz_lookup_failed">Ricerca su MusicBrainz non riuscita</string>
@@ -264,4 +253,6 @@
     <string name="musicbrainz_match_score">Affidabilità della corrispondenza: %1$d%%</string>
     <string name="musicbrainz_applied">Identificatori MusicBrainz salvati. Sono stati integrati l'anno mancante e i nomi segnaposto.</string>
     <string name="cloud_playlist_download">Scarica playlist</string>
+    <string name="player_albums_queued_pair">%1$s in coda (%2$s)</string>
+    <string name="duplicates_summary_pair">%1$s · %2$s</string>
 </resources>

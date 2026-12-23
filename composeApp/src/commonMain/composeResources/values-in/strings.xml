@@ -43,7 +43,6 @@
     <string name="backup_progress_starting_backup_task">Memulai tugas pencadangan.</string>
     <string name="backup_progress_starting_task">Memulai tugas pemulihan.</string>
     <string name="batch_edit_cover_art_heading">Sampul Album Massal</string>
-    <string name="batch_edit_cover_art_hint">Ini akan menggantikan sampul album untuk semua %d lagu terpilih</string>
     <string name="batch_edit_failed">Gagal memperbarui lagu</string>
     <string name="batch_edit_info_message">Hanya kolom yang dimodifikasi yang akan diperbarui. Biarkan kolom kosong untuk mempertahankan nilai yang ada.</string>
     <string name="batch_edit_mixed_values">(Nilai campuran)</string>
@@ -52,7 +51,6 @@
     <string name="batch_edit_partial_success">Diperbarui %1$d dari %2$d lagu. Beberapa file tidak dapat diedit.</string>
     <string name="batch_edit_remove_all_art">Hapus Semua Sampul Album</string>
     <string name="batch_edit_set_cover_art">Atur Sampul Album untuk Semua</string>
-    <string name="batch_edit_success">Berhasil memperbarui %d lagu</string>
     <string name="batch_edit_toolbar_title">Edit %d Lagu</string>
     <string name="cancel">Batal</string>
     <string name="cd_switch_on">Nyalakan</string>
@@ -69,7 +67,6 @@
     <string name="duplicates_group_count">%1$d salinan</string>
     <string name="duplicates_group_title_format">%1$s — %2$s</string>
     <string name="duplicates_none">Tidak ada trek duplikat ditemukan.</string>
-    <string name="duplicates_summary">%1$d grup · %2$d trek</string>
     <string name="duplicates_title">Trek duplikat</string>
     <string name="error">Kesalahan</string>
     <string name="error_loading_album">Kesalahan memuat data album: %s</string>
@@ -118,13 +115,9 @@
     <string name="ok">OK</string>
     <string name="open_full_player">Buka pemutar penuh</string>
     <string name="play_playback">Putar</string>
-    <string name="player_albums_added_to_queue_format">%1$d album ditambahkan ke antrean</string>
-    <string name="player_albums_queued_format">%1$d album dimasukkan ke antrean (%2$d lagu)</string>
-    <string name="player_albums_will_play_next_format">%1$d album akan diputar berikutnya</string>
     <string name="player_all_songs_already_in_favorites">Semua lagu sudah ada di favorit</string>
     <string name="player_batch_delete_files_deleted_skipped_format">%1$d file dihapus (%2$d dilewati - sedang diputar)</string>
     <string name="player_batch_delete_partial_format">%1$d dari %2$d file dihapus</string>
-    <string name="player_batch_genre_updated_all">Berhasil memperbarui %1$d lagu!</string>
     <string name="player_batch_genre_updated_partial">Diperbarui %1$d lagu. Gagal: %2$d</string>
     <string name="player_cannot_delete_currently_playing">Tidak dapat menghapus lagu yang sedang diputar</string>
     <string name="player_could_not_add_albums_next">Tidak dapat menambahkan album terpilih untuk diputar berikutnya</string>
@@ -163,7 +156,6 @@
     <string name="player_queue_name_selected_albums">Album Terpilih</string>
     <string name="player_share_zip_failed_format">Gagal berbagi: %1$s</string>
     <string name="player_song_not_found_in_list">Lagu tidak ditemukan dalam daftar saat ini</string>
-    <string name="player_updating_n_songs">Memperbarui %1$d lagu…</string>
     <string name="playlist_export_failed">Gagal mengekspor: %1$s</string>
     <string name="playlist_none_to_export">Tidak ada playlist untuk diekspor</string>
     <string name="playlist_none_to_share">Tidak ada playlist untuk dibagikan</string>
@@ -199,8 +191,6 @@
     <string name="sleep_timer_eot_stop_at_end_toast">Pemutaran akan berhenti di akhir trek.</string>
     <string name="sleep_timer_label_current_track">Trek saat ini</string>
     <string name="sleep_timer_label_previous_track">Trek sebelumnya</string>
-    <string name="sleep_timer_n_minutes_format">%1$d menit</string>
-    <string name="sleep_timer_set_for_minutes_toast">Timer diatur untuk %1$d menit.</string>
     <string name="sleep_timer_ui_cancel_timer">Batalkan timer</string>
     <string name="sleep_timer_ui_custom_time">Waktu kustom</string>
     <string name="sleep_timer_ui_end_of_current_track">Akhir trek saat ini</string>
@@ -253,7 +243,6 @@
     <string name="cloud_downloads_empty_title">Tidak ada unduhan offline</string>
     <string name="cloud_downloads_empty_subtitle">Trek cloud yang Anda unduh akan muncul di sini.</string>
     <string name="cloud_download_selected">Unduh trek cloud yang dipilih</string>
-    <string name="cloud_download_selected_count">Unduh %1$d trek cloud</string>
     <string name="musicbrainz_lookup">Cari di MusicBrainz</string>
     <string name="musicbrainz_searching">Mencari kecocokan rekaman…</string>
     <string name="musicbrainz_lookup_failed">Pencarian MusicBrainz gagal</string>
@@ -264,4 +253,6 @@
     <string name="musicbrainz_match_score">Tingkat kecocokan: %1$d%%</string>
     <string name="musicbrainz_applied">ID MusicBrainz disimpan. Tahun yang hilang dan nama placeholder telah dilengkapi.</string>
     <string name="cloud_playlist_download">Unduh playlist</string>
+    <string name="player_albums_queued_pair">%1$s dimasukkan ke antrean (%2$s)</string>
+    <string name="duplicates_summary_pair">%1$s · %2$s</string>
 </resources>

@@ -168,4 +168,204 @@
         <item quantity="many">منذ %d يوماً</item>
         <item quantity="other">منذ %d يوم</item>
     </plurals>
+    <plurals name="player_albums_will_play_next_format">
+        <item quantity="zero">سيتم تشغيل %1$d ألبوم تالياً</item>
+        <item quantity="one">سيتم تشغيل ألبوم واحد (%1$d) تالياً</item>
+        <item quantity="two">سيتم تشغيل ألبومين (%1$d) تالياً</item>
+        <item quantity="few">سيتم تشغيل %1$d ألبومات تالياً</item>
+        <item quantity="many">سيتم تشغيل %1$d ألبوماً تالياً</item>
+        <item quantity="other">سيتم تشغيل %1$d ألبوم تالياً</item>
+    </plurals>
+    <plurals name="player_albums_added_to_queue_format">
+        <item quantity="zero">تم إدراج %1$d ألبوم في قائمة الانتظار</item>
+        <item quantity="one">تم إدراج ألبوم واحد (%1$d) في قائمة الانتظار</item>
+        <item quantity="two">تم إدراج ألبومين (%1$d) في قائمة الانتظار</item>
+        <item quantity="few">تم إدراج %1$d ألبومات في قائمة الانتظار</item>
+        <item quantity="many">تم إدراج %1$d ألبوماً في قائمة الانتظار</item>
+        <item quantity="other">تم إدراج %1$d ألبوم في قائمة الانتظار</item>
+    </plurals>
+    <plurals name="player_updating_n_songs">
+        <item quantity="zero">جاري تحديث %1$d أغنية…</item>
+        <item quantity="one">جاري تحديث أغنية واحدة (%1$d)…</item>
+        <item quantity="two">جاري تحديث أغنيتين (%1$d)…</item>
+        <item quantity="few">جاري تحديث %1$d أغانٍ…</item>
+        <item quantity="many">جاري تحديث %1$d أغنية…</item>
+        <item quantity="other">جاري تحديث %1$d من الأغاني…</item>
+    </plurals>
+    <plurals name="player_batch_genre_updated_all">
+        <item quantity="zero">تم تحديث %1$d أغنية بنجاح!</item>
+        <item quantity="one">تم تحديث أغنية واحدة (%1$d) بنجاح!</item>
+        <item quantity="two">تم تحديث أغنيتين (%1$d) بنجاح!</item>
+        <item quantity="few">تم تحديث %1$d أغانٍ بنجاح!</item>
+        <item quantity="many">تم تحديث %1$d أغنية بنجاح!</item>
+        <item quantity="other">تم تحديث %1$d من الأغاني بنجاح!</item>
+    </plurals>
+    <plurals name="batch_edit_success">
+        <item quantity="zero">تم تحديث %d أغنية بنجاح</item>
+        <item quantity="one">تم تحديث أغنية واحدة (%d) بنجاح</item>
+        <item quantity="two">تم تحديث أغنيتين (%d) بنجاح</item>
+        <item quantity="few">تم تحديث %d أغانٍ بنجاح</item>
+        <item quantity="many">تم تحديث %d أغنية بنجاح</item>
+        <item quantity="other">تم تحديث %d أغنية بنجاح</item>
+    </plurals>
+    <plurals name="batch_edit_cover_art_hint">
+        <item quantity="zero">سيؤدي هذا إلى استبدال غلاف الألبوم لـ %d أغنية محددة</item>
+        <item quantity="one">سيؤدي هذا إلى استبدال غلاف الألبوم للأغنية المحددة (%d)</item>
+        <item quantity="two">سيؤدي هذا إلى استبدال غلاف الألبوم للأغنيتين المحددتين (%d)</item>
+        <item quantity="few">سيؤدي هذا إلى استبدال غلاف الألبوم لجميع الأغاني المحددة وعددها %d</item>
+        <item quantity="many">سيؤدي هذا إلى استبدال غلاف الألبوم لجميع الأغاني المحددة وعددها %d</item>
+        <item quantity="other">سيؤدي هذا إلى استبدال غلاف الألبوم لجميع الأغاني المحددة وعددها %d</item>
+    </plurals>
+    <plurals name="cloud_download_selected_count">
+        <item quantity="zero">تنزيل %1$d مسار سحابي</item>
+        <item quantity="one">تنزيل مسار سحابي واحد (%1$d)</item>
+        <item quantity="two">تنزيل مسارين سحابيين (%1$d)</item>
+        <item quantity="few">تنزيل %1$d مسارات سحابية</item>
+        <item quantity="many">تنزيل %1$d مساراً سحابياً</item>
+        <item quantity="other">تنزيل %1$d من المسارات السحابية</item>
+    </plurals>
+    <plurals name="sleep_timer_n_minutes_format">
+        <item quantity="zero">%1$d دقيقة</item>
+        <item quantity="one">دقيقة واحدة (%1$d)</item>
+        <item quantity="two">دقيقتان (%1$d)</item>
+        <item quantity="few">%1$d دقائق</item>
+        <item quantity="many">%1$d دقيقة</item>
+        <item quantity="other">%1$d دقيقة</item>
+    </plurals>
+    <plurals name="sleep_timer_set_for_minutes_toast">
+        <item quantity="zero">تم ضبط المؤقت لمدة %1$d دقيقة.</item>
+        <item quantity="one">تم ضبط المؤقت لمدة دقيقة واحدة (%1$d).</item>
+        <item quantity="two">تم ضبط المؤقت لمدة دقيقتين (%1$d).</item>
+        <item quantity="few">تم ضبط المؤقت لمدة %1$d دقائق.</item>
+        <item quantity="many">تم ضبط المؤقت لمدة %1$d دقيقة.</item>
+        <item quantity="other">تم ضبط المؤقت لمدة %1$d دقيقة.</item>
+    </plurals>
+    <plurals name="playlist_picker_add_songs_title">
+        <item quantity="zero">إضافة %1$d أغنية إلى…</item>
+        <item quantity="one">إضافة أغنية واحدة (%1$d) إلى…</item>
+        <item quantity="two">إضافة أغنيتين (%1$d) إلى…</item>
+        <item quantity="few">إضافة %1$d أغانٍ إلى…</item>
+        <item quantity="many">إضافة %1$d أغنية إلى…</item>
+        <item quantity="other">إضافة %1$d أغنية إلى…</item>
+    </plurals>
+    <plurals name="presentation_batch_g_stats_n_plays">
+        <item quantity="zero">%1$d تشغيل</item>
+        <item quantity="one">تشغيل واحد (%1$d)</item>
+        <item quantity="two">تشغيلان (%1$d)</item>
+        <item quantity="few">%1$d تشغيلات</item>
+        <item quantity="many">%1$d تشغيلاً</item>
+        <item quantity="other">%1$d تشغيل</item>
+    </plurals>
+    <plurals name="presentation_batch_g_stats_overview_top_track_line">
+        <item quantity="zero">%1$s • %2$d تشغيل</item>
+        <item quantity="one">%1$s • تشغيل واحد (%2$d)</item>
+        <item quantity="two">%1$s • تشغيلان (%2$d)</item>
+        <item quantity="few">%1$s • %2$d تشغيلات</item>
+        <item quantity="many">%1$s • %2$d تشغيلاً</item>
+        <item quantity="other">%1$s • %2$d تشغيل</item>
+    </plurals>
+    <plurals name="dash_song_count">
+        <item quantity="zero">%1$d أغنية</item>
+        <item quantity="one">أغنية واحدة (%1$d)</item>
+        <item quantity="two">أغنيتان (%1$d)</item>
+        <item quantity="few">%1$d أغانٍ</item>
+        <item quantity="many">%1$d أغنية</item>
+        <item quantity="other">%1$d أغنية</item>
+    </plurals>
+    <plurals name="dash_playlists_synced_count">
+        <item quantity="zero">تمت مزامنة %1$d قائمة تشغيل</item>
+        <item quantity="one">تمت مزامنة قائمة تشغيل واحدة (%1$d)</item>
+        <item quantity="two">تمت مزامنة قائمتي تشغيل (%1$d)</item>
+        <item quantity="few">تمت مزامنة %1$d قوائم تشغيل</item>
+        <item quantity="many">تمت مزامنة %1$d قائمة تشغيل</item>
+        <item quantity="other">تمت مزامنة %1$d قائمة تشغيل</item>
+    </plurals>
+    <plurals name="device_capabilities_storage_music_count">
+        <item quantity="zero">%1$d أغنية محلية</item>
+        <item quantity="one">أغنية محلية واحدة (%1$d)</item>
+        <item quantity="two">أغنيتان محليتان (%1$d)</item>
+        <item quantity="few">%1$d أغانٍ محلية</item>
+        <item quantity="many">%1$d أغنية محلية</item>
+        <item quantity="other">%1$d أغنية محلية</item>
+    </plurals>
+    <plurals name="device_capabilities_storage_cloud_count">
+        <item quantity="zero">%1$d أغنية سحابية</item>
+        <item quantity="one">أغنية سحابية واحدة (%1$d)</item>
+        <item quantity="two">أغنيتان سحابيتان (%1$d)</item>
+        <item quantity="few">%1$d أغانٍ سحابية</item>
+        <item quantity="many">%1$d أغنية سحابية</item>
+        <item quantity="other">%1$d أغنية سحابية</item>
+    </plurals>
+    <plurals name="device_capabilities_storage_unavailable_count">
+        <item quantity="zero">%1$d ملف غير قابل للقراءة</item>
+        <item quantity="one">ملف واحد غير قابل للقراءة (%1$d)</item>
+        <item quantity="two">ملفان غير قابلين للقراءة (%1$d)</item>
+        <item quantity="few">%1$d ملفات غير قابلة للقراءة</item>
+        <item quantity="many">%1$d ملفاً غير قابل للقراءة</item>
+        <item quantity="other">%1$d ملف غير قابل للقراءة</item>
+    </plurals>
+    <plurals name="device_capabilities_renderers_count">
+        <item quantity="zero">%1$d مصيّر</item>
+        <item quantity="one">مصيّر واحد (%1$d)</item>
+        <item quantity="two">مصيّران (%1$d)</item>
+        <item quantity="few">%1$d مصيّرات</item>
+        <item quantity="many">%1$d مصيّراً</item>
+        <item quantity="other">%1$d مصيّر</item>
+    </plurals>
+    <plurals name="device_capabilities_formats_supported_count">
+        <item quantity="zero">%1$d مسار مدعوم</item>
+        <item quantity="one">مسار مدعوم واحد (%1$d)</item>
+        <item quantity="two">مساران مدعومان (%1$d)</item>
+        <item quantity="few">%1$d مسارات مدعومة</item>
+        <item quantity="many">%1$d مساراً مدعوماً</item>
+        <item quantity="other">%1$d مسار مدعوم</item>
+    </plurals>
+    <plurals name="device_capabilities_formats_unknown_count">
+        <item quantity="zero">%1$d تنسيق غير معروف</item>
+        <item quantity="one">تنسيق غير معروف واحد (%1$d)</item>
+        <item quantity="two">تنسيقان غير معروفين (%1$d)</item>
+        <item quantity="few">%1$d تنسيقات غير معروفة</item>
+        <item quantity="many">%1$d تنسيقاً غير معروف</item>
+        <item quantity="other">%1$d تنسيق غير معروف</item>
+    </plurals>
+    <plurals name="device_capabilities_finding_unsupported_title">
+        <item quantity="zero">قد لا يتم فك ترميز %1$d مسار بشكل أصلي</item>
+        <item quantity="one">قد لا يتم فك ترميز مسار واحد (%1$d) بشكل أصلي</item>
+        <item quantity="two">قد لا يتم فك ترميز مسارين (%1$d) بشكل أصلي</item>
+        <item quantity="few">قد لا يتم فك ترميز %1$d مسارات بشكل أصلي</item>
+        <item quantity="many">قد لا يتم فك ترميز %1$d مساراً بشكل أصلي</item>
+        <item quantity="other">قد لا يتم فك ترميز %1$d مسار بشكل أصلي</item>
+    </plurals>
+    <plurals name="device_capabilities_finding_resample_title">
+        <item quantity="zero">قد تتم إعادة تشكيل عينة %1$d مسار محلي</item>
+        <item quantity="one">قد تتم إعادة تشكيل عينة مسار محلي واحد (%1$d)</item>
+        <item quantity="two">قد تتم إعادة تشكيل عينة مسارين محليين (%1$d)</item>
+        <item quantity="few">قد تتم إعادة تشكيل عينة %1$d مسارات محلية</item>
+        <item quantity="many">قد تتم إعادة تشكيل عينة %1$d مساراً محلياً</item>
+        <item quantity="other">قد تتم إعادة تشكيل عينة %1$d مسار محلي</item>
+    </plurals>
+    <plurals name="device_capabilities_finding_unknown_title">
+        <item quantity="zero">يمتلك %1$d مسار بيانات وصفية غير معروفة</item>
+        <item quantity="one">يمتلك مسار واحد (%1$d) بيانات وصفية غير معروفة</item>
+        <item quantity="two">يمتلك مساران (%1$d) بيانات وصفية غير معروفة</item>
+        <item quantity="few">تمتلك %1$d مسارات بيانات وصفية غير معروفة</item>
+        <item quantity="many">يمتلك %1$d مساراً بيانات وصفية غير معروفة</item>
+        <item quantity="other">يمتلك %1$d مسار بيانات وصفية غير معروفة</item>
+    </plurals>
+    <plurals name="player_albums_queued_albums">
+        <item quantity="zero">%1$d ألبوم</item>
+        <item quantity="one">ألبوم واحد (%1$d)</item>
+        <item quantity="two">ألبومان (%1$d)</item>
+        <item quantity="few">%1$d ألبومات</item>
+        <item quantity="many">%1$d ألبوماً</item>
+        <item quantity="other">%1$d ألبوم</item>
+    </plurals>
+    <plurals name="duplicates_group_count">
+        <item quantity="zero">%1$d مجموعة</item>
+        <item quantity="one">مجموعة واحدة (%1$d)</item>
+        <item quantity="two">مجموعتان (%1$d)</item>
+        <item quantity="few">%1$d مجموعات</item>
+        <item quantity="many">%1$d مجموعة</item>
+        <item quantity="other">%1$d مجموعة</item>
+    </plurals>
 </resources>

@@ -247,7 +247,6 @@
     <string name="cd_contributor_icon">%1$s 的图标</string>
 
     <string name="screen_subsonic_dashboard_title">Subsonic</string>
-    <string name="dash_playlists_synced_count">已同步 %1$d 个歌单</string>
     <string name="dash_title_playlists">歌单</string>
     <string name="dash_library_playlist_title">音乐库</string>
     <string name="dash_action_sync">同步</string>
@@ -281,7 +280,6 @@
     <string name="dash_status_saving_songs_format">正在向数据库保存 %1$d 首歌曲…</string>
     <string name="dash_status_no_songs_found">未找到库内歌曲</string>
     <string name="dash_status_library_sync_complete">媒体库同步完成</string>
-    <string name="dash_song_count">%1$d 首歌曲</string>
     <string name="cd_sync">同步</string>
     <string name="cd_logout">登出</string>
     <string name="toast_playlist_created">歌单创建成功</string>

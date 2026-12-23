@@ -63,4 +63,79 @@
     <plurals name="time_ago_days">
         <item quantity="other">%d ngày trước</item>
     </plurals>
+    <plurals name="player_albums_will_play_next_format">
+        <item quantity="other">Sẽ phát tiếp %1$d album</item>
+    </plurals>
+    <plurals name="player_albums_added_to_queue_format">
+        <item quantity="other">Đã thêm %1$d album vào hàng đợi</item>
+    </plurals>
+    <plurals name="player_updating_n_songs">
+        <item quantity="other">Đang cập nhật %1$d bài hát…</item>
+    </plurals>
+    <plurals name="player_batch_genre_updated_all">
+        <item quantity="other">Đã cập nhật thành công %1$d bài hát!</item>
+    </plurals>
+    <plurals name="batch_edit_success">
+        <item quantity="other">Đã cập nhật thành công %d bài hát</item>
+    </plurals>
+    <plurals name="batch_edit_cover_art_hint">
+        <item quantity="other">Thao tác này sẽ thay thế ảnh bìa cho tất cả %d bài hát đã chọn</item>
+    </plurals>
+    <plurals name="cloud_download_selected_count">
+        <item quantity="other">Tải xuống %1$d bài hát đám mây</item>
+    </plurals>
+    <plurals name="sleep_timer_n_minutes_format">
+        <item quantity="other">%1$d phút</item>
+    </plurals>
+    <plurals name="sleep_timer_set_for_minutes_toast">
+        <item quantity="other">Đã hẹn giờ ngủ sau %1$d phút</item>
+    </plurals>
+    <plurals name="playlist_picker_add_songs_title">
+        <item quantity="other">Thêm %1$d bài hát vào…</item>
+    </plurals>
+    <plurals name="presentation_batch_g_stats_n_plays">
+        <item quantity="other">%1$d lượt phát</item>
+    </plurals>
+    <plurals name="presentation_batch_g_stats_overview_top_track_line">
+        <item quantity="other">%1$s • %2$d lượt phát</item>
+    </plurals>
+    <plurals name="dash_song_count">
+        <item quantity="other">%1$d bài hát</item>
+    </plurals>
+    <plurals name="dash_playlists_synced_count">
+        <item quantity="other">%1$d danh sách phát đã đồng bộ</item>
+    </plurals>
+    <plurals name="device_capabilities_storage_music_count">
+        <item quantity="other">%1$d bài hát cục bộ</item>
+    </plurals>
+    <plurals name="device_capabilities_storage_cloud_count">
+        <item quantity="other">%1$d bài hát đám mây</item>
+    </plurals>
+    <plurals name="device_capabilities_storage_unavailable_count">
+        <item quantity="other">%1$d tệp không thể đọc</item>
+    </plurals>
+    <plurals name="device_capabilities_renderers_count">
+        <item quantity="other">%1$d bộ kết xuất (renderers)</item>
+    </plurals>
+    <plurals name="device_capabilities_formats_supported_count">
+        <item quantity="other">%1$d bài hát được hỗ trợ</item>
+    </plurals>
+    <plurals name="device_capabilities_formats_unknown_count">
+        <item quantity="other">%1$d định dạng không xác định</item>
+    </plurals>
+    <plurals name="device_capabilities_finding_unsupported_title">
+        <item quantity="other">%1$d bài hát có thể không giải mã được tự nhiên</item>
+    </plurals>
+    <plurals name="device_capabilities_finding_resample_title">
+        <item quantity="other">%1$d bài hát cục bộ có thể bị lấy mẫu lại (resample)</item>
+    </plurals>
+    <plurals name="device_capabilities_finding_unknown_title">
+        <item quantity="other">%1$d bài hát có siêu dữ liệu không xác định</item>
+    </plurals>
+    <plurals name="player_albums_queued_albums">
+        <item quantity="other">%1$d album</item>
+    </plurals>
+    <plurals name="duplicates_group_count">
+        <item quantity="other">%1$d nhóm</item>
+    </plurals>
 </resources>

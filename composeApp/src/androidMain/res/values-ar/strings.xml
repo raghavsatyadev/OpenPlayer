@@ -43,7 +43,6 @@
     <string name="backup_progress_starting_backup_task">جاري بدء مهمة النسخ الاحتياطي.</string>
     <string name="backup_progress_starting_task">جاري بدء مهمة الاستعادة.</string>
     <string name="batch_edit_cover_art_heading">تعديل غلاف المجموعة</string>
-    <string name="batch_edit_cover_art_hint">سيؤدي هذا إلى استبدال غلاف الألبوم لجميع الأغاني المحددة وعددها %d</string>
     <string name="batch_edit_failed">فشل تحديث الأغاني</string>
     <string name="batch_edit_info_message">سيتم تحديث الحقول المعدلة فقط. اترك الحقول فارغة للاحتفاظ بالقيم الحالية.</string>
     <string name="batch_edit_mixed_values">(قيم مختلطة)</string>
@@ -52,7 +51,6 @@
     <string name="batch_edit_partial_success">تم تحديث %1$d من أصل %2$d أغنية. تعذر تعديل بعض الملفات.</string>
     <string name="batch_edit_remove_all_art">إزالة جميع أغلفة الألبومات</string>
     <string name="batch_edit_set_cover_art">تعيين غلاف الألبوم للكل</string>
-    <string name="batch_edit_success">تم تحديث %d أغنية بنجاح</string>
     <string name="batch_edit_toolbar_title">تعديل %d أغنية</string>
     <string name="cancel">إلغاء</string>
     <string name="cd_switch_on">تشغيل المفتاح</string>
@@ -69,7 +67,6 @@
     <string name="duplicates_group_count">عدد النسخ: %1$d</string>
     <string name="duplicates_group_title_format">%1$s — %2$s</string>
     <string name="duplicates_none">لم يتم العثور على مسارات مكررة.</string>
-    <string name="duplicates_summary">المجموعات: %1$d · المسارات: %2$d</string>
     <string name="duplicates_title">المسارات المكررة</string>
     <string name="error">خطأ</string>
     <string name="error_loading_album">خطأ أثناء تحميل بيانات الألبوم: %s</string>
@@ -118,13 +115,9 @@
     <string name="ok">موافق</string>
     <string name="open_full_player">فتح المشغل الكامل</string>
     <string name="play_playback">تشغيل</string>
-    <string name="player_albums_added_to_queue_format">تم إدراج %1$d ألبومات في قائمة الانتظار</string>
-    <string name="player_albums_queued_format">تم إدراج %1$d ألبومات في قائمة الانتظار (%2$d أغنية)</string>
-    <string name="player_albums_will_play_next_format">سيتم تشغيل %1$d ألبومات تالياً</string>
     <string name="player_all_songs_already_in_favorites">جميع الأغاني موجودة بالفعل في المفضلة</string>
     <string name="player_batch_delete_files_deleted_skipped_format">تم حذف %1$d ملفات (تم تخطي %2$d - قيد التشغيل)</string>
     <string name="player_batch_delete_partial_format">تم حذف %1$d من أصل %2$d ملفاً</string>
-    <string name="player_batch_genre_updated_all">تم تحديث %1$d من الأغاني بنجاح!</string>
     <string name="player_batch_genre_updated_partial">تم تحديث %1$d أغنية. فشل: %2$d</string>
     <string name="player_cannot_delete_currently_playing">لا يمكن حذف الأغنية التي يتم تشغيلها حالياً</string>
     <string name="player_could_not_add_albums_next">تعذر تعيين الألبومات المحددة للتشغيل تالياً</string>
@@ -163,7 +156,6 @@
     <string name="player_queue_name_selected_albums">الألبومات المحددة</string>
     <string name="player_share_zip_failed_format">فشلت المشاركة: %1$s</string>
     <string name="player_song_not_found_in_list">لم يتم العثور على الأغنية في القائمة الحالية</string>
-    <string name="player_updating_n_songs">جاري تحديث %1$d من الأغاني…</string>
     <string name="playlist_export_failed">فشل التصدير: %1$s</string>
     <string name="playlist_none_to_export">لا توجد قوائم تشغيل لتصديرها</string>
     <string name="playlist_none_to_share">لا توجد قوائم تشغيل لمشاركتها</string>
@@ -199,8 +191,6 @@
     <string name="sleep_timer_eot_stop_at_end_toast">سيتوقف التشغيل عند نهاية المسار.</string>
     <string name="sleep_timer_label_current_track">المسار الحالي</string>
     <string name="sleep_timer_label_previous_track">المسار السابق</string>
-    <string name="sleep_timer_n_minutes_format">%1$d دقائق</string>
-    <string name="sleep_timer_set_for_minutes_toast">تم ضبط المؤقت لمدة %1$d دقائق.</string>
     <string name="sleep_timer_ui_cancel_timer">إلغاء المؤقت</string>
     <string name="sleep_timer_ui_custom_time">وقت مخصص</string>
     <string name="sleep_timer_ui_end_of_current_track">نهاية المسار الحالي</string>
@@ -253,7 +243,6 @@
     <string name="cloud_downloads_empty_title">لا توجد تنزيلات دون اتصال</string>
     <string name="cloud_downloads_empty_subtitle">ستظهر هنا المسارات السحابية التي تقوم بتنزيلها.</string>
     <string name="cloud_download_selected">تنزيل المسارات السحابية المحددة</string>
-    <string name="cloud_download_selected_count">تنزيل %1$d من المسارات السحابية</string>
     <string name="musicbrainz_lookup">البحث في MusicBrainz</string>
     <string name="musicbrainz_searching">جاري البحث عن تسجيلات مطابقة…</string>
     <string name="musicbrainz_lookup_failed">فشلت عملية البحث في MusicBrainz</string>
@@ -264,4 +253,6 @@
     <string name="musicbrainz_match_score">نسبة الثقة في التطابق: %1$d%%</string>
     <string name="musicbrainz_applied">تم حفظ معرّفات MusicBrainz. تم استكمال السنة المفقودة والأسماء المؤقتة.</string>
     <string name="cloud_playlist_download">تنزيل قائمة التشغيل</string>
+    <string name="player_albums_queued_pair">تم إدراج %1$s في قائمة الانتظار (%2$s)</string>
+    <string name="duplicates_summary_pair">%1$s · %2$s</string>
 </resources>

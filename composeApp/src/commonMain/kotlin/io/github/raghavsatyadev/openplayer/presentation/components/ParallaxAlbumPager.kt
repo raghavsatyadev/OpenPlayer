@@ -1,6 +1,5 @@
 package io.github.raghavsatyadev.openplayer.presentation.components
 
-import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,17 +9,21 @@ import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.PagerSnapDistance
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.carousel.CarouselParallaxScrollEffectItemInfo
-import androidx.compose.material3.carousel.CarouselParallaxScrollEffectState
-import androidx.compose.material3.carousel.carouselParallaxScrollEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.translate
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -37,7 +40,6 @@ import io.github.raghavsatyadev.openplayer.data.preferences.CarouselStyle
  * centres a smaller page between both neighbours. Each page is as tall as it is wide when the
  * caller sizes the carousel height to match. In RTL the pages run right to left and the mask follows.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ParallaxAlbumPager(
     state: PagerState,
@@ -51,9 +53,7 @@ fun ParallaxAlbumPager(
 ) {
     val layout = parallaxPageLayout(carouselStyle, carouselWidth)
     val layoutDirection = LocalLayoutDirection.current
-    val parallaxState = remember(state, layoutDirection) {
-        PagerParallaxScrollEffectState(state, isRtl = layoutDirection == LayoutDirection.Rtl)
-    }
+    val isRtl = layoutDirection == LayoutDirection.Rtl
     val shape = remember(itemCornerRadius) { RoundedCornerShape(itemCornerRadius) }
 
     HorizontalPager(
@@ -72,7 +72,7 @@ fun ParallaxAlbumPager(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .carouselParallaxScrollEffect(index = page, state = parallaxState, shape = shape)
+                .pagerParallax(page = page, state = state, isRtl = isRtl, shape = shape)
         ) {
             content(page)
         }
@@ -98,32 +98,49 @@ internal fun parallaxPageLayout(carouselStyle: String, carouselWidth: Dp): Paral
     }
 
 /**
- * Feeds [carouselParallaxScrollEffect] from a [PagerState], which Material 3 has no state for.
- * See [parallaxItemInfo] for how it differs from Material's lazy-list state.
+ * Clips the page to its visible part and slides its content slower than the page. Material's own
+ * effect can't be used: it computes the mask itself, and that mask runs past the visible edge (see
+ * [parallaxItemInfo]). The scroll position is only read in the layer blocks, so scrolling does not
+ * recompose the page.
  */
-@OptIn(ExperimentalMaterial3Api::class)
-private class PagerParallaxScrollEffectState(
-    private val pagerState: PagerState,
-    private val isRtl: Boolean,
-) : CarouselParallaxScrollEffectState {
+private fun Modifier.pagerParallax(page: Int, state: PagerState, isRtl: Boolean, shape: Shape): Modifier =
+    graphicsLayer {
+        val info = state.parallaxItemInfo(page, isRtl)
+        clip = true
+        this.shape = if (info.maskEnd > info.maskStart) {
+            MaskedShape(shape, info.maskStart, info.maskEnd)
+        } else {
+            shape
+        }
+    }.graphicsLayer { translationX = state.parallaxItemInfo(page, isRtl).parallax }
 
-    override val orientation: Orientation
-        get() = pagerState.layoutInfo.orientation
+private fun PagerState.parallaxItemInfo(index: Int, isRtl: Boolean): ParallaxItemInfo {
+    val info = layoutInfo
+    val page = info.visiblePagesInfo.fastFirstOrNull { it.index == index } ?: return UnmaskedItemInfo
+    return parallaxItemInfo(
+        pageOffset = page.offset.toFloat(),
+        pageSize = info.pageSize.toFloat(),
+        crossAxisSize = info.viewportSize.height.toFloat(),
+        viewportStart = info.viewportStartOffset.toFloat(),
+        viewportEnd = info.viewportEndOffset.toFloat(),
+        isRtl = isRtl,
+    )
+}
 
-    override fun calculateItemInfo(index: Int): CarouselParallaxScrollEffectItemInfo {
-        val layoutInfo = pagerState.layoutInfo
-        val page = layoutInfo.visiblePagesInfo.fastFirstOrNull { it.index == index }
-            ?: return UnmaskedItemInfo
-        return parallaxItemInfo(
-            pageOffset = page.offset.toFloat(),
-            pageSize = layoutInfo.pageSize.toFloat(),
-            crossAxisSize = layoutInfo.viewportSize.height.toFloat(),
-            viewportStart = layoutInfo.viewportStartOffset.toFloat(),
-            viewportEnd = layoutInfo.viewportEndOffset.toFloat(),
-            isRtl = isRtl,
-        )
+/** [base] drawn only between [start] and [end], in pixels from the left edge. */
+private data class MaskedShape(val base: Shape, val start: Float, val end: Float) : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+        val mask = Rect(start, 0f, end, size.height)
+        return when (val outline = base.createOutline(mask.size, layoutDirection, density)) {
+            is Outline.Rectangle -> Outline.Rectangle(outline.rect.translate(mask.topLeft))
+            is Outline.Rounded -> Outline.Rounded(outline.roundRect.translate(mask.topLeft))
+            is Outline.Generic -> Outline.Generic(Path().apply { addPath(outline.path, mask.topLeft) })
+        }
     }
 }
+
+/** The visible part of a page in pixels from its left edge, and how far its content shifts. */
+internal data class ParallaxItemInfo(val maskStart: Float, val maskEnd: Float, val parallax: Float)
 
 /**
  * Mask and parallax for a page at [pageOffset] from the start edge, the way lazy layouts measure
@@ -135,7 +152,6 @@ private class PagerParallaxScrollEffectState(
  * Offsets count from the start edge, but the mask and parallax are drawn left to right, so in RTL
  * the result is mirrored onto the page's physical sides.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 internal fun parallaxItemInfo(
     pageOffset: Float,
     pageSize: Float,
@@ -143,7 +159,7 @@ internal fun parallaxItemInfo(
     viewportStart: Float,
     viewportEnd: Float,
     isRtl: Boolean,
-): CarouselParallaxScrollEffectItemInfo {
+): ParallaxItemInfo {
     if (pageSize == 0f) return UnmaskedItemInfo
     val parallaxDistance = pageSize * maskIntensity(pageSize, crossAxisSize)
 
@@ -153,22 +169,20 @@ internal fun parallaxItemInfo(
     val maskStart: Float
     val maskEnd: Float
     val parallax: Float
-    val progress: Float
     when {
         hiddenAtStart > 0f -> {
-            progress = hiddenAtStart / pageSize
+            val progress = hiddenAtStart / pageSize
             maskStart = hiddenAtStart
             maskEnd = pageSize
             parallax = lerp(0f, parallaxDistance, progress)
         }
         hiddenAtEnd > 0f -> {
-            progress = hiddenAtEnd / pageSize
+            val progress = hiddenAtEnd / pageSize
             maskStart = 0f
             maskEnd = pageSize - hiddenAtEnd
             parallax = -lerp(0f, parallaxDistance, progress)
         }
         else -> {
-            progress = 0f
             maskStart = 0f
             maskEnd = pageSize
             parallax = 0f
@@ -176,29 +190,25 @@ internal fun parallaxItemInfo(
     }
 
     return if (isRtl) {
-        CarouselParallaxScrollEffectItemInfo(
+        ParallaxItemInfo(
             maskStart = pageSize - maskEnd,
             maskEnd = pageSize - maskStart,
             parallax = -parallax,
-            maskProgress = progress,
         )
     } else {
-        CarouselParallaxScrollEffectItemInfo(
+        ParallaxItemInfo(
             maskStart = maskStart,
             maskEnd = maskEnd,
             parallax = parallax,
-            maskProgress = progress,
         )
     }
 }
 
-/** Material's "no item info" value: an empty mask tells the effect to leave the page unclipped. */
-@OptIn(ExperimentalMaterial3Api::class)
-internal val UnmaskedItemInfo = CarouselParallaxScrollEffectItemInfo(
+/** Used when a page has no layout info yet: an empty mask tells the effect to leave the page unclipped. */
+internal val UnmaskedItemInfo = ParallaxItemInfo(
     maskStart = 0f,
     maskEnd = 0f,
     parallax = 0f,
-    maskProgress = 0f,
 )
 
 /** Wider pages are masked and shifted further: from 1/4 of the page when tall to 1/2 when 16:9. */

@@ -23,7 +23,6 @@
     <string name="presentation_batch_g_stats_timeline_metric_play_count_desc">各时间段内完成的播放会话数量。</string>
     <string name="presentation_batch_g_stats_timeline_metric_avg_session">平均会话</string>
     <string name="presentation_batch_g_stats_timeline_metric_avg_session_desc">各时间段的平均收听时长。</string>
-    <string name="presentation_batch_g_stats_n_plays">%1$d 次播放</string>
     <string name="presentation_batch_g_stats_section_listening_timeline">收听时间线</string>
     <string name="presentation_batch_g_stats_empty_no_timeline_title">暂无收听数据</string>
     <string name="presentation_batch_g_stats_empty_no_timeline_subtitle">开始播放音乐，生成你的收听时间线</string>
@@ -94,15 +93,12 @@
     <string name="device_capabilities_metric_local_music">本地歌曲</string>
     <string name="device_capabilities_storage_title">本地音乐存储</string>
     <string name="device_capabilities_storage_music_size">音乐占用大小</string>
-    <string name="device_capabilities_storage_music_count">%1$d 首本地歌曲</string>
     <string name="device_capabilities_storage_available">可用空间</string>
     <string name="device_capabilities_storage_total">总容量：%1$s</string>
     <string name="device_capabilities_storage_music_footprint">音乐所占空间</string>
     <string name="device_capabilities_storage_device_used">设备已用空间</string>
     <string name="device_capabilities_storage_percent">%1$d%%</string>
     <string name="device_capabilities_storage_less_than_one_percent">&lt;1%</string>
-    <string name="device_capabilities_storage_cloud_count">%1$d 首云端歌曲</string>
-    <string name="device_capabilities_storage_unavailable_count">%1$d 个文件无法读取</string>
     <string name="device_capabilities_playback_path_title">播放链路</string>
     <string name="device_capabilities_buffer_frames">每个缓冲区 %1$d 帧</string>
     <string name="device_capabilities_hifi_pcm_float">高保真浮点PCM</string>
@@ -113,10 +109,7 @@
     <string name="device_capabilities_offload_empty">没有报告支持硬件卸载的压缩音频格式。</string>
     <string name="device_capabilities_outputs_title">检测到音频输出</string>
     <string name="device_capabilities_outputs_empty">Android未上报任何音频输出设备。</string>
-    <string name="device_capabilities_renderers_count">%1$s 个渲染器</string>
     <string name="device_capabilities_formats_title">格式兼容性</string>
-    <string name="device_capabilities_formats_supported_count">%1$d 个支持的音轨</string>
-    <string name="device_capabilities_formats_unknown_count">%1$d 个未知格式</string>
     <string name="device_capabilities_format_unsupported">无可用解码器</string>
     <string name="device_capabilities_format_hardware">硬件解码器</string>
     <string name="device_capabilities_format_software">软件解码器</string>
@@ -125,11 +118,8 @@
     <string name="device_capabilities_findings_title">兼容性检测结果</string>
     <string name="device_capabilities_finding_clear_title">无重大兼容问题</string>
     <string name="device_capabilities_finding_clear_body">索引的曲目均可匹配本设备Android提供的解码器。</string>
-    <string name="device_capabilities_finding_unsupported_title">%1$d 首曲目可能无法原生解码</string>
     <string name="device_capabilities_finding_unsupported_body">需要检查格式：%1$s。</string>
-    <string name="device_capabilities_finding_resample_title">%1$d 首本地曲目可能会被重采样</string>
     <string name="device_capabilities_finding_resample_body">曲库最高采样率达到 %1$d 赫兹，高于当前输出采样率。</string>
-    <string name="device_capabilities_finding_unknown_title">%1$d 首曲目元数据未知</string>
     <string name="device_capabilities_finding_unknown_body">完整重新扫描曲库，可以补全缺失的MIME类型、码率与采样率信息。</string>
     <string name="device_capabilities_more_count">另外 %1$d 项</string>
     <string name="device_capabilities_output_builtin">设备内置输出</string>
@@ -233,7 +223,6 @@
     <string name="presentation_batch_g_stats_overview_total_plays">总播放次数</string>
     <string name="presentation_batch_g_stats_overview_avg_per_day">日均播放</string>
     <string name="presentation_batch_g_stats_overview_top_track">最热曲目</string>
-    <string name="presentation_batch_g_stats_overview_top_track_line">%1$s · %2$d 次播放</string>
     <string name="presentation_batch_g_recently_played_title">最近播放</string>
     <string name="presentation_batch_g_lyrics_offset_minus_half">−0.5</string>
     <string name="presentation_batch_g_lyrics_offset_minus_point_one">−0.1</string>

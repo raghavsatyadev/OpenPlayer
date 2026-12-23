@@ -339,8 +339,10 @@ fun MultiSelectionBottomSheet(
                                 )
                                 Spacer(Modifier.width(10.dp))
                                 TightWrapText(
-                                    text = stringResource(Res.string.cloud_download_selected_count,
-                                        cloudSongCount
+                                    text = org.jetbrains.compose.resources.pluralStringResource(
+                                        Res.plurals.cloud_download_selected_count,
+                                        cloudSongCount,
+                                        cloudSongCount,
                                     ),
                                     modifier = Modifier.padding(end = 4.dp),
                                     overflow = TextOverflow.Ellipsis,

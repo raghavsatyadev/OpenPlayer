@@ -58,7 +58,13 @@ class PlayerGenreEditor(
 
     internal suspend fun performBatchEditGenre(songs: List<Song>, newGenre: String) {
             Logger.withTag("PlayerViewModel").d { "Starting batch genre update for ${songs.size} songs to '$newGenre'" }
-            toast(getString(Res.string.player_updating_n_songs, songs.size))
+            toast(
+                org.jetbrains.compose.resources.getPluralString(
+                    Res.plurals.player_updating_n_songs,
+                    songs.size,
+                    songs.size,
+                )
+            )
 
             var successCount = 0
             var failCount = 0
@@ -108,7 +114,13 @@ class PlayerGenreEditor(
             }
 
             if (failCount == 0) {
-                toast(getString(Res.string.player_batch_genre_updated_all, successCount))
+                toast(
+                    org.jetbrains.compose.resources.getPluralString(
+                        Res.plurals.player_batch_genre_updated_all,
+                        successCount,
+                        successCount,
+                    )
+                )
             } else {
                 toast(
                     getString(Res.string.player_batch_genre_updated_partial, successCount, failCount),

@@ -33,6 +33,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -539,7 +540,9 @@ fun BrickBreakerOverlay(
                             containerColor = colorScheme.surfaceContainerHigh,
                             contentColor = colorScheme.onSurfaceVariant
                         ),
-                        modifier = Modifier.size(32.dp)
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .size(32.dp)
                     ) {
                         Icon(
                             vectorResource(Res.drawable.rounded_close_24),

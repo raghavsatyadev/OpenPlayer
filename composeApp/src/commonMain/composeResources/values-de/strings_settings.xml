@@ -110,6 +110,9 @@
     <string name="setcat_default_tab_label">Start-Tab</string>
     <string name="setcat_diagnostics">Diagnose</string>
     <string name="setcat_excluded_directories_subtitle">Diese Ordner werden beim Scan ignoriert.</string>
+    <string name="hide_songs_deletes_user_data_warning">Das Ausblenden von Titeln löscht auch deren Favoriten und Liedtexte.</string>
+    <string name="hide_songs_confirm_title">Titel ausblenden?</string>
+    <string name="hide_songs_confirm_action">Ausblenden</string>
     <string name="setcat_excluded_directories_title">Ausgeschlossene Ordner</string>
     <string name="setcat_experimental_subtitle">Player-UI-Experimente und Debug-Schalter.</string>
     <string name="setcat_experimental_title">Experimentell</string>

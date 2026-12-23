@@ -139,11 +139,9 @@
     <string name="dash_playlists_empty_hint_jellyfin">Jellyfin çalma listelerinizi getirmek için senkronizasyona dokunun</string>
     <string name="dash_playlists_empty_hint_subsonic">Çalma listelerinizi getirmek için senkronizasyona dokunun</string>
     <string name="dash_playlists_empty_title">Henüz senkronize edilmiş çalma listesi yok</string>
-    <string name="dash_playlists_synced_count">%1$d çalma listesi senkronize edildi</string>
     <string name="dash_quick_actions">Hızlı eylemler</string>
     <string name="dash_quick_actions_jellyfin_subtitle">Jellyfin sunucu bağlantınızı yönetin.</string>
     <string name="dash_quick_actions_subsonic_subtitle">Navidrome, Airsonic ve diğer Subsonic uyumlu sunucuları yönetin.</string>
-    <string name="dash_song_count">%1$d şarkı</string>
     <string name="dash_status_fetching_albums">Albüm listesi getiriliyor…</string>
     <string name="dash_status_fetching_playlists">Çalma listeleri getiriliyor…</string>
     <string name="dash_status_fetching_songs_from_format">%1$s kaynağından şarkılar getiriliyor…</string>

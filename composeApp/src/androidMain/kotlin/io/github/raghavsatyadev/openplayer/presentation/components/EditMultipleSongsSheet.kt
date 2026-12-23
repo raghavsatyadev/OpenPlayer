@@ -590,7 +590,11 @@ private fun BatchCoverArtEditorCard(
             }
 
             Text(
-                text = stringResource(Res.string.batch_edit_cover_art_hint, songsCount),
+                text = org.jetbrains.compose.resources.pluralStringResource(
+                    Res.plurals.batch_edit_cover_art_hint,
+                    songsCount,
+                    songsCount,
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center

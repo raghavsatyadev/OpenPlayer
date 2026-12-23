@@ -156,14 +156,19 @@ private fun AppSidebarBackHandler(
     val scope = rememberCoroutineScope()
     val progressAnim = remember { Animatable(0f) }
     val fastSpatialSpec = remember { MotionScheme.expressive().fastSpatialSpec<Float>() }
+    val resetJobHolder = remember { arrayOfNulls<kotlinx.coroutines.Job>(1) }
 
     if (isPredictiveBackProgressSupported) {
         AppPredictiveBackHandler(enabled = drawerState.isOpen) { progressFlow ->
+            resetJobHolder[0]?.cancel()
+            resetJobHolder[0] = null
             try {
                 progressFlow.collect { backEvent ->
                     progressAnim.snapTo(backEvent.progress)
                     onProgressChanged(backEvent.progress)
                 }
+                resetJobHolder[0]?.cancel()
+                resetJobHolder[0] = null
                 scope.launch {
                     progressAnim.animateTo(
                         targetValue = 1f,
@@ -174,7 +179,8 @@ private fun AppSidebarBackHandler(
                     onProgressChanged(0f)
                 }
             } catch (_: CancellationException) {
-                scope.launch {
+                resetJobHolder[0]?.cancel()
+                resetJobHolder[0] = scope.launch {
                     progressAnim.animateTo(
                         targetValue = 0f,
                         animationSpec = fastSpatialSpec

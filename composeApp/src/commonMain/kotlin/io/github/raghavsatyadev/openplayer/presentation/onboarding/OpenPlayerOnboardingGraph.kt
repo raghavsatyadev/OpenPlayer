@@ -9,6 +9,7 @@ import io.github.raghavsatyadev.appkit.onboarding.OnboardingStep
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingSummaryHighlight
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingTask
 import io.github.raghavsatyadev.openplayer.resources.Res
+import io.github.raghavsatyadev.openplayer.resources.file_explorer_song_count
 import io.github.raghavsatyadev.openplayer.resources.rounded_circle_notifications_24
 import io.github.raghavsatyadev.openplayer.resources.rounded_dns_filled_24
 import io.github.raghavsatyadev.openplayer.resources.rounded_folder_24
@@ -264,6 +265,7 @@ private fun serverItem(id: String, title: String, connected: Boolean, onConnect:
     )
 
 /** Scans in front of the user, so the app opens on a library that is already filled. */
+@Composable
 fun libraryScanStep(
     scan: LibraryScanState,
     emptyMessage: String,
@@ -346,7 +348,13 @@ private fun readyStep(snapshot: OpenPlayerOnboardingSnapshot) = OnboardingStep.R
     primaryActionLabel = if (snapshot.hasMusic) "Start listening" else "Open my library",
 )
 
-private fun songs(count: Int) = if (count == 1) "1 song" else "$count songs"
+@Composable
+private fun songs(count: Int): String =
+    org.jetbrains.compose.resources.pluralStringResource(
+        Res.plurals.file_explorer_song_count,
+        count,
+        count,
+    )
 
 private fun doneWhen(done: Boolean) =
     if (done) OnboardingSetupStatus.Completed else OnboardingSetupStatus.Pending

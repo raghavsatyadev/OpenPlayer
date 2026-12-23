@@ -120,6 +120,9 @@
     <string name="setcat_default_tab_label">Varsayılan Sekme</string>
     <string name="setcat_diagnostics">Tanılama</string>
     <string name="setcat_excluded_directories_subtitle">Buradaki klasörler kitaplığınız taranırken atlanacaktır.</string>
+    <string name="hide_songs_deletes_user_data_warning">Şarkıları gizlemek favorilerini ve şarkı sözlerini de siler.</string>
+    <string name="hide_songs_confirm_title">Şarkılar gizlensin mi?</string>
+    <string name="hide_songs_confirm_action">Gizle</string>
     <string name="setcat_excluded_directories_title">Hariç Tutulan Dizinler</string>
     <string name="setcat_experimental_subtitle">Oynatıcı arayüzü yükleme deneyleri ve geçişleri.</string>
     <string name="setcat_experimental_title">Deneysel</string>

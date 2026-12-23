@@ -296,10 +296,10 @@ internal fun CreatePlaylistStepContent(
 ) {
     val context = LocalContext.current
 
-    var playlistName by remember { mutableStateOf("") }
+    var playlistName by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
     
-    var currentStep by remember { mutableStateOf(0) }
-    var selectedTab by remember { mutableStateOf(0) }
+    var currentStep by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(0) }
+    var selectedTab by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(0) }
     var creationMode by remember { mutableStateOf(PlaylistCreationMode.MANUAL) }
     var selectedSmartRule by remember { mutableStateOf(SmartPlaylistRule.TOP_PLAYED) }
     
@@ -728,9 +728,9 @@ fun EditPlaylistContent(
 ) {
     val context = LocalContext.current
     
-    var playlistName by remember { mutableStateOf(initialName) }
+    var playlistName by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(initialName) }
     
-    var selectedTab by remember { 
+    var selectedTab by androidx.compose.runtime.saveable.rememberSaveable { 
         mutableStateOf(
             when {
                 initialImageUri != null -> 1 

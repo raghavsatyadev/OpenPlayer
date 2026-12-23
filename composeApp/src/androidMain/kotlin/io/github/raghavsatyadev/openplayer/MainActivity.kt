@@ -249,10 +249,15 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        splashScreen.setKeepOnScreenCondition { false }
+        val loadedThemeMode = mutableStateOf<AppThemeMode?>(null)
+        lifecycleScope.launch {
+            loadedThemeMode.value = themePreferencesRepository.appThemeModeFlow.first()
+        }
+        splashScreen.setKeepOnScreenCondition { loadedThemeMode.value == null }
         videoPip.start()
 
-        val isBenchmarkMode = intent.getBooleanExtra("is_benchmark", false)
+        val isBenchmarkMode = AppBuildInfo.benchmarkModeAllowed &&
+            intent.getBooleanExtra("is_benchmark", false)
 
         // The animated splash plays on fresh launches only (not on recreation), and never
         // when the user has turned animations off or a benchmark is timing startup.
@@ -288,7 +293,10 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
-            val appThemeMode by themePreferencesRepository.appThemeModeFlow.collectAsStateWithLifecycle(initialValue = AppThemeMode.DARK)
+            val collectedThemeMode by themePreferencesRepository.appThemeModeFlow.collectAsStateWithLifecycle(
+                initialValue = loadedThemeMode.value
+            )
+            val appThemeMode = collectedThemeMode ?: return@setContent
             val themePreset by themePreferencesRepository.themePresetFlow.collectAsStateWithLifecycle(initialValue = ThemePreset.DEFAULT)
             val useDarkTheme = appThemeMode.isDark
             val globalNowPlayingThemeEnabled by themePreferencesRepository
@@ -573,7 +581,12 @@ class MainActivity : ComponentActivity() {
         mainViewModel: MainViewModel
     ) = traceSection("MainActivity.MainAppContent") {
         val backStack = rememberNavBackStack(Screen.Home)
-        val navController = remember(backStack) { AppNavigator(backStack) }
+        val savedTabStacks = rememberSaveable(saver = AppNavigator.savedTabStacksSaver()) {
+            mutableMapOf<Screen, List<androidx.navigation3.runtime.NavKey>>()
+        }
+        val navController = remember(backStack, savedTabStacks) {
+            AppNavigator(backStack, savedTabStacks)
+        }
         // The stack starts on Home; swap in the saved launch tab once, before anything is shown or
         // pushed (a config change restores the stack and keeps the flag).
         var launchTabApplied by rememberSaveable { mutableStateOf(false) }
@@ -1106,7 +1119,7 @@ class MainActivity : ComponentActivity() {
         LogUtils.d(this, "onStart")
         playerViewModel.onMainActivityStart()
 
-        if (intent.getBooleanExtra("is_benchmark", false)) {
+        if (AppBuildInfo.benchmarkModeAllowed && intent.getBooleanExtra("is_benchmark", false)) {
         }
 
         val sessionToken = SessionToken(this, ComponentName(this, MusicService::class.java))

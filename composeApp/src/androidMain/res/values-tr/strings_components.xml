@@ -121,7 +121,6 @@
     <string name="placeholder_replaygain_track_example">-6.50</string>
     <string name="playlist_created_songs_added_toast">Çalma listesi oluşturuldu ve şarkılar eklendi</string>
     <string name="playlist_dismissed_message">Çalma listesi kapatıldı</string>
-    <string name="playlist_picker_add_songs_title">%1$d şarkıyı şuraya ekle…</string>
     <string name="playlist_picker_select_playlists">Çalma listelerini seç</string>
     <string name="playlist_saved_toast">Kaydedildi</string>
     <string name="playlist_songs_added_toast">Şarkılar çalma listelerine eklendi</string>

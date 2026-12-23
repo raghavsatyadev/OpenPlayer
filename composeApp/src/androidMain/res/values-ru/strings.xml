@@ -43,7 +43,6 @@
     <string name="backup_progress_starting_backup_task">Запуск задачи резервного копирования.</string>
     <string name="backup_progress_starting_task">Запуск задачи восстановления.</string>
     <string name="batch_edit_cover_art_heading">Массовая смена обложки</string>
-    <string name="batch_edit_cover_art_hint">Это заменит обложку для всех %d выбранных треков</string>
     <string name="batch_edit_failed">Не удалось обновить треки</string>
     <string name="batch_edit_info_message">Будут обновлены только изменённые поля. Оставьте поля пустыми, чтобы сохранить существующие значения.</string>
     <string name="batch_edit_mixed_values">(Смешанные значения)</string>
@@ -52,7 +51,6 @@
     <string name="batch_edit_partial_success">Обновлено %1$d из %2$d треков. Некоторые файлы не удалось изменить.</string>
     <string name="batch_edit_remove_all_art">Удалить все обложки</string>
     <string name="batch_edit_set_cover_art">Установить обложку для всех</string>
-    <string name="batch_edit_success">Успешно обновлено %d треков</string>
     <string name="batch_edit_toolbar_title">Редактировать %d треков</string>
     <string name="cancel">Отмена</string>
     <string name="cd_switch_on">Включить</string>
@@ -69,7 +67,6 @@
     <string name="duplicates_group_count">Копий: %1$d</string>
     <string name="duplicates_group_title_format">%1$s — %2$s</string>
     <string name="duplicates_none">Дубликаты треков не найдены.</string>
-    <string name="duplicates_summary">Групп: %1$d · Треков: %2$d</string>
     <string name="duplicates_title">Дубликаты треков</string>
     <string name="error">Ошибка</string>
     <string name="error_loading_album">Ошибка загрузки данных альбома: %s</string>
@@ -118,13 +115,9 @@
     <string name="ok">ОК</string>
     <string name="open_full_player">Открыть полный плеер</string>
     <string name="play_playback">Воспроизвести</string>
-    <string name="player_albums_added_to_queue_format">Добавлено в очередь: %1$d альбомов</string>
-    <string name="player_albums_queued_format">Добавлено в очередь: %1$d альбомов (%2$d треков)</string>
-    <string name="player_albums_will_play_next_format">Следующими будут воспроизведены альбомы: %1$d</string>
     <string name="player_all_songs_already_in_favorites">Все треки уже находятся в избранном</string>
     <string name="player_batch_delete_files_deleted_skipped_format">%1$d файлов удалено (%2$d пропущено — воспроизводятся)</string>
     <string name="player_batch_delete_partial_format">Удалено %1$d из %2$d файлов</string>
-    <string name="player_batch_genre_updated_all">Успешно обновлено %1$d треков!</string>
     <string name="player_batch_genre_updated_partial">Обновлено: %1$d. Ошибок: %2$d</string>
     <string name="player_cannot_delete_currently_playing">Нельзя удалить воспроизводимый в данный момент трек</string>
     <string name="player_could_not_add_albums_next">Не удалось поставить выбранные альбомы на воспроизведение следующими</string>
@@ -163,7 +156,6 @@
     <string name="player_queue_name_selected_albums">Выбранные альбомы</string>
     <string name="player_share_zip_failed_format">Не удалось поделиться: %1$s</string>
     <string name="player_song_not_found_in_list">Трек не найден в текущем списке</string>
-    <string name="player_updating_n_songs">Обновление %1$d треков…</string>
     <string name="playlist_export_failed">Ошибка экспорта: %1$s</string>
     <string name="playlist_none_to_export">Нет плейлистов для экспорта</string>
     <string name="playlist_none_to_share">Нет плейлистов для отправки</string>
@@ -199,8 +191,6 @@
     <string name="sleep_timer_eot_stop_at_end_toast">Воспроизведение остановится после окончания трека.</string>
     <string name="sleep_timer_label_current_track">Текущий трек</string>
     <string name="sleep_timer_label_previous_track">Предыдущий трек</string>
-    <string name="sleep_timer_n_minutes_format">%1$d минут</string>
-    <string name="sleep_timer_set_for_minutes_toast">Таймер установлен на %1$d мин.</string>
     <string name="sleep_timer_ui_cancel_timer">Отменить таймер</string>
     <string name="sleep_timer_ui_custom_time">Свое время</string>
     <string name="sleep_timer_ui_end_of_current_track">После текущего трека</string>
@@ -253,7 +243,6 @@
     <string name="cloud_downloads_empty_title">Нет офлайн-загрузок</string>
     <string name="cloud_downloads_empty_subtitle">Скачанные вами облачные треки появятся здесь.</string>
     <string name="cloud_download_selected">Скачать выбранные облачные треки</string>
-    <string name="cloud_download_selected_count">Скачать облачные треки: %1$d</string>
     <string name="musicbrainz_lookup">Найти в MusicBrainz</string>
     <string name="musicbrainz_searching">Поиск подходящих записей…</string>
     <string name="musicbrainz_lookup_failed">Не удалось найти данные в MusicBrainz</string>
@@ -264,4 +253,6 @@
     <string name="musicbrainz_match_score">Степень совпадения: %1$d%%</string>
     <string name="musicbrainz_applied">Идентификаторы MusicBrainz сохранены. Отсутствующий год и названия-заглушки были дополнены.</string>
     <string name="cloud_playlist_download">Скачать плейлист</string>
+    <string name="player_albums_queued_pair">Добавлено в очередь: %1$s (%2$s)</string>
+    <string name="duplicates_summary_pair">%1$s · %2$s</string>
 </resources>

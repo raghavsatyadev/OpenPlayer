@@ -16,9 +16,7 @@
     <string name="history_import_phase_reading">Reading files</string>
     <string name="history_import_phase_matching">Matching songs</string>
     <string name="history_import_phase_saving">Saving to your history</string>
-    <string name="history_import_plays_read">%1$d plays read</string>
 
-    <string name="history_import_done_title">Imported %1$d plays</string>
     <string name="history_import_done_none">Nothing new to import</string>
     <string name="history_import_stat_imported">Added to history</string>
     <string name="history_import_stat_duplicates">Already in history</string>

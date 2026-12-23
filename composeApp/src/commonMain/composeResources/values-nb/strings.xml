@@ -43,7 +43,6 @@
     <string name="backup_progress_starting_backup_task">Starter sikkerhetskopieringsoppgave.</string>
     <string name="backup_progress_starting_task">Starter gjenopprettingsoppgave.</string>
     <string name="batch_edit_cover_art_heading">Masseredigering av cover</string>
-    <string name="batch_edit_cover_art_hint">Dette vil erstatte coveret for alle %d valgte sanger</string>
     <string name="batch_edit_failed">Kunne ikke oppdatere sanger</string>
     <string name="batch_edit_info_message">Bare endrede felt vil bli oppdatert. La felt stå tomme for å beholde eksisterende verdier.</string>
     <string name="batch_edit_mixed_values">(Blandede verdier)</string>
@@ -52,7 +51,6 @@
     <string name="batch_edit_partial_success">Oppdaterte %1$d av %2$d sanger. Noen filer kunne ikke redigeres.</string>
     <string name="batch_edit_remove_all_art">Fjern alle cover</string>
     <string name="batch_edit_set_cover_art">Angi cover for alle</string>
-    <string name="batch_edit_success">Oppdaterte %d sanger</string>
     <string name="batch_edit_toolbar_title">Rediger %d sanger</string>
     <string name="cancel">Avbryt</string>
     <string name="cd_switch_on">Slå på</string>
@@ -69,7 +67,6 @@
     <string name="duplicates_group_count">%1$d kopier</string>
     <string name="duplicates_group_title_format">%1$s — %2$s</string>
     <string name="duplicates_none">Ingen duplikatspor funnet.</string>
-    <string name="duplicates_summary">%1$d grupper · %2$d spor</string>
     <string name="duplicates_title">Duplikatspor</string>
     <string name="error">Feil</string>
     <string name="error_loading_album">Feil ved lasting av albumdata: %s</string>
@@ -118,13 +115,9 @@
     <string name="ok">OK</string>
     <string name="open_full_player">Åpne full spiller</string>
     <string name="play_playback">Spill av</string>
-    <string name="player_albums_added_to_queue_format">%1$d album lagt til i kø</string>
-    <string name="player_albums_queued_format">%1$d album i kø (%2$d sanger)</string>
-    <string name="player_albums_will_play_next_format">%1$d album spilles neste</string>
     <string name="player_all_songs_already_in_favorites">Alle sanger er allerede i favoritter</string>
     <string name="player_batch_delete_files_deleted_skipped_format">%1$d filer slettet (%2$d hoppet over – spilles av)</string>
     <string name="player_batch_delete_partial_format">%1$d av %2$d filer slettet</string>
-    <string name="player_batch_genre_updated_all">Oppdaterte %1$d sanger!</string>
     <string name="player_batch_genre_updated_partial">Oppdaterte %1$d sanger. Mislyktes: %2$d</string>
     <string name="player_cannot_delete_currently_playing">Kan ikke slette sangen som spilles nå</string>
     <string name="player_could_not_add_albums_next">Kunne ikke legge til valgte album som neste</string>
@@ -163,7 +156,6 @@
     <string name="player_queue_name_selected_albums">Valgte album</string>
     <string name="player_share_zip_failed_format">Deling mislyktes: %1$s</string>
     <string name="player_song_not_found_in_list">Sang ikke funnet i gjeldende liste</string>
-    <string name="player_updating_n_songs">Oppdaterer %1$d sanger…</string>
     <string name="playlist_export_failed">Eksport mislyktes: %1$s</string>
     <string name="playlist_none_to_export">Ingen spillelister å eksportere</string>
     <string name="playlist_none_to_share">Ingen spillelister å dele</string>
@@ -199,8 +191,6 @@
     <string name="sleep_timer_eot_stop_at_end_toast">Avspillingen vil stoppe ved slutten av sporet.</string>
     <string name="sleep_timer_label_current_track">Gjeldende spor</string>
     <string name="sleep_timer_label_previous_track">Forrige spor</string>
-    <string name="sleep_timer_n_minutes_format">%1$d minutter</string>
-    <string name="sleep_timer_set_for_minutes_toast">Tidtaker satt til %1$d minutter.</string>
     <string name="sleep_timer_ui_cancel_timer">Avbryt tidtaker</string>
     <string name="sleep_timer_ui_custom_time">Egendefinert tid</string>
     <string name="sleep_timer_ui_end_of_current_track">Slutt på gjeldende spor</string>
@@ -253,7 +243,6 @@
     <string name="cloud_downloads_empty_title">Ingen offline-nedlastinger</string>
     <string name="cloud_downloads_empty_subtitle">Skysanger du laster ned, vises her.</string>
     <string name="cloud_download_selected">Last ned valgte skysanger</string>
-    <string name="cloud_download_selected_count">Last ned %1$d skysanger</string>
     <string name="musicbrainz_lookup">Finn på MusicBrainz</string>
     <string name="musicbrainz_searching">Søker etter samsvarende opptak…</string>
     <string name="musicbrainz_lookup_failed">MusicBrainz-oppslag mislyktes</string>
@@ -264,4 +253,6 @@
     <string name="musicbrainz_match_score">Treffsikkerhet: %1$d %%</string>
     <string name="musicbrainz_applied">MusicBrainz-identifikatorer lagret. Manglende år og plassholdernavn ble supplert.</string>
     <string name="cloud_playlist_download">Last ned spilleliste</string>
+    <string name="player_albums_queued_pair">%1$s i kø (%2$s)</string>
+    <string name="duplicates_summary_pair">%1$s · %2$s</string>
 </resources>

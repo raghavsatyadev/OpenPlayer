@@ -139,11 +139,9 @@
     <string name="dash_playlists_empty_hint_jellyfin">Ketuk sinkronisasi untuk mengambil playlist Jellyfin Anda</string>
     <string name="dash_playlists_empty_hint_subsonic">Ketuk sinkronisasi untuk mengambil playlist Anda</string>
     <string name="dash_playlists_empty_title">Belum ada playlist yang disinkronkan</string>
-    <string name="dash_playlists_synced_count">%1$d playlist disinkronkan</string>
     <string name="dash_quick_actions">Tindakan cepat</string>
     <string name="dash_quick_actions_jellyfin_subtitle">Kelola koneksi server Jellyfin Anda.</string>
     <string name="dash_quick_actions_subsonic_subtitle">Kelola Navidrome, Airsonic, dan server lain yang kompatibel dengan Subsonic.</string>
-    <string name="dash_song_count">%1$d lagu</string>
     <string name="dash_status_fetching_albums">Mengambil daftar album...</string>
     <string name="dash_status_fetching_playlists">Mengambil playlist...</string>
     <string name="dash_status_fetching_songs_from_format">Mengambil lagu dari %1$s...</string>

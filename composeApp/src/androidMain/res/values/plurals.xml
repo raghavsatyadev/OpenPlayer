@@ -84,4 +84,120 @@
         <item quantity="one">%d day ago</item>
         <item quantity="other">%d days ago</item>
     </plurals>
+    <plurals name="player_albums_will_play_next_format">
+        <item quantity="one">%1$d album will play next</item>
+        <item quantity="other">%1$d albums will play next</item>
+    </plurals>
+    <plurals name="player_albums_added_to_queue_format">
+        <item quantity="one">%1$d album added to queue</item>
+        <item quantity="other">%1$d albums added to queue</item>
+    </plurals>
+    <plurals name="player_updating_n_songs">
+        <item quantity="one">Updating %1$d song…</item>
+        <item quantity="other">Updating %1$d songs…</item>
+    </plurals>
+    <plurals name="player_batch_genre_updated_all">
+        <item quantity="one">Successfully updated %1$d song!</item>
+        <item quantity="other">Successfully updated %1$d songs!</item>
+    </plurals>
+    <plurals name="batch_edit_success">
+        <item quantity="one">Successfully updated %d song</item>
+        <item quantity="other">Successfully updated %d songs</item>
+    </plurals>
+    <plurals name="batch_edit_cover_art_hint">
+        <item quantity="one">This will replace the cover art for %d selected song</item>
+        <item quantity="other">This will replace the cover art for all %d selected songs</item>
+    </plurals>
+    <plurals name="cloud_download_selected_count">
+        <item quantity="one">Download %1$d cloud track</item>
+        <item quantity="other">Download %1$d cloud tracks</item>
+    </plurals>
+    <plurals name="sleep_timer_n_minutes_format">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <plurals name="sleep_timer_set_for_minutes_toast">
+        <item quantity="one">Timer set for %1$d minute.</item>
+        <item quantity="other">Timer set for %1$d minutes.</item>
+    </plurals>
+    <plurals name="playlist_picker_add_songs_title">
+        <item quantity="one">Add %1$d song to…</item>
+        <item quantity="other">Add %1$d songs to…</item>
+    </plurals>
+    <plurals name="history_import_plays_read">
+        <item quantity="one">%1$d play read</item>
+        <item quantity="other">%1$d plays read</item>
+    </plurals>
+    <plurals name="history_import_done_title">
+        <item quantity="one">Imported %1$d play</item>
+        <item quantity="other">Imported %1$d plays</item>
+    </plurals>
+    <plurals name="presentation_batch_g_stats_n_plays">
+        <item quantity="one">%1$d play</item>
+        <item quantity="other">%1$d plays</item>
+    </plurals>
+    <plurals name="presentation_batch_g_stats_overview_top_track_line">
+        <item quantity="one">%1$s • %2$d play</item>
+        <item quantity="other">%1$s • %2$d plays</item>
+    </plurals>
+    <plurals name="dash_song_count">
+        <item quantity="one">%1$d song</item>
+        <item quantity="other">%1$d songs</item>
+    </plurals>
+    <plurals name="dash_playlists_synced_count">
+        <item quantity="one">%1$d playlist synced</item>
+        <item quantity="other">%1$d playlists synced</item>
+    </plurals>
+    <plurals name="saved_queues_restore_missing">
+        <item quantity="one">%1$d song was not found and was skipped</item>
+        <item quantity="other">%1$d songs were not found and were skipped</item>
+    </plurals>
+    <plurals name="device_capabilities_storage_music_count">
+        <item quantity="one">%1$d local song</item>
+        <item quantity="other">%1$d local songs</item>
+    </plurals>
+    <plurals name="device_capabilities_storage_cloud_count">
+        <item quantity="one">%1$d cloud song</item>
+        <item quantity="other">%1$d cloud songs</item>
+    </plurals>
+    <plurals name="device_capabilities_storage_unavailable_count">
+        <item quantity="one">%1$d file not readable</item>
+        <item quantity="other">%1$d files not readable</item>
+    </plurals>
+    <plurals name="device_capabilities_renderers_count">
+        <item quantity="one">%1$d renderer</item>
+        <item quantity="other">%1$d renderers</item>
+    </plurals>
+    <plurals name="device_capabilities_formats_supported_count">
+        <item quantity="one">%1$d supported track</item>
+        <item quantity="other">%1$d supported tracks</item>
+    </plurals>
+    <plurals name="device_capabilities_formats_unknown_count">
+        <item quantity="one">%1$d unknown format</item>
+        <item quantity="other">%1$d unknown formats</item>
+    </plurals>
+    <plurals name="device_capabilities_finding_unsupported_title">
+        <item quantity="one">%1$d track may not decode natively</item>
+        <item quantity="other">%1$d tracks may not decode natively</item>
+    </plurals>
+    <plurals name="device_capabilities_finding_resample_title">
+        <item quantity="one">%1$d local track may be resampled</item>
+        <item quantity="other">%1$d local tracks may be resampled</item>
+    </plurals>
+    <plurals name="device_capabilities_finding_unknown_title">
+        <item quantity="one">%1$d track has unknown metadata</item>
+        <item quantity="other">%1$d tracks have unknown metadata</item>
+    </plurals>
+    <plurals name="file_explorer_song_count">
+        <item quantity="one">%d song</item>
+        <item quantity="other">%d songs</item>
+    </plurals>
+    <plurals name="player_albums_queued_albums">
+        <item quantity="one">%1$d album</item>
+        <item quantity="other">%1$d albums</item>
+    </plurals>
+    <plurals name="duplicates_group_count">
+        <item quantity="one">%1$d group</item>
+        <item quantity="other">%1$d groups</item>
+    </plurals>
 </resources>

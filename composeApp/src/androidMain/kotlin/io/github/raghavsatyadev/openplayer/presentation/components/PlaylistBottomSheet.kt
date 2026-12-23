@@ -117,7 +117,11 @@ fun PlaylistBottomSheet(
                 ) {
                     Text(
                         if (songs.size > 1) {
-                            stringResource(Res.string.playlist_picker_add_songs_title, songs.size)
+                            org.jetbrains.compose.resources.pluralStringResource(
+                                Res.plurals.playlist_picker_add_songs_title,
+                                songs.size,
+                                songs.size,
+                            )
                         } else {
                             stringResource(Res.string.playlist_picker_select_playlists)
                         },

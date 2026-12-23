@@ -139,11 +139,9 @@
     <string name="dash_playlists_empty_hint_jellyfin">Tocca sincronizza per recuperare le tue playlist Jellyfin</string>
     <string name="dash_playlists_empty_hint_subsonic">Tocca sincronizza per recuperare le tue playlist</string>
     <string name="dash_playlists_empty_title">Ancora nessuna playlist sincronizzata</string>
-    <string name="dash_playlists_synced_count">%1$d playlist sincronizzate</string>
     <string name="dash_quick_actions">Azioni rapide</string>
     <string name="dash_quick_actions_jellyfin_subtitle">Gestisci la tua connessione server Jellyfin.</string>
     <string name="dash_quick_actions_subsonic_subtitle">Gestisci Navidrome, Airsonic e altri server compatibili Subsonic.</string>
-    <string name="dash_song_count">%1$d brani</string>
     <string name="dash_status_fetching_albums">Recupero elenco album…</string>
     <string name="dash_status_fetching_playlists">Recupero playlist…</string>
     <string name="dash_status_fetching_songs_from_format">Recupero brani da %1$s…</string>

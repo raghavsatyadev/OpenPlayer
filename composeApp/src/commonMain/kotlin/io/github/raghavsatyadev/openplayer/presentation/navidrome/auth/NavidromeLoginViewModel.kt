@@ -37,6 +37,13 @@ class NavidromeLoginViewModel(
     private val _state = MutableStateFlow<NavidromeLoginState>(NavidromeLoginState.Idle)
     val state: StateFlow<NavidromeLoginState> = _state.asStateFlow()
 
+    private val _password = MutableStateFlow("")
+    val password: StateFlow<String> = _password.asStateFlow()
+
+    fun updatePassword(value: String) {
+        _password.value = value
+    }
+
     fun login(serverUrl: String, username: String, password: String) {
         if (_state.value is NavidromeLoginState.Loading) return
 
@@ -96,5 +103,6 @@ class NavidromeLoginViewModel(
 
     fun reset() {
         _state.value = NavidromeLoginState.Idle
+        _password.value = ""
     }
 }

@@ -96,4 +96,104 @@
         <item quantity="many">Hace %d días</item>
         <item quantity="other">Hace %d días</item>
     </plurals>
+    <plurals name="player_albums_will_play_next_format">
+        <item quantity="one">%1$d álbum se reproducirá a continuación</item>
+        <item quantity="other">%1$d álbumes se reproducirán a continuación</item>
+    </plurals>
+    <plurals name="player_albums_added_to_queue_format">
+        <item quantity="one">%1$d álbum añadido a la cola</item>
+        <item quantity="other">%1$d álbumes añadidos a la cola</item>
+    </plurals>
+    <plurals name="player_updating_n_songs">
+        <item quantity="one">Actualizando %1$d canción…</item>
+        <item quantity="other">Actualizando %1$d canciones…</item>
+    </plurals>
+    <plurals name="player_batch_genre_updated_all">
+        <item quantity="one">¡Se ha actualizado correctamente %1$d canción!</item>
+        <item quantity="other">¡Se han actualizado correctamente %1$d canciones!</item>
+    </plurals>
+    <plurals name="batch_edit_success">
+        <item quantity="one">Se ha actualizado correctamente %d canción</item>
+        <item quantity="other">Se han actualizado correctamente %d canciones</item>
+    </plurals>
+    <plurals name="batch_edit_cover_art_hint">
+        <item quantity="one">Esto reemplazará la portada de la %d canción seleccionada</item>
+        <item quantity="other">Esto reemplazará la portada de todas las %d canciones seleccionadas</item>
+    </plurals>
+    <plurals name="cloud_download_selected_count">
+        <item quantity="one">Descargar %1$d pista de la nube</item>
+        <item quantity="other">Descargar %1$d pistas de la nube</item>
+    </plurals>
+    <plurals name="sleep_timer_n_minutes_format">
+        <item quantity="one">%1$d minuto</item>
+        <item quantity="other">%1$d minutos</item>
+    </plurals>
+    <plurals name="sleep_timer_set_for_minutes_toast">
+        <item quantity="one">Temporizador establecido para %1$d minuto.</item>
+        <item quantity="other">Temporizador establecido para %1$d minutos.</item>
+    </plurals>
+    <plurals name="playlist_picker_add_songs_title">
+        <item quantity="one">Añadir %1$d canción a…</item>
+        <item quantity="other">Añadir %1$d canciones a…</item>
+    </plurals>
+    <plurals name="presentation_batch_g_stats_n_plays">
+        <item quantity="one">%1$d reproducción</item>
+        <item quantity="other">%1$d reproducciones</item>
+    </plurals>
+    <plurals name="presentation_batch_g_stats_overview_top_track_line">
+        <item quantity="one">%1$s • %2$d repro.</item>
+        <item quantity="other">%1$s • %2$d repro.</item>
+    </plurals>
+    <plurals name="dash_song_count">
+        <item quantity="one">%1$d canción</item>
+        <item quantity="other">%1$d canciones</item>
+    </plurals>
+    <plurals name="dash_playlists_synced_count">
+        <item quantity="one">%1$d lista sincronizada</item>
+        <item quantity="other">%1$d listas sincronizadas</item>
+    </plurals>
+    <plurals name="device_capabilities_storage_music_count">
+        <item quantity="one">%1$d canción local</item>
+        <item quantity="other">%1$d canciones locales</item>
+    </plurals>
+    <plurals name="device_capabilities_storage_cloud_count">
+        <item quantity="one">%1$d canción en la nube</item>
+        <item quantity="other">%1$d canciones en la nube</item>
+    </plurals>
+    <plurals name="device_capabilities_storage_unavailable_count">
+        <item quantity="one">%1$d archivo no legible</item>
+        <item quantity="other">%1$d archivos no legibles</item>
+    </plurals>
+    <plurals name="device_capabilities_renderers_count">
+        <item quantity="one">%1$d renderizador</item>
+        <item quantity="other">%1$d renderizadores</item>
+    </plurals>
+    <plurals name="device_capabilities_formats_supported_count">
+        <item quantity="one">%1$d pista compatible</item>
+        <item quantity="other">%1$d pistas compatibles</item>
+    </plurals>
+    <plurals name="device_capabilities_formats_unknown_count">
+        <item quantity="one">%1$d formato desconocido</item>
+        <item quantity="other">%1$d formatos desconocidos</item>
+    </plurals>
+    <plurals name="device_capabilities_finding_unsupported_title">
+        <item quantity="one">%1$d pista podría no decodificarse de forma nativa</item>
+        <item quantity="other">%1$d pistas podrían no decodificarse de forma nativa</item>
+    </plurals>
+    <plurals name="device_capabilities_finding_resample_title">
+        <item quantity="one">%1$d pista local podría ser remuestreada</item>
+        <item quantity="other">%1$d pistas locales podrían ser remuestreadas</item>
+    </plurals>
+    <plurals name="device_capabilities_finding_unknown_title">
+        <item quantity="one">%1$d pista tiene metadatos desconocidos</item>
+        <item quantity="other">%1$d pistas tienen metadatos desconocidos</item>
+    </plurals>
+    <plurals name="player_albums_queued_albums">
+        <item quantity="one">%1$d álbum</item>
+        <item quantity="other">%1$d álbumes</item>
+    </plurals>
+    <plurals name="duplicates_group_count">
+        <item quantity="one">%1$d grupo</item>
+        <item quantity="other">%1$d grupos</item>
+    </plurals>
 </resources>

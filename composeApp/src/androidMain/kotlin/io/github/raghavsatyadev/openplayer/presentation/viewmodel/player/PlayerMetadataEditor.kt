@@ -218,7 +218,11 @@ class PlayerMetadataEditor(
         multiSelectionStateHolder.clearSelection()
 
         val message = when {
-            failureCount == 0 -> getString(Res.string.batch_edit_success, successCount)
+            failureCount == 0 -> org.jetbrains.compose.resources.getPluralString(
+                Res.plurals.batch_edit_success,
+                successCount,
+                successCount,
+            )
             successCount == 0 -> getString(Res.string.batch_edit_failed)
             else -> getString(Res.string.batch_edit_partial_success, successCount, songs.size)
         }

@@ -139,11 +139,9 @@
     <string name="dash_playlists_empty_hint_jellyfin">Toca sincronizar para obtener tus listas de Jellyfin</string>
     <string name="dash_playlists_empty_hint_subsonic">Toca sincronizar para obtener tus listas</string>
     <string name="dash_playlists_empty_title">Aún no hay listas sincronizadas</string>
-    <string name="dash_playlists_synced_count">%1$d listas sincronizadas</string>
     <string name="dash_quick_actions">Acciones rápidas</string>
     <string name="dash_quick_actions_jellyfin_subtitle">Gestiona la conexión a tu servidor Jellyfin.</string>
     <string name="dash_quick_actions_subsonic_subtitle">Gestiona Navidrome, Airsonic y otros servidores compatibles con Subsonic.</string>
-    <string name="dash_song_count">%1$d canciones</string>
     <string name="dash_status_fetching_albums">Obteniendo lista de álbumes…</string>
     <string name="dash_status_fetching_playlists">Obteniendo listas…</string>
     <string name="dash_status_fetching_songs_from_format">Obteniendo canciones de %1$s…</string>

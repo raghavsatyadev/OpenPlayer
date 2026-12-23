@@ -226,6 +226,9 @@ interface MusicDao {
     @Query("SELECT id FROM songs WHERE source_type = 0")
     suspend fun getAllMediaStoreSongIds(): List<Long>
 
+    @Query("SELECT id, file_path, content_uri_string FROM songs WHERE source_type = 0")
+    suspend fun getAllMediaStoreSongIdsAndPaths(): List<SongIdAndPath>
+
     @Query("DELETE FROM songs WHERE id IN (:songIds)")
     suspend fun deleteSongsByIds(songIds: List<Long>)
 
@@ -275,6 +278,76 @@ interface MusicDao {
 
     @Query("SELECT COUNT(*) FROM songs WHERE source_type = 6")
     suspend fun getJellyfinSongCount(): Int
+
+    @Query("SELECT id FROM songs WHERE id IN (:songIds)")
+    suspend fun getExistingSongIds(songIds: List<Long>): List<Long>
+
+    @Query("""
+        INSERT OR IGNORE INTO favorites (songId, isFavorite, timestamp)
+        SELECT :newSongId, isFavorite, timestamp FROM favorites WHERE songId = :oldSongId
+    """)
+    suspend fun copyFavoriteToSongId(oldSongId: Long, newSongId: Long)
+
+    @Query("""
+        INSERT OR IGNORE INTO lyrics (songId, content, isSynced, source)
+        SELECT :newSongId, content, isSynced, source FROM lyrics WHERE songId = :oldSongId
+    """)
+    suspend fun copyLyricsToSongId(oldSongId: Long, newSongId: Long)
+
+    @Query("UPDATE playlist_songs SET song_id = :newSongId WHERE song_id = :oldSongId")
+    suspend fun movePlaylistEntriesToSongId(oldSongId: String, newSongId: String)
+
+    @Query("UPDATE audio_bookmarks SET song_id = :newSongId WHERE song_id = :oldSongId")
+    suspend fun moveBookmarksToSongId(oldSongId: String, newSongId: String)
+
+    @Query("UPDATE listen_history SET song_id = :newSongId WHERE song_id = :oldSongId")
+    suspend fun moveListenHistoryToSongId(oldSongId: String, newSongId: String)
+
+    @Query("UPDATE OR IGNORE song_engagements SET song_id = :newSongId WHERE song_id = :oldSongId")
+    suspend fun moveEngagementToSongId(oldSongId: String, newSongId: String)
+
+    @Query("UPDATE OR IGNORE song_user_meta SET song_id = :newSongId WHERE song_id = :oldSongId")
+    suspend fun moveUserMetaToSongId(oldSongId: String, newSongId: String)
+
+    @Query("UPDATE OR IGNORE transition_rules SET fromTrackId = :newSongId WHERE fromTrackId = :oldSongId")
+    suspend fun moveTransitionStartToSongId(oldSongId: String, newSongId: String)
+
+    @Query("UPDATE OR IGNORE transition_rules SET toTrackId = :newSongId WHERE toTrackId = :oldSongId")
+    suspend fun moveTransitionEndToSongId(oldSongId: String, newSongId: String)
+
+    /**
+     * Moves everything the user attached to reindexed local songs (favourites, lyrics, playlists,
+     * ratings, bookmarks, history, transitions) to their new MediaStore IDs
+     * and deletes the superseded duplicate rows once the replacement row is confirmed present.
+     */
+    @Transaction
+    suspend fun migrateReindexedSongs(oldToNewIds: Map<Long, Long>): Int {
+        if (oldToNewIds.isEmpty()) return 0
+        val presentNewIds = HashSet<Long>()
+        oldToNewIds.values.distinct().chunked(CROSS_REF_BATCH_SIZE).forEach { chunk ->
+            presentNewIds.addAll(getExistingSongIds(chunk))
+        }
+        val migratedOldIds = ArrayList<Long>()
+        for ((oldId, newId) in oldToNewIds) {
+            if (oldId == newId || newId !in presentNewIds) continue
+            copyFavoriteToSongId(oldId, newId)
+            copyLyricsToSongId(oldId, newId)
+            val from = oldId.toString()
+            val to = newId.toString()
+            movePlaylistEntriesToSongId(from, to)
+            moveBookmarksToSongId(from, to)
+            moveListenHistoryToSongId(from, to)
+            moveEngagementToSongId(from, to)
+            moveUserMetaToSongId(from, to)
+            moveTransitionStartToSongId(from, to)
+            moveTransitionEndToSongId(from, to)
+            migratedOldIds.add(oldId)
+        }
+        if (migratedOldIds.isNotEmpty()) {
+            deleteSongsAndRelatedData(migratedOldIds)
+        }
+        return migratedOldIds.size
+    }
 
     @Transaction
     suspend fun deleteSongsAndRelatedData(songIds: List<Long>) {

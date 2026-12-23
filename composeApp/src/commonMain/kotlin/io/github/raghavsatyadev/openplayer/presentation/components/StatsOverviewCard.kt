@@ -211,9 +211,11 @@ private fun OverviewContent(summary: PlaybackStatsRepository.PlaybackStatsSummar
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = stringResource(Res.string.presentation_batch_g_stats_overview_top_track_line,
+                    text = org.jetbrains.compose.resources.pluralStringResource(
+                        Res.plurals.presentation_batch_g_stats_overview_top_track_line,
+                        topTrack.playCount,
                         topTrack.artist,
-                        topTrack.playCount
+                        topTrack.playCount,
                     ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

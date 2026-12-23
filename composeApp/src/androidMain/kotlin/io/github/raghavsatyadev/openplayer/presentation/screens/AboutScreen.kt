@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -872,7 +873,9 @@ private fun SocialIconButton(
     val context = LocalContext.current
     IconButton(
         onClick = { openUrl(context, url) },
-        modifier = modifier.size(40.dp),
+        modifier = modifier
+            .minimumInteractiveComponentSize()
+            .size(40.dp),
     ) {
         Icon(
             painter = painterResource(painterRes),

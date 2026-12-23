@@ -905,6 +905,7 @@ internal fun SettingsCategoryScreenContent(
     var minSongDurationDraft by remember(uiState.minSongDuration) {
         mutableStateOf(uiState.minSongDuration.toFloat())
     }
+    var pendingMinSongDuration by remember { mutableStateOf<Int?>(null) }
     var minTracksPerAlbumDraft by remember(uiState.minTracksPerAlbum) {
         mutableStateOf(uiState.minTracksPerAlbum.toFloat())
     }
@@ -1038,13 +1039,46 @@ internal fun SettingsCategoryScreenContent(
                                     onValueChange = { minSongDurationDraft = it },
                                     onValueChangeFinished = {
                                         val selectedDuration = minSongDurationDraft.toInt()
-                                        if (selectedDuration != uiState.minSongDuration) {
+                                        if (selectedDuration > uiState.minSongDuration) {
+                                            pendingMinSongDuration = selectedDuration
+                                        } else if (selectedDuration != uiState.minSongDuration) {
                                             callbacks.onMinSongDurationChange(selectedDuration)
                                         }
                                     },
                                     valueText = { value -> "${(value / 1000).toInt()}s" },
+                                    supportingText = stringResource(Res.string.hide_songs_deletes_user_data_warning),
                                     modifier = Modifier.settingHighlight("item_library_min_duration", highlightKey)
                                 )
+                                pendingMinSongDuration?.let { candidateDuration ->
+                                    AlertDialog(
+                                        onDismissRequest = {
+                                            pendingMinSongDuration = null
+                                            minSongDurationDraft = uiState.minSongDuration.toFloat()
+                                        },
+                                        title = { Text(stringResource(Res.string.hide_songs_confirm_title)) },
+                                        text = { Text(stringResource(Res.string.hide_songs_deletes_user_data_warning)) },
+                                        confirmButton = {
+                                            TextButton(
+                                                onClick = {
+                                                    pendingMinSongDuration = null
+                                                    callbacks.onMinSongDurationChange(candidateDuration)
+                                                }
+                                            ) {
+                                                Text(stringResource(Res.string.hide_songs_confirm_action))
+                                            }
+                                        },
+                                        dismissButton = {
+                                            TextButton(
+                                                onClick = {
+                                                    pendingMinSongDuration = null
+                                                    minSongDurationDraft = uiState.minSongDuration.toFloat()
+                                                }
+                                            ) {
+                                                Text(stringResource(Res.string.cancel))
+                                            }
+                                        }
+                                    )
+                                }
                                 SliderSettingsItem(
                                     label = stringResource(Res.string.setcat_min_tracks_per_album),
                                     value = minTracksPerAlbumDraft,

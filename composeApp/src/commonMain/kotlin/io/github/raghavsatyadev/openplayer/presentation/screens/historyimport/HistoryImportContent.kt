@@ -182,7 +182,11 @@ private fun WorkingBody(state: HistoryImportState.Working) {
         Text(stringResource(phase), style = MaterialTheme.typography.titleMedium)
         LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
         Text(
-            stringResource(Res.string.history_import_plays_read, state.parsed),
+            org.jetbrains.compose.resources.pluralStringResource(
+                Res.plurals.history_import_plays_read,
+                state.parsed,
+                state.parsed,
+            ),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

@@ -84,4 +84,104 @@
         <item quantity="one">%d gün önce</item>
         <item quantity="other">%d gün önce</item>
     </plurals>
+    <plurals name="player_albums_will_play_next_format">
+        <item quantity="one">%1$d albüm sıradaki olarak çalınacak</item>
+        <item quantity="other">%1$d albüm sıradaki olarak çalınacak</item>
+    </plurals>
+    <plurals name="player_albums_added_to_queue_format">
+        <item quantity="one">%1$d albüm kuyruğa eklendi</item>
+        <item quantity="other">%1$d albüm kuyruğa eklendi</item>
+    </plurals>
+    <plurals name="player_updating_n_songs">
+        <item quantity="one">%1$d şarkı güncelleniyor…</item>
+        <item quantity="other">%1$d şarkı güncelleniyor…</item>
+    </plurals>
+    <plurals name="player_batch_genre_updated_all">
+        <item quantity="one">%1$d şarkı başarıyla güncellendi!</item>
+        <item quantity="other">%1$d şarkı başarıyla güncellendi!</item>
+    </plurals>
+    <plurals name="batch_edit_success">
+        <item quantity="one">%d şarkı başarıyla güncellendi</item>
+        <item quantity="other">%d şarkı başarıyla güncellendi</item>
+    </plurals>
+    <plurals name="batch_edit_cover_art_hint">
+        <item quantity="one">Bu işlem seçilen %d şarkının kapak resmini değiştirecektir</item>
+        <item quantity="other">Bu işlem seçilen tüm %d şarkının kapak resmini değiştirecektir</item>
+    </plurals>
+    <plurals name="cloud_download_selected_count">
+        <item quantity="one">%1$d bulut parçasını indir</item>
+        <item quantity="other">%1$d bulut parçasını indir</item>
+    </plurals>
+    <plurals name="sleep_timer_n_minutes_format">
+        <item quantity="one">%1$d dakika</item>
+        <item quantity="other">%1$d dakika</item>
+    </plurals>
+    <plurals name="sleep_timer_set_for_minutes_toast">
+        <item quantity="one">Zamanlayıcı %1$d dakikaya ayarlandı.</item>
+        <item quantity="other">Zamanlayıcı %1$d dakikaya ayarlandı.</item>
+    </plurals>
+    <plurals name="playlist_picker_add_songs_title">
+        <item quantity="one">%1$d şarkıyı şuraya ekle…</item>
+        <item quantity="other">%1$d şarkıyı şuraya ekle…</item>
+    </plurals>
+    <plurals name="presentation_batch_g_stats_n_plays">
+        <item quantity="one">%1$d çalma</item>
+        <item quantity="other">%1$d çalma</item>
+    </plurals>
+    <plurals name="presentation_batch_g_stats_overview_top_track_line">
+        <item quantity="one">%1$s • %2$d çalma</item>
+        <item quantity="other">%1$s • %2$d çalma</item>
+    </plurals>
+    <plurals name="dash_song_count">
+        <item quantity="one">%1$d şarkı</item>
+        <item quantity="other">%1$d şarkı</item>
+    </plurals>
+    <plurals name="dash_playlists_synced_count">
+        <item quantity="one">%1$d çalma listesi senkronize edildi</item>
+        <item quantity="other">%1$d çalma listesi senkronize edildi</item>
+    </plurals>
+    <plurals name="device_capabilities_storage_music_count">
+        <item quantity="one">%1$d yerel şarkı</item>
+        <item quantity="other">%1$d yerel şarkı</item>
+    </plurals>
+    <plurals name="device_capabilities_storage_cloud_count">
+        <item quantity="one">%1$d bulut şarkısı</item>
+        <item quantity="other">%1$d bulut şarkısı</item>
+    </plurals>
+    <plurals name="device_capabilities_storage_unavailable_count">
+        <item quantity="one">%1$d dosya okunamaz durumda</item>
+        <item quantity="other">%1$d dosya okunamaz durumda</item>
+    </plurals>
+    <plurals name="device_capabilities_renderers_count">
+        <item quantity="one">%1$d oluşturucu (renderer)</item>
+        <item quantity="other">%1$d oluşturucu (renderer)</item>
+    </plurals>
+    <plurals name="device_capabilities_formats_supported_count">
+        <item quantity="one">%1$d desteklenen parça</item>
+        <item quantity="other">%1$d desteklenen parça</item>
+    </plurals>
+    <plurals name="device_capabilities_formats_unknown_count">
+        <item quantity="one">%1$d bilinmeyen format</item>
+        <item quantity="other">%1$d bilinmeyen format</item>
+    </plurals>
+    <plurals name="device_capabilities_finding_unsupported_title">
+        <item quantity="one">%1$d parça yerel olarak çözülemeyebilir</item>
+        <item quantity="other">%1$d parça yerel olarak çözülemeyebilir</item>
+    </plurals>
+    <plurals name="device_capabilities_finding_resample_title">
+        <item quantity="one">%1$d yerel parça yeniden örneklenebilir</item>
+        <item quantity="other">%1$d yerel parça yeniden örneklenebilir</item>
+    </plurals>
+    <plurals name="device_capabilities_finding_unknown_title">
+        <item quantity="one">%1$d parçanın meta verisi bilinmiyor</item>
+        <item quantity="other">%1$d parçanın meta verisi bilinmiyor</item>
+    </plurals>
+    <plurals name="player_albums_queued_albums">
+        <item quantity="one">%1$d albüm</item>
+        <item quantity="other">%1$d albüm</item>
+    </plurals>
+    <plurals name="duplicates_group_count">
+        <item quantity="one">%1$d grup</item>
+        <item quantity="other">%1$d grup</item>
+    </plurals>
 </resources>

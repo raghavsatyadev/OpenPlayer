@@ -58,7 +58,13 @@ fun VideoFoldersSheet(
                 stringResource(Res.string.setting_video_folders_help),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
+                modifier = Modifier.padding(top = 4.dp, bottom = 4.dp),
+            )
+            Text(
+                stringResource(Res.string.hide_songs_deletes_user_data_warning),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(bottom = 8.dp),
             )
             if (included.isNotEmpty() || excluded.isNotEmpty()) {
                 TextButton(onClick = { onChange(emptySet(), emptySet()) }) {

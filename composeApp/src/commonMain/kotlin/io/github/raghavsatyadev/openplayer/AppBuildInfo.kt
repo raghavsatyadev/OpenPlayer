@@ -27,6 +27,14 @@ object AppBuildInfo {
     var selfUpdateEnabled: Boolean = false
         private set
 
+    /**
+     * Whether benchmark intent extras (`is_benchmark`, `benchmark_rebuild_database`) are honoured.
+     * Enabled only in benchmark / baseline-profile build types so release builds cannot be driven
+     * or wiped by third-party intents.
+     */
+    var benchmarkModeAllowed: Boolean = false
+        private set
+
     fun init(
         applicationId: String,
         buildType: String,
@@ -34,6 +42,7 @@ object AppBuildInfo {
         versionCode: Int,
         versionName: String,
         selfUpdateEnabled: Boolean = false,
+        benchmarkModeAllowed: Boolean = false,
     ) {
         this.applicationId = applicationId
         this.buildType = buildType
@@ -41,5 +50,6 @@ object AppBuildInfo {
         this.versionCode = versionCode
         this.versionName = versionName
         this.selfUpdateEnabled = selfUpdateEnabled
+        this.benchmarkModeAllowed = benchmarkModeAllowed
     }
 }

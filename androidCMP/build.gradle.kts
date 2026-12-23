@@ -191,6 +191,21 @@ androidComponents {
             variant.enable = false
         }
     }
+    onVariants { variant ->
+        val allowBenchmark = variant.buildType in setOf(
+            "benchmark",
+            "benchmarkRelease",
+            "nonMinifiedRelease",
+        )
+        variant.buildConfigFields?.put(
+            "BENCHMARK_MODE_ALLOWED",
+            com.android.build.api.variant.BuildConfigField(
+                "boolean",
+                allowBenchmark.toString(),
+                "Whether benchmark intent extras are honoured",
+            )
+        )
+    }
 }
 
 baselineProfile {

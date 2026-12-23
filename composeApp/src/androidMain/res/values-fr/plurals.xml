@@ -96,4 +96,104 @@
         <item quantity="many">Il y a %d jours</item>
         <item quantity="other">Il y a %d jours</item>
     </plurals>
+    <plurals name="player_albums_will_play_next_format">
+        <item quantity="one">%1$d album sera lu ensuite</item>
+        <item quantity="other">%1$d albums seront lus ensuite</item>
+    </plurals>
+    <plurals name="player_albums_added_to_queue_format">
+        <item quantity="one">%1$d album ajouté à la file d\'attente</item>
+        <item quantity="other">%1$d albums ajoutés à la file d\'attente</item>
+    </plurals>
+    <plurals name="player_updating_n_songs">
+        <item quantity="one">Mise à jour de %1$d chanson…</item>
+        <item quantity="other">Mise à jour de %1$d chansons…</item>
+    </plurals>
+    <plurals name="player_batch_genre_updated_all">
+        <item quantity="one">Mise à jour réussie de %1$d chanson !</item>
+        <item quantity="other">Mise à jour réussie de %1$d chansons !</item>
+    </plurals>
+    <plurals name="batch_edit_success">
+        <item quantity="one">Mise à jour réussie de %d chanson</item>
+        <item quantity="other">Mise à jour réussie de %d chansons</item>
+    </plurals>
+    <plurals name="batch_edit_cover_art_hint">
+        <item quantity="one">Cela remplacera la pochette pour la %d chanson sélectionnée</item>
+        <item quantity="other">Cela remplacera la pochette pour les %d chansons sélectionnées</item>
+    </plurals>
+    <plurals name="cloud_download_selected_count">
+        <item quantity="one">Télécharger %1$d titre cloud</item>
+        <item quantity="other">Télécharger %1$d titres cloud</item>
+    </plurals>
+    <plurals name="sleep_timer_n_minutes_format">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <plurals name="sleep_timer_set_for_minutes_toast">
+        <item quantity="one">Minuteur réglé pour %1$d minute.</item>
+        <item quantity="other">Minuteur réglé pour %1$d minutes.</item>
+    </plurals>
+    <plurals name="playlist_picker_add_songs_title">
+        <item quantity="one">Ajouter %1$d chanson à…</item>
+        <item quantity="other">Ajouter %1$d chansons à…</item>
+    </plurals>
+    <plurals name="presentation_batch_g_stats_n_plays">
+        <item quantity="one">%1$d lecture</item>
+        <item quantity="other">%1$d lectures</item>
+    </plurals>
+    <plurals name="presentation_batch_g_stats_overview_top_track_line">
+        <item quantity="one">%1$s • %2$d lecture</item>
+        <item quantity="other">%1$s • %2$d lectures</item>
+    </plurals>
+    <plurals name="dash_song_count">
+        <item quantity="one">%1$d chanson</item>
+        <item quantity="other">%1$d chansons</item>
+    </plurals>
+    <plurals name="dash_playlists_synced_count">
+        <item quantity="one">%1$d liste de lecture synchronisée</item>
+        <item quantity="other">%1$d listes de lecture synchronisées</item>
+    </plurals>
+    <plurals name="device_capabilities_storage_music_count">
+        <item quantity="one">%1$d chanson locale</item>
+        <item quantity="other">%1$d chansons locales</item>
+    </plurals>
+    <plurals name="device_capabilities_storage_cloud_count">
+        <item quantity="one">%1$d chanson cloud</item>
+        <item quantity="other">%1$d chansons cloud</item>
+    </plurals>
+    <plurals name="device_capabilities_storage_unavailable_count">
+        <item quantity="one">%1$d fichier illisible</item>
+        <item quantity="other">%1$d fichiers illisibles</item>
+    </plurals>
+    <plurals name="device_capabilities_renderers_count">
+        <item quantity="one">%1$d décodeur</item>
+        <item quantity="other">%1$d décodeurs</item>
+    </plurals>
+    <plurals name="device_capabilities_formats_supported_count">
+        <item quantity="one">%1$d piste prise en charge</item>
+        <item quantity="other">%1$d pistes prises en charge</item>
+    </plurals>
+    <plurals name="device_capabilities_formats_unknown_count">
+        <item quantity="one">%1$d format inconnu</item>
+        <item quantity="other">%1$d formats inconnus</item>
+    </plurals>
+    <plurals name="device_capabilities_finding_unsupported_title">
+        <item quantity="one">%1$d piste pourrait ne pas être décodée nativement</item>
+        <item quantity="other">%1$d pistes pourraient ne pas être décodées nativement</item>
+    </plurals>
+    <plurals name="device_capabilities_finding_resample_title">
+        <item quantity="one">%1$d piste locale pourrait être rééchantillonnée</item>
+        <item quantity="other">%1$d pistes locales pourraient être rééchantillonnées</item>
+    </plurals>
+    <plurals name="device_capabilities_finding_unknown_title">
+        <item quantity="one">%1$d piste a des métadonnées inconnues</item>
+        <item quantity="other">%1$d pistes ont des métadonnées inconnues</item>
+    </plurals>
+    <plurals name="player_albums_queued_albums">
+        <item quantity="one">%1$d album</item>
+        <item quantity="other">%1$d albums</item>
+    </plurals>
+    <plurals name="duplicates_group_count">
+        <item quantity="one">%1$d groupe</item>
+        <item quantity="other">%1$d groupes</item>
+    </plurals>
 </resources>

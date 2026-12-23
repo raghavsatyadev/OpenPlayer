@@ -4,8 +4,11 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -93,6 +96,7 @@ fun VideoLibrarySettings(
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val hasPermission by viewModel.hasPermission.collectAsStateWithLifecycle()
     var showFolders by rememberSaveable { mutableStateOf(false) }
+    var showHideVideosConfirm by rememberSaveable { mutableStateOf(false) }
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
@@ -108,6 +112,8 @@ fun VideoLibrarySettings(
             onCheckedChange = { checked ->
                 if (checked && !hasPermission) {
                     permissionLauncher.launch(MediaStoreVideoSource.videoPermission)
+                } else if (!checked && settings.addToLibrary) {
+                    showHideVideosConfirm = true
                 } else {
                     viewModel.setAddToLibrary(checked)
                 }
@@ -132,6 +138,29 @@ fun VideoLibrarySettings(
             },
             modifier = Modifier.settingHighlight("item_library_video_folders", highlightKey),
             onClick = { showFolders = true },
+        )
+    }
+
+    if (showHideVideosConfirm) {
+        AlertDialog(
+            onDismissRequest = { showHideVideosConfirm = false },
+            title = { Text(stringResource(Res.string.hide_songs_confirm_title)) },
+            text = { Text(stringResource(Res.string.hide_songs_deletes_user_data_warning)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showHideVideosConfirm = false
+                        viewModel.setAddToLibrary(false)
+                    }
+                ) {
+                    Text(stringResource(Res.string.hide_songs_confirm_action))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showHideVideosConfirm = false }) {
+                    Text(stringResource(Res.string.cancel))
+                }
+            },
         )
     }
 

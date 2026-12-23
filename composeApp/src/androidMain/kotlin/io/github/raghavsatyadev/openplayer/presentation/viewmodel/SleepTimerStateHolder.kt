@@ -94,7 +94,11 @@ class SleepTimerStateHolder(
         _activeTimerDurationMinutes.value = (timer as? SleepTimerSession.Timer.Duration)?.minutes
         _activeTimerValueDisplay.value = when (timer) {
             is SleepTimerSession.Timer.Duration ->
-                getString(Res.string.sleep_timer_n_minutes_format, timer.minutes)
+                org.jetbrains.compose.resources.getPluralString(
+                    Res.plurals.sleep_timer_n_minutes_format,
+                    timer.minutes,
+                    timer.minutes,
+                )
             is SleepTimerSession.Timer.EndOfTrack ->
                 getString(Res.string.sleep_timer_display_eot)
             null -> null
@@ -138,6 +142,13 @@ class SleepTimerStateHolder(
         scope.launch { toastEmitter?.invoke(getString(res, *args)) }
     }
 
+    private fun toastPlural(res: org.jetbrains.compose.resources.PluralStringResource, quantity: Int, vararg args: Any) {
+        val scope = this.scope ?: return
+        scope.launch {
+            toastEmitter?.invoke(org.jetbrains.compose.resources.getPluralString(res, quantity, *args))
+        }
+    }
+
     /**
      * Set a duration-based sleep timer. Replaces an end-of-track timer.
      */
@@ -147,7 +158,7 @@ class SleepTimerStateHolder(
             Bundle().apply { putInt(MusicNotificationProvider.EXTRA_SLEEP_TIMER_MINUTES, durationMinutes) }
         )
         if (sent) {
-            toast(Res.string.sleep_timer_set_for_minutes_toast, durationMinutes)
+            toastPlural(Res.plurals.sleep_timer_set_for_minutes_toast, durationMinutes, durationMinutes)
         }
     }
 

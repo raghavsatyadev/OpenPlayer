@@ -1,8 +1,11 @@
 package io.github.raghavsatyadev.openplayer.presentation.navigation
 
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.saveable.Saver
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import kotlin.reflect.KClass
 
 /**
@@ -12,9 +15,34 @@ import kotlin.reflect.KClass
  * saveState/restoreState did.
  */
 @Stable
-class AppNavigator(val backStack: NavBackStack<NavKey>) {
+class AppNavigator(
+    val backStack: NavBackStack<NavKey>,
+    private val savedTabStacks: MutableMap<Screen, List<NavKey>> = mutableMapOf(),
+) {
 
-    private val savedTabStacks = mutableMapOf<Screen, List<NavKey>>()
+    companion object {
+        private val tabStacksJson = Json {
+            ignoreUnknownKeys = true
+            allowStructuredMapKeys = true
+        }
+
+        fun savedTabStacksSaver(): Saver<MutableMap<Screen, List<NavKey>>, String> = Saver(
+            save = { map ->
+                val serializable = map.mapValues { (_, stack) -> stack.filterIsInstance<Screen>() }
+                runCatching { tabStacksJson.encodeToString(serializable) }.getOrDefault("")
+            },
+            restore = { raw ->
+                if (raw.isBlank()) {
+                    mutableMapOf()
+                } else {
+                    runCatching {
+                        val decoded = tabStacksJson.decodeFromString<Map<Screen, List<Screen>>>(raw)
+                        decoded.mapValuesTo(mutableMapOf()) { (_, stack) -> stack.map { it as NavKey } }
+                    }.getOrElse { mutableMapOf() }
+                }
+            },
+        )
+    }
 
     val current: Screen? get() = backStack.lastOrNull() as? Screen
 

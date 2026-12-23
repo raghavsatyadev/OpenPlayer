@@ -110,6 +110,9 @@
     <string name="setcat_default_tab_label">Tab Default</string>
     <string name="setcat_diagnostics">Diagnostik</string>
     <string name="setcat_excluded_directories_subtitle">Folder di sini akan dilewati saat memindai pustaka Anda.</string>
+    <string name="hide_songs_deletes_user_data_warning">Menyembunyikan lagu juga menghapus favorit dan liriknya.</string>
+    <string name="hide_songs_confirm_title">Sembunyikan lagu?</string>
+    <string name="hide_songs_confirm_action">Sembunyikan</string>
     <string name="setcat_excluded_directories_title">Direktori yang Dikecualikan</string>
     <string name="setcat_experimental_subtitle">Eksperimen pemuatan UI pemutar dan tombol pengalih.</string>
     <string name="setcat_experimental_title">Eksperimental</string>

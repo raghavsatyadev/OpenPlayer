@@ -31,6 +31,8 @@ object VideoSongs {
 
     fun isVideo(song: Song?): Boolean = videoIdOf(song) != null
 
+    fun isVideoContentUri(contentUri: String): Boolean = contentUri.startsWith(VIDEO_URI_PREFIX)
+
     // MediaStore.Video.Media.EXTERNAL_CONTENT_URI, written out so this stays common code.
     private const val VIDEO_URI_PREFIX = "content://media/external/video/media/"
 

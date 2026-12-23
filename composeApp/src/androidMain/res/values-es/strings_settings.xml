@@ -110,6 +110,9 @@
     <string name="setcat_default_tab_label">Pestaña predeterminada</string>
     <string name="setcat_diagnostics">Diagnóstico</string>
     <string name="setcat_excluded_directories_subtitle">Estas carpetas se omitirán al escanear la biblioteca.</string>
+    <string name="hide_songs_deletes_user_data_warning">Ocultar canciones también elimina sus favoritos y letras.</string>
+    <string name="hide_songs_confirm_title">¿Ocultar canciones?</string>
+    <string name="hide_songs_confirm_action">Ocultar</string>
     <string name="setcat_excluded_directories_title">Directorios excluidos</string>
     <string name="setcat_experimental_subtitle">Experimentos y opciones de carga de la interfaz del reproductor.</string>
     <string name="setcat_experimental_title">Experimental</string>

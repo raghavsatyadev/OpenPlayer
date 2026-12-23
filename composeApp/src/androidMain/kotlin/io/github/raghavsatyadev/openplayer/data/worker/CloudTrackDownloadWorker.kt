@@ -1,10 +1,16 @@
 package io.github.raghavsatyadev.openplayer.data.worker
 
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.content.Context
+import android.content.pm.ServiceInfo
+import androidx.core.app.NotificationCompat
 import androidx.core.net.toUri
 import androidx.work.CoroutineWorker
+import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
+import io.github.raghavsatyadev.openplayer.R
 import io.github.raghavsatyadev.openplayer.data.database.OfflineTrackDao
 import io.github.raghavsatyadev.openplayer.data.jellyfin.JellyfinRepository
 import io.github.raghavsatyadev.openplayer.data.navidrome.NavidromeRepository
@@ -63,6 +69,14 @@ class CloudTrackDownloadWorker(
             updatedAt = now
         ) == 0) return@withContext Result.success()
 
+        try {
+            setForeground(createForegroundInfo(entity.title, copied = 0L, total = null))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.withTag(TAG).w(e) { "Unable to promote cloud download worker to foreground" }
+        }
+
         val tempFile = CloudOfflineRepository.downloadDirectory(AndroidAppDirectories(applicationContext))
             .resolve("${CloudOfflineRepository.attemptFileStem(downloadId, attemptId)}.part")
         tempFile.delete()
@@ -107,7 +121,7 @@ class CloudTrackDownloadWorker(
                                 throw IOException("Audio file is too large")
                             }
                             if (copied - lastPublished >= PROGRESS_STEP_BYTES) {
-                                publishProgress(downloadId, attemptId, copied, total)
+                                publishProgress(downloadId, attemptId, entity.title, copied, total)
                                 lastPublished = copied
                             }
                         }
@@ -155,8 +169,11 @@ class CloudTrackDownloadWorker(
         } catch (error: Throwable) {
             tempFile.delete()
             finalizedFile?.delete()
-            val shouldRetry = runAttemptCount < MAX_RETRIES &&
-                (error is IOException || (error is DownloadHttpException && error.code >= 500))
+            val shouldRetry = runAttemptCount < MAX_RETRIES && when (error) {
+                is DownloadHttpException -> error.code >= 500
+                is IOException -> true
+                else -> false
+            }
             Logger.withTag(TAG).w(error) { String.format("Cloud track download failed for %s", sourceUri) }
             val updated = dao.updateState(
                 downloadId = downloadId,
@@ -182,9 +199,52 @@ class CloudTrackDownloadWorker(
         }
     }
 
+    override suspend fun getForegroundInfo(): ForegroundInfo =
+        createForegroundInfo(title = "", copied = 0L, total = null)
+
+    private fun createForegroundInfo(
+        title: String,
+        copied: Long,
+        total: Long?,
+    ): ForegroundInfo {
+        ensureNotificationChannel()
+        val hasTotal = total != null && total > 0L
+        val max = if (hasTotal) 100 else 0
+        val progress = if (hasTotal) ((copied * 100L) / total!!).toInt().coerceIn(0, 100) else 0
+        val notification = NotificationCompat.Builder(applicationContext, DOWNLOAD_CHANNEL_ID)
+            .setSmallIcon(R.drawable.monochrome_player)
+            .setContentTitle(
+                title.ifBlank { applicationContext.getString(R.string.app_name) }
+            )
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .setProgress(max, progress, !hasTotal)
+            .build()
+        return ForegroundInfo(
+            NOTIFICATION_ID,
+            notification,
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
+        )
+    }
+
+    private fun ensureNotificationChannel() {
+        val manager = applicationContext.getSystemService(NotificationManager::class.java) ?: return
+        if (manager.getNotificationChannel(DOWNLOAD_CHANNEL_ID) != null) return
+        val channel = NotificationChannel(
+            DOWNLOAD_CHANNEL_ID,
+            applicationContext.getString(R.string.app_name),
+            NotificationManager.IMPORTANCE_LOW,
+        ).apply {
+            setShowBadge(false)
+        }
+        manager.createNotificationChannel(channel)
+    }
+
     private suspend fun publishProgress(
         downloadId: String,
         attemptId: String,
+        title: String,
         copied: Long,
         total: Long?
     ) {
@@ -200,6 +260,13 @@ class CloudTrackDownloadWorker(
         )
         if (updated == 0) throw StaleDownloadAttemptException()
         setProgress(workDataOf(KEY_BYTES to copied, KEY_TOTAL_BYTES to (total ?: -1L)))
+        try {
+            setForeground(createForegroundInfo(title = title, copied = copied, total = total))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // Best-effort foreground notification update; keep downloading.
+        }
     }
 
     private fun resolveSource(sourceUri: String): DownloadSource {
@@ -264,6 +331,8 @@ class CloudTrackDownloadWorker(
         const val KEY_ERROR = "error"
         private const val PROGRESS_STEP_BYTES = 512L * 1024L
         private const val MAX_RETRIES = 3
+        private const val DOWNLOAD_CHANNEL_ID = "openplayer_cloud_downloads"
+        private const val NOTIFICATION_ID = 4207
 
         internal fun extensionFor(responseType: String?, fallbackType: String?): String {
             val type = responseType?.substringBefore(';')?.trim()?.lowercase()

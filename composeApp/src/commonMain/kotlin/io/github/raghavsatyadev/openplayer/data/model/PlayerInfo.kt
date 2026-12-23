@@ -8,6 +8,7 @@ data class QueueItem(
     val albumArtUri: String? = null,
     val title: String = "",
     val artist: String = "",
+    val queueIndex: Int = -1,
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -19,6 +20,7 @@ data class QueueItem(
         if (albumArtUri != other.albumArtUri) return false
         if (title != other.title) return false
         if (artist != other.artist) return false
+        if (queueIndex != other.queueIndex) return false
 
         return true
     }
@@ -28,6 +30,7 @@ data class QueueItem(
         result = 31 * result + (albumArtUri?.hashCode() ?: 0)
         result = 31 * result + title.hashCode()
         result = 31 * result + artist.hashCode()
+        result = 31 * result + queueIndex
         return result
     }
 }

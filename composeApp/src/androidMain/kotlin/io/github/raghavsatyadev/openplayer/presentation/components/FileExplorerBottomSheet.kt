@@ -397,6 +397,12 @@ fun FileExplorerContent(
                     .padding(top = 10.dp)
                     .padding(horizontal = 18.dp)
             )
+            Text(
+                text = stringResource(Res.string.hide_songs_deletes_user_data_warning),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(horizontal = 18.dp)
+            )
 
             if (supportsAllFolders) {
                 FileExplorerModeSwitcher(
@@ -782,10 +788,13 @@ private fun FileExplorerItem(
             ) {
                 Text(
                     text = when {
-                        audioCount < 0 -> "Scanning..."
-                        audioCount == 1 -> "1 song"
-                        audioCount > 99 -> "99+ songs"
-                        else -> "$audioCount songs"
+                        audioCount < 0 -> stringResource(Res.string.file_explorer_scanning)
+                        audioCount > 99 -> stringResource(Res.string.file_explorer_songs_99_plus)
+                        else -> org.jetbrains.compose.resources.pluralStringResource(
+                            Res.plurals.file_explorer_song_count,
+                            audioCount,
+                            audioCount,
+                        )
                     },
                     style = MaterialTheme.typography.labelMedium,
                     color = badgeColor,

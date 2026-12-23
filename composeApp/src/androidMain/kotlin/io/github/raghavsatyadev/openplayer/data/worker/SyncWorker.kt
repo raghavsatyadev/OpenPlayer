@@ -213,25 +213,52 @@ class SyncWorker(
                     localLibraryChangeTracker.onLocalScanStarted()
 
                     var hasUnindexedSongs = false
+                    var reindexedIdMap: Map<Long, Long> = emptyMap()
                     if (syncMode != SyncMode.REBUILD) {
-                        val localSongIds = musicDao.getAllMediaStoreSongIds().toHashSet()
-                        val mediaStoreIds = fetchMediaStoreIds(directoryResolver) + videoLibrarySongs.currentIds()
-                        hasUnindexedSongs = mediaStoreIds.any { it !in localSongIds }
+                        val localSongs = musicDao.getAllMediaStoreSongIdsAndPaths()
+                        val localSongIds = localSongs.mapTo(HashSet(localSongs.size)) { it.id }
+                        val audioSnapshot = fetchMediaStoreAudioIdSnapshot(
+                            contentResolver = contentResolver,
+                            directoryResolver = directoryResolver,
+                            minSongDurationMs = minSongDurationMs,
+                        )
+                        val videoSnapshot = videoLibrarySongs.idSnapshotOrNull()
+                        val visibleIds = audioSnapshot.visibleIds + videoSnapshot?.visibleIds.orEmpty()
+                        hasUnindexedSongs = visibleIds.any { it !in localSongIds }
 
-                        val deletedIds = localSongIds - mediaStoreIds
-
-                        if (deletedIds.isNotEmpty()) {
-                            Logger.withTag(TAG).i { "Found ${deletedIds.size} deleted songs. Removing from database..." }
+                        val partition = partitionLocalDeletions(
+                            context = applicationContext,
+                            localSongs = localSongs,
+                            audioSnapshot = audioSnapshot,
+                            videoSnapshot = videoSnapshot,
+                        )
+                        reindexedIdMap = partition.reindexedIdMap
+                        val idsToDelete = partition.trulyDeletedIds + partition.hiddenIds
+                        if (idsToDelete.isNotEmpty()) {
+                            Logger.withTag(TAG).i {
+                                "Removing ${partition.trulyDeletedIds.size} deleted and " +
+                                    "${partition.hiddenIds.size} hidden songs (including favourites and lyrics) " +
+                                    "(skipped ${partition.skippedUnmountedCount} on unmounted volumes, " +
+                                    "${partition.skippedUnavailableVideoCount} unavailable videos, " +
+                                    "${partition.skippedExistingOnDiskCount} still on disk, " +
+                                    "${reindexedIdMap.size} reindexed)."
+                            }
                             setProgress(
                                 workDataOf(
                                     PROGRESS_CURRENT to 0,
-                                    PROGRESS_TOTAL to deletedIds.size,
+                                    PROGRESS_TOTAL to idsToDelete.size,
                                     PROGRESS_PHASE to SyncProgress.SyncPhase.SAVING_TO_DATABASE.ordinal
                                 )
                             )
-                            musicDao.deleteSongsAndRelatedData(deletedIds.toList())
+                            musicDao.deleteSongsAndRelatedData(idsToDelete)
                         } else {
-                            Logger.withTag(TAG).d { "No deleted songs found." }
+                            Logger.withTag(TAG).d {
+                                "No local songs removed (skippedUnmounted=${partition.skippedUnmountedCount}, " +
+                                    "skippedUnavailableVideo=${partition.skippedUnavailableVideoCount}, " +
+                                    "skippedExistingOnDisk=${partition.skippedExistingOnDiskCount}, " +
+                                    "reindexed=${reindexedIdMap.size}, " +
+                                    "skippedEmpty=${partition.skippedEmptySnapshot})."
+                            }
                         }
                     }
 
@@ -372,6 +399,15 @@ class SyncWorker(
                             artists = emptyList(),
                             crossRefs = emptyList()
                         )
+                    }
+
+                    if (syncMode != SyncMode.REBUILD && reindexedIdMap.isNotEmpty()) {
+                        val migratedCount = musicDao.migrateReindexedSongs(reindexedIdMap)
+                        if (migratedCount > 0) {
+                            Logger.withTag(TAG).i {
+                                "Moved user data for $migratedCount reindexed local songs to their new IDs."
+                            }
+                        }
                     }
 
                     if (rescanRequired) {
@@ -519,6 +555,9 @@ class SyncWorker(
                     artistImageRepository.clearCache()
                     linkSongsWithoutArtworkForOnlineCovers()
                     Result.success(workDataOf(OUTPUT_TOTAL_SONGS to finalTotalSongs))
+                } catch (e: MediaStoreUnavailableException) {
+                    Logger.withTag(TAG).w(e) { "MediaStore unavailable during sync; retrying." }
+                    Result.retry()
                 } catch (e: Exception) {
                     Logger.withTag(TAG).e(e) { "Error during MediaStore synchronization" }
                     AdvancedPerformanceDiagnostics.recordEventIfEnabled(
@@ -940,14 +979,15 @@ class SyncWorker(
 
         val rawDataList = mutableListOf<RawSongData>()
 
-        contentResolver.query(
-                        MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
-                        projection,
-                        selection,
-                        selectionArgs,
-                        null
-                )
-                ?.use { cursor ->
+        val cursor = contentResolver.query(
+            MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+            projection,
+            selection,
+            selectionArgs,
+            null
+        ) ?: throw MediaStoreUnavailableException("MediaStore audio query returned null cursor")
+
+        cursor.use { cursor ->
                     val totalCount = cursor.count
                     onProgress(0, totalCount, SyncProgress.SyncPhase.FETCHING_MEDIASTORE.ordinal)
 
@@ -1234,37 +1274,6 @@ class SyncWorker(
             ),
             artistValues = artistValues
         )
-    }
-
-    /**
-     * Fetches all IDs currently available in MediaStore to identify deleted songs.
-     */
-    private fun fetchMediaStoreIds(directoryResolver: DirectoryRuleResolver): Set<Long> {
-        val ids = mutableSetOf<Long>()
-        val projection = arrayOf(MediaStore.Audio.Media._ID, MediaStore.Audio.Media.DATA)
-        val (selection, selectionArgs) = buildLocalAudioSelection(minSongDurationMs)
-
-        contentResolver.query(
-            MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
-            projection,
-            selection,
-            selectionArgs,
-            null
-        )?.use { cursor ->
-            val idCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
-            val dataCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATA)
-            while (cursor.moveToNext()) {
-                val data = cursor.getString(dataCol)
-                if (data != null) {
-                    val parentPath = File(data).parent
-                    if (parentPath != null && directoryResolver.isBlocked(File(parentPath).absolutePath)) {
-                        continue
-                    }
-                }
-                ids.add(cursor.getLong(idCol))
-            }
-        }
-        return ids
     }
 
     companion object {

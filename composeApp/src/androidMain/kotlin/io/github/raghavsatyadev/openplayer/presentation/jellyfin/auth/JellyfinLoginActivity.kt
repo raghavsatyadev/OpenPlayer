@@ -111,9 +111,9 @@ fun JellyfinLoginScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val focusManager = LocalFocusManager.current
 
-    var serverUrl by remember { mutableStateOf("") }
-    var username by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
+    var serverUrl by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
+    var username by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
+    val password by viewModel.password.collectAsStateWithLifecycle()
     var passwordVisible by remember { mutableStateOf(false) }
     var pendingLocalNetworkLogin by remember {
         mutableStateOf<Triple<String, String, String>?>(null)
@@ -199,7 +199,7 @@ fun JellyfinLoginScreen(
         username = username,
         onUsernameChange = { username = it },
         password = password,
-        onPasswordChange = { password = it },
+        onPasswordChange = viewModel::updatePassword,
         passwordVisible = passwordVisible,
         onTogglePasswordVisible = { passwordVisible = !passwordVisible },
         isLoading = isLoading,

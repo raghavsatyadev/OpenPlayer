@@ -44,6 +44,9 @@
     <string name="setcat_library_structure">Cấu trúc thư viện</string>
     <string name="setcat_excluded_directories_title">Thư mục loại trừ</string>
     <string name="setcat_excluded_directories_subtitle">Quản lý danh sách thư mục bị bỏ qua khi quét</string>
+    <string name="hide_songs_deletes_user_data_warning">Ẩn bài hát cũng sẽ xóa mục yêu thích và lời bài hát của chúng.</string>
+    <string name="hide_songs_confirm_title">Ẩn bài hát?</string>
+    <string name="hide_songs_confirm_action">Ẩn</string>
     <string name="setcat_artists_title">Nghệ sĩ</string>
     <string name="setcat_artists_subtitle">Cách phân tách và hiển thị nghệ sĩ</string>
     <string name="setcat_filtering">Bộ lọc thư viện</string>

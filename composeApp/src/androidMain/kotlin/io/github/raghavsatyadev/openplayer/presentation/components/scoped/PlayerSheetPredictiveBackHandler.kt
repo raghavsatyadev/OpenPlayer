@@ -7,10 +7,12 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.util.lerp
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlayerSheetState
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlayerViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
@@ -27,14 +29,19 @@ internal fun PlayerSheetPredictiveBackHandler(
     registrationKey: Any?
 ) {
     val scope = rememberCoroutineScope()
+    val resetJobHolder = remember { arrayOfNulls<Job>(1) }
     key(registrationKey) {
         if (isPredictiveBackProgressSupported) {
             AppPredictiveBackHandler(enabled = enabled) { progressFlow ->
+                resetJobHolder[0]?.cancel()
+                resetJobHolder[0] = null
                 try {
                     progressFlow.collect { backEvent ->
                         onSwipeEdgeChanged(backEvent.swipeEdge)
                         playerViewModel.updatePredictiveBackCollapseFraction(backEvent.progress)
                     }
+                    resetJobHolder[0]?.cancel()
+                    resetJobHolder[0] = null
                     scope.launch {
                         val progressAtRelease = playerViewModel.predictiveBackCollapseFraction.value
                         val currentVisualY = lerp(sheetExpandedTargetY, sheetCollapsedTargetY, progressAtRelease)
@@ -49,7 +56,8 @@ internal fun PlayerSheetPredictiveBackHandler(
                         onSwipeEdgeChanged(null)
                     }
                 } catch (_: CancellationException) {
-                    scope.launch {
+                    resetJobHolder[0]?.cancel()
+                    resetJobHolder[0] = scope.launch {
                         Animatable(playerViewModel.predictiveBackCollapseFraction.value).animateTo(
                             targetValue = 0f,
                             animationSpec = tween(animationDurationMs)

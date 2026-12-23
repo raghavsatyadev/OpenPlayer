@@ -438,6 +438,7 @@ fun SliderSettingsItem(
         onValueChange: (Float) -> Unit,
         onValueChangeFinished: (() -> Unit)? = null,
         valueText: (Float) -> String,
+        supportingText: String? = null,
         modifier: Modifier = Modifier
 ) {
     Surface(
@@ -463,6 +464,14 @@ fun SliderSettingsItem(
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         softWrap = false
+                )
+            }
+            if (supportingText != null) {
+                Text(
+                    text = supportingText,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(top = 4.dp)
                 )
             }
             Slider(

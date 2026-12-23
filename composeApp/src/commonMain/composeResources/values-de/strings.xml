@@ -43,7 +43,6 @@
     <string name="backup_progress_starting_backup_task">Backupaufgabe wird gestartet.</string>
     <string name="backup_progress_starting_task">Wiederherstellungsaufgabe wird gestartet.</string>
     <string name="batch_edit_cover_art_heading">Cover-Stapelverarbeitung</string>
-    <string name="batch_edit_cover_art_hint">Dies ersetzt das Cover für alle %d ausgewählten Songs</string>
     <string name="batch_edit_failed">Aktualisierung der Songs fehlgeschlagen</string>
     <string name="batch_edit_info_message">Nur geänderte Felder werden aktualisiert. Felder leer lassen, um bestehende Werte zu behalten.</string>
     <string name="batch_edit_mixed_values">(Gemischte Werte)</string>
@@ -52,7 +51,6 @@
     <string name="batch_edit_partial_success">%1$d von %2$d Songs aktualisiert. Einige Dateien konnten nicht bearbeitet werden.</string>
     <string name="batch_edit_remove_all_art">Alle Cover löschen</string>
     <string name="batch_edit_set_cover_art">Cover für alle festlegen</string>
-    <string name="batch_edit_success">%d Songs erfolgreich aktualisiert</string>
     <string name="batch_edit_toolbar_title">%d Songs bearbeiten</string>
     <string name="cancel">Abbrechen</string>
     <string name="cd_switch_on">Schalter an</string>
@@ -69,7 +67,6 @@
     <string name="duplicates_group_count">%1$d Kopien</string>
     <string name="duplicates_group_title_format">%1$s — %2$s</string>
     <string name="duplicates_none">Keine doppelten Titel gefunden.</string>
-    <string name="duplicates_summary">%1$d Gruppen · %2$d Titel</string>
     <string name="duplicates_title">Doppelte Titel</string>
     <string name="error">Fehler</string>
     <string name="error_loading_album">Fehler beim Laden des Albums: %s</string>
@@ -118,13 +115,9 @@
     <string name="ok">OK</string>
     <string name="open_full_player">Player öffnen</string>
     <string name="play_playback">Abspielen</string>
-    <string name="player_albums_added_to_queue_format">%1$d Alben zur Queue hinzugefügt</string>
-    <string name="player_albums_queued_format">%1$d Alben in der Queue (%2$d Songs)</string>
-    <string name="player_albums_will_play_next_format">%1$d Alben werden als Nächstes gespielt</string>
     <string name="player_all_songs_already_in_favorites">Alle Songs bereits in den Favoriten</string>
     <string name="player_batch_delete_files_deleted_skipped_format">%1$d Dateien gelöscht (%2$d übersprungen – läuft gerade)</string>
     <string name="player_batch_delete_partial_format">%1$d von %2$d Dateien gelöscht</string>
-    <string name="player_batch_genre_updated_all">%1$d Songs erfolgreich aktualisiert!</string>
     <string name="player_batch_genre_updated_partial">%1$d Songs aktualisiert. Fehlgeschlagen: %2$d</string>
     <string name="player_cannot_delete_currently_playing">Aktuell gespielter Song kann nicht gelöscht werden</string>
     <string name="player_could_not_add_albums_next">Ausgewählte Alben konnten nicht als Nächstes hinzugefügt werden</string>
@@ -163,7 +156,6 @@
     <string name="player_queue_name_selected_albums">Ausgewählte Alben</string>
     <string name="player_share_zip_failed_format">Teilen fehlgeschlagen: %1$s</string>
     <string name="player_song_not_found_in_list">Song nicht in der aktuellen Liste</string>
-    <string name="player_updating_n_songs">%1$d Songs werden aktualisiert…</string>
     <string name="playlist_export_failed">Export fehlgeschlagen: %1$s</string>
     <string name="playlist_none_to_export">Keine Playlists zum Exportieren</string>
     <string name="playlist_none_to_share">Keine Playlists zum Teilen</string>
@@ -199,8 +191,6 @@
     <string name="sleep_timer_eot_stop_at_end_toast">Wiedergabe stoppt am Ende des Titels.</string>
     <string name="sleep_timer_label_current_track">Aktueller Titel</string>
     <string name="sleep_timer_label_previous_track">Vorheriger Titel</string>
-    <string name="sleep_timer_n_minutes_format">%1$d Minuten</string>
-    <string name="sleep_timer_set_for_minutes_toast">Timer für %1$d Minuten gesetzt.</string>
     <string name="sleep_timer_ui_cancel_timer">Timer abbrechen</string>
     <string name="sleep_timer_ui_custom_time">Eigene Zeit</string>
     <string name="sleep_timer_ui_end_of_current_track">Ende des aktuellen Titels</string>
@@ -253,7 +243,6 @@
     <string name="cloud_downloads_empty_title">Keine Offline-Downloads</string>
     <string name="cloud_downloads_empty_subtitle">Cloud-Titel, die du herunterlädst, erscheinen hier.</string>
     <string name="cloud_download_selected">Ausgewählte Cloud-Titel herunterladen</string>
-    <string name="cloud_download_selected_count">%1$d Cloud-Titel herunterladen</string>
     <string name="musicbrainz_lookup">Auf MusicBrainz suchen</string>
     <string name="musicbrainz_searching">Suche nach passenden Aufnahmen…</string>
     <string name="musicbrainz_lookup_failed">MusicBrainz-Abfrage fehlgeschlagen</string>
@@ -264,4 +253,6 @@
     <string name="musicbrainz_match_score">Übereinstimmung: %1$d %%</string>
     <string name="musicbrainz_applied">MusicBrainz-IDs gespeichert. Fehlendes Jahr und Platzhalternamen wurden ergänzt.</string>
     <string name="cloud_playlist_download">Playlist herunterladen</string>
+    <string name="player_albums_queued_pair">%1$s in der Queue (%2$s)</string>
+    <string name="duplicates_summary_pair">%1$s · %2$s</string>
 </resources>

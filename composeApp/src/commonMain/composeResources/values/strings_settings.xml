@@ -48,6 +48,9 @@
     <string name="setcat_library_structure">Library Structure</string>
     <string name="setcat_excluded_directories_title">Excluded Directories</string>
     <string name="setcat_excluded_directories_subtitle">Folders here will be skipped when scanning your library.</string>
+    <string name="hide_songs_deletes_user_data_warning">Hiding songs also deletes their favourites and lyrics.</string>
+    <string name="hide_songs_confirm_title">Hide songs?</string>
+    <string name="hide_songs_confirm_action">Hide</string>
     <string name="setcat_artists_title">Artists</string>
     <string name="setcat_artists_subtitle">Multi-artist parsing and organization options.</string>
     <string name="setcat_filtering">Filtering</string>

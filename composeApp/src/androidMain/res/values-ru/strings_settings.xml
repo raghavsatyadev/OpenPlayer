@@ -110,6 +110,9 @@
     <string name="setcat_default_tab_label">Вкладка по умолчанию</string>
     <string name="setcat_diagnostics">Диагностика</string>
     <string name="setcat_excluded_directories_subtitle">Эти папки будут пропущены при сканировании медиатеки.</string>
+    <string name="hide_songs_deletes_user_data_warning">Скрытие треков также удаляет их из избранного и удаляет их тексты.</string>
+    <string name="hide_songs_confirm_title">Скрыть треки?</string>
+    <string name="hide_songs_confirm_action">Скрыть</string>
     <string name="setcat_excluded_directories_title">Исключённые папки</string>
     <string name="setcat_experimental_subtitle">Эксперименты и переключатели загрузки интерфейса плеера.</string>
     <string name="setcat_experimental_title">Экспериментальные функции</string>

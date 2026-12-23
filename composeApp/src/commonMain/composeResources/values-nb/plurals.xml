@@ -84,4 +84,104 @@
         <item quantity="one">%d dag siden</item>
         <item quantity="other">%d dager siden</item>
     </plurals>
+    <plurals name="player_albums_will_play_next_format">
+        <item quantity="one">%1$d album spilles neste</item>
+        <item quantity="other">%1$d album spilles neste</item>
+    </plurals>
+    <plurals name="player_albums_added_to_queue_format">
+        <item quantity="one">%1$d album lagt til i kø</item>
+        <item quantity="other">%1$d album lagt til i kø</item>
+    </plurals>
+    <plurals name="player_updating_n_songs">
+        <item quantity="one">Oppdaterer %1$d sang…</item>
+        <item quantity="other">Oppdaterer %1$d sanger…</item>
+    </plurals>
+    <plurals name="player_batch_genre_updated_all">
+        <item quantity="one">Oppdaterte %1$d sang!</item>
+        <item quantity="other">Oppdaterte %1$d sanger!</item>
+    </plurals>
+    <plurals name="batch_edit_success">
+        <item quantity="one">Oppdaterte %d sang</item>
+        <item quantity="other">Oppdaterte %d sanger</item>
+    </plurals>
+    <plurals name="batch_edit_cover_art_hint">
+        <item quantity="one">Dette vil erstatte coveret for den %d valgte sangen</item>
+        <item quantity="other">Dette vil erstatte coveret for alle %d valgte sanger</item>
+    </plurals>
+    <plurals name="cloud_download_selected_count">
+        <item quantity="one">Last ned %1$d skysang</item>
+        <item quantity="other">Last ned %1$d skysanger</item>
+    </plurals>
+    <plurals name="sleep_timer_n_minutes_format">
+        <item quantity="one">%1$d minutt</item>
+        <item quantity="other">%1$d minutter</item>
+    </plurals>
+    <plurals name="sleep_timer_set_for_minutes_toast">
+        <item quantity="one">Tidtaker satt til %1$d minutt.</item>
+        <item quantity="other">Tidtaker satt til %1$d minutter.</item>
+    </plurals>
+    <plurals name="playlist_picker_add_songs_title">
+        <item quantity="one">Legg til %1$d sang i…</item>
+        <item quantity="other">Legg til %1$d sanger i…</item>
+    </plurals>
+    <plurals name="presentation_batch_g_stats_n_plays">
+        <item quantity="one">%1$d avspilling</item>
+        <item quantity="other">%1$d avspillinger</item>
+    </plurals>
+    <plurals name="presentation_batch_g_stats_overview_top_track_line">
+        <item quantity="one">%1$s • %2$d avspilling</item>
+        <item quantity="other">%1$s • %2$d avspillinger</item>
+    </plurals>
+    <plurals name="dash_song_count">
+        <item quantity="one">%1$d sang</item>
+        <item quantity="other">%1$d sanger</item>
+    </plurals>
+    <plurals name="dash_playlists_synced_count">
+        <item quantity="one">%1$d spilleliste synkronisert</item>
+        <item quantity="other">%1$d spillelister synkronisert</item>
+    </plurals>
+    <plurals name="device_capabilities_storage_music_count">
+        <item quantity="one">%1$d lokal sang</item>
+        <item quantity="other">%1$d lokale sanger</item>
+    </plurals>
+    <plurals name="device_capabilities_storage_cloud_count">
+        <item quantity="one">%1$d skysang</item>
+        <item quantity="other">%1$d skysanger</item>
+    </plurals>
+    <plurals name="device_capabilities_storage_unavailable_count">
+        <item quantity="one">%1$d fil ikke lesbar</item>
+        <item quantity="other">%1$d filer ikke lesbare</item>
+    </plurals>
+    <plurals name="device_capabilities_renderers_count">
+        <item quantity="one">%1$d renderer</item>
+        <item quantity="other">%1$d renderere</item>
+    </plurals>
+    <plurals name="device_capabilities_formats_supported_count">
+        <item quantity="one">%1$d støttet spor</item>
+        <item quantity="other">%1$d støttede spor</item>
+    </plurals>
+    <plurals name="device_capabilities_formats_unknown_count">
+        <item quantity="one">%1$d ukjent format</item>
+        <item quantity="other">%1$d ukjente formater</item>
+    </plurals>
+    <plurals name="device_capabilities_finding_unsupported_title">
+        <item quantity="one">%1$d spor kan ikke dekodes naturlig</item>
+        <item quantity="other">%1$d spor kan ikke dekodes naturlig</item>
+    </plurals>
+    <plurals name="device_capabilities_finding_resample_title">
+        <item quantity="one">%1$d lokalt spor kan bli resamplert</item>
+        <item quantity="other">%1$d lokale spor kan bli resamplert</item>
+    </plurals>
+    <plurals name="device_capabilities_finding_unknown_title">
+        <item quantity="one">%1$d spor har ukjent metadata</item>
+        <item quantity="other">%1$d spor har ukjent metadata</item>
+    </plurals>
+    <plurals name="player_albums_queued_albums">
+        <item quantity="one">%1$d album</item>
+        <item quantity="other">%1$d album</item>
+    </plurals>
+    <plurals name="duplicates_group_count">
+        <item quantity="one">%1$d gruppe</item>
+        <item quantity="other">%1$d grupper</item>
+    </plurals>
 </resources>

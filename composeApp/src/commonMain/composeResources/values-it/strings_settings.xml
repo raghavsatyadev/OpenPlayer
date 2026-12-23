@@ -110,6 +110,9 @@
     <string name="setcat_default_tab_label">Scheda predefinita</string>
     <string name="setcat_diagnostics">Diagnostica</string>
     <string name="setcat_excluded_directories_subtitle">Le cartelle qui verranno saltate durante la scansione della libreria.</string>
+    <string name="hide_songs_deletes_user_data_warning">Nascondere i brani elimina anche i relativi preferiti e testi.</string>
+    <string name="hide_songs_confirm_title">Nascondere i brani?</string>
+    <string name="hide_songs_confirm_action">Nascondi</string>
     <string name="setcat_excluded_directories_title">Directory escluse</string>
     <string name="setcat_experimental_subtitle">Esperimenti caricamento PlayerUI e toggle.</string>
     <string name="setcat_experimental_title">Sperimentale</string>

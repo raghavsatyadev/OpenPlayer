@@ -36,6 +36,13 @@ class JellyfinLoginViewModel(
     private val _state = MutableStateFlow<JellyfinLoginState>(JellyfinLoginState.Idle)
     val state: StateFlow<JellyfinLoginState> = _state.asStateFlow()
 
+    private val _password = MutableStateFlow("")
+    val password: StateFlow<String> = _password.asStateFlow()
+
+    fun updatePassword(value: String) {
+        _password.value = value
+    }
+
     fun login(serverUrl: String, username: String, password: String) {
         if (_state.value is JellyfinLoginState.Loading) return
 
@@ -96,5 +103,6 @@ class JellyfinLoginViewModel(
 
     fun reset() {
         _state.value = JellyfinLoginState.Idle
+        _password.value = ""
     }
 }

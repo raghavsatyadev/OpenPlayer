@@ -16,8 +16,8 @@ import androidx.navigation3.scene.NavigationBackHandler
 import androidx.navigation3.scene.SinglePaneSceneStrategy
 import androidx.navigation3.scene.rememberNavigationEventState
 import androidx.navigation3.scene.rememberSceneState
-import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import androidx.navigation3.ui.NavDisplay
+import io.github.raghavsatyadev.appkit.nav3.LocalSharedTransitionScope
 import io.github.raghavsatyadev.openplayer.presentation.components.LocalScreenKey
 import io.github.raghavsatyadev.openplayer.presentation.components.ScreenWrapper
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlayerViewModel
@@ -97,10 +97,9 @@ internal inline fun <reified K : Screen> EntryProviderScope<NavKey>.screen(
                 growsMetadata(key.container)
         }
     ) { key ->
-        CompositionLocalProvider(
-            LocalScreenKey provides key,
-            LocalEntryVisibilityScope provides LocalNavAnimatedContentScope.current,
-        ) { content(key) }
+        CompositionLocalProvider(LocalScreenKey provides key) {
+            content(key)
+        }
     }
 }
 

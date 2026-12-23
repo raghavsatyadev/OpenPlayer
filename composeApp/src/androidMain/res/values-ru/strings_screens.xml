@@ -145,11 +145,9 @@
     <string name="dash_playlists_empty_hint_jellyfin">Нажмите «Синхронизировать», чтобы получить плейлисты Jellyfin</string>
     <string name="dash_playlists_empty_hint_subsonic">Нажмите «Синхронизировать», чтобы загрузить плейлисты</string>
     <string name="dash_playlists_empty_title">Плейлисты ещё не синхронизированы</string>
-    <string name="dash_playlists_synced_count">%1$d плейлистов синхронизировано</string>
     <string name="dash_quick_actions">Быстрые действия</string>
     <string name="dash_quick_actions_jellyfin_subtitle">Управление подключением к серверу Jellyfin.</string>
     <string name="dash_quick_actions_subsonic_subtitle">Управляйте серверами Navidrome, Airsonic и другими совместимыми с Subsonic.</string>
-    <string name="dash_song_count">%1$d песен</string>
     <string name="dash_status_fetching_albums">Получение списка альбомов…</string>
     <string name="dash_status_fetching_playlists">Получение плейлистов…</string>
     <string name="dash_status_fetching_songs_from_format">Получение песен из %1$s…</string>

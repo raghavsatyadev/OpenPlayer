@@ -27,6 +27,7 @@ internal fun MediaItem.toWidgetQueueItem(
     fallbackTitle: String = "",
     fallbackArtist: String = "",
     fallbackArtworkUri: String? = null,
+    queueIndex: Int = -1,
 ): QueueItem? {
     val songId = mediaId.toLongOrNull() ?: return null
     val title = sequenceOf(
@@ -50,5 +51,6 @@ internal fun MediaItem.toWidgetQueueItem(
         albumArtUri = artworkUri,
         title = title,
         artist = artist,
+        queueIndex = queueIndex,
     )
 }

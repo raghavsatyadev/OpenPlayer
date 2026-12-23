@@ -110,6 +110,9 @@
     <string name="setcat_default_tab_label">기본 탭</string>
     <string name="setcat_diagnostics">진단</string>
     <string name="setcat_excluded_directories_subtitle">여기에 있는 폴더는 라이브러리 스캔 시 제외됩니다.</string>
+    <string name="hide_songs_deletes_user_data_warning">곡을 숨기면 해당 곡의 즐겨찾기와 가사도 삭제됩니다.</string>
+    <string name="hide_songs_confirm_title">곡을 숨길까요?</string>
+    <string name="hide_songs_confirm_action">숨기기</string>
     <string name="setcat_excluded_directories_title">제외된 디렉토리</string>
     <string name="setcat_experimental_subtitle">플레이어 UI 로딩 실험 및 토글.</string>
     <string name="setcat_experimental_title">실험적 기능</string>

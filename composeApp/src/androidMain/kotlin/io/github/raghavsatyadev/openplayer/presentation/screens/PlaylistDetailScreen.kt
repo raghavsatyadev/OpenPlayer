@@ -1366,7 +1366,7 @@ private fun PlaylistActionItem(
         ) {
             Icon(
                 painter = icon,
-                contentDescription = label,
+                contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary
             )
         }

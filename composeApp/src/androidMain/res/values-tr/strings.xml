@@ -43,7 +43,6 @@
     <string name="backup_progress_starting_backup_task">Yedekleme görevi başlatılıyor.</string>
     <string name="backup_progress_starting_task">Geri yükleme görevi başlatılıyor.</string>
     <string name="batch_edit_cover_art_heading">Toplu Kapak Resmi</string>
-    <string name="batch_edit_cover_art_hint">Bu işlem seçilen tüm %d şarkının kapak resmini değiştirecektir</string>
     <string name="batch_edit_failed">Şarkılar güncellenemedi</string>
     <string name="batch_edit_info_message">Yalnızca değiştirilen alanlar güncellenecektir. Mevcut değerleri korumak için alanları boş bırakın.</string>
     <string name="batch_edit_mixed_values">(Karma değerler)</string>
@@ -52,7 +51,6 @@
     <string name="batch_edit_partial_success">%2$d şarkıdan %1$d tanesi güncellendi. Bazı dosyalar düzenlenemedi.</string>
     <string name="batch_edit_remove_all_art">Tüm Kapak Resimlerini Kaldır</string>
     <string name="batch_edit_set_cover_art">Tümü için Kapak Resmi Ayarla</string>
-    <string name="batch_edit_success">%d şarkı başarıyla güncellendi</string>
     <string name="batch_edit_toolbar_title">%d Şarkıyı Düzenle</string>
     <string name="cancel">İptal</string>
     <string name="cd_switch_on">Aç</string>
@@ -69,7 +67,6 @@
     <string name="duplicates_group_count">%1$d kopya</string>
     <string name="duplicates_group_title_format">%1$s — %2$s</string>
     <string name="duplicates_none">Yinelenen parça bulunamadı.</string>
-    <string name="duplicates_summary">%1$d grup · %2$d parça</string>
     <string name="duplicates_title">Yinelenen parçalar</string>
     <string name="error">Hata</string>
     <string name="error_loading_album">Albüm verileri yüklenirken hata oluştu: %s</string>
@@ -118,13 +115,9 @@
     <string name="ok">Tamam</string>
     <string name="open_full_player">Tam oynatıcıyı aç</string>
     <string name="play_playback">Oynat</string>
-    <string name="player_albums_added_to_queue_format">%1$d albüm kuyruğa eklendi</string>
-    <string name="player_albums_queued_format">%1$d albüm kuyruğa alındı (%2$d şarkı)</string>
-    <string name="player_albums_will_play_next_format">%1$d albüm sıradaki olarak çalınacak</string>
     <string name="player_all_songs_already_in_favorites">Tüm şarkılar zaten favorilerde</string>
     <string name="player_batch_delete_files_deleted_skipped_format">%1$d dosya silindi (%2$d atlandı - çalınıyor)</string>
     <string name="player_batch_delete_partial_format">%1$d / %2$d dosya silindi</string>
-    <string name="player_batch_genre_updated_all">%1$d şarkı başarıyla güncellendi!</string>
     <string name="player_batch_genre_updated_partial">%1$d şarkı güncellendi. Başarısız: %2$d</string>
     <string name="player_cannot_delete_currently_playing">Şu anda çalınan şarkı silinemez</string>
     <string name="player_could_not_add_albums_next">Seçilen albümler sıradaki olarak eklenemedi</string>
@@ -163,7 +156,6 @@
     <string name="player_queue_name_selected_albums">Seçilen Albümler</string>
     <string name="player_share_zip_failed_format">Paylaşılamadı: %1$s</string>
     <string name="player_song_not_found_in_list">Şarkı mevcut listede bulunamadı</string>
-    <string name="player_updating_n_songs">%1$d şarkı güncelleniyor…</string>
     <string name="playlist_export_failed">Dışa aktarma başarısız oldu: %1$s</string>
     <string name="playlist_none_to_export">Dışa aktarılacak çalma listesi yok</string>
     <string name="playlist_none_to_share">Paylaşılacak çalma listesi yok</string>
@@ -199,8 +191,6 @@
     <string name="sleep_timer_eot_stop_at_end_toast">Oynatma parçanın sonunda duracak.</string>
     <string name="sleep_timer_label_current_track">Mevcut parça</string>
     <string name="sleep_timer_label_previous_track">Önceki parça</string>
-    <string name="sleep_timer_n_minutes_format">%1$d dakika</string>
-    <string name="sleep_timer_set_for_minutes_toast">Zamanlayıcı %1$d dakikaya ayarlandı.</string>
     <string name="sleep_timer_ui_cancel_timer">Zamanlayıcıyı iptal et</string>
     <string name="sleep_timer_ui_custom_time">Özel süre</string>
     <string name="sleep_timer_ui_end_of_current_track">Mevcut parçanın sonunda</string>
@@ -252,7 +242,6 @@
     <string name="cloud_downloads_empty_title">Çevrimdışı indirme yok</string>
     <string name="cloud_downloads_empty_subtitle">İndirdiğiniz bulut parçaları burada görünür.</string>
     <string name="cloud_download_selected">Seçili bulut parçalarını indir</string>
-    <string name="cloud_download_selected_count">%1$d bulut parçasını indir</string>
     <string name="app_name_change_message">Bu uygulamanın yeni adı OpenPlayer. Keyifli dinlemeler!</string>
     <string name="all_files_access_description">Şarkı meta verilerini (.mp3 dosyaları) düzenlemek için OpenPlayer\'in tüm dosyalara özel erişime ihtiyacı vardır. Bu, parça etiketlerini doğrudan değiştirmemizi sağlar. Meta veri düzenlemeyi etkinleştirmek için lütfen sonraki ekranda bu izni verin.</string>
     <string name="musicbrainz_lookup">MusicBrainz\'te bul</string>
@@ -264,4 +253,6 @@
     <string name="musicbrainz_no_results">Uygun kayıt bulunamadı.</string>
     <string name="musicbrainz_match_score">Eşleşme güveni: %%%1$d</string>
     <string name="musicbrainz_applied">MusicBrainz tanımlayıcıları kaydedildi. Eksik yıl ve yer tutucu adlar tamamlandı.</string>
+    <string name="player_albums_queued_pair">%1$s kuyruğa alındı (%2$s)</string>
+    <string name="duplicates_summary_pair">%1$s · %2$s</string>
 </resources>

@@ -151,11 +151,9 @@
     <string name="dash_playlists_empty_hint_jellyfin">اضغط على مزامنة لجلب قوائم تشغيل Jellyfin الخاصة بك</string>
     <string name="dash_playlists_empty_hint_subsonic">اضغط على مزامنة لجلب قوائم التشغيل الخاصة بك</string>
     <string name="dash_playlists_empty_title">لم يتم مزامنة أي قوائم تشغيل بعد</string>
-    <string name="dash_playlists_synced_count">تم مزامنة %1$d قائمة تشغيل</string>
     <string name="dash_quick_actions">إجراءات سريعة</string>
     <string name="dash_quick_actions_jellyfin_subtitle">إدارة اتصال خادم Jellyfin الخاص بك.</string>
     <string name="dash_quick_actions_subsonic_subtitle">إدارة خوادم Navidrome وAirsonic والخوادم الأخرى المتوافقة مع Subsonic.</string>
-    <string name="dash_song_count">%1$d أغانٍ</string>
     <string name="dash_status_fetching_albums">جاري جلب قائمة الألبومات…</string>
     <string name="dash_status_fetching_playlists">جاري جلب قوائم التشغيل…</string>
     <string name="dash_status_fetching_songs_from_format">جاري جلب الأغاني من %1$s…</string>

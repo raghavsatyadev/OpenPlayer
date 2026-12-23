@@ -23,7 +23,6 @@
     <string name="presentation_batch_g_stats_timeline_metric_play_count_desc">Số lần bài hát được phát</string>
     <string name="presentation_batch_g_stats_timeline_metric_avg_session">Trung bình một phiên</string>
     <string name="presentation_batch_g_stats_timeline_metric_avg_session_desc">Độ dài trung bình mỗi phiên nghe</string>
-    <string name="presentation_batch_g_stats_n_plays">%1$d lượt phát</string>
     <string name="presentation_batch_g_stats_section_listening_timeline">Dòng thời gian nghe nhạc</string>
     <string name="presentation_batch_g_stats_empty_no_timeline_title">Chưa có dữ liệu dòng thời gian</string>
     <string name="presentation_batch_g_stats_empty_no_timeline_subtitle">Hãy nghe thêm nhạc để tạo biểu đồ dòng thời gian.</string>
@@ -94,15 +93,12 @@
     <string name="device_capabilities_metric_local_music">Nhạc cục bộ</string>
     <string name="device_capabilities_storage_title">Bộ nhớ</string>
     <string name="device_capabilities_storage_music_size">Dung lượng nhạc</string>
-    <string name="device_capabilities_storage_music_count">%1$d bài hát cục bộ</string>
     <string name="device_capabilities_storage_available">Còn trống</string>
     <string name="device_capabilities_storage_total">Tổng cộng %1$s</string>
     <string name="device_capabilities_storage_music_footprint">Tỷ lệ dung lượng nhạc</string>
     <string name="device_capabilities_storage_device_used">Đã sử dụng</string>
     <string name="device_capabilities_storage_percent">%1$d%%</string>
     <string name="device_capabilities_storage_less_than_one_percent">&lt; 1%</string>
-    <string name="device_capabilities_storage_cloud_count">%1$d bài hát đám mây</string>
-    <string name="device_capabilities_storage_unavailable_count">%1$d tệp không thể đọc</string>
     <string name="device_capabilities_playback_path_title">Đường dẫn phát lại</string>
     <string name="device_capabilities_buffer_frames">%1$d khung hình mỗi bộ đệm</string>
     <string name="device_capabilities_hifi_pcm_float">Hi-Fi PCM số thực (Float)</string>
@@ -113,10 +109,7 @@
     <string name="device_capabilities_offload_empty">Không có định dạng nén nào báo cáo hỗ trợ giải mã phần cứng.</string>
     <string name="device_capabilities_outputs_title">Đầu ra phát hiện được</string>
     <string name="device_capabilities_outputs_empty">Android không báo cáo tuyến đầu ra âm thanh nào.</string>
-    <string name="device_capabilities_renderers_count">%1$s bộ kết xuất (renderers)</string>
     <string name="device_capabilities_formats_title">Định dạng âm thanh</string>
-    <string name="device_capabilities_formats_supported_count">%1$d bài hát được hỗ trợ</string>
-    <string name="device_capabilities_formats_unknown_count">%1$d định dạng không xác định</string>
     <string name="device_capabilities_format_unsupported">Không báo cáo bộ giải mã</string>
     <string name="device_capabilities_format_hardware">Bộ giải mã phần cứng</string>
     <string name="device_capabilities_format_software">Bộ giải mã phần mềm</string>
@@ -125,11 +118,8 @@
     <string name="device_capabilities_findings_title">Kết quả tương thích</string>
     <string name="device_capabilities_finding_clear_title">Không có vấn đề tương thích lớn</string>
     <string name="device_capabilities_finding_clear_body">Các bài hát đã lập chỉ mục hoàn toàn khớp với bộ giải mã Android báo cáo trên thiết bị.</string>
-    <string name="device_capabilities_finding_unsupported_title">%1$d bài hát có thể không giải mã được tự nhiên</string>
     <string name="device_capabilities_finding_unsupported_body">Các định dạng cần kiểm tra: %1$s.</string>
-    <string name="device_capabilities_finding_resample_title">%1$d bài hát cục bộ có thể bị lấy mẫu lại (resample)</string>
     <string name="device_capabilities_finding_resample_body">Thư viện đạt tới %1$d Hz, cao hơn tần số lấy mẫu đầu ra hiện tại.</string>
-    <string name="device_capabilities_finding_unknown_title">%1$d bài hát có siêu dữ liệu không xác định</string>
     <string name="device_capabilities_finding_unknown_body">Quét lại toàn bộ thư viện có thể bổ sung thông tin MIME, tốc độ bit và tần số lấy mẫu còn thiếu.</string>
     <string name="device_capabilities_more_count">+%1$d mục khác</string>
     <string name="device_capabilities_output_builtin">Loa tích hợp</string>
@@ -233,7 +223,6 @@ Dấu gạch chéo ngược (\) có thể dùng để thoát ký tự phân tác
     <string name="presentation_batch_g_stats_overview_total_plays">Tổng lượt phát</string>
     <string name="presentation_batch_g_stats_overview_avg_per_day">Trung bình mỗi ngày</string>
     <string name="presentation_batch_g_stats_overview_top_track">Bài hát hàng đầu</string>
-    <string name="presentation_batch_g_stats_overview_top_track_line">%1$s • %2$d lượt phát</string>
     <string name="presentation_batch_g_recently_played_title">Đã phát gần đây</string>
     <string name="presentation_batch_g_lyrics_offset_minus_half">−.5</string>
     <string name="presentation_batch_g_lyrics_offset_minus_point_one">−.1</string>

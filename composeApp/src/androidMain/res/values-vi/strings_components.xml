@@ -158,7 +158,6 @@
     <string name="create_playlist_name_label">Tên danh sách phát</string>
     <string name="create_playlist_name_placeholder">Danh sách phát của tôi</string>
     <string name="action_create">Tạo</string>
-    <string name="playlist_picker_add_songs_title">Thêm %1$d bài hát vào…</string>
     <string name="playlist_picker_select_playlists">Chọn danh sách phát</string>
     <string name="search_playlists_hint">Tìm kiếm danh sách phát…</string>
 

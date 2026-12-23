@@ -335,7 +335,7 @@ fun UnifiedPlayerSheetV2(
                     visualOvershootScaleY.animateTo(
                         targetValue = 1f,
                         animationSpec = keyframes {
-                            durationMillis = 50
+                            durationMillis = 250
                             1.0f at 0
                             1.05f at 125
                             1.0f at 250

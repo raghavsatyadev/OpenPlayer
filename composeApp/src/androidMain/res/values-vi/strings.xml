@@ -149,13 +149,10 @@
     <string name="player_queue_name_selected_genres">Thể loại đã chọn</string>
     <string name="player_could_not_queue_genres">Không thể đưa các thể loại vào hàng đợi</string>
     <string name="player_only_first_n_albums_queued">Chỉ đưa %1$d album đầu tiên vào hàng đợi</string>
-    <string name="player_albums_queued_format">Đã đưa %1$d album vào hàng đợi (%2$d bài hát)</string>
     <string name="player_could_not_queue_albums">Không thể đưa album vào hàng đợi</string>
     <string name="player_only_first_n_albums_next">Chỉ phát tiếp theo %1$d album đầu tiên</string>
-    <string name="player_albums_will_play_next_format">Sẽ phát tiếp %1$d album</string>
     <string name="player_could_not_add_albums_next">Không thể thêm album để phát tiếp</string>
     <string name="player_only_first_n_albums_added_queue">Chỉ thêm %1$d album đầu tiên vào hàng đợi</string>
-    <string name="player_albums_added_to_queue_format">Đã thêm %1$d album vào hàng đợi</string>
     <string name="player_could_not_add_albums_queue">Không thể thêm album vào hàng đợi</string>
     <string name="player_all_songs_already_in_favorites">Tất cả các bài hát đã có trong danh sách yêu thích</string>
     <string name="player_no_songs_were_in_favorites">Không có bài hát nào trong danh sách yêu thích</string>
@@ -178,15 +175,11 @@
     <string name="metadata_restore_done">Đã khôi phục các bài hát bị gián đoạn khi lưu</string>
     <string name="metadata_restore_incomplete">Một số bài hát chưa thể khôi phục. Ứng dụng sẽ thử lại sau.</string>
     <string name="metadata_restore_permission_denied">Chưa khôi phục bài hát. Ứng dụng sẽ hỏi lại sau hoặc khi bạn chỉnh sửa.</string>
-    <string name="player_updating_n_songs">Đang cập nhật %1$d bài hát…</string>
-    <string name="player_batch_genre_updated_all">Đã cập nhật thành công %1$d bài hát!</string>
     <string name="player_batch_genre_updated_partial">Đã cập nhật %1$d bài hát. Thất bại: %2$d</string>
     <string name="playlist_restored_toast">Đã khôi phục danh sách phát</string>
     <string name="delete_songs_permanent_message">Thao tác này sẽ xóa vĩnh viễn các bài hát đã chọn khỏi thiết bị của bạn.</string>
     <string name="delete_action">Xóa</string>
-    <string name="sleep_timer_n_minutes_format">%1$d phút</string>
     <string name="sleep_timer_display_eot">Hết bài hát hiện tại</string>
-    <string name="sleep_timer_set_for_minutes_toast">Đã hẹn giờ ngủ sau %1$d phút</string>
     <string name="sleep_timer_cancelled_toast">Đã hủy hẹn giờ ngủ</string>
     <string name="sleep_timer_eot_no_song_toast">Không có bài hát nào đang phát để hẹn giờ dừng</string>
     <string name="sleep_timer_eot_song_changed_toast">Đã tắt hẹn giờ hết bài: bài hát đã đổi từ %1$s sang %2$s.</string>
@@ -209,11 +202,9 @@
     <string name="batch_edit_info_message">Chỉ các trường được sửa đổi mới được cập nhật. Để trống các trường để giữ nguyên giá trị hiện có.</string>
     <string name="batch_edit_mixed_values">(Nhiều giá trị khác nhau)</string>
     <string name="batch_edit_optional">(Tùy chọn - để trống để bỏ qua)</string>
-    <string name="batch_edit_success">Đã cập nhật thành công %d bài hát</string>
     <string name="batch_edit_partial_success">Đã cập nhật %1$d trên %2$d bài hát. Một số tệp không thể chỉnh sửa.</string>
     <string name="batch_edit_failed">Không thể cập nhật các bài hát</string>
     <string name="batch_edit_cover_art_heading">Ảnh bìa hàng loạt</string>
-    <string name="batch_edit_cover_art_hint">Thao tác này sẽ thay thế ảnh bìa cho tất cả %d bài hát đã chọn</string>
     <string name="batch_edit_set_cover_art">Đặt ảnh bìa cho tất cả</string>
     <string name="batch_edit_remove_all_art">Xóa toàn bộ ảnh bìa</string>
     <string name="batch_edit_multiple_covers">(Nhiều ảnh bìa khác nhau)</string>
@@ -226,7 +217,6 @@
     <string name="setcat_playback_speed">Tốc độ phát</string>
     <string name="duplicates_title">Bài hát trùng lặp</string>
     <string name="duplicates_none">Không tìm thấy bài hát trùng lặp nào.</string>
-    <string name="duplicates_summary">%1$d nhóm · %2$d bài hát</string>
     <string name="duplicates_group_count">%1$d bản sao</string>
     <string name="duplicates_group_title_format">%1$s — %2$s</string>
     <string name="setcat_find_duplicates_title">Tìm bài hát trùng lặp</string>
@@ -254,7 +244,6 @@
     <string name="cloud_downloads_empty_title">Chưa có bản tải xuống ngoại tuyến nào</string>
     <string name="cloud_downloads_empty_subtitle">Các bài hát đám mây bạn tải xuống sẽ xuất hiện tại đây.</string>
     <string name="cloud_download_selected">Tải xuống các bài hát đám mây đã chọn</string>
-    <string name="cloud_download_selected_count">Tải xuống %1$d bài hát đám mây</string>
     <string name="musicbrainz_lookup">Tìm trên MusicBrainz</string>
     <string name="musicbrainz_searching">Đang tìm bản ghi phù hợp…</string>
     <string name="musicbrainz_lookup_failed">Tra cứu MusicBrainz thất bại</string>
@@ -264,4 +253,6 @@
     <string name="musicbrainz_no_results">Không tìm thấy bản ghi phù hợp nào.</string>
     <string name="musicbrainz_match_score">Độ khớp: %1$d%%</string>
     <string name="musicbrainz_applied">Đã lưu mã định danh MusicBrainz. Đã bổ sung năm còn thiếu và tên bài hát.</string>
+    <string name="player_albums_queued_pair">Đã đưa %1$s vào hàng đợi (%2$s)</string>
+    <string name="duplicates_summary_pair">%1$s · %2$s</string>
 </resources>

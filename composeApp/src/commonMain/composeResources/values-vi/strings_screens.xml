@@ -234,7 +234,6 @@
     <string name="cd_contributor_avatar">Ảnh đại diện của %1$s</string>
     <string name="cd_contributor_icon">Biểu tượng của %1$s</string>
     <string name="screen_subsonic_dashboard_title">Bảng điều khiển Subsonic</string>
-    <string name="dash_playlists_synced_count">%1$d danh sách phát đã đồng bộ</string>
     <string name="dash_title_playlists">Danh sách phát</string>
     <string name="dash_library_playlist_title">Danh sách phát thư viện</string>
     <string name="dash_action_sync">Đồng bộ</string>
@@ -268,7 +267,6 @@
     <string name="dash_status_saving_songs_format">Đang lưu %1$d bài hát…</string>
     <string name="dash_status_no_songs_found">Không tìm thấy bài hát nào trên máy chủ</string>
     <string name="dash_status_library_sync_complete">Đồng bộ thư viện hoàn tất</string>
-    <string name="dash_song_count">%1$d bài hát</string>
     <string name="cd_sync">Đồng bộ</string>
     <string name="cd_logout">Đăng xuất</string>
     <string name="toast_playlist_created">Đã tạo danh sách phát</string>

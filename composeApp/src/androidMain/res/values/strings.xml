@@ -166,13 +166,10 @@
     <string name="player_queue_name_selected_genres">Selected Genres</string>
     <string name="player_could_not_queue_genres">Could not queue selected genres</string>
     <string name="player_only_first_n_albums_queued">Only the first %1$d albums were queued</string>
-    <string name="player_albums_queued_format">%1$d albums queued (%2$d songs)</string>
     <string name="player_could_not_queue_albums">Could not queue selected albums</string>
     <string name="player_only_first_n_albums_next">Only the first %1$d albums were added as next</string>
-    <string name="player_albums_will_play_next_format">%1$d albums will play next</string>
     <string name="player_could_not_add_albums_next">Could not add selected albums as next</string>
     <string name="player_only_first_n_albums_added_queue">Only the first %1$d albums were added to queue</string>
-    <string name="player_albums_added_to_queue_format">%1$d albums added to queue</string>
     <string name="player_could_not_add_albums_queue">Could not add selected albums to queue</string>
     <string name="player_all_songs_already_in_favorites">All songs already in favorites</string>
     <string name="player_no_songs_were_in_favorites">No songs were in favorites</string>
@@ -195,16 +192,12 @@
     <string name="metadata_restore_done">Restored the songs an interrupted save left incomplete</string>
     <string name="metadata_restore_incomplete">Some songs could not be restored yet. The app will try again later.</string>
     <string name="metadata_restore_permission_denied">Songs not restored. The app will ask again later or when you edit one.</string>
-    <string name="player_updating_n_songs">Updating %1$d songs…</string>
-    <string name="player_batch_genre_updated_all">Successfully updated %1$d songs!</string>
     <string name="player_batch_genre_updated_partial">Updated %1$d songs. Failed: %2$d</string>
     <string name="playlist_restored_toast">Playlist restored</string>
     <string name="delete_songs_permanent_message">These songs will be permanently deleted from your device and cannot be recovered.</string>
     <string name="delete_action">Delete</string>
 
-    <string name="sleep_timer_n_minutes_format">%1$d minutes</string>
     <string name="sleep_timer_display_eot">End of track</string>
-    <string name="sleep_timer_set_for_minutes_toast">Timer set for %1$d minutes.</string>
     <string name="sleep_timer_cancelled_toast">Timer cancelled.</string>
     <string name="sleep_timer_eot_no_song_toast">Cannot enable end of track: no active song.</string>
     <string name="sleep_timer_eot_song_changed_toast">End of track timer deactivated: song changed from %1$s to %2$s.</string>
@@ -228,12 +221,10 @@
     <string name="batch_edit_info_message">Only modified fields will be updated. Leave fields empty to keep existing values.</string>
     <string name="batch_edit_mixed_values">(Mixed values)</string>
     <string name="batch_edit_optional">(Optional - leave empty to skip)</string>
-    <string name="batch_edit_success">Successfully updated %d songs</string>
     <string name="batch_edit_partial_success">Updated %1$d of %2$d songs. Some files could not be edited.</string>
     <string name="batch_edit_failed">Failed to update songs</string>
 
     <string name="batch_edit_cover_art_heading">Batch Cover Art</string>
-    <string name="batch_edit_cover_art_hint">This will replace the cover art for all %d selected songs</string>
     <string name="batch_edit_set_cover_art">Set Cover Art for All</string>
     <string name="batch_edit_remove_all_art">Remove All Cover Art</string>
     <string name="batch_edit_multiple_covers">(Multiple different covers)</string>
@@ -250,7 +241,6 @@
 
     <string name="duplicates_title">Duplicate tracks</string>
     <string name="duplicates_none">No duplicate tracks found.</string>
-    <string name="duplicates_summary">%1$d groups · %2$d tracks</string>
     <string name="duplicates_group_count">%1$d copies</string>
     <string name="duplicates_group_title_format">%1$s — %2$s</string>
     <string name="setcat_find_duplicates_title">Find duplicate tracks</string>
@@ -279,7 +269,6 @@
     <string name="cloud_downloads_empty_title">No offline downloads</string>
     <string name="cloud_downloads_empty_subtitle">Download a cloud track and it appears here for offline play.</string>
     <string name="cloud_download_selected">Download selected cloud tracks</string>
-    <string name="cloud_download_selected_count">Download %1$d cloud tracks</string>
     <string name="musicbrainz_lookup">Find on MusicBrainz</string>
     <string name="musicbrainz_searching">Searching for recording matches…</string>
     <string name="musicbrainz_lookup_failed">MusicBrainz lookup failed</string>
@@ -297,4 +286,11 @@
     <string name="voice_browse_albums">Albums</string>
     <string name="voice_browse_songs">Songs</string>
     <string name="app_functions_display_description">Lets assistants play, shuffle and queue music from your OpenPlayer library, favorite the current song and add it to a playlist.</string>
+    <string name="home_explore_servers">Servers</string>
+    <string name="home_explore_stats">Stats</string>
+    <string name="home_connect_server">Connect Server</string>
+    <string name="file_explorer_scanning">Scanning…</string>
+    <string name="file_explorer_songs_99_plus">99+ songs</string>
+    <string name="player_albums_queued_pair">%1$s queued (%2$s)</string>
+    <string name="duplicates_summary_pair">%1$s · %2$s</string>
 </resources>

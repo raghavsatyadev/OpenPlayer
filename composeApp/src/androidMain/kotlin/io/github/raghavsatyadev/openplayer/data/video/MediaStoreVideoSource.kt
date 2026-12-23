@@ -15,6 +15,8 @@ import androidx.core.content.ContextCompat
 class MediaStoreVideoSource(private val context: Context) : LocalVideoSource {
     override fun hasPermission(): Boolean = hasVideoPermission(context)
 
+    override fun hasFullPermission(): Boolean = hasFullVideoPermission(context)
+
     override fun observeChanges(onChange: () -> Unit) {
         val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
             override fun onChange(selfChange: Boolean) = onChange()
@@ -39,7 +41,9 @@ class MediaStoreVideoSource(private val context: Context) : LocalVideoSource {
         )
         val posters = queryPosters()
         val result = mutableListOf<LocalVideo>()
-        context.contentResolver.query(collection, projection, null, null, null)?.use { c ->
+        val cursor = context.contentResolver.query(collection, projection, null, null, null)
+            ?: throw IllegalStateException("MediaStore video query returned null cursor")
+        cursor.use { c ->
             val idCol = c.getColumnIndexOrThrow(MediaStore.Video.Media._ID)
             val dataCol = c.getColumnIndexOrThrow(MediaStore.Video.Media.DATA)
             val nameCol = c.getColumnIndexOrThrow(MediaStore.Video.Media.DISPLAY_NAME)
@@ -99,12 +103,18 @@ class MediaStoreVideoSource(private val context: Context) : LocalVideoSource {
                 Manifest.permission.READ_EXTERNAL_STORAGE
             }
 
+        /** Full video library access (excludes Android 14+ partial "selected photos and videos"). */
+        fun hasFullVideoPermission(context: Context): Boolean =
+            ContextCompat.checkSelfPermission(context, videoPermission) == PackageManager.PERMISSION_GRANTED
+
         /** Full access, or Android 14's "selected photos and videos" partial access. */
         fun hasVideoPermission(context: Context): Boolean {
-            fun granted(p: String) = ContextCompat.checkSelfPermission(context, p) == PackageManager.PERMISSION_GRANTED
-            if (granted(videoPermission)) return true
+            if (hasFullVideoPermission(context)) return true
             return Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
-                granted(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
+                ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED,
+                ) == PackageManager.PERMISSION_GRANTED
         }
     }
 }

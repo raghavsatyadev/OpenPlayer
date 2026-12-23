@@ -25,7 +25,11 @@ fun HistoryImportSummaryBody(summary: HistoryImportSummary, onFinish: () -> Unit
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             text = if (summary.imported > 0) {
-                stringResource(Res.string.history_import_done_title, summary.imported)
+                org.jetbrains.compose.resources.pluralStringResource(
+                    Res.plurals.history_import_done_title,
+                    summary.imported,
+                    summary.imported,
+                )
             } else {
                 stringResource(Res.string.history_import_done_none)
             },

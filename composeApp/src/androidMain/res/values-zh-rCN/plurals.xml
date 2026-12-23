@@ -63,4 +63,79 @@
     <plurals name="time_ago_days">
         <item quantity="other">%d 天前</item>
     </plurals>
+    <plurals name="player_albums_will_play_next_format">
+        <item quantity="other">接下来播放 %1$d 个专辑</item>
+    </plurals>
+    <plurals name="player_albums_added_to_queue_format">
+        <item quantity="other">%1$d 个专辑已加入队列</item>
+    </plurals>
+    <plurals name="player_updating_n_songs">
+        <item quantity="other">正在更新 %1$d 首歌曲…</item>
+    </plurals>
+    <plurals name="player_batch_genre_updated_all">
+        <item quantity="other">成功更新 %1$d 首歌曲！</item>
+    </plurals>
+    <plurals name="batch_edit_success">
+        <item quantity="other">成功更新 %d 首歌曲</item>
+    </plurals>
+    <plurals name="batch_edit_cover_art_hint">
+        <item quantity="other">将会替换选中的 %d 首歌曲的封面</item>
+    </plurals>
+    <plurals name="cloud_download_selected_count">
+        <item quantity="other">下载 %1$d 首云端曲目</item>
+    </plurals>
+    <plurals name="sleep_timer_n_minutes_format">
+        <item quantity="other">%1$d 分钟</item>
+    </plurals>
+    <plurals name="sleep_timer_set_for_minutes_toast">
+        <item quantity="other">定时：%1$d 分钟</item>
+    </plurals>
+    <plurals name="playlist_picker_add_songs_title">
+        <item quantity="other">把 %1$d 首歌曲添加至…</item>
+    </plurals>
+    <plurals name="presentation_batch_g_stats_n_plays">
+        <item quantity="other">%1$d 次播放</item>
+    </plurals>
+    <plurals name="presentation_batch_g_stats_overview_top_track_line">
+        <item quantity="other">%1$s · %2$d 次播放</item>
+    </plurals>
+    <plurals name="dash_song_count">
+        <item quantity="other">%1$d 首歌曲</item>
+    </plurals>
+    <plurals name="dash_playlists_synced_count">
+        <item quantity="other">已同步 %1$d 个歌单</item>
+    </plurals>
+    <plurals name="device_capabilities_storage_music_count">
+        <item quantity="other">%1$d 首本地歌曲</item>
+    </plurals>
+    <plurals name="device_capabilities_storage_cloud_count">
+        <item quantity="other">%1$d 首云端歌曲</item>
+    </plurals>
+    <plurals name="device_capabilities_storage_unavailable_count">
+        <item quantity="other">%1$d 个文件无法读取</item>
+    </plurals>
+    <plurals name="device_capabilities_renderers_count">
+        <item quantity="other">%1$d 个渲染器</item>
+    </plurals>
+    <plurals name="device_capabilities_formats_supported_count">
+        <item quantity="other">%1$d 个支持的音轨</item>
+    </plurals>
+    <plurals name="device_capabilities_formats_unknown_count">
+        <item quantity="other">%1$d 个未知格式</item>
+    </plurals>
+    <plurals name="device_capabilities_finding_unsupported_title">
+        <item quantity="other">%1$d 首曲目可能无法原生解码</item>
+    </plurals>
+    <plurals name="device_capabilities_finding_resample_title">
+        <item quantity="other">%1$d 首本地曲目可能会被重采样</item>
+    </plurals>
+    <plurals name="device_capabilities_finding_unknown_title">
+        <item quantity="other">%1$d 首曲目元数据未知</item>
+    </plurals>
+    <plurals name="player_albums_queued_albums">
+        <item quantity="other">%1$d 个专辑</item>
+    </plurals>
+    <plurals name="duplicates_group_count">
+        <item quantity="other">%1$d 组</item>
+    </plurals>
 </resources>

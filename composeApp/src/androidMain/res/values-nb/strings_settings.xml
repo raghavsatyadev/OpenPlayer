@@ -110,6 +110,9 @@
     <string name="setcat_default_tab_label">Standardfane</string>
     <string name="setcat_diagnostics">Diagnostikk</string>
     <string name="setcat_excluded_directories_subtitle">Mapper her vil bli hoppet over ved skanning av biblioteket.</string>
+    <string name="hide_songs_deletes_user_data_warning">Å skjule sanger sletter også favorittene og sangtekstene deres.</string>
+    <string name="hide_songs_confirm_title">Skjule sanger?</string>
+    <string name="hide_songs_confirm_action">Skjul</string>
     <string name="setcat_excluded_directories_title">Ekskluderte mapper</string>
     <string name="setcat_experimental_subtitle">Eksperimenter med innlasting av spiller-UI.</string>
     <string name="setcat_experimental_title">Eksperimentelt</string>

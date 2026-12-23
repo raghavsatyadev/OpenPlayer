@@ -1029,7 +1029,8 @@ class OpenPlayerGlanceWidget : GlanceAppWidget() {
                                         actionRunCallback<PlayerControlActionCallback>(
                                             actionParametersOf(
                                                 PlayerActions.key to PlayerActions.PLAY_FROM_QUEUE,
-                                                PlayerActions.songIdKey to queueItem.id
+                                                PlayerActions.songIdKey to queueItem.id,
+                                                PlayerActions.queueIndexKey to queueItem.queueIndex
                                             )
                                         )
                                     ),

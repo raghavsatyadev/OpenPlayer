@@ -93,6 +93,35 @@ class LocalVideoRepository(
         return _videos.value
     }
 
+    /**
+     * Rescans now and returns every video when full video permission is granted, or null when
+     * video permission is missing, only partial ("selected photos and videos") access is granted,
+     * or MediaStore failed to return a cursor. Callers reconciling deletions must treat null as
+     * unavailable rather than an empty device.
+     */
+    suspend fun loadAllOrNull(): List<LocalVideo>? {
+        val granted = source.hasPermission()
+        _hasPermission.value = granted
+        if (!granted) {
+            _videos.value = emptyList()
+            return null
+        }
+        if (!observerRegistered) {
+            observerRegistered = true
+            source.observeChanges { changes.tryEmit(Unit) }
+        }
+        val loaded = withContext(Dispatchers.IO) {
+            runCatching { source.queryVideos() }
+                .onFailure { Logger.w(it) { "LocalVideoRepository: video query failed" } }
+                .getOrNull()
+        } ?: return null
+        _videos.value = loaded
+        if (!source.hasFullPermission()) {
+            return null
+        }
+        return loaded
+    }
+
     /** The best local video for [song], using the current matching settings. */
     fun bestMatchFor(song: Song): LocalVideo? {
         if (song.path.isBlank()) return null

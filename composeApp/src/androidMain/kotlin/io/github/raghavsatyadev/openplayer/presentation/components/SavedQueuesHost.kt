@@ -63,7 +63,11 @@ fun SavedQueuesHost(
                     }
                     if (plan.missingCount > 0) {
                         toaster.show(
-                            getString(Res.string.saved_queues_restore_missing, plan.missingCount),
+                            org.jetbrains.compose.resources.getPluralString(
+                                Res.plurals.saved_queues_restore_missing,
+                                plan.missingCount,
+                                plan.missingCount,
+                            ),
                             long = true
                         )
                     }

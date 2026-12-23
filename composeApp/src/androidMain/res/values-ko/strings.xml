@@ -43,7 +43,6 @@
     <string name="backup_progress_starting_backup_task">백업 작업 시작 중.</string>
     <string name="backup_progress_starting_task">복구 작업 시작 중.</string>
     <string name="batch_edit_cover_art_heading">일괄 커버 아트</string>
-    <string name="batch_edit_cover_art_hint">선택한 %d곡 모두의 커버 아트를 대체합니다</string>
     <string name="batch_edit_failed">곡 업데이트 실패</string>
     <string name="batch_edit_info_message">수정된 필드만 업데이트됩니다. 기존 값을 유지하려면 필드를 비워 두세요.</string>
     <string name="batch_edit_mixed_values">(혼합된 값)</string>
@@ -52,7 +51,6 @@
     <string name="batch_edit_partial_success">%2$d곡 중 %1$d곡이 업데이트되었습니다. 일부 파일은 편집할 수 없습니다.</string>
     <string name="batch_edit_remove_all_art">모든 커버 아트 제거</string>
     <string name="batch_edit_set_cover_art">모든 곡에 커버 아트 설정</string>
-    <string name="batch_edit_success">%d곡이 성공적으로 업데이트되었습니다</string>
     <string name="batch_edit_toolbar_title">%d곡 편집</string>
     <string name="cancel">취소</string>
     <string name="cd_switch_on">켜기</string>
@@ -69,7 +67,6 @@
     <string name="duplicates_group_count">사본 %1$d개</string>
     <string name="duplicates_group_title_format">%1$s — %2$s</string>
     <string name="duplicates_none">중복 트랙을 찾을 수 없습니다.</string>
-    <string name="duplicates_summary">그룹 %1$d개 · 트랙 %2$d개</string>
     <string name="duplicates_title">중복 트랙</string>
     <string name="error">오류</string>
     <string name="error_loading_album">앨범 데이터를 불러오는 중 오류 발생: %s</string>
@@ -118,13 +115,9 @@
     <string name="ok">확인</string>
     <string name="open_full_player">전체 플레이어 열기</string>
     <string name="play_playback">재생</string>
-    <string name="player_albums_added_to_queue_format">앨범 %1$d개가 대기열에 추가되었습니다</string>
-    <string name="player_albums_queued_format">%1$d개의 앨범 대기열 추가 (%2$d곡)</string>
-    <string name="player_albums_will_play_next_format">앨범 %1$d개가 다음에 재생됩니다</string>
     <string name="player_all_songs_already_in_favorites">모든 곡이 이미 즐겨찾기에 있습니다</string>
     <string name="player_batch_delete_files_deleted_skipped_format">%1$d개 파일 삭제됨 (%2$d개 건너뜀 - 재생 중)</string>
     <string name="player_batch_delete_partial_format">%2$d개 중 %1$d개 파일 삭제됨</string>
-    <string name="player_batch_genre_updated_all">%1$d곡이 성공적으로 업데이트되었습니다!</string>
     <string name="player_batch_genre_updated_partial">%1$d곡 업데이트됨. 실패: %2$d</string>
     <string name="player_cannot_delete_currently_playing">현재 재생 중인 곡은 삭제할 수 없습니다</string>
     <string name="player_could_not_add_albums_next">선택된 앨범을 다음에 재생으로 추가할 수 없습니다</string>
@@ -163,7 +156,6 @@
     <string name="player_queue_name_selected_albums">선택된 앨범</string>
     <string name="player_share_zip_failed_format">공유 실패: %1$s</string>
     <string name="player_song_not_found_in_list">현재 목록에서 곡을 찾을 수 없습니다</string>
-    <string name="player_updating_n_songs">%1$d곡 업데이트 중…</string>
     <string name="playlist_export_failed">내보내기 실패: %1$s</string>
     <string name="playlist_none_to_export">내보낼 플레이리스트가 없습니다</string>
     <string name="playlist_none_to_share">공유할 플레이리스트가 없습니다</string>
@@ -199,8 +191,6 @@
     <string name="sleep_timer_eot_stop_at_end_toast">트랙 끝에서 재생이 중지됩니다.</string>
     <string name="sleep_timer_label_current_track">현재 트랙</string>
     <string name="sleep_timer_label_previous_track">이전 트랙</string>
-    <string name="sleep_timer_n_minutes_format">%1$d분</string>
-    <string name="sleep_timer_set_for_minutes_toast">타이머가 %1$d분으로 설정되었습니다.</string>
     <string name="sleep_timer_ui_cancel_timer">타이머 취소</string>
     <string name="sleep_timer_ui_custom_time">사용자 지정 시간</string>
     <string name="sleep_timer_ui_end_of_current_track">현재 트랙 끝</string>
@@ -253,7 +243,6 @@
     <string name="cloud_downloads_empty_title">오프라인 다운로드 없음</string>
     <string name="cloud_downloads_empty_subtitle">다운로드한 클라우드 트랙이 여기에 표시됩니다.</string>
     <string name="cloud_download_selected">선택한 클라우드 트랙 다운로드</string>
-    <string name="cloud_download_selected_count">클라우드 트랙 %1$d개 다운로드</string>
     <string name="musicbrainz_lookup">MusicBrainz에서 찾기</string>
     <string name="musicbrainz_searching">일치하는 녹음 검색 중…</string>
     <string name="musicbrainz_lookup_failed">MusicBrainz 조회 실패</string>
@@ -264,4 +253,6 @@
     <string name="musicbrainz_match_score">일치도: %1$d%%</string>
     <string name="musicbrainz_applied">MusicBrainz 식별자가 저장되었습니다. 누락된 연도와 임시 이름이 보완되었습니다.</string>
     <string name="cloud_playlist_download">플레이리스트 다운로드</string>
+    <string name="player_albums_queued_pair">%1$s 대기열 추가 (%2$s)</string>
+    <string name="duplicates_summary_pair">%1$s · %2$s</string>
 </resources>

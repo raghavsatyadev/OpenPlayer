@@ -102,10 +102,21 @@ internal fun DuplicateSongsScreenContent(
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     item {
+                        val groupsLabel = org.jetbrains.compose.resources.pluralStringResource(
+                            Res.plurals.duplicates_group_count,
+                            uiState.groups.size,
+                            uiState.groups.size,
+                        )
+                        val tracksLabel = org.jetbrains.compose.resources.pluralStringResource(
+                            Res.plurals.stats_tracks_count,
+                            uiState.totalDuplicates,
+                            uiState.totalDuplicates,
+                        )
                         Text(
-                            text = stringResource(Res.string.duplicates_summary,
-                                uiState.groups.size,
-                                uiState.totalDuplicates
+                            text = stringResource(
+                                Res.string.duplicates_summary_pair,
+                                groupsLabel,
+                                tracksLabel,
                             ),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,

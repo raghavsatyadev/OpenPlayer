@@ -23,7 +23,6 @@
     <string name="presentation_batch_g_stats_timeline_metric_play_count_desc">How many sessions you completed per segment.</string>
     <string name="presentation_batch_g_stats_timeline_metric_avg_session">Avg. session</string>
     <string name="presentation_batch_g_stats_timeline_metric_avg_session_desc">Average listening length for each segment.</string>
-    <string name="presentation_batch_g_stats_n_plays">%1$d plays</string>
     <string name="presentation_batch_g_stats_section_listening_timeline">Listening timeline</string>
     <string name="presentation_batch_g_stats_empty_no_timeline_title">No listening data yet</string>
     <string name="presentation_batch_g_stats_empty_no_timeline_subtitle">Press play to start building your listening timeline</string>
@@ -94,15 +93,12 @@
     <string name="device_capabilities_metric_local_music">Local songs</string>
     <string name="device_capabilities_storage_title">Local Music Storage</string>
     <string name="device_capabilities_storage_music_size">Music size</string>
-    <string name="device_capabilities_storage_music_count">%1$d local songs</string>
     <string name="device_capabilities_storage_available">Available</string>
     <string name="device_capabilities_storage_total">%1$s total</string>
     <string name="device_capabilities_storage_music_footprint">Music footprint</string>
     <string name="device_capabilities_storage_device_used">Device used</string>
     <string name="device_capabilities_storage_percent">%1$d%%</string>
     <string name="device_capabilities_storage_less_than_one_percent">&lt;1%</string>
-    <string name="device_capabilities_storage_cloud_count">%1$d cloud songs</string>
-    <string name="device_capabilities_storage_unavailable_count">%1$d files not readable</string>
     <string name="device_capabilities_playback_path_title">Playback Path</string>
     <string name="device_capabilities_buffer_frames">%1$d frames per buffer</string>
     <string name="device_capabilities_hifi_pcm_float">Hi-Fi PCM Float</string>
@@ -113,10 +109,7 @@
     <string name="device_capabilities_offload_empty">No compressed format reported hardware offload support.</string>
     <string name="device_capabilities_outputs_title">Detected outputs</string>
     <string name="device_capabilities_outputs_empty">No output routes were reported by Android.</string>
-    <string name="device_capabilities_renderers_count">%1$s renderers</string>
     <string name="device_capabilities_formats_title">Format Compatibility</string>
-    <string name="device_capabilities_formats_supported_count">%1$d supported tracks</string>
-    <string name="device_capabilities_formats_unknown_count">%1$d unknown format</string>
     <string name="device_capabilities_format_unsupported">No decoder reported</string>
     <string name="device_capabilities_format_hardware">Hardware decoder</string>
     <string name="device_capabilities_format_software">Software decoder</string>
@@ -125,11 +118,8 @@
     <string name="device_capabilities_findings_title">Compatibility Findings</string>
     <string name="device_capabilities_finding_clear_title">No major incompatibilities</string>
     <string name="device_capabilities_finding_clear_body">Your indexed tracks match the decoders Android reports on this device.</string>
-    <string name="device_capabilities_finding_unsupported_title">%1$d tracks may not decode natively</string>
     <string name="device_capabilities_finding_unsupported_body">Formats to review: %1$s.</string>
-    <string name="device_capabilities_finding_resample_title">%1$d local tracks may be resampled</string>
     <string name="device_capabilities_finding_resample_body">The library reaches %1$d Hz, above the current output sample rate.</string>
-    <string name="device_capabilities_finding_unknown_title">%1$d tracks have unknown metadata</string>
     <string name="device_capabilities_finding_unknown_body">A full library rescan can fill missing MIME, bitrate, and sample-rate data.</string>
     <string name="device_capabilities_more_count">+%1$d more</string>
     <string name="device_capabilities_output_builtin">Built-in output</string>
@@ -233,7 +223,6 @@ Backslash (\) can be used to escape character delimiters.</string>
     <string name="presentation_batch_g_stats_overview_total_plays">Total plays</string>
     <string name="presentation_batch_g_stats_overview_avg_per_day">Avg per day</string>
     <string name="presentation_batch_g_stats_overview_top_track">Top track</string>
-    <string name="presentation_batch_g_stats_overview_top_track_line">%1$s • %2$d plays</string>
     <string name="presentation_batch_g_recently_played_title">Recently Played</string>
     <string name="presentation_batch_g_lyrics_offset_minus_half">−.5</string>
     <string name="presentation_batch_g_lyrics_offset_minus_point_one">−.1</string>

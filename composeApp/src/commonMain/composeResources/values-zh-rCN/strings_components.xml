@@ -148,7 +148,6 @@
     <string name="create_playlist_name_label">歌单名称</string>
     <string name="create_playlist_name_placeholder">我的歌单</string>
     <string name="action_create">创建</string>
-    <string name="playlist_picker_add_songs_title">把 %1$d 首歌曲添加至…</string>
     <string name="playlist_picker_select_playlists">选择歌单</string>
     <string name="search_playlists_hint">搜索歌单…</string>
 

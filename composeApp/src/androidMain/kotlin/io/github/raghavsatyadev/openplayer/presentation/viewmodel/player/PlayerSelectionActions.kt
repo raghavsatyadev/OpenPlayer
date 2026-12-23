@@ -119,11 +119,18 @@ class PlayerSelectionActions(
                         getString(Res.string.player_only_first_n_albums_queued, MAX_ALBUM_BATCH_SELECTION),
                     )
                 } else {
+                    val albumsLabel = org.jetbrains.compose.resources.getPluralString(
+                        Res.plurals.player_albums_queued_albums,
+                        resolvedSelection.albums.size,
+                        resolvedSelection.albums.size,
+                    )
+                    val songsLabel = org.jetbrains.compose.resources.getPluralString(
+                        Res.plurals.file_explorer_song_count,
+                        resolvedSelection.songs.size,
+                        resolvedSelection.songs.size,
+                    )
                     toast(
-                        getString(Res.string.player_albums_queued_format,
-                            resolvedSelection.albums.size,
-                            resolvedSelection.songs.size,
-                        ),
+                        getString(Res.string.player_albums_queued_pair, albumsLabel, songsLabel),
                     )
                 }
             } catch (e: Exception) {
@@ -149,7 +156,13 @@ class PlayerSelectionActions(
                 if (resolvedSelection.wasTrimmed) {
                     toast(getString(Res.string.player_only_first_n_albums_next, MAX_ALBUM_BATCH_SELECTION))
                 } else {
-                    toast(getString(Res.string.player_albums_will_play_next_format, resolvedSelection.albums.size))
+                    toast(
+                        org.jetbrains.compose.resources.getPluralString(
+                            Res.plurals.player_albums_will_play_next_format,
+                            resolvedSelection.albums.size,
+                            resolvedSelection.albums.size,
+                        )
+                    )
                 }
             } catch (e: Exception) {
                 Logger.withTag("PlayerViewModel").e(e) { "Error adding selected albums as next" }
@@ -174,7 +187,13 @@ class PlayerSelectionActions(
                 if (resolvedSelection.wasTrimmed) {
                     toast(getString(Res.string.player_only_first_n_albums_added_queue, MAX_ALBUM_BATCH_SELECTION))
                 } else {
-                    toast(getString(Res.string.player_albums_added_to_queue_format, resolvedSelection.albums.size))
+                    toast(
+                        org.jetbrains.compose.resources.getPluralString(
+                            Res.plurals.player_albums_added_to_queue_format,
+                            resolvedSelection.albums.size,
+                            resolvedSelection.albums.size,
+                        )
+                    )
                 }
             } catch (e: Exception) {
                 Logger.withTag("PlayerViewModel").e(e) { "Error adding selected albums to queue" }

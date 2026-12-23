@@ -139,11 +139,9 @@
     <string name="dash_playlists_empty_hint_jellyfin">Trykk på synk for å hente Jellyfin-spillelister</string>
     <string name="dash_playlists_empty_hint_subsonic">Trykk på synk for å hente spillelister</string>
     <string name="dash_playlists_empty_title">Ingen spillelister synkronisert ennå</string>
-    <string name="dash_playlists_synced_count">%1$d spillelister synkronisert</string>
     <string name="dash_quick_actions">Hurtighandlinger</string>
     <string name="dash_quick_actions_jellyfin_subtitle">Administrer din Jellyfin-tilkobling.</string>
     <string name="dash_quick_actions_subsonic_subtitle">Administrer Navidrome, Airsonic og andre Subsonic-kompatible servere.</string>
-    <string name="dash_song_count">%1$d sanger</string>
     <string name="dash_status_fetching_albums">Henter albumliste…</string>
     <string name="dash_status_fetching_playlists">Henter spillelister…</string>
     <string name="dash_status_fetching_songs_from_format">Henter sanger fra %1$s…</string>

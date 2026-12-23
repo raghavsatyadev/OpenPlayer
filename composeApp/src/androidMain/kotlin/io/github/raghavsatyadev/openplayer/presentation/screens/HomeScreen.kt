@@ -88,7 +88,8 @@ fun HomeScreen(
 ) {
     val context = LocalContext.current
     val isBenchmarkMode = remember {
-        (context as? android.app.Activity)?.intent?.getBooleanExtra("is_benchmark", false) ?: false
+        io.github.raghavsatyadev.openplayer.AppBuildInfo.benchmarkModeAllowed &&
+            ((context as? android.app.Activity)?.intent?.getBooleanExtra("is_benchmark", false) ?: false)
     }
     val settingsUiState by settingsViewModel.uiState.collectAsStateWithLifecycle()
     val dailyMixSongs by playerViewModel.dailyMixSongs.collectAsStateWithLifecycle()

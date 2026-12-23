@@ -158,7 +158,6 @@
     <string name="create_playlist_name_label">Playlist name</string>
     <string name="create_playlist_name_placeholder">My playlist</string>
     <string name="action_create">Create</string>
-    <string name="playlist_picker_add_songs_title">Add %1$d songs to…</string>
     <string name="playlist_picker_select_playlists">Select playlists</string>
     <string name="search_playlists_hint">Search for playlists…</string>
 

@@ -30,6 +30,7 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import io.github.raghavsatyadev.openplayer.resources.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,6 +44,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.raghavsatyadev.openplayer.data.model.Song
 import io.github.raghavsatyadev.openplayer.presentation.components.SmartImage
+import io.github.raghavsatyadev.openplayer.presentation.navigation.STATS_CONTAINER_KEY
+import io.github.raghavsatyadev.openplayer.presentation.navigation.StatsPillCorner
+import io.github.raghavsatyadev.openplayer.presentation.navigation.sharedContainer
 import io.github.raghavsatyadev.openplayer.presentation.components.subcomps.PlayingEqIcon
 import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
 import io.github.raghavsatyadev.openplayer.presentation.preview.PreviewFixtures
@@ -300,11 +304,18 @@ internal fun HomeExploreStrip(
             .padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        ExplorePill("Daily Mix", Res.drawable.rounded_instant_mix_24, onOpenDailyMix)
-        ExplorePill("Library", Res.drawable.rounded_library_music_24, onOpenLibrary)
-        ExplorePill("Servers", Res.drawable.rounded_cloud_filled_24, onOpenServers)
-        ExplorePill("Stats", Res.drawable.rounded_monitoring_24, onOpenStats)
-        ExplorePill("Equalizer", Res.drawable.rounded_music_note_24, onOpenEqualizer)
+        ExplorePill(stringResource(Res.string.presentation_batch_b_daily_mix_title), Res.drawable.rounded_instant_mix_24, onOpenDailyMix)
+        ExplorePill(stringResource(Res.string.tab_library), Res.drawable.rounded_library_music_24, onOpenLibrary)
+        ExplorePill(stringResource(Res.string.home_explore_servers), Res.drawable.rounded_cloud_filled_24, onOpenServers)
+        Box(
+            Modifier.sharedContainer(
+                key = STATS_CONTAINER_KEY,
+                cardCorner = StatsPillCorner,
+            )
+        ) {
+            ExplorePill(stringResource(Res.string.home_explore_stats), Res.drawable.rounded_monitoring_24, onOpenStats)
+        }
+        ExplorePill(stringResource(Res.string.settings_category_equalizer_title), Res.drawable.rounded_music_note_24, onOpenEqualizer)
     }
 }
 
@@ -421,7 +432,7 @@ internal fun HomeEmptyLibraryCard(
                         modifier = Modifier.size(18.dp),
                     )
                     Spacer(Modifier.width(6.dp))
-                    Text("Connect Server")
+                    Text(stringResource(Res.string.home_connect_server))
                 }
             }
         }

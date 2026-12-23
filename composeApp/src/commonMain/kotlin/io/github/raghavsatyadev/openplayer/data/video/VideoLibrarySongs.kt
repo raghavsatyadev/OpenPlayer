@@ -16,13 +16,47 @@ import java.util.concurrent.TimeUnit
  * and video, so they never collide with tracks) and its content URI points at the video, which
  * the music player plays audio-only.
  */
+data class VideoLibraryIdSnapshot(
+    val visibleIds: Set<Long>,
+    val allPresentIds: Set<Long>,
+    val visibleIdByPath: Map<String, Long> = emptyMap(),
+)
+
 class VideoLibrarySongs(
     private val videoRepository: LocalVideoRepository,
     private val videoPreferences: VideoPreferences,
     private val musicDao: MusicDao,
 ) {
+    /**
+     * Returns all present video IDs and the subset visible under current video library rules,
+     * or null when full video permission is missing or MediaStore is unreadable.
+     */
+    suspend fun idSnapshotOrNull(): VideoLibraryIdSnapshot? {
+        val allVideos = videoRepository.loadAllOrNull() ?: return null
+        val settings = videoPreferences.settingsFlow.first()
+        val visibleVideos = if (!settings.addToLibrary) {
+            emptyList()
+        } else {
+            VideoFolderFilter.apply(allVideos, settings.includedFolders, settings.excludedFolders)
+        }
+        val visibleIdByPath = HashMap<String, Long>(visibleVideos.size)
+        for (video in visibleVideos) {
+            if (video.path.isNotBlank()) {
+                visibleIdByPath[video.path] = video.id
+            }
+        }
+        return VideoLibraryIdSnapshot(
+            visibleIds = visibleVideos.mapTo(HashSet()) { it.id },
+            allPresentIds = allVideos.mapTo(HashSet()) { it.id },
+            visibleIdByPath = visibleIdByPath,
+        )
+    }
+
     /** Ids of the videos that belong in the library now. Rows not in here get removed. */
     suspend fun currentIds(): Set<Long> = allowedVideos().mapTo(HashSet()) { it.id }
+
+    /** Ids of all videos currently present in MediaStore, regardless of library visibility rules. */
+    suspend fun allPresentIds(): Set<Long> = videoRepository.loadAll().mapTo(HashSet()) { it.id }
 
     /**
      * Rows to save: every allowed video when [rebuild] is set (the library is rebuilt from

@@ -110,6 +110,9 @@
     <string name="setcat_default_tab_label">علامة التبويب الافتراضية</string>
     <string name="setcat_diagnostics">التشخيص والأعطال</string>
     <string name="setcat_excluded_directories_subtitle">سيتم تخطي المجلدات الموجودة هنا أثناء فحص مكتبتك.</string>
+    <string name="hide_songs_deletes_user_data_warning">إخفاء الأغاني يحذف أيضاً مفضلاتها وكلماتها.</string>
+    <string name="hide_songs_confirm_title">إخفاء الأغاني؟</string>
+    <string name="hide_songs_confirm_action">إخفاء</string>
     <string name="setcat_excluded_directories_title">المجلدات المستبعدة</string>
     <string name="setcat_experimental_subtitle">تجارب ومفاتيح تبديل لتحميل واجهة المستخدم للمشغل.</string>
     <string name="setcat_experimental_title">تجريبي</string>

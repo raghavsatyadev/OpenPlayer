@@ -152,7 +152,11 @@ fun TimerOptionsBottomSheet(
                 val timerDisplayText = if (currentMinutes == 0) {
                     stringResource(Res.string.sleep_timer_ui_slider_label_timer)
                 } else {
-                    stringResource(Res.string.sleep_timer_n_minutes_format, currentMinutes)
+                    org.jetbrains.compose.resources.pluralStringResource(
+                        Res.plurals.sleep_timer_n_minutes_format,
+                        currentMinutes,
+                        currentMinutes,
+                    )
                 }
                 Text(
                     text = timerDisplayText,

@@ -40,6 +40,9 @@
     <string name="setcat_library_structure">曲库结构</string>
     <string name="setcat_excluded_directories_title">排除目录</string>
     <string name="setcat_excluded_directories_subtitle">扫描曲库时将跳过此处的文件夹</string>
+    <string name="hide_songs_deletes_user_data_warning">隐藏歌曲也会同时删除它们的收藏和歌词。</string>
+    <string name="hide_songs_confirm_title">隐藏歌曲？</string>
+    <string name="hide_songs_confirm_action">隐藏</string>
     <string name="setcat_artists_title">歌手</string>
     <string name="setcat_artists_subtitle">多歌手解析与整理相关选项</string>
     <string name="setcat_filtering">过滤</string>

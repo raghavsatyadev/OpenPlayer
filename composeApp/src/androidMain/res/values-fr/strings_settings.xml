@@ -110,6 +110,9 @@
     <string name="setcat_default_tab_label">Onglet par défaut</string>
     <string name="setcat_diagnostics">Diagnostics</string>
     <string name="setcat_excluded_directories_subtitle">Les dossiers listés ici seront ignorés lors de l\'analyse.</string>
+    <string name="hide_songs_deletes_user_data_warning">Masquer des titres supprime aussi leurs favoris et leurs paroles.</string>
+    <string name="hide_songs_confirm_title">Masquer les titres ?</string>
+    <string name="hide_songs_confirm_action">Masquer</string>
     <string name="setcat_excluded_directories_title">Répertoires exclus</string>
     <string name="setcat_experimental_subtitle">Expérimentations de chargement de l\'interface du lecteur.</string>
     <string name="setcat_experimental_title">Expérimental</string>

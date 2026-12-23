@@ -316,7 +316,11 @@ private fun JellyfinDashboardContent(
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = stringResource(Res.string.dash_playlists_synced_count, playlists.size),
+                            text = org.jetbrains.compose.resources.pluralStringResource(
+                                Res.plurals.dash_playlists_synced_count,
+                                playlists.size,
+                                playlists.size,
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             fontFamily = RoundedSans,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -858,7 +862,11 @@ private fun JellyfinPlaylistCard(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = stringResource(Res.string.dash_song_count, playlist.songCount),
+                    text = org.jetbrains.compose.resources.pluralStringResource(
+                        Res.plurals.dash_song_count,
+                        playlist.songCount,
+                        playlist.songCount,
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     fontFamily = RoundedSans,
                     color = MaterialTheme.colorScheme.onSurfaceVariant

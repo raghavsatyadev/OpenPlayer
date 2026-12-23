@@ -126,4 +126,154 @@
         <item quantity="many">%d дней назад</item>
         <item quantity="other">%d дня назад</item>
     </plurals>
+    <plurals name="player_albums_will_play_next_format">
+        <item quantity="one">Следующим будет воспроизведён %1$d альбом</item>
+        <item quantity="few">Следующими будут воспроизведены %1$d альбома</item>
+        <item quantity="many">Следующими будут воспроизведены %1$d альбомов</item>
+        <item quantity="other">Следующими будут воспроизведены альбомы: %1$d</item>
+    </plurals>
+    <plurals name="player_albums_added_to_queue_format">
+        <item quantity="one">Добавлен в очередь %1$d альбом</item>
+        <item quantity="few">Добавлено в очередь %1$d альбома</item>
+        <item quantity="many">Добавлено в очередь %1$d альбомов</item>
+        <item quantity="other">Добавлено в очередь: %1$d альбомов</item>
+    </plurals>
+    <plurals name="player_updating_n_songs">
+        <item quantity="one">Обновление %1$d трека…</item>
+        <item quantity="few">Обновление %1$d треков…</item>
+        <item quantity="many">Обновление %1$d треков…</item>
+        <item quantity="other">Обновление %1$d треков…</item>
+    </plurals>
+    <plurals name="player_batch_genre_updated_all">
+        <item quantity="one">Успешно обновлён %1$d трек!</item>
+        <item quantity="few">Успешно обновлено %1$d трека!</item>
+        <item quantity="many">Успешно обновлено %1$d треков!</item>
+        <item quantity="other">Успешно обновлено %1$d треков!</item>
+    </plurals>
+    <plurals name="batch_edit_success">
+        <item quantity="one">Успешно обновлён %d трек</item>
+        <item quantity="few">Успешно обновлено %d трека</item>
+        <item quantity="many">Успешно обновлено %d треков</item>
+        <item quantity="other">Успешно обновлено %d треков</item>
+    </plurals>
+    <plurals name="batch_edit_cover_art_hint">
+        <item quantity="one">Это заменит обложку для %d выбранного трека</item>
+        <item quantity="few">Это заменит обложку для всех %d выбранных треков</item>
+        <item quantity="many">Это заменит обложку для всех %d выбранных треков</item>
+        <item quantity="other">Это заменит обложку для всех %d выбранных треков</item>
+    </plurals>
+    <plurals name="cloud_download_selected_count">
+        <item quantity="one">Скачать %1$d облачный трек</item>
+        <item quantity="few">Скачать %1$d облачных трека</item>
+        <item quantity="many">Скачать %1$d облачных треков</item>
+        <item quantity="other">Скачать облачные треки: %1$d</item>
+    </plurals>
+    <plurals name="sleep_timer_n_minutes_format">
+        <item quantity="one">%1$d минута</item>
+        <item quantity="few">%1$d минуты</item>
+        <item quantity="many">%1$d минут</item>
+        <item quantity="other">%1$d минут</item>
+    </plurals>
+    <plurals name="sleep_timer_set_for_minutes_toast">
+        <item quantity="one">Таймер установлен на %1$d минуту.</item>
+        <item quantity="few">Таймер установлен на %1$d минуты.</item>
+        <item quantity="many">Таймер установлен на %1$d минут.</item>
+        <item quantity="other">Таймер установлен на %1$d мин.</item>
+    </plurals>
+    <plurals name="playlist_picker_add_songs_title">
+        <item quantity="one">Добавить %1$d трек в…</item>
+        <item quantity="few">Добавить %1$d трека в…</item>
+        <item quantity="many">Добавить %1$d треков в…</item>
+        <item quantity="other">Добавить %1$d треков в…</item>
+    </plurals>
+    <plurals name="presentation_batch_g_stats_n_plays">
+        <item quantity="one">%1$d воспроизведение</item>
+        <item quantity="few">%1$d воспроизведения</item>
+        <item quantity="many">%1$d воспроизведений</item>
+        <item quantity="other">%1$d воспроизведений</item>
+    </plurals>
+    <plurals name="presentation_batch_g_stats_overview_top_track_line">
+        <item quantity="one">%1$s • %2$d прослушивание</item>
+        <item quantity="few">%1$s • %2$d прослушивания</item>
+        <item quantity="many">%1$s • %2$d прослушиваний</item>
+        <item quantity="other">%1$s • %2$d прослушиваний</item>
+    </plurals>
+    <plurals name="dash_song_count">
+        <item quantity="one">%1$d песня</item>
+        <item quantity="few">%1$d песни</item>
+        <item quantity="many">%1$d песен</item>
+        <item quantity="other">%1$d песен</item>
+    </plurals>
+    <plurals name="dash_playlists_synced_count">
+        <item quantity="one">%1$d плейлист синхронизирован</item>
+        <item quantity="few">%1$d плейлиста синхронизировано</item>
+        <item quantity="many">%1$d плейлистов синхронизировано</item>
+        <item quantity="other">%1$d плейлистов синхронизировано</item>
+    </plurals>
+    <plurals name="device_capabilities_storage_music_count">
+        <item quantity="one">%1$d локальный трек</item>
+        <item quantity="few">%1$d локальных трека</item>
+        <item quantity="many">%1$d локальных треков</item>
+        <item quantity="other">%1$d локальных треков</item>
+    </plurals>
+    <plurals name="device_capabilities_storage_cloud_count">
+        <item quantity="one">%1$d облачный трек</item>
+        <item quantity="few">%1$d облачных трека</item>
+        <item quantity="many">%1$d облачных треков</item>
+        <item quantity="other">%1$d облачных треков</item>
+    </plurals>
+    <plurals name="device_capabilities_storage_unavailable_count">
+        <item quantity="one">%1$d файл недоступен для чтения</item>
+        <item quantity="few">%1$d файла недоступно для чтения</item>
+        <item quantity="many">%1$d файлов недоступно для чтения</item>
+        <item quantity="other">%1$d файлов недоступно для чтения</item>
+    </plurals>
+    <plurals name="device_capabilities_renderers_count">
+        <item quantity="one">%1$d рендерер</item>
+        <item quantity="few">%1$d рендерера</item>
+        <item quantity="many">%1$d рендереров</item>
+        <item quantity="other">%1$d рендереров</item>
+    </plurals>
+    <plurals name="device_capabilities_formats_supported_count">
+        <item quantity="one">%1$d поддерживаемый трек</item>
+        <item quantity="few">%1$d поддерживаемых трека</item>
+        <item quantity="many">%1$d поддерживаемых треков</item>
+        <item quantity="other">%1$d поддерживаемых треков</item>
+    </plurals>
+    <plurals name="device_capabilities_formats_unknown_count">
+        <item quantity="one">%1$d неизвестный формат</item>
+        <item quantity="few">%1$d неизвестных формата</item>
+        <item quantity="many">%1$d неизвестных форматов</item>
+        <item quantity="other">%1$d неизвестных форматов</item>
+    </plurals>
+    <plurals name="device_capabilities_finding_unsupported_title">
+        <item quantity="one">%1$d трек может не декодироваться штатно</item>
+        <item quantity="few">%1$d трека могут не декодироваться штатно</item>
+        <item quantity="many">%1$d треков могут не декодироваться штатно</item>
+        <item quantity="other">%1$d треков могут не декодироваться штатно</item>
+    </plurals>
+    <plurals name="device_capabilities_finding_resample_title">
+        <item quantity="one">%1$d локальный трек может подвергаться ресемплингу</item>
+        <item quantity="few">%1$d локальных трека могут подвергаться ресемплингу</item>
+        <item quantity="many">%1$d локальных треков могут подвергаться ресемплингу</item>
+        <item quantity="other">%1$d локальных треков могут подвергаться ресемплингу</item>
+    </plurals>
+    <plurals name="device_capabilities_finding_unknown_title">
+        <item quantity="one">%1$d трек имеет неизвестные метаданные</item>
+        <item quantity="few">%1$d трека имеют неизвестные метаданные</item>
+        <item quantity="many">%1$d треков имеют неизвестные метаданные</item>
+        <item quantity="other">%1$d треков имеют неизвестные метаданные</item>
+    </plurals>
+    <plurals name="player_albums_queued_albums">
+        <item quantity="one">%1$d альбом</item>
+        <item quantity="few">%1$d альбома</item>
+        <item quantity="many">%1$d альбомов</item>
+        <item quantity="other">%1$d альбома</item>
+    </plurals>
+    <plurals name="duplicates_group_count">
+        <item quantity="one">%1$d группа</item>
+        <item quantity="few">%1$d группы</item>
+        <item quantity="many">%1$d групп</item>
+        <item quantity="other">%1$d группы</item>
+    </plurals>
 </resources>

@@ -634,8 +634,10 @@ private fun LocalMusicStorageCard(
             InfoTile(
                 label = stringResource(Res.string.device_capabilities_storage_music_size),
                 value = musicSize,
-                supporting = stringResource(Res.string.device_capabilities_storage_music_count,
-                    storageSummary.localSongCount
+                supporting = org.jetbrains.compose.resources.pluralStringResource(
+                    Res.plurals.device_capabilities_storage_music_count,
+                    storageSummary.localSongCount,
+                    storageSummary.localSongCount,
                 ),
                 modifier = Modifier.weight(1f)
             )
@@ -668,15 +670,19 @@ private fun LocalMusicStorageCard(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (storageSummary.cloudSongCount > 0) {
                     TonalChip(
-                        text = stringResource(Res.string.device_capabilities_storage_cloud_count,
-                            storageSummary.cloudSongCount
+                        text = org.jetbrains.compose.resources.pluralStringResource(
+                            Res.plurals.device_capabilities_storage_cloud_count,
+                            storageSummary.cloudSongCount,
+                            storageSummary.cloudSongCount,
                         )
                     )
                 }
                 if (storageSummary.unavailableLocalFileCount > 0) {
                     TonalChip(
-                        text = stringResource(Res.string.device_capabilities_storage_unavailable_count,
-                            storageSummary.unavailableLocalFileCount
+                        text = org.jetbrains.compose.resources.pluralStringResource(
+                            Res.plurals.device_capabilities_storage_unavailable_count,
+                            storageSummary.unavailableLocalFileCount,
+                            storageSummary.unavailableLocalFileCount,
                         ),
                         containerColor = MaterialTheme.colorScheme.errorContainer,
                         contentColor = MaterialTheme.colorScheme.onErrorContainer
@@ -779,7 +785,13 @@ private fun PlaybackPathCard(
                 InfoTile(
                     label = stringResource(Res.string.presentation_batch_g_device_section_exoplayer),
                     value = exo.version,
-                    supporting = stringResource(Res.string.device_capabilities_renderers_count, exo.renderers),
+                    supporting = exo.renderers.toIntOrNull()?.let { count ->
+                        org.jetbrains.compose.resources.pluralStringResource(
+                            Res.plurals.device_capabilities_renderers_count,
+                            count,
+                            count,
+                        )
+                    } ?: exo.renderers,
                     icon = vectorResource(Res.drawable.rounded_memory_filled_24),
                     modifier = Modifier.weight(1f)
                 )
@@ -831,15 +843,19 @@ private fun FormatCompatibilityCard(
         playbackCompatibility?.let { compatibility ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TonalChip(
-                    text = stringResource(Res.string.device_capabilities_formats_supported_count,
-                        compatibility.supportedLibrarySongCount
+                    text = org.jetbrains.compose.resources.pluralStringResource(
+                        Res.plurals.device_capabilities_formats_supported_count,
+                        compatibility.supportedLibrarySongCount,
+                        compatibility.supportedLibrarySongCount,
                     ),
                     leadingIcon = vectorResource(Res.drawable.rounded_check_circle_filled_24)
                 )
                 if (compatibility.unknownFormatSongCount > 0) {
                     TonalChip(
-                        text = stringResource(Res.string.device_capabilities_formats_unknown_count,
-                            compatibility.unknownFormatSongCount
+                        text = org.jetbrains.compose.resources.pluralStringResource(
+                            Res.plurals.device_capabilities_formats_unknown_count,
+                            compatibility.unknownFormatSongCount,
+                            compatibility.unknownFormatSongCount,
                         ),
                         leadingIcon = vectorResource(Res.drawable.rounded_info_filled_24)
                     )
@@ -876,8 +892,10 @@ private fun PlaybackFindingsCard(
         if (compatibility.unsupportedLibrarySongCount > 0) {
             FindingRow(
                 icon = vectorResource(Res.drawable.rounded_error_24),
-                title = stringResource(Res.string.device_capabilities_finding_unsupported_title,
-                    compatibility.unsupportedLibrarySongCount
+                title = org.jetbrains.compose.resources.pluralStringResource(
+                    Res.plurals.device_capabilities_finding_unsupported_title,
+                    compatibility.unsupportedLibrarySongCount,
+                    compatibility.unsupportedLibrarySongCount,
                 ),
                 body = stringResource(Res.string.device_capabilities_finding_unsupported_body,
                     compatibility.unsupportedFormats.take(4).joinToString(", ")
@@ -890,8 +908,10 @@ private fun PlaybackFindingsCard(
             Spacer(Modifier.height(8.dp))
             FindingRow(
                 icon = vectorResource(Res.drawable.rounded_warning_filled_24),
-                title = stringResource(Res.string.device_capabilities_finding_resample_title,
-                    compatibility.resampledLocalSongCount
+                title = org.jetbrains.compose.resources.pluralStringResource(
+                    Res.plurals.device_capabilities_finding_resample_title,
+                    compatibility.resampledLocalSongCount,
+                    compatibility.resampledLocalSongCount,
                 ),
                 body = stringResource(Res.string.device_capabilities_finding_resample_body,
                     compatibility.maxLocalSampleRate ?: 0
@@ -904,8 +924,10 @@ private fun PlaybackFindingsCard(
             Spacer(Modifier.height(8.dp))
             FindingRow(
                 icon = vectorResource(Res.drawable.rounded_info_filled_24),
-                title = stringResource(Res.string.device_capabilities_finding_unknown_title,
-                    compatibility.unknownFormatSongCount
+                title = org.jetbrains.compose.resources.pluralStringResource(
+                    Res.plurals.device_capabilities_finding_unknown_title,
+                    compatibility.unknownFormatSongCount,
+                    compatibility.unknownFormatSongCount,
                 ),
                 body = stringResource(Res.string.device_capabilities_finding_unknown_body),
                 tone = FindingTone.Info
