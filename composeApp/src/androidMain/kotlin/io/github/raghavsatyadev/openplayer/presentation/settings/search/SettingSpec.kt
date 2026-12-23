@@ -27,7 +27,7 @@ data class SettingSpec(
     val keywordsStatic: List<String> = emptyList(),
     val getValue: ((SettingsUiState) -> Boolean)? = null,
     val onToggle: ((SettingsViewModel, Boolean) -> Unit)? = null,
-    val onAction: ((AppNavigator) -> Unit)? = null
+    val onAction: ((AppNavigator, SettingsViewModel) -> Unit)? = null
 ) {
     /** The subscreen with this row highlighted (screens without highlight support ignore it). */
     fun createNavigationRoute(): Screen = subscreenRoute.withHighlight(itemKey)

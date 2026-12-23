@@ -25,7 +25,7 @@
     <plurals name="presentation_batch_e_n_songs_selected">
         <item quantity="other">곡 %d개 선택됨</item>
     </plurals>
-    <string name="presentation_batch_e_new_playlist_hint">\'새 플레이리스트\' 버튼을 눌러 시작하세요.</string>
+    <string name="presentation_batch_e_new_playlist_hint">\'%1$s\' 버튼을 눌러 시작하세요.</string>
     <string name="presentation_batch_e_next_up">다음 트랙</string>
     <string name="presentation_batch_e_no_playlist_created">생성된 플레이리스트가 없습니다.</string>
     <string name="presentation_batch_e_no_songs_match_query">\"%1$s\"와(과) 일치하는 곡이 없습니다</string>

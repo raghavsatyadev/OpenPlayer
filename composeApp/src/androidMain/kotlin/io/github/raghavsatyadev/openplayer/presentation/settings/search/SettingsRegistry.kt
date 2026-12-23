@@ -96,7 +96,7 @@ object SettingsRegistry {
                 keywordsStatic = listOf(
                     "stats", "statistics", "listening", "history", "habits", "top songs", "most played", "heavy rotation"
                 ),
-                onAction = { it.navigateSafely(Screen.Stats()) }
+                onAction = { navigator, _ -> navigator.navigateSafely(Screen.Stats()) }
             ),
             SettingSpec(
                 id = "library_min_duration",
@@ -1016,6 +1016,16 @@ object SettingsRegistry {
             ),
 
             // --- ABOUT ---
+            SettingSpec(
+                id = "setup_guide",
+                titleStatic = "Re-run Setup Guide",
+                subtitleStatic = "Permissions, folders, servers & lyrics",
+                category = SettingsCategory.ABOUT,
+                subscreenRoute = Screen.SettingsCategory("about"),
+                type = SettingType.ACTION,
+                keywordsStatic = listOf("setup", "guide", "onboarding", "tutorial", "welcome", "permissions", "intro"),
+                onAction = { _, settingsViewModel -> settingsViewModel.resetSetupFlow() }
+            ),
             SettingSpec(
                 id = "about_app",
                 itemKey = "item_about_app",

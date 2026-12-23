@@ -28,7 +28,7 @@
         <item quantity="many">Выбрано %1$d треков</item>
         <item quantity="other">Выбрано %1$d треков</item>
     </plurals>
-    <string name="presentation_batch_e_new_playlist_hint">Нажмите кнопку «Новый плейлист», чтобы начать.</string>
+    <string name="presentation_batch_e_new_playlist_hint">Нажмите кнопку «%1$s», чтобы начать.</string>
     <string name="presentation_batch_e_next_up">Далее</string>
     <string name="presentation_batch_e_no_playlist_created">Плейлисты не созданы.</string>
     <string name="presentation_batch_e_no_songs_match_query">Нет совпадений для «%1$s»</string>

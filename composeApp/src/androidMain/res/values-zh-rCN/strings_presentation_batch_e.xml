@@ -35,7 +35,7 @@
     </plurals>
 
     <string name="presentation_batch_e_no_playlist_created">尚未创建任何歌单。</string>
-    <string name="presentation_batch_e_new_playlist_hint">点击“新建歌单”按钮开始创建。</string>
+    <string name="presentation_batch_e_new_playlist_hint">点击“%1$s”按钮开始创建。</string>
 
     <string name="presentation_batch_e_create_playlist_title">新建歌单</string>
     <string name="presentation_batch_e_create_playlist_subtitle">选择创建方式。</string>

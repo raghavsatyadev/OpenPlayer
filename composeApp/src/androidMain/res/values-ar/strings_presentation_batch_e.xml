@@ -30,7 +30,7 @@
         <item quantity="many">تم تحديد %d أغنية</item>
         <item quantity="other">تم تحديد %d أغنية</item>
     </plurals>
-    <string name="presentation_batch_e_new_playlist_hint">المس زر "قائمة تشغيل جديدة" للبدء.</string>
+    <string name="presentation_batch_e_new_playlist_hint">المس زر "%1$s" للبدء.</string>
     <string name="presentation_batch_e_next_up">التالي في القائمة</string>
     <string name="presentation_batch_e_no_playlist_created">لم يتم إنشاء أي قائمة تشغيل بعد.</string>
     <string name="presentation_batch_e_no_songs_match_query">لا توجد أغانٍ تطابق \"%1$s\"</string>

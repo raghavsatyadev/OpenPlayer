@@ -156,7 +156,7 @@ fun SettingsSearchResultsContent(
                                     subtitle = resultItem.matchedSubtitle,
                                     accentColor = accentColor,
                                     onClick = {
-                                        spec.onAction?.invoke(navController) ?: run {
+                                        spec.onAction?.invoke(navController, settingsViewModel) ?: run {
                                             navController.navigateSafely(spec.createNavigationRoute())
                                         }
                                     },

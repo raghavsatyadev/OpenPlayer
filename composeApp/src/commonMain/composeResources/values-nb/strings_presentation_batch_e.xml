@@ -26,7 +26,7 @@
         <item quantity="one">%1$d sang valgt</item>
         <item quantity="other">%1$d sanger valgt</item>
     </plurals>
-    <string name="presentation_batch_e_new_playlist_hint">Trykk på «Ny spilleliste»-knappen for å starte.</string>
+    <string name="presentation_batch_e_new_playlist_hint">Trykk på «%1$s»-knappen for å starte.</string>
     <string name="presentation_batch_e_next_up">Neste</string>
     <string name="presentation_batch_e_no_playlist_created">Ingen spillelister er opprettet ennå.</string>
     <string name="presentation_batch_e_no_songs_match_query">Ingen sanger samsvarer med "%1$s"</string>

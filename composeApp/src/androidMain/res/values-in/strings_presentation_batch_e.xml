@@ -26,7 +26,7 @@
         <item quantity="one">%d lagu terpilih</item>
         <item quantity="other">%d lagu terpilih</item>
     </plurals>
-    <string name="presentation_batch_e_new_playlist_hint">Sentuh tombol \'Playlist Baru\' untuk memulai.</string>
+    <string name="presentation_batch_e_new_playlist_hint">Sentuh tombol \'%1$s\' untuk memulai.</string>
     <string name="presentation_batch_e_next_up">Berikutnya</string>
     <string name="presentation_batch_e_no_playlist_created">Belum ada playlist yang dibuat.</string>
     <string name="presentation_batch_e_no_songs_match_query">Tidak ada lagu yang cocok dengan \"%1$s\"</string>

@@ -26,7 +26,7 @@
         <item quantity="one">%d Song ausgewählt</item>
         <item quantity="other">%d Songs ausgewählt</item>
     </plurals>
-    <string name="presentation_batch_e_new_playlist_hint">\"Neue Playlist\" antippen, um zu beginnen.</string>
+    <string name="presentation_batch_e_new_playlist_hint">\"%1$s\" antippen, um zu beginnen.</string>
     <string name="presentation_batch_e_next_up">Als nächstes</string>
     <string name="presentation_batch_e_no_playlist_created">Noch keine Playlist erstellt.</string>
     <string name="presentation_batch_e_no_songs_match_query">Keine Songs für \"%1$s\"</string>

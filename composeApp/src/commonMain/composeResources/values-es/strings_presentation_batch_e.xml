@@ -26,7 +26,7 @@
         <item quantity="one">%1$d canción seleccionada</item>
         <item quantity="other">%1$d canciones seleccionadas</item>
     </plurals>
-    <string name="presentation_batch_e_new_playlist_hint">Toca el botón 'Nueva lista' para comenzar.</string>
+    <string name="presentation_batch_e_new_playlist_hint">Toca el botón '%1$s' para comenzar.</string>
     <string name="presentation_batch_e_next_up">A continuación</string>
     <string name="presentation_batch_e_no_playlist_created">No se ha creado ninguna lista de reproducción.</string>
     <string name="presentation_batch_e_no_songs_match_query">Ninguna canción coincide con "%1$s"</string>

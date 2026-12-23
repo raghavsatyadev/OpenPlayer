@@ -35,7 +35,7 @@
     </plurals>
 
     <string name="presentation_batch_e_no_playlist_created">Chưa có danh sách phát nào được tạo.</string>
-    <string name="presentation_batch_e_new_playlist_hint">Chạm vào nút \'Danh sách phát mới\' để bắt đầu.</string>
+    <string name="presentation_batch_e_new_playlist_hint">Chạm vào nút \'%1$s\' để bắt đầu.</string>
 
     <string name="presentation_batch_e_create_playlist_title">Tạo danh sách phát</string>
     <string name="presentation_batch_e_create_playlist_subtitle">Chọn cách tạo.</string>

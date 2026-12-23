@@ -173,7 +173,10 @@ fun PlaylistContainer(
                     )
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        stringResource(Res.string.presentation_batch_e_new_playlist_hint),
+                        stringResource(
+                            Res.string.presentation_batch_e_new_playlist_hint,
+                            stringResource(Res.string.library_action_new)
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
