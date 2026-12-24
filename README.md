@@ -6,7 +6,7 @@
 
 [![Latest Release](https://img.shields.io/github/v/release/raghavsatyadev/OpenPlayer?include_prereleases&style=flat-square&label=Release&color=3b4cca)](https://github.com/raghavsatyadev/OpenPlayer/releases/latest)
 [![Android 11+](https://img.shields.io/badge/Platform-Android%2011%2B-1b6b46?style=flat-square)](#download)
-[![License: GPLv3](https://img.shields.io/badge/License-GPLv3-d97706?style=flat-square)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-d97706?style=flat-square)](LICENSE)
 
 [Download APK](https://github.com/raghavsatyadev/OpenPlayer/releases/latest) · [All Releases](https://github.com/raghavsatyadev/OpenPlayer/releases)
 
@@ -119,24 +119,6 @@ My apps and tools are free and open source. If one saves you time, you can suppo
 
 ## License
 
-OpenPlayer is licensed under the [GNU General Public License v3.0](LICENSE) (`SPDX-License-Identifier: GPL-3.0-or-later`).
+The OpenPlayer source code is under the [MIT License](LICENSE). It is a fork of PixelPlayerOSS, and the original authors keep their copyright.
 
-```text
-OpenPlayer
-Copyright (C) 2026 Theo Vilardo
-
-This program is free software: you can redistribute it and/or modify
-it under the terms of the GNU General Public License as published by
-the Free Software Foundation, either version 3 of the License, or
-(at your option) any later version.
-
-This program is distributed in the hope that it will be useful,
-but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-GNU General Public License for more details.
-
-You should have received a copy of the GNU General Public License
-along with this program.  If not, see <https://www.gnu.org/licenses/>.
-```
-
-Distributed APKs include third-party components under their own licenses. In particular, the FFmpeg decoder dependency `org.jellyfin.media3:media3-ffmpeg-decoder` is GPL-3.0; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+The APK also contains libraries under their own licenses. One of them, the FFmpeg decoder `org.jellyfin.media3:media3-ffmpeg-decoder`, is GPL-3.0, so if you share an APK that includes it, the GPL-3.0 terms apply to that APK as a whole. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

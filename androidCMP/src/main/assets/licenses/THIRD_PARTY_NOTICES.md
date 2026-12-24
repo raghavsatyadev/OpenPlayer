@@ -1,8 +1,8 @@
 # Third-Party Notices
 
-PixelPlayerOSS is licensed under the GNU General Public License v3.0 (GPL-3.0) and includes third-party open-source components.
+OpenPlayer, a fork of PixelPlayerOSS, is licensed under the MIT License and includes third-party open-source components. One of them, the Jellyfin FFmpeg decoder, is GPL-3.0, so this app package as a whole is shared under the GPL-3.0 terms.
 
-Portions of this software were originally contributed to the public PixelPlayer repository under the MIT License. Those contributions remain licensed under the MIT License, and their notice is preserved as required.
+Portions of this software were originally contributed to the public PixelPlayer repository under the MIT License. Their notice is preserved as required.
 
 The full text of every license listed here is bundled in `licenses/texts/`.
 
@@ -11,7 +11,7 @@ The full text of every license listed here is bundled in `licenses/texts/`.
 | Component | Copyright | License |
 | --- | --- | --- |
 | PixelPlayer Contributors | Theo Vilardo & open-source contributors | MIT License |
-| PixelPlayerOSS | Theo Vilardo · maintained by lostf1sh | GPL-3.0 |
+| PixelPlayerOSS | Theo Vilardo · maintained by lostf1sh | MIT License |
 
 ## Libraries
 
@@ -63,6 +63,6 @@ The full text of every license listed here is bundled in `licenses/texts/`.
 | Asset | Source | License |
 | --- | --- | --- |
 | Artist genres (`nlp/artist-genres.txt`) | Artist-to-genre labels derived from Wikidata, `https://www.wikidata.org` | CC0 1.0 |
-| Smart Mix concepts (`nlp/concepts.txt`) | Word-to-genre-family/mood concept table generated offline | GPL-3.0 |
+| Smart Mix concepts (`nlp/concepts.txt`) | Word-to-genre-family/mood concept table generated offline | MIT License |
 
 See `THIRD_PARTY_NOTICES.md` in the source repository for the fuller dependency review notes.

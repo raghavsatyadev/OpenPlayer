@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-OpenPlayer (a fork of PixelPlayerOSS) is licensed under the GNU General Public License v3.0 (GPL-3.0). The app also includes third-party libraries and font assets. This file records source and license evidence for each bundled component.
+OpenPlayer (a fork of PixelPlayerOSS) is licensed under the MIT License. The app also includes third-party libraries and font assets. This file records source and license evidence for each bundled component.
 
 ## Bundled Font Assets
 
@@ -16,7 +16,7 @@ The OFL text is included in `androidCMP/src/main/assets/licenses/texts/OFL-1.1.t
 | Asset | Source | License |
 | --- | --- | --- |
 | `androidCMP/src/main/assets/nlp/artist-genres.txt` | Artist-to-genre labels derived from Wikidata, `https://www.wikidata.org` | CC0 1.0 (public domain dedication) |
-| `androidCMP/src/main/assets/nlp/concepts.txt` | Word-to-genre-family/mood concept table, generated offline with a locally run language model and shipped as static, reviewable text | Distributed under the project license (GPL-3.0) |
+| `androidCMP/src/main/assets/nlp/concepts.txt` | Word-to-genre-family/mood concept table, generated offline with a locally run language model and shipped as static, reviewable text | Distributed under the project license (MIT) |
 
 Both files are read only on the device by the offline Smart Mix engine. The app makes no network request and runs no AI model to use them.
 
@@ -28,7 +28,7 @@ Both files are read only on the device by the offline Smart Mix engine. The app 
 | `io.github.kyant0:taglib:1.0.6` | `libtaglib.so` | `https://github.com/Kyant0/taglib` | Maven POM declares Apache-2.0 |
 | `androidx.graphics:graphics-shapes:1.1.0` | `libandroidx.graphics.path.so` | `https://android.googlesource.com/platform/frameworks/support` | Google Maven POM declares Apache-2.0 |
 
-The Jellyfin FFmpeg decoder bundled in the APK is GPL-3.0, consistent with the OpenPlayer source license (GPL-3.0).
+The Jellyfin FFmpeg decoder bundled in the APK is GPL-3.0. The OpenPlayer source is MIT, but an APK that includes this decoder is shared under the GPL-3.0 terms as a whole.
 
 ## JitPack Artifacts
 

@@ -196,7 +196,7 @@
     <string name="about_maintainer_title">Người duy trì dự án</string>
     <string name="about_maintainer_subtitle">Duy trì bản FOSS và bản gốc.</string>
     <string name="about_project_title">Dự án OpenPlayer</string>
-    <string name="about_project_subtitle">Mã nguồn mở hoàn toàn theo giấy phép GPL.</string>
+    <string name="about_project_subtitle">Mã nguồn mở hoàn toàn theo giấy phép MIT.</string>
     <string name="about_link_source_title">Mã nguồn GitHub</string>
     <string name="about_licenses_title">Giấy phép mã nguồn mở</string>
     <string name="about_licenses_subtitle">Các thư viện và thành phần bên thứ ba.</string>
