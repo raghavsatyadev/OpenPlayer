@@ -73,13 +73,22 @@ android {
                 "/META-INF/io.netty.versions.properties",
                 "META-INF/CONTRIBUTORS.md",
                 "META-INF/NOTICE.txt",
-                "META-INF/NOTICE.md"
+                "META-INF/NOTICE.md",
+                "DebugProbesKt.bin",
+                "kotlin-tooling-metadata.json",
+                "META-INF/native-image/**",
+                "META-INF/third_party_licenses/**"
             )
             pickFirsts += listOf(
                 "META-INF/LICENSE.md",
                 "META-INF/LICENSE.txt"
             )
         }
+    }
+
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
     }
 
     defaultConfig {
@@ -136,6 +145,7 @@ android {
             }
             isMinifyEnabled = true
             isShrinkResources = true
+            vcsInfo { include = false }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
