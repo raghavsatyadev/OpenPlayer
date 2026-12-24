@@ -119,6 +119,6 @@ My apps and tools are free and open source. If one saves you time, you can suppo
 
 ## License
 
-The OpenPlayer source code is under the [MIT License](LICENSE). It is a fork of PixelPlayerOSS, and the original authors keep their copyright.
+OpenPlayer is under the [MIT License](LICENSE). It is a fork of PixelPlayerOSS, and the original authors keep their copyright.
 
-The APK also contains libraries under their own licenses. One of them, the FFmpeg decoder `org.jellyfin.media3:media3-ffmpeg-decoder`, is GPL-3.0, so if you share an APK that includes it, the GPL-3.0 terms apply to that APK as a whole. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+The APK also contains third-party libraries and fonts under their own licenses. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

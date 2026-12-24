@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-OpenPlayer, a fork of PixelPlayerOSS, is licensed under the MIT License and includes third-party open-source components. One of them, the Jellyfin FFmpeg decoder, is GPL-3.0, so this app package as a whole is shared under the GPL-3.0 terms.
+OpenPlayer, a fork of PixelPlayerOSS, is licensed under the MIT License and includes third-party open-source components.
 
 Portions of this software were originally contributed to the public PixelPlayer repository under the MIT License. Their notice is preserved as required.
 
@@ -47,7 +47,8 @@ The full text of every license listed here is bundled in `licenses/texts/`.
 | Bouncy Castle (bcprov, bcpkix) | The Legion of the Bouncy Castle Inc. | MIT License |
 | TagLib (native audio metadata library) | TagLib authors · `https://taglib.org` | LGPL-2.1 |
 | JAudioTagger | Paul Taylor and JAudioTagger contributors | LGPL-2.1 |
-| Jellyfin FFmpeg decoder (`libffmpegJNI.so`) | Jellyfin · `https://github.com/jellyfin/jellyfin-androidx-media` | GPL-3.0 |
+| Jellyfin FFmpeg decoder (`libffmpegJNI.so`) | Jellyfin · `https://github.com/jellyfin/jellyfin-androidx-media` | MIT License |
+| FFmpeg (inside the decoder above) | FFmpeg developers · `https://ffmpeg.org` | LGPL-2.1 |
 | pinyin4j | Li Min and pinyin4j contributors | BSD 3-Clause |
 | JDOM 2 | Jason Hunter & Brett McLaughlin | JDOM License |
 
