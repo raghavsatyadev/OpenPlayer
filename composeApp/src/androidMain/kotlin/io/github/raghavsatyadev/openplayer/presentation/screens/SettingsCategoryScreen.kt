@@ -3,6 +3,7 @@
 package io.github.raghavsatyadev.openplayer.presentation.screens
 
 import androidx.compose.material3.minimumInteractiveComponentSize
+import io.github.raghavsatyadev.openplayer.presentation.components.FullScreenDialogSystemBars
 import io.github.raghavsatyadev.openplayer.presentation.utils.rememberAppToaster
 import io.github.raghavsatyadev.openplayer.presentation.components.BackupModuleSelectionDialog
 import java.text.SimpleDateFormat
@@ -2097,6 +2098,7 @@ private fun BackupSectionSelectionDialog(
                 decorFitsSystemWindows = false
             )
         ) {
+            FullScreenDialogSystemBars()
             AnimatedVisibility(
                 visibleState = transitionState,
                 enter = slideInVertically(initialOffsetY = { it / 6 }) + fadeIn(animationSpec = tween(220)),
@@ -2642,6 +2644,7 @@ private fun ImportFileSelectionDialog(
                 decorFitsSystemWindows = false
             )
         ) {
+            FullScreenDialogSystemBars()
             AnimatedVisibility(
                 visibleState = transitionState,
                 enter = slideInVertically(initialOffsetY = { it / 6 }) + fadeIn(animationSpec = tween(220)),

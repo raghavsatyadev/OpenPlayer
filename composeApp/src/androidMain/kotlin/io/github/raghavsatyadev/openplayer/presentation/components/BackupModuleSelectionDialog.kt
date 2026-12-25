@@ -127,6 +127,7 @@ fun BackupModuleSelectionDialog(
                 decorFitsSystemWindows = false
             )
         ) {
+            FullScreenDialogSystemBars()
             AnimatedVisibility(
                 visibleState = transitionState,
                 enter = slideInVertically(initialOffsetY = { it / 6 }) + fadeIn(animationSpec = tween(220)),

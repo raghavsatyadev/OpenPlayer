@@ -6,6 +6,7 @@ package io.github.raghavsatyadev.openplayer.presentation.screens
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import io.github.raghavsatyadev.openplayer.presentation.components.FullScreenDialogSystemBars
 import io.github.raghavsatyadev.openplayer.presentation.utils.rememberAppToaster
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -717,6 +718,7 @@ private fun LicenseDetailDialog(
             decorFitsSystemWindows = false,
         ),
     ) {
+        FullScreenDialogSystemBars()
         Surface(
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.surfaceContainerLow,

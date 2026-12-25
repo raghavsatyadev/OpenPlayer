@@ -2,6 +2,7 @@
 
 package io.github.raghavsatyadev.openplayer.presentation.screens
 
+import io.github.raghavsatyadev.openplayer.presentation.components.FullScreenDialogSystemBars
 import io.github.raghavsatyadev.openplayer.presentation.utils.AppBackHandler
 import androidx.compose.animation.*
 import androidx.compose.animation.core.tween
@@ -61,6 +62,7 @@ fun QuickFillDialog(
             onDismissRequest = onDismiss,
             properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
         ) {
+            FullScreenDialogSystemBars()
             QuickFillContent(
                 songs = songs,
                 customGenres = customGenres,

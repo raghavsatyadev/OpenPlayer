@@ -3,6 +3,7 @@
 package io.github.raghavsatyadev.openplayer.presentation.screens
 
 import android.net.Uri
+import io.github.raghavsatyadev.openplayer.presentation.components.FullScreenDialogSystemBars
 import java.util.Locale
 import io.github.raghavsatyadev.openplayer.presentation.utils.AppBackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -197,6 +198,7 @@ fun CreatePlaylistDialog(
                 decorFitsSystemWindows = false
             )
         ) {
+            FullScreenDialogSystemBars()
             AnimatedVisibility(
                 visibleState = transitionState,
                 enter = slideInVertically(initialOffsetY = { it / 6 }) + fadeIn(animationSpec = tween(220)),
@@ -238,6 +240,7 @@ fun EditPlaylistDialog(
                 decorFitsSystemWindows = false
             )
         ) {
+            FullScreenDialogSystemBars()
             AnimatedVisibility(
                 visibleState = transitionState,
                 enter = slideInVertically(initialOffsetY = { it / 6 }) + fadeIn(animationSpec = tween(220)),
