@@ -246,38 +246,39 @@ object AudioMetadataReader {
             val audioFile = AudioFileIO.read(file)
             val tag = audioFile.tag
             val header = audioFile.audioHeader
+            // Some formats throw for a field they do not know (WAV has no lyrics). Skip only that field.
+            fun first(key: FieldKey): String? =
+                runCatching { tag?.getFirst(key) }.getOrNull()?.takeIf { it.isNotBlank() }
 
             if (VERBOSE_LOGGING) {
                 Logger.withTag(TAG).d { "JAudioTagger: tag class=${tag?.javaClass?.simpleName}, " +
                         "header=${header?.format}, sampleRate=${header?.sampleRateAsNumber}" }
             }
 
-            val title = tag?.getFirst(FieldKey.TITLE)?.takeIf { it.isNotBlank() }
+            val title = first(FieldKey.TITLE)
             val artists = normalizeArtistMetadataValues(
                 runCatching { tag?.getAll(FieldKey.ARTIST) }.getOrNull(),
                 listOfNotNull(
-                    runCatching { tag?.getFirst(FieldKey.ARTIST) }
-                        .getOrNull()
-                        ?.takeIf { it.isNotBlank() }
+                    first(FieldKey.ARTIST)
                 )
             )
             val artist = artists.firstOrNull()
-            val albumArtist = tag?.getFirst(FieldKey.ALBUM_ARTIST)?.takeIf { it.isNotBlank() }
-            val album = tag?.getFirst(FieldKey.ALBUM)?.takeIf { it.isNotBlank() }
+            val albumArtist = first(FieldKey.ALBUM_ARTIST)
+            val album = first(FieldKey.ALBUM)
             val genreValues = runCatching { tag?.getAll(FieldKey.GENRE) }.getOrNull().orEmpty()
             // getFirst resolves ID3v1 numeric genres such as "(17)", so it reads a single value.
             val genre = if (genreValues.size > 1) {
                 GenreParser.joinValues(genreValues)
             } else {
-                tag?.getFirst(FieldKey.GENRE)?.takeIf { it.isNotBlank() }
+                first(FieldKey.GENRE)
             }
-            val composer = tag?.getFirst(FieldKey.COMPOSER)?.takeIf { it.isNotBlank() }
-            val lyrics = tag?.getFirst(FieldKey.LYRICS)?.takeIf { it.isNotBlank() }
-            val trackNumber = tag?.getFirst(FieldKey.TRACK)?.takeIf { it.isNotBlank() }
+            val composer = first(FieldKey.COMPOSER)
+            val lyrics = first(FieldKey.LYRICS)
+            val trackNumber = first(FieldKey.TRACK)
                 ?.substringBefore('/')?.toIntOrNull()
-            val discNumber = tag?.getFirst(FieldKey.DISC_NO)?.takeIf { it.isNotBlank() }
+            val discNumber = first(FieldKey.DISC_NO)
                 ?.substringBefore('/')?.toIntOrNull()
-            val year = tag?.getFirst(FieldKey.YEAR)?.takeIf { it.isNotBlank() }
+            val year = first(FieldKey.YEAR)
                 ?.take(4)?.toIntOrNull()
             val rating = if (readCustomMetadata) {
                 val actualTagFamily = when (tag) {
@@ -286,9 +287,7 @@ object AudioMetadataReader {
                     is Mp4Tag -> MetadataTagFamily.MP4
                     else -> metadataTagFamily(file.extension)
                 }
-                runCatching { tag?.getFirst(FieldKey.RATING) }
-                    .getOrNull()
-                    ?.takeIf { it.isNotBlank() }
+                first(FieldKey.RATING)
                     ?.let { decodeRatingFromTag(it, actualTagFamily) }
             } else {
                 null
