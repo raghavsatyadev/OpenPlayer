@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.util.lerp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.appkit.motion.flyTarget
 import io.github.raghavsatyadev.openplayer.data.model.Song
 import io.github.raghavsatyadev.openplayer.data.preferences.FullPlayerLoadingTweaks
 import io.github.raghavsatyadev.openplayer.presentation.components.player.FullPlayerContent
@@ -130,7 +131,13 @@ internal fun BoxScope.UnifiedPlayerMiniAndFullLayers(
                         onPrevious = { playerViewModel.transport.previousSong() },
                         onNext = { playerViewModel.transport.nextSong() },
                         canScroll = isMiniPlayerVisible && infrequentPlayerState.isPlaying,
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier.fillMaxSize(),
+                        // Only the player on screen may be the queue flight's target.
+                        artworkModifier = if (isMiniPlayerVisible) {
+                            Modifier.flyTarget(OpenPlayerFlyKeys.QUEUE_BUTTON)
+                        } else {
+                            Modifier
+                        }
                     )
                 }
             }

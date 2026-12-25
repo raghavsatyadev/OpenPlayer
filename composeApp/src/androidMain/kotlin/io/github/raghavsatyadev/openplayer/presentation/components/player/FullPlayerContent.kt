@@ -99,6 +99,7 @@ import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import org.koin.compose.viewmodel.koinViewModel
+import io.github.raghavsatyadev.openplayer.presentation.components.rememberRecordOut
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.AudioBookmarksViewModel
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -110,7 +111,9 @@ import io.github.raghavsatyadev.openplayer.data.model.Song
 import io.github.raghavsatyadev.openplayer.data.preferences.AlbumArtQuality
 import io.github.raghavsatyadev.openplayer.data.preferences.CarouselStyle
 import io.github.raghavsatyadev.openplayer.data.preferences.FullPlayerLoadingTweaks
+import io.github.raghavsatyadev.appkit.motion.flyTarget
 import io.github.raghavsatyadev.openplayer.presentation.components.AlbumCarouselSection
+import io.github.raghavsatyadev.openplayer.presentation.components.OpenPlayerFlyKeys
 import io.github.raghavsatyadev.openplayer.presentation.components.AutoScrollingTextOnDemand
 import io.github.raghavsatyadev.openplayer.presentation.components.LocalMaterialTheme
 import io.github.raghavsatyadev.openplayer.presentation.components.LyricsSheet
@@ -787,8 +790,14 @@ fun FullPlayerContent(
                                     tint = playerAccentColor
                                 )
                             }
+                            val queueFlightTarget =
+                                if (currentSheetState == PlayerSheetState.EXPANDED) {
+                                    Modifier.flyTarget(OpenPlayerFlyKeys.QUEUE_BUTTON)
+                                } else {
+                                    Modifier
+                                }
                             Box(
-                                modifier = Modifier
+                                modifier = queueFlightTarget
                                     .size(42.dp)
                                     .clip(CircleShape)
                                     .background(playerOnAccentColor.copy(alpha = 0.7f))
@@ -934,12 +943,8 @@ private fun FullPlayerAlbumCoverSection(
     modifier: Modifier = Modifier
 ) {
     val shouldDelay = loadingTweaks.delayAll || loadingTweaks.delayAlbumCarousel
-    val shouldApplyPausedScale = !isPlayingProvider() && !playWhenReadyProvider()
-    val albumArtScale by animateFloatAsState(
-        targetValue = if (shouldApplyPausedScale) 0.95f else 1f,
-        animationSpec = tween(durationMillis = 260, easing = FastOutSlowInEasing),
-        label = "AlbumArtScale"
-    )
+    val isAudioPlaying = isPlayingProvider()
+    val isRecordOut = rememberRecordOut(isAudioPlaying, playWhenReadyProvider())
 
     BoxWithConstraints(
         modifier = modifier
@@ -971,20 +976,12 @@ private fun FullPlayerAlbumCoverSection(
                         Modifier
                             .height(carouselHeight)
                             .fillMaxWidth()
-                            .graphicsLayer {
-                                scaleX = albumArtScale
-                                scaleY = albumArtScale
-                            }
                     )
                 } else {
                     AlbumPlaceholder(
                         height = carouselHeight,
                         color = placeholderColor,
-                        onColor = placeholderOnColor,
-                        modifier = Modifier.graphicsLayer {
-                            scaleX = albumArtScale
-                            scaleY = albumArtScale
-                        }
+                        onColor = placeholderOnColor
                     )
                 }
             }
@@ -1001,11 +998,7 @@ private fun FullPlayerAlbumCoverSection(
                 onSongSelected = selectSong,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(carouselHeight)
-                    .graphicsLayer {
-                        scaleX = albumArtScale
-                        scaleY = albumArtScale
-                    },
+                    .height(carouselHeight),
             ) {
                 AlbumCarouselSection(
                     currentSong = song,
@@ -1017,7 +1010,10 @@ private fun FullPlayerAlbumCoverSection(
                     onAlbumClick = onAlbumClick,
                     carouselStyle = carouselStyle,
                     modifier = Modifier.height(carouselHeight),
-                    albumArtQuality = albumArtQuality
+                    albumArtQuality = albumArtQuality,
+                    isRecordOut = isRecordOut,
+                    isRecordSpinning =
+                        isAudioPlaying && currentSheetState == PlayerSheetState.EXPANDED
                 )
             }
         }

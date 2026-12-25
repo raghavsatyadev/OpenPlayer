@@ -3,6 +3,7 @@ package io.github.raghavsatyadev.openplayer.presentation.screens
 import io.github.raghavsatyadev.appkit.components.dragToSelect
 import io.github.raghavsatyadev.appkit.components.rememberDragToSelectState
 import androidx.compose.material3.minimumInteractiveComponentSize
+import io.github.raghavsatyadev.openplayer.presentation.components.rememberQueueFlightSource
 import io.github.raghavsatyadev.openplayer.presentation.navigation.albumContainerKey
 import io.github.raghavsatyadev.openplayer.presentation.navigation.artistContainerKey
 import io.github.raghavsatyadev.openplayer.presentation.navigation.playlistContainerKey
@@ -1520,12 +1521,15 @@ fun SearchResultsList(
                     Box(modifier = Modifier.padding(bottom = 12.dp)) {
                         when (item) {
                             is SearchResultItem.SongItem -> {
+                                // The "tap adds to queue" modes fly the cover from this row.
+                                val queueFlight = rememberQueueFlightSource()
                                 EnhancedSongListItem(
+                                    modifier = queueFlight.modifier,
                                     song = item.song,
                                     isPlaying = isPlaying,
                                     isCurrentSong = currentPlayingSongId == item.song.id,
                                     onMoreOptionsClick = onSongMoreOptionsClick,
-                                    onClick = { onSongResultClick(item.song) },
+                                    onClick = { queueFlight.around { onSongResultClick(item.song) } },
                                     isSelected = item.song.id in selectedSongIds,
                                     selectionIndex = getSongSelectionIndex(item.song.id),
                                     isSelectionMode = isSongSelectionMode,

@@ -4,6 +4,7 @@ package io.github.raghavsatyadev.openplayer.presentation.screens
 
 import androidx.compose.material3.minimumInteractiveComponentSize
 import io.github.raghavsatyadev.openplayer.presentation.components.FullScreenDialogSystemBars
+import io.github.raghavsatyadev.openplayer.presentation.components.MiniPlayerBottomSpacer
 import io.github.raghavsatyadev.openplayer.presentation.utils.rememberAppToaster
 import io.github.raghavsatyadev.openplayer.presentation.components.BackupModuleSelectionDialog
 import java.text.SimpleDateFormat
@@ -999,7 +1000,8 @@ internal fun SettingsCategoryScreenContent(
                 top = currentTopBarHeightDp + 8.dp,
                 start = 16.dp,
                 end = 16.dp,
-                bottom = MiniPlayerHeight + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 16.dp
+                bottom = MiniPlayerHeight + MiniPlayerBottomSpacer +
+                    WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 16.dp
             )
         ) {
             item {

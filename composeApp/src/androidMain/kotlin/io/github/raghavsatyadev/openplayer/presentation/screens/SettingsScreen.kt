@@ -3,6 +3,7 @@ package io.github.raghavsatyadev.openplayer.presentation.screens
 import io.github.raghavsatyadev.appkit.diagnostics.ui.DiagnosticsSettingsSection
 import io.github.raghavsatyadev.appkit.theme.AppThemeMode
 import io.github.raghavsatyadev.appkit.theme.ui.ExpressiveThemeSwitchRow
+import io.github.raghavsatyadev.openplayer.presentation.components.MiniPlayerBottomSpacer
 import io.github.raghavsatyadev.openplayer.presentation.navigation.container
 import io.github.raghavsatyadev.openplayer.presentation.navigation.sharedContainer
 import io.github.raghavsatyadev.openplayer.presentation.utils.AppBackHandler
@@ -253,7 +254,8 @@ internal fun SettingsScreenContent(
                     top = currentTopBarHeightDp + 8.dp,
                     start = 16.dp,
                     end = 16.dp,
-                    bottom = MiniPlayerHeight + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 8.dp
+                    bottom = MiniPlayerHeight + MiniPlayerBottomSpacer +
+                    WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 16.dp
                 ),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxSize()

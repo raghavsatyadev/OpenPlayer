@@ -72,7 +72,8 @@ internal fun MiniPlayerContentInternal(
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     modifier: Modifier = Modifier,
-    canScroll: Boolean = true
+    canScroll: Boolean = true,
+    artworkModifier: Modifier = Modifier
 ) {
     val hapticFeedback = LocalHapticFeedback.current
     val controlsEnabled = !isOutputConnecting && !isPreparingPlayback
@@ -90,7 +91,7 @@ internal fun MiniPlayerContentInternal(
         verticalAlignment = Alignment.CenterVertically
     ) {
         val albumArtModel = song.albumArtUriString?.takeIf { it.isNotBlank() }
-        Box(contentAlignment = Alignment.Center) {
+        Box(modifier = artworkModifier, contentAlignment = Alignment.Center) {
             key(song.id) {
                 SmartImage(
                     model = albumArtModel,

@@ -28,13 +28,23 @@ class PlayerQueueActions(
     private val playerUiState: MutableStateFlow<PlayerUiState>,
 ) {
 
+    /** Told about each song the player has accepted into the queue. */
+    var onSongQueued: ((Song) -> Unit)? = null
+
+    private fun notifyQueued(player: MediaController, song: Song) {
+        onSongQueued?.let { listener -> if (player.isConnected) listener(song) }
+    }
+
     fun addSongToQueue(song: Song) {
-        mediaController()?.addMediaItem(MediaItemBuilder.build(song))
+        val player = mediaController() ?: return
+        player.addMediaItem(MediaItemBuilder.build(song))
+        notifyQueued(player, song)
     }
 
     fun addSongNextToQueue(song: Song) {
         val player = mediaController() ?: return
         playNextInserter.insert(player, MediaItemBuilder.build(song))
+        notifyQueued(player, song)
     }
 
     /** Queues [songs] right after the current song (or the last one queued this way), in order. */

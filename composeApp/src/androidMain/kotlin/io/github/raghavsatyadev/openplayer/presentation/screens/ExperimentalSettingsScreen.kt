@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.clickable
@@ -736,7 +737,12 @@ internal fun ExperimentalSettingsScreenContent(
             }
 
             item(key = "experimental_bottom_spacer") {
-                Spacer(modifier = Modifier.height(MiniPlayerHeight + 36.dp))
+                Spacer(
+                    modifier = Modifier.height(
+                        MiniPlayerHeight + 36.dp +
+                            WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+                    )
+                )
             }
         }
 

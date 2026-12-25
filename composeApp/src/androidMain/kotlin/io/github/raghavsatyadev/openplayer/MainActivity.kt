@@ -120,6 +120,7 @@ import io.github.raghavsatyadev.openplayer.data.preferences.UserPreferencesRepos
 import io.github.raghavsatyadev.openplayer.data.service.MusicService
 import io.github.raghavsatyadev.openplayer.data.worker.SyncManager
 import io.github.raghavsatyadev.openplayer.data.worker.SyncProgress
+import io.github.raghavsatyadev.openplayer.presentation.components.QueueFlightHost
 import io.github.raghavsatyadev.openplayer.presentation.components.AllFilesAccessDialog
 import io.github.raghavsatyadev.openplayer.presentation.components.AppSidebarDrawer
 import io.github.raghavsatyadev.openplayer.presentation.components.DismissUndoBar
@@ -666,7 +667,9 @@ class MainActivity : ComponentActivity() {
         }
 
         Box(modifier = Modifier.fillMaxSize()) {
-            MainUI(playerViewModel, navController, launchTabApplied)
+            QueueFlightHost(playerViewModel) {
+                MainUI(playerViewModel, navController, launchTabApplied)
+            }
 
             if (canShowLoadingIndicator) {
                 LoadingOverlay(syncProgress)

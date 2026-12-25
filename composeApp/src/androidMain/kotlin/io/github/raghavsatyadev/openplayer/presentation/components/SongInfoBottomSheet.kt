@@ -490,6 +490,8 @@ fun SongInfoBottomSheet(
                                             }
                                         }
                                         item {
+                                            val addFlight = rememberQueueFlightSource()
+                                            val nextFlight = rememberQueueFlightSource()
                                             Row(
                                                 modifier = Modifier
                                                     .fillMaxWidth()
@@ -500,14 +502,15 @@ fun SongInfoBottomSheet(
                                                 FilledTonalButton(
                                                     modifier = Modifier
                                                         .weight(0.6f)
-                                                        .heightIn(min = 66.dp),
+                                                        .heightIn(min = 66.dp)
+                                                        .then(addFlight.modifier),
                                                     colors = ButtonDefaults.filledTonalButtonColors(
                                                         containerColor = MaterialTheme.colorScheme.tertiaryContainer,
                                                         contentColor = MaterialTheme.colorScheme.onTertiaryContainer
                                                     ),
                                                     contentPadding = PaddingValues(horizontal = 0.dp),
                                                     shape = CircleShape,
-                                                    onClick = onAddToQueue
+                                                    onClick = { addFlight.around(onAddToQueue) }
                                                 ) {
                                                     Icon(
                                                         vectorResource(Res.drawable.rounded_queue_music_24),
@@ -519,14 +522,15 @@ fun SongInfoBottomSheet(
                                                 FilledTonalButton(
                                                     modifier = Modifier
                                                         .weight(0.4f)
-                                                        .heightIn(min = 66.dp),
+                                                        .heightIn(min = 66.dp)
+                                                        .then(nextFlight.modifier),
                                                     colors = ButtonDefaults.filledTonalButtonColors(
                                                         containerColor = MaterialTheme.colorScheme.tertiary,
                                                         contentColor = MaterialTheme.colorScheme.onTertiary
                                                     ),
                                                     contentPadding = PaddingValues(horizontal = 0.dp),
                                                     shape = CircleShape,
-                                                    onClick = onAddNextToQueue
+                                                    onClick = { nextFlight.around(onAddNextToQueue) }
                                                 ) {
                                                     Icon(
                                                         vectorResource(Res.drawable.rounded_queue_music_24),

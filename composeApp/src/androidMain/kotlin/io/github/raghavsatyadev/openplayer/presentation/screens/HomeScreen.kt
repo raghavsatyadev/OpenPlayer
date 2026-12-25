@@ -5,19 +5,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -35,7 +31,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -189,6 +184,7 @@ fun HomeScreen(
         source.take(HomeQuickTracksLimit).toImmutableList()
     }
     val shouldShowLoadingPlaceholder = featuredSong == null && !hasHomeLoadingMinimumElapsed
+    val albumShelf = rememberHomeAlbumShelfState(playerViewModel)
 
     HomeScreenContent(
         paddingValuesParent = paddingValuesParent,
@@ -233,8 +229,13 @@ fun HomeScreen(
                 )
             }
         },
+        albumShelf = albumShelf,
+        onOpenAlbum = { navController.navigateSafely(Screen.AlbumDetail(it)) },
         onTrackClick = { song ->
-            if (hasRecentHistory) {
+            val album = albumShelf.shown
+            if (album != null) {
+                playerViewModel.playSongs(album.songs, song, album.title)
+            } else if (hasRecentHistory) {
                 playerViewModel.playSongs(recentlyPlayedQueue, song, recentlyPlayedQueueName)
             } else if (usesFallbackHomeMix) {
                 playerViewModel.showAndPlaySongFromLibrary(song, queueName = yourMixQueueName)
@@ -267,8 +268,11 @@ fun HomeScreen(
                 )
             }
             recentSongForOptions?.let { song ->
-                val activeQueue = if (hasRecentHistory) recentlyPlayedQueue else yourMixSongs
-                val activeQueueName = if (hasRecentHistory) recentlyPlayedQueueName else yourMixQueueName
+                val album = albumShelf.shown
+                val activeQueue = album?.songs
+                    ?: if (hasRecentHistory) recentlyPlayedQueue else yourMixSongs
+                val activeQueueName = album?.title
+                    ?: if (hasRecentHistory) recentlyPlayedQueueName else yourMixQueueName
                 RecentlyPlayedSongOptionsSheet(
                     song = song,
                     queueSongs = activeQueue,
@@ -328,6 +332,8 @@ internal fun HomeScreenContent(
     onOpenLibrary: () -> Unit = {},
     onOpenStats: () -> Unit = {},
     onOpenEqualizer: () -> Unit = {},
+    albumShelf: HomeAlbumShelfState? = null,
+    onOpenAlbum: (Long) -> Unit = {},
     overlaysContent: @Composable () -> Unit = {},
 ) {
     val bottomPadding = if (currentSongId != null) MiniPlayerHeight else 0.dp
@@ -392,41 +398,34 @@ internal fun HomeScreenContent(
                     )
                 }
 
-                if (quickTracks.isNotEmpty()) {
-                    item(key = "quick_tracks_header", contentType = "quick_tracks_header") {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(start = 20.dp, end = 12.dp, top = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
-                            Text(
-                                text = if (hasRecentHistory) "Jump Back In" else "Quick Play",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                            TextButton(onClick = onSeeAllTracksClick) {
-                                Text(if (hasRecentHistory) "See all" else "Browse library")
-                            }
-                        }
-                    }
-
-                    items(
-                        items = quickTracks,
-                        key = { it.id },
-                        contentType = { "home_track_row" },
-                    ) { song ->
-                        HomeTrackRow(
-                            song = song,
-                            isCurrentSong = song.id == currentSongId,
-                            isPlaying = isPlaying,
-                            onClick = { onTrackClick(song) },
-                            onLongClick = { onTrackLongClick(song) },
+                if (albumShelf != null && albumShelf.albums.isNotEmpty()) {
+                    item(key = "album_shelf", contentType = "album_shelf") {
+                        HomeAlbumShelf(
+                            albums = albumShelf.albums,
+                            pagerState = albumShelf.pagerState,
+                            onOpenAlbum = onOpenAlbum,
+                            onOpenRecentlyPlayed = onSeeAllTracksClick.takeIf { hasRecentHistory },
                         )
                     }
                 }
+
+                homeTrackList(
+                    album = albumShelf?.shown,
+                    fallbackTitle = if (hasRecentHistory) "Jump Back In" else "Quick Play",
+                    fallbackActionLabel = if (hasRecentHistory) "See all" else "Browse library",
+                    fallbackTracks = quickTracks,
+                    currentSongId = currentSongId,
+                    isPlaying = isPlaying,
+                    onFallbackAction = onSeeAllTracksClick,
+                    onViewAlbum = {
+                        albumShelf?.let { shelf ->
+                            shelf.albums.getOrNull(shelf.pagerState.settledPage)
+                                ?.let { onOpenAlbum(it.id) }
+                        }
+                    },
+                    onTrackClick = onTrackClick,
+                    onTrackLongClick = onTrackLongClick,
+                )
             }
         }
 

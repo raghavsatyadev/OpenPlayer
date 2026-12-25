@@ -2888,6 +2888,8 @@ class PlayerViewModel(
         playbackStateHolder.stopProgressUpdates()
     }
 
+    fun observeAlbumSongs(albumId: Long): Flow<List<Song>> = musicRepository.getSongsForAlbum(albumId)
+
     fun observeSongs(songIds: List<String>): Flow<List<Song>> {
         return musicRepository.getSongsByIds(songIds)
     }
