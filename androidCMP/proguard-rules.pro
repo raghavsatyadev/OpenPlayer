@@ -7,6 +7,8 @@
 -keep class com.kyant.taglib.** { *; }
 
 -keep class org.jaudiotagger.tag.** { *; }
+# The WMA (ASF) reader creates its chunk readers with Class.newInstance().
+-keep class * implements org.jaudiotagger.audio.asf.io.ChunkReader { <init>(); }
 -dontwarn org.jaudiotagger.**
 
 -dontwarn java.awt.**
