@@ -55,4 +55,4 @@ OpenPlayer and its APK are shared under the MIT License. The components above ke
 
 Run a dependency/license review again whenever `gradle/libs.versions.toml` changes.
 
-The current review notes are tracked in `docs/DEPENDENCY_LICENSES.md`.
+The full component list and license texts are in [androidCMP/src/main/assets/licenses/THIRD_PARTY_NOTICES.md](androidCMP/src/main/assets/licenses/THIRD_PARTY_NOTICES.md) and `androidCMP/src/main/assets/licenses/texts/`.
