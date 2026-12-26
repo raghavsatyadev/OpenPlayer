@@ -52,9 +52,7 @@ import org.jetbrains.compose.resources.vectorResource
 
 internal val LocalMaterialTheme = staticCompositionLocalOf<ColorScheme> { DarkColorScheme }
 
-val MiniPlayerHeight = 64.dp
 const val ANIMATION_DURATION_MS = 255
-val MiniPlayerBottomSpacer = 8.dp
 
 @Composable
 fun getNavigationBarHeight(): Dp {

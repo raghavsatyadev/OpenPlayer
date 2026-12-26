@@ -20,9 +20,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -80,6 +83,8 @@ import io.github.raghavsatyadev.openplayer.data.model.TransitionMode
 import io.github.raghavsatyadev.openplayer.data.model.TransitionSettings
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.TransitionViewModel
 import androidx.compose.ui.tooling.preview.Preview
+import io.github.raghavsatyadev.openplayer.presentation.components.MiniPlayerBottomSpacer
+import io.github.raghavsatyadev.openplayer.presentation.components.MiniPlayerHeight
 import io.github.raghavsatyadev.openplayer.presentation.components.rememberSyncedSliderState
 import racra.compose.smooth_corner_rect_library.AbsoluteSmoothCornerShape
 import java.util.concurrent.TimeUnit
@@ -212,7 +217,10 @@ internal fun EditTransitionScreenContent(
                     .fillMaxSize()
                     .padding(top = paddingValues.calculateTopPadding())
                     .padding(horizontal = 16.dp),
-                contentPadding = PaddingValues(bottom = 100.dp),
+                contentPadding = PaddingValues(
+                    bottom = MiniPlayerHeight + MiniPlayerBottomSpacer +
+                        WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 16.dp
+                ),
                 verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
                 item {

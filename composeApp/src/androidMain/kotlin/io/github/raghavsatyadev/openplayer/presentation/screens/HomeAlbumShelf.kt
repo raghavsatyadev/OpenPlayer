@@ -21,7 +21,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -52,6 +54,7 @@ import io.github.raghavsatyadev.openplayer.resources.home_shelf_view_album
 import io.github.raghavsatyadev.openplayer.resources.presentation_batch_b_queue_recently_played
 import io.github.raghavsatyadev.openplayer.resources.stringResource
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.launch
 
@@ -82,11 +85,27 @@ internal fun rememberHomeAlbumShelfState(playerViewModel: PlayerViewModel): Home
     }
     val rawTracksState by playerViewModel.homeAlbumTracksState.collectAsStateWithLifecycle()
     val currentTracksState = rawTracksState
+    val lastLoadedTracks = remember { mutableStateOf<HomeAlbumTracks?>(null) }
+    SideEffect {
+        when {
+            centred == null -> lastLoadedTracks.value = null
+            currentTracksState is HomeAlbumTracksState.Loaded && currentTracksState.tracks.albumId == centred.id -> {
+                lastLoadedTracks.value = currentTracksState.tracks
+            }
+            currentTracksState is HomeAlbumTracksState.Empty && currentTracksState.albumId == centred.id -> {
+                lastLoadedTracks.value = null
+            }
+        }
+    }
     val tracksState = when {
         centred == null -> HomeAlbumTracksState.Idle
         currentTracksState is HomeAlbumTracksState.Loaded && currentTracksState.tracks.albumId == centred.id -> currentTracksState
         currentTracksState is HomeAlbumTracksState.Empty && currentTracksState.albumId == centred.id -> currentTracksState
-        else -> HomeAlbumTracksState.Loading(albumId = centred.id, title = centred.title)
+        else -> HomeAlbumTracksState.Loading(
+            albumId = centred.id,
+            title = centred.title,
+            previousSongs = lastLoadedTracks.value?.songs ?: persistentListOf(),
+        )
     }
     return HomeAlbumShelfState(
         albums = albums,
@@ -216,7 +235,7 @@ internal fun LazyListScope.homeTrackList(
         }
         is HomeAlbumTracksState.Loading -> {
             albumTitle = tracksState.title
-            tracks = kotlinx.collections.immutable.persistentListOf()
+            tracks = tracksState.previousSongs
         }
         HomeAlbumTracksState.Idle,
         is HomeAlbumTracksState.Empty,
