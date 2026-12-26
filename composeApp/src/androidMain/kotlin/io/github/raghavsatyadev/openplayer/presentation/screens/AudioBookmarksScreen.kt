@@ -822,7 +822,6 @@ private fun BookmarkFolderTopBar(
                 allowHardware = true,
                 crossfadeDurationMillis = 0,
                 alpha = expandedContentAlpha,
-                placeHolderBackgroundColor = MaterialTheme.colorScheme.primaryContainer,
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer {

@@ -65,13 +65,18 @@ fun Color.shiftHueLuminance(
 
 /**
  * Calm translucent "1 + 1 = 3" hue-shifted ambient wash driven by the active album art / theme
- * seed (`primary` and `tertiary`), shifting stops ±16° into warm/cool neighbouring hues.
+ * seed (`primary` and `tertiary`), shifting stops ±16° into warm/cool neighbouring hues. The brand
+ * palette uses [TonalPalette.TerracottaDusk] instead, to match the Home hero below it.
  */
 fun Modifier.ambientHeaderWash(intensity: Float = 1f): Modifier = composed {
-  val primary = MaterialTheme.colorScheme.primary
-  val tertiary = MaterialTheme.colorScheme.tertiary
-  val warmLobe = primary.shiftHueLuminance(hueDeltaDegrees = 16f, lightnessDelta = 0.08f)
-  val coolLobe = tertiary.shiftHueLuminance(hueDeltaDegrees = -16f, lightnessDelta = 0.06f)
+  val colors = MaterialTheme.colorScheme
+  val dusk = TonalPalette.TerracottaDusk.stops
+  val warmLobe =
+    if (colors.isBrandPalette) dusk[2]
+    else colors.primary.shiftHueLuminance(hueDeltaDegrees = 16f, lightnessDelta = 0.08f)
+  val coolLobe =
+    if (colors.isBrandPalette) dusk[3]
+    else colors.tertiary.shiftHueLuminance(hueDeltaDegrees = -16f, lightnessDelta = 0.06f)
   drawBehind {
     val scale = intensity.coerceIn(0f, 1.5f)
     drawRect(

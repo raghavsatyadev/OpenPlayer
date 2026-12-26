@@ -130,7 +130,7 @@ fun OptimizedAlbumArt(
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop,
                     loading = { PlaceholderContent(title = title) },
-                    error = { PlaceholderContent(title = title) }
+                    error = { PlaceholderContent(title = title, isMissing = true) }
                 )
             } else {
                 PlaceholderContent(title = title)
@@ -141,7 +141,7 @@ fun OptimizedAlbumArt(
             if (cachedPainter != null) {
                 SubcomposeAsyncImageContent(painter = cachedPainter)
             } else {
-                PlaceholderContent(title = title)
+                PlaceholderContent(title = title, isMissing = true)
             }
         },
         success = {
@@ -150,12 +150,16 @@ fun OptimizedAlbumArt(
     )
 }
 
+/** Flat while loading, so real covers never flash the gradient; [isMissing] shows the fallback. */
 @Composable
-private fun PlaceholderContent(title: String) {
+private fun PlaceholderContent(title: String, isMissing: Boolean = false) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+            .then(
+                if (isMissing) Modifier.artworkFallbackWash()
+                else Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            ),
         contentAlignment = Alignment.Center
     ) {
         Image(
@@ -164,7 +168,8 @@ private fun PlaceholderContent(title: String) {
             contentScale = ContentScale.Fit,
             modifier = Modifier.size(96.dp),
             colorFilter = ColorFilter.tint(
-                MaterialTheme.colorScheme.onSurfaceVariant
+                if (isMissing) artworkFallbackColors().icon
+                else MaterialTheme.colorScheme.onSurfaceVariant
             ),
         )
     }

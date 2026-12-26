@@ -75,6 +75,7 @@ import io.github.raghavsatyadev.openplayer.presentation.components.MiniPlayerHei
 import io.github.raghavsatyadev.openplayer.presentation.components.PlaylistBottomSheet
 import io.github.raghavsatyadev.openplayer.presentation.components.SmartImageCompactListTargetSize
 import io.github.raghavsatyadev.openplayer.presentation.components.SmartImage
+import io.github.raghavsatyadev.openplayer.presentation.components.artworkFallbackWash
 import io.github.raghavsatyadev.openplayer.presentation.components.SongInfoBottomSheet
 import io.github.raghavsatyadev.openplayer.presentation.components.resolveNavBarOccupiedHeight
 import io.github.raghavsatyadev.openplayer.presentation.navigation.Screen
@@ -1397,7 +1398,7 @@ private fun MusicIconPattern(modifier: Modifier = Modifier) {
     val color1 = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.1f)
     val color2 = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
 
-    Box(modifier = modifier.background(MaterialTheme.colorScheme.primaryContainer)) {
+    Box(modifier = modifier.artworkFallbackWash()) {
         Icon(
             imageVector = vectorResource(Res.drawable.rounded_music_note_24),
             contentDescription = null, tint = color1,

@@ -1,6 +1,5 @@
 package io.github.raghavsatyadev.openplayer.presentation.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -40,7 +38,7 @@ fun PlaylistArtCollage(
             modifier = modifier
                 .aspectRatio(1f)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.secondaryContainer),
+                .artworkFallbackWash(),
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -49,7 +47,7 @@ fun PlaylistArtCollage(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(12.dp),
-                tint = MaterialTheme.colorScheme.onSecondaryContainer
+                tint = artworkFallbackColors().icon
             )
         }
     } else {

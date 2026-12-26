@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.isUnspecified
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -44,6 +45,10 @@ val SmartImageCompactListTargetSize = Size(96, 96)
 val SmartImageListTargetSize = Size(128, 128)
 private val DefaultSmartImageSize = Size(300, 300)
 
+/**
+ * Loads [model]. A missing or failed cover shows the artwork fallback gradient, unless the caller
+ * sets [placeHolderBackgroundColor] or its own icon; loading keeps the calm flat tile.
+ */
 @Composable
 fun SmartImage(
     model: Any?,
@@ -61,7 +66,7 @@ fun SmartImage(
     colorFilter: ColorFilter? = null,
     alpha: Float = 1f,
     placeholderModel: Any? = null,
-    placeHolderBackgroundColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    placeHolderBackgroundColor: Color = Color.Unspecified,
     onState: ((AsyncImagePainter.State) -> Unit)? = null
 ) {
     val context = LocalPlatformContext.current
@@ -70,6 +75,10 @@ fun SmartImage(
         safeAlbumArtTargetSize(targetSize)
     }
 
+    val hasNoCustomTile = placeHolderBackgroundColor.isUnspecified
+    val tileColor =
+        if (hasNoCustomTile) MaterialTheme.colorScheme.surfaceContainerHigh else placeHolderBackgroundColor
+
     val isDirectBitmap = platformBitmapAsImageBitmap(model) != null
     if (model == null || model is ImageVector || model is Painter || model is ImageBitmap || isDirectBitmap) {
         if (model == null) {
@@ -77,9 +86,10 @@ fun SmartImage(
                 modifier = clippedModifier,
                 drawable = placeholder,
                 contentDescription = contentDescription,
-                containerColor = placeHolderBackgroundColor,
+                containerColor = tileColor,
                 iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                alpha = alpha
+                alpha = alpha,
+                useFallbackWash = hasNoCustomTile && placeholder == Res.drawable.ic_music_placeholder
             )
         } else {
             handleDirectModel(
@@ -159,20 +169,23 @@ fun SmartImage(
                             modifier = Modifier.fillMaxSize(),
                             drawable = placeholder,
                             contentDescription = contentDescription,
-                            containerColor = placeHolderBackgroundColor,
+                            containerColor = tileColor,
                             iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                             alpha = alpha
                         )
                     }
                 }
                 else -> {
+                    val isError = state is AsyncImagePainter.State.Error
                     Placeholder(
                         modifier = Modifier.fillMaxSize(),
-                        drawable = if (state is AsyncImagePainter.State.Error) error else placeholder,
+                        drawable = if (isError) error else placeholder,
                         contentDescription = contentDescription,
-                        containerColor = placeHolderBackgroundColor,
+                        containerColor = tileColor,
                         iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        alpha = alpha
+                        alpha = alpha,
+                        useFallbackWash =
+                            isError && hasNoCustomTile && error == Res.drawable.ic_music_placeholder
                     )
                 }
             }
@@ -186,7 +199,11 @@ fun SmartImage(
             colorFilter = colorFilter,
             alpha = alpha,
             placeholder = rememberTintedPainter(painterResource(placeholder), MaterialTheme.colorScheme.outline),
-            error = rememberTintedPainter(painterResource(error), MaterialTheme.colorScheme.outline)
+            error = if (hasNoCustomTile && error == Res.drawable.ic_music_placeholder) {
+                rememberArtworkFallbackPainter(painterResource(error))
+            } else {
+                rememberTintedPainter(painterResource(error), MaterialTheme.colorScheme.outline)
+            }
         )
     }
 }
@@ -261,17 +278,18 @@ private fun Placeholder(
     containerColor: Color,
     iconColor: Color,
     alpha: Float,
+    useFallbackWash: Boolean = false,
 ) {
     Box(
         modifier = modifier
             .alpha(alpha)
-            .background(containerColor),
+            .then(if (useFallbackWash) Modifier.artworkFallbackWash() else Modifier.background(containerColor)),
         contentAlignment = Alignment.Center
     ) {
         Image(
             painter = painterResource(drawable),
             contentDescription = contentDescription,
-            colorFilter = ColorFilter.tint(iconColor),
+            colorFilter = ColorFilter.tint(if (useFallbackWash) artworkFallbackColors().icon else iconColor),
             modifier = Modifier.size(32.dp),
             contentScale = ContentScale.Fit
         )

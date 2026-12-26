@@ -68,6 +68,7 @@ import io.github.raghavsatyadev.openplayer.resources.rounded_upload_file_24
 import io.github.raghavsatyadev.openplayer.resources.setcat_theme_dark
 import io.github.raghavsatyadev.openplayer.resources.setcat_theme_light
 import io.github.raghavsatyadev.openplayer.resources.stringResource
+import io.github.raghavsatyadev.openplayer.ui.theme.OnboardingBackdrop
 import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.vectorResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -324,50 +325,52 @@ internal fun SetupScreenContent(
     val steps = openPlayerOnboardingSteps(snapshot = snapshot, actions = actions)
     val flowState = rememberOnboardingFlowState(onComplete = { onComplete() }) { steps }
 
-    OnboardingFlowScaffold(
-        state = flowState,
-        labels = OnboardingFlowLabels(
-            back = "Back",
-            next = "Next",
-            skip = "Skip",
-            done = "Start listening",
-        ),
-        topBarTrailing = {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                IconTooltip("Restore backup") {
-                    FilledTonalIconButton(
-                        onClick = onRestoreBackupClick,
-                        enabled = !isBackupBusy,
-                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            contentColor = MaterialTheme.colorScheme.onSurface,
-                        ),
-                    ) {
-                        if (isBackupBusy) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(18.dp),
-                                strokeWidth = 2.dp,
-                            )
-                        } else {
-                            Icon(
-                                imageVector = vectorResource(Res.drawable.rounded_upload_file_24),
-                                contentDescription = "Restore backup",
-                            )
+    OnboardingBackdrop {
+        OnboardingFlowScaffold(
+            state = flowState,
+            labels = OnboardingFlowLabels(
+                back = "Back",
+                next = "Next",
+                skip = "Skip",
+                done = "Start listening",
+            ),
+            topBarTrailing = {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    IconTooltip("Restore backup") {
+                        FilledTonalIconButton(
+                            onClick = onRestoreBackupClick,
+                            enabled = !isBackupBusy,
+                            colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                contentColor = MaterialTheme.colorScheme.onSurface,
+                            ),
+                        ) {
+                            if (isBackupBusy) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(18.dp),
+                                    strokeWidth = 2.dp,
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = vectorResource(Res.drawable.rounded_upload_file_24),
+                                    contentDescription = "Restore backup",
+                                )
+                            }
                         }
                     }
+                    ExpressiveThemeToggleButton(
+                        mode = AppThemeMode.of(snapshot.isDarkTheme),
+                        onModeChange = onThemeModeChange,
+                        toLightLabel = stringResource(Res.string.setcat_theme_light),
+                        toDarkLabel = stringResource(Res.string.setcat_theme_dark),
+                    )
                 }
-                ExpressiveThemeToggleButton(
-                    mode = AppThemeMode.of(snapshot.isDarkTheme),
-                    onModeChange = onThemeModeChange,
-                    toLightLabel = stringResource(Res.string.setcat_theme_light),
-                    toDarkLabel = stringResource(Res.string.setcat_theme_dark),
-                )
-            }
-        },
-    )
+            },
+        )
+    }
 }
 
 @Composable

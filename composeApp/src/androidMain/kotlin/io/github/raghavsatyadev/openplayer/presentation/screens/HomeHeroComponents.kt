@@ -1,7 +1,6 @@
 package io.github.raghavsatyadev.openplayer.presentation.screens
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -35,7 +34,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -65,6 +63,8 @@ import io.github.raghavsatyadev.openplayer.resources.rounded_refresh_24
 import io.github.raghavsatyadev.openplayer.resources.rounded_shuffle_24
 import io.github.raghavsatyadev.openplayer.resources.stringResource
 import io.github.raghavsatyadev.openplayer.ui.theme.ShapeCache
+import io.github.raghavsatyadev.openplayer.ui.theme.TonalPalette
+import io.github.raghavsatyadev.openplayer.ui.theme.tonalWash
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.vectorResource
@@ -104,14 +104,7 @@ internal fun ContinueListeningHeroCard(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(
-                    Brush.linearGradient(
-                        colors = listOf(
-                            colors.primaryContainer.copy(alpha = 0.36f),
-                            colors.surfaceContainerHigh,
-                        )
-                    )
-                )
+                .tonalWash(TonalPalette.TerracottaDusk, colors.surfaceContainerHigh)
                 .padding(18.dp),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -383,7 +376,10 @@ internal fun HomeEmptyLibraryCard(
         color = colors.surfaceContainerLow,
     ) {
         Column(
-            modifier = Modifier.padding(24.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .tonalWash(TonalPalette.TerracottaDusk, colors.surfaceContainerLow)
+                .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
