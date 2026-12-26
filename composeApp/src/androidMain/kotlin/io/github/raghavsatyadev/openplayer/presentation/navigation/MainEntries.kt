@@ -1,7 +1,10 @@
 package io.github.raghavsatyadev.openplayer.presentation.navigation
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import io.github.raghavsatyadev.openplayer.presentation.recap.RecapScreen
@@ -21,6 +24,8 @@ import io.github.raghavsatyadev.openplayer.presentation.screens.RecentlyPlayedSc
 import io.github.raghavsatyadev.openplayer.presentation.screens.SearchScreen
 import io.github.raghavsatyadev.openplayer.presentation.screens.StatsScreen
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlaylistViewModel
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import org.koin.compose.viewmodel.koinViewModel
 
 /** Main tabs, library and media detail screens. */
@@ -81,16 +86,25 @@ internal fun EntryProviderScope<NavKey>.mainEntries(deps: AppEntryDeps) {
         ArtistDetailScreen(artistId = key.artistId.toString(), navController = nav, playerViewModel = player)
     }
     wrappedScreen<Screen.EditTransition>(deps) { key ->
-        EditTransitionScreen(navController = nav, playlistId = key.playlistId)
+        val isMiniPlayerVisible by remember(player) {
+            player.stablePlayerState.map { it.currentSong != null }.distinctUntilChanged()
+        }.collectAsStateWithLifecycle(initialValue = player.stablePlayerState.value.currentSong != null)
+        EditTransitionScreen(
+            navController = nav,
+            playlistId = key.playlistId,
+            isMiniPlayerVisible = isMiniPlayerVisible,
+        )
     }
     wrappedScreen<Screen.NavidromeDashboard>(deps) {
         io.github.raghavsatyadev.openplayer.presentation.navidrome.dashboard.NavidromeDashboardScreen(
-            onBack = { nav.popBackStack() }
+            onBack = { nav.popBackStack() },
+            parentPaddingValues = deps.paddingValues,
         )
     }
     wrappedScreen<Screen.JellyfinDashboard>(deps) {
         io.github.raghavsatyadev.openplayer.presentation.jellyfin.dashboard.JellyfinDashboardScreen(
-            onBack = { nav.popBackStack() }
+            onBack = { nav.popBackStack() },
+            parentPaddingValues = deps.paddingValues,
         )
     }
     wrappedScreen<Screen.CloudDownloads>(deps) {

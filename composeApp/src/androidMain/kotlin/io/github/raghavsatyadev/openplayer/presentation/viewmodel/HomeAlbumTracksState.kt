@@ -3,7 +3,6 @@ package io.github.raghavsatyadev.openplayer.presentation.viewmodel
 import androidx.compose.runtime.Immutable
 import io.github.raghavsatyadev.openplayer.data.model.Song
 import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.persistentListOf
 
 /** The tracks of the centred home shelf album, kept together with its title so the two never disagree. */
 @Immutable
@@ -23,7 +22,7 @@ sealed interface HomeAlbumTracksState {
     data class Loading(
         val albumId: Long,
         val title: String,
-        val previousSongs: ImmutableList<Song> = persistentListOf(),
+        val previousTracks: HomeAlbumTracks? = null,
     ) : HomeAlbumTracksState
 
     /** Songs for [albumId] loaded and non-empty. */

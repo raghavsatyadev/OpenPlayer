@@ -100,6 +100,7 @@ import org.jetbrains.compose.resources.vectorResource
 fun EditTransitionScreen(
     navController: AppNavigator,
     playlistId: String? = null,
+    isMiniPlayerVisible: Boolean = false,
     viewModel: TransitionViewModel = koinViewModel { parametersOf(playlistId) }
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -121,6 +122,7 @@ fun EditTransitionScreen(
     EditTransitionScreenContent(
         uiState = uiState,
         snackbarHostState = snackbarHostState,
+        isMiniPlayerVisible = isMiniPlayerVisible,
         onBackClick = { navController.navigateUp() },
         onSaveClick = { viewModel.saveSettings() },
         onResetToGlobal = { viewModel.useGlobalDefaults() },
@@ -137,6 +139,7 @@ fun EditTransitionScreen(
 internal fun EditTransitionScreenContent(
     uiState: io.github.raghavsatyadev.openplayer.presentation.viewmodel.TransitionUiState,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    isMiniPlayerVisible: Boolean = false,
     onBackClick: () -> Unit,
     onSaveClick: () -> Unit,
     onResetToGlobal: () -> Unit,
@@ -158,7 +161,12 @@ internal fun EditTransitionScreenContent(
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = {
+            // Stay above the floating mini player.
+            val miniPlayerClearance =
+                if (isMiniPlayerVisible) MiniPlayerHeight + MiniPlayerBottomSpacer else 0.dp
+            SnackbarHost(snackbarHostState, Modifier.padding(bottom = miniPlayerClearance))
+        },
         topBar = {
             LargeTopAppBar(
                 title = {

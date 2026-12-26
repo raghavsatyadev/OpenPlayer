@@ -1,6 +1,9 @@
 package io.github.raghavsatyadev.openplayer.presentation.jellyfin.dashboard
 
 
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.ui.platform.LocalLayoutDirection
 import io.github.raghavsatyadev.appkit.components.IconTooltip
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
@@ -26,6 +29,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.openplayer.presentation.components.MiniPlayerBottomSpacer
+import io.github.raghavsatyadev.openplayer.presentation.components.MiniPlayerHeight
 import org.koin.compose.viewmodel.koinViewModel
 import io.github.raghavsatyadev.openplayer.data.database.JellyfinPlaylistEntity
 import io.github.raghavsatyadev.openplayer.data.jellyfin.model.JellyfinLibrary
@@ -50,7 +55,8 @@ import org.jetbrains.compose.resources.vectorResource
 @Composable
 fun JellyfinDashboardScreen(
     viewModel: JellyfinDashboardViewModel = koinViewModel(),
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    parentPaddingValues: PaddingValues = PaddingValues(),
 ) {
     val playlists by viewModel.playlists.collectAsStateWithLifecycle()
     val isSyncing by viewModel.isSyncing.collectAsStateWithLifecycle()
@@ -79,6 +85,7 @@ fun JellyfinDashboardScreen(
             viewModel.logout()
             onBack()
         },
+        parentPaddingValues = parentPaddingValues,
     )
 }
 
@@ -100,6 +107,7 @@ internal fun JellyfinDashboardScreenContent(
     onDeletePlaylist: (String) -> Unit,
     onLoadPlaylistSongs: (String) -> Unit,
     onLogout: () -> Unit,
+    parentPaddingValues: PaddingValues = PaddingValues(),
 ) {
     val cardShape = AbsoluteSmoothCornerShape(
         cornerRadiusTR = 20.dp, cornerRadiusTL = 20.dp,
@@ -158,7 +166,8 @@ internal fun JellyfinDashboardScreenContent(
             onLoadPlaylistSongs = onLoadPlaylistSongs,
             onLogout = onLogout,
             cardShape = cardShape,
-            paddingValues = paddingValues
+            paddingValues = paddingValues,
+            parentPaddingValues = parentPaddingValues
         )
     }
 }
@@ -229,188 +238,202 @@ private fun JellyfinDashboardContent(
     onLoadPlaylistSongs: (String) -> Unit,
     onLogout: () -> Unit,
     cardShape: AbsoluteSmoothCornerShape,
-    paddingValues: PaddingValues
+    paddingValues: PaddingValues,
+    parentPaddingValues: PaddingValues
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(paddingValues)
+    val layoutDirection = LocalLayoutDirection.current
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            start = paddingValues.calculateStartPadding(layoutDirection),
+            end = paddingValues.calculateEndPadding(layoutDirection),
+            top = paddingValues.calculateTopPadding(),
+            // Clear the floating navigation bar and mini player.
+            bottom = maxOf(
+                paddingValues.calculateBottomPadding(),
+                parentPaddingValues.calculateBottomPadding(),
+            ) + MiniPlayerHeight + MiniPlayerBottomSpacer + 16.dp,
+        ),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        AnimatedVisibility(
-            visible = syncMessage != null,
-            enter = slideInVertically(
-                animationSpec = spring(stiffness = Spring.StiffnessMedium)
-            ) + fadeIn(),
-            exit = fadeOut()
-        ) {
-            syncMessage?.let { message ->
-                Card(
+        item(key = "header") {
+            Column {
+                AnimatedVisibility(
+                    visible = syncMessage != null,
+                    enter = slideInVertically(
+                        animationSpec = spring(stiffness = Spring.StiffnessMedium)
+                    ) + fadeIn(),
+                    exit = fadeOut()
+                ) {
+                    syncMessage?.let { message ->
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                            shape = cardShape,
+                            colors = CardDefaults.cardColors(
+                                containerColor = if (message.contains("failed"))
+                                    MaterialTheme.colorScheme.errorContainer
+                                else
+                                    MaterialTheme.colorScheme.primaryContainer
+                            )
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(16.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                if (isSyncing) {
+                                    LoadingIndicator(
+                                        modifier = Modifier.size(20.dp),
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                    Spacer(Modifier.width(12.dp))
+                                }
+                                Text(
+                                    text = message,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontFamily = RoundedSans
+                                )
+                            }
+                        }
+                    }
+                }
+
+                username?.let { name ->
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        shape = cardShape,
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                        )
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(48.dp)
+                                    .clip(CircleShape)
+                                    .background(Color(0xFF00A4DC)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    painter = painterResource(Res.drawable.ic_jellyfin),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(28.dp),
+                                    tint = Color.White
+                                )
+                            }
+                            Spacer(Modifier.width(16.dp))
+                            Column(
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text(
+                                    text = name,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontFamily = RoundedSans,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = org.jetbrains.compose.resources.pluralStringResource(
+                                        Res.plurals.dash_playlists_synced_count,
+                                        playlists.size,
+                                        playlists.size,
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontFamily = RoundedSans,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+                }
+
+                JellyfinMenuCard(
+                    isSyncing = isSyncing,
+                    libraries = libraries,
+                    librariesLoadFailed = librariesLoadFailed,
+                    selectedLibraryIds = selectedLibraryIds,
+                    librarySelectionNeedsSync = librarySelectionNeedsSync,
+                    onSelectLibraries = onSelectLibraries,
+                    onSyncAll = onSyncAll,
+                    onLogout = onLogout,
+                    cardShape = cardShape
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    shape = cardShape,
-                    colors = CardDefaults.cardColors(
-                        containerColor = if (message.contains("failed"))
-                            MaterialTheme.colorScheme.errorContainer
-                        else
-                            MaterialTheme.colorScheme.primaryContainer
-                    )
-                ) {
-                    Row(
-                        modifier = Modifier.padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        if (isSyncing) {
-                            LoadingIndicator(
-                                modifier = Modifier.size(20.dp),
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                            Spacer(Modifier.width(12.dp))
-                        }
-                        Text(
-                            text = message,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontFamily = RoundedSans
-                        )
-                    }
-                }
-            }
-        }
-
-        username?.let { name ->
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                shape = cardShape,
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-                )
-            ) {
-                Row(
-                    modifier = Modifier.padding(16.dp),
+                        .padding(horizontal = 24.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .clip(CircleShape)
-                            .background(Color(0xFF00A4DC)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            painter = painterResource(Res.drawable.ic_jellyfin),
-                            contentDescription = null,
-                            modifier = Modifier.size(28.dp),
-                            tint = Color.White
-                        )
-                    }
-                    Spacer(Modifier.width(16.dp))
-                    Column(
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text(
-                            text = name,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontFamily = RoundedSans,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            text = org.jetbrains.compose.resources.pluralStringResource(
-                                Res.plurals.dash_playlists_synced_count,
-                                playlists.size,
-                                playlists.size,
-                            ),
-                            style = MaterialTheme.typography.bodySmall,
-                            fontFamily = RoundedSans,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-        }
-
-        JellyfinMenuCard(
-            isSyncing = isSyncing,
-            libraries = libraries,
-            librariesLoadFailed = librariesLoadFailed,
-            selectedLibraryIds = selectedLibraryIds,
-            librarySelectionNeedsSync = librarySelectionNeedsSync,
-            onSelectLibraries = onSelectLibraries,
-            onSyncAll = onSyncAll,
-            onLogout = onLogout,
-            cardShape = cardShape
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = stringResource(Res.string.dash_title_playlists),
-                style = MaterialTheme.typography.titleMedium,
-                fontFamily = RoundedSans,
-                fontWeight = FontWeight.Bold
-            )
-            if (playlists.isEmpty()) {
-                TextButton(onClick = onSyncAll) {
-                    Icon(
-                        vectorResource(Res.drawable.rounded_sync_24),
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
+                    Text(
+                        text = stringResource(Res.string.dash_title_playlists),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontFamily = RoundedSans,
+                        fontWeight = FontWeight.Bold
                     )
-                    Spacer(Modifier.width(4.dp))
-                    Text(stringResource(Res.string.dash_action_sync), fontFamily = RoundedSans, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (playlists.isEmpty()) {
+                        TextButton(onClick = onSyncAll) {
+                            Icon(
+                                vectorResource(Res.drawable.rounded_sync_24),
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(Modifier.width(4.dp))
+                            Text(stringResource(Res.string.dash_action_sync), fontFamily = RoundedSans, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
                 }
             }
         }
 
         if (playlists.isEmpty() && !isSyncing) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(32.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally
+            item(key = "empty") {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(32.dp),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        painter = painterResource(Res.drawable.ic_jellyfin),
-                        contentDescription = null,
-                        modifier = Modifier.size(64.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
-                    )
-                    Spacer(Modifier.height(16.dp))
-                    Text(
-                        text = stringResource(Res.string.dash_playlists_empty_title),
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontFamily = RoundedSans,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        text = stringResource(Res.string.dash_playlists_empty_hint_jellyfin),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontFamily = RoundedSans,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                    )
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Icon(
+                            painter = painterResource(Res.drawable.ic_jellyfin),
+                            contentDescription = null,
+                            modifier = Modifier.size(64.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+                        )
+                        Spacer(Modifier.height(16.dp))
+                        Text(
+                            text = stringResource(Res.string.dash_playlists_empty_title),
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontFamily = RoundedSans,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            text = stringResource(Res.string.dash_playlists_empty_hint_jellyfin),
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontFamily = RoundedSans,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                        )
+                    }
                 }
             }
         } else {
-            LazyColumn(
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(
-                    items = playlists,
-                    key = { it.id }
-                ) { playlist ->
+            items(
+                items = playlists,
+                key = { it.id }
+            ) { playlist ->
+                Box(Modifier.padding(horizontal = 16.dp)) {
                     JellyfinPlaylistCard(
                         playlist = playlist,
                         onSyncClick = { onSyncPlaylist(playlist.id) },

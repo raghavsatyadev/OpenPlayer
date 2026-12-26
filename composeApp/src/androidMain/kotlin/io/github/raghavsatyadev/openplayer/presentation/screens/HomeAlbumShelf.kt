@@ -67,9 +67,19 @@ internal data class HomeAlbumShelfState(
     val pagerState: PagerState,
     val tracksState: HomeAlbumTracksState,
 ) {
+    /** The album whose tracks are on screen: the loaded one, or the previous one kept while loading. */
     val shown: HomeAlbumTracks?
-        get() = (tracksState as? HomeAlbumTracksState.Loaded)?.tracks?.takeIf { albums.isNotEmpty() }
+        get() = when (tracksState) {
+            is HomeAlbumTracksState.Loaded -> tracksState.tracks
+            is HomeAlbumTracksState.Loading -> tracksState.previousTracks
+            HomeAlbumTracksState.Idle,
+            is HomeAlbumTracksState.Empty,
+            -> null
+        }?.takeIf { albums.isNotEmpty() }
 }
+
+/** A long-pressed Home row, with the queue it was on screen with. */
+internal data class HomeSongOptions(val song: Song, val queue: ImmutableList<Song>, val queueName: String)
 
 @Composable
 internal fun rememberHomeAlbumShelfState(playerViewModel: PlayerViewModel): HomeAlbumShelfState {
@@ -104,7 +114,7 @@ internal fun rememberHomeAlbumShelfState(playerViewModel: PlayerViewModel): Home
         else -> HomeAlbumTracksState.Loading(
             albumId = centred.id,
             title = centred.title,
-            previousSongs = lastLoadedTracks.value?.songs ?: persistentListOf(),
+            previousTracks = lastLoadedTracks.value,
         )
     }
     return HomeAlbumShelfState(
@@ -235,7 +245,7 @@ internal fun LazyListScope.homeTrackList(
         }
         is HomeAlbumTracksState.Loading -> {
             albumTitle = tracksState.title
-            tracks = tracksState.previousSongs
+            tracks = tracksState.previousTracks?.songs ?: persistentListOf()
         }
         HomeAlbumTracksState.Idle,
         is HomeAlbumTracksState.Empty,

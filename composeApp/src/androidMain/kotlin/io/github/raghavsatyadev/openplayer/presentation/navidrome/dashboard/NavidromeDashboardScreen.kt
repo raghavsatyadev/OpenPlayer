@@ -1,5 +1,7 @@
 package io.github.raghavsatyadev.openplayer.presentation.navidrome.dashboard
 
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
@@ -21,10 +23,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.openplayer.presentation.components.MiniPlayerBottomSpacer
+import io.github.raghavsatyadev.openplayer.presentation.components.MiniPlayerHeight
 import org.koin.compose.viewmodel.koinViewModel
 import io.github.raghavsatyadev.openplayer.data.database.NavidromePlaylistEntity
 import io.github.raghavsatyadev.openplayer.data.model.Song
@@ -49,7 +54,8 @@ import org.jetbrains.compose.resources.vectorResource
 @Composable
 fun NavidromeDashboardScreen(
     viewModel: NavidromeDashboardViewModel = koinViewModel(),
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    parentPaddingValues: PaddingValues = PaddingValues(),
 ) {
     val playlists by viewModel.playlists.collectAsStateWithLifecycle()
     val isSyncing by viewModel.isSyncing.collectAsStateWithLifecycle()
@@ -85,6 +91,7 @@ fun NavidromeDashboardScreen(
             viewModel.logout()
             onBack()
         },
+        parentPaddingValues = parentPaddingValues,
     )
 }
 
@@ -110,6 +117,7 @@ internal fun NavidromeDashboardScreenContent(
     onDeletePlaylist: (String) -> Unit,
     onLoadPlaylistSongs: (NavidromePlaylistEntity) -> Unit,
     onLogout: () -> Unit,
+    parentPaddingValues: PaddingValues = PaddingValues(),
 ) {
     val cardShape = AbsoluteSmoothCornerShape(
         cornerRadiusTR = 20.dp, cornerRadiusTL = 20.dp,
@@ -169,7 +177,8 @@ internal fun NavidromeDashboardScreenContent(
             onLoadPlaylistSongs = onLoadPlaylistSongs,
             onLogout = onLogout,
             cardShape = cardShape,
-            paddingValues = paddingValues
+            paddingValues = paddingValues,
+            parentPaddingValues = parentPaddingValues
         )
     }
 }
@@ -252,217 +261,230 @@ private fun DashboardContent(
     onLoadPlaylistSongs: (NavidromePlaylistEntity) -> Unit,
     onLogout: () -> Unit,
     cardShape: AbsoluteSmoothCornerShape,
-    paddingValues: PaddingValues
+    paddingValues: PaddingValues,
+    parentPaddingValues: PaddingValues
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(paddingValues)
+    val layoutDirection = LocalLayoutDirection.current
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            start = paddingValues.calculateStartPadding(layoutDirection),
+            end = paddingValues.calculateEndPadding(layoutDirection),
+            top = paddingValues.calculateTopPadding(),
+            // Clear the floating navigation bar and mini player.
+            bottom = maxOf(
+                paddingValues.calculateBottomPadding(),
+                parentPaddingValues.calculateBottomPadding(),
+            ) + MiniPlayerHeight + MiniPlayerBottomSpacer + 16.dp,
+        ),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        AnimatedVisibility(
-            visible = syncMessage != null,
-            enter = slideInVertically(
-                animationSpec = spring(stiffness = Spring.StiffnessMedium)
-            ) + fadeIn(),
-            exit = fadeOut()
-        ) {
-            syncMessage?.let { message ->
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    shape = cardShape,
-                    colors = CardDefaults.cardColors(
-                        containerColor = if (message.contains("failed"))
-                            MaterialTheme.colorScheme.errorContainer
-                        else
-                            MaterialTheme.colorScheme.primaryContainer
-                    )
+        item(key = "header") {
+            Column {
+                AnimatedVisibility(
+                    visible = syncMessage != null,
+                    enter = slideInVertically(
+                        animationSpec = spring(stiffness = Spring.StiffnessMedium)
+                    ) + fadeIn(),
+                    exit = fadeOut()
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
+                    syncMessage?.let { message ->
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                            shape = cardShape,
+                            colors = CardDefaults.cardColors(
+                                containerColor = if (message.contains("failed"))
+                                    MaterialTheme.colorScheme.errorContainer
+                                else
+                                    MaterialTheme.colorScheme.primaryContainer
+                            )
+                        ) {
+                            Column(modifier = Modifier.padding(16.dp)) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    if (isSyncing && syncProgress == null) {
+                                        LoadingIndicator(
+                                            modifier = Modifier.size(20.dp),
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                        Spacer(Modifier.width(12.dp))
+                                    }
+                                    Text(
+                                        text = message,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontFamily = RoundedSans,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    if (isSyncing && syncProgress != null) {
+                                        Text(
+                                            text = "${(syncProgress * 100).toInt()}%",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            fontFamily = RoundedSans,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                }
+
+                                if (isSyncing && syncProgress != null) {
+                                    Spacer(Modifier.height(12.dp))
+                                    LinearWavyProgressIndicator(
+                                        progress = { syncProgress },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        color = MaterialTheme.colorScheme.primary,
+                                        trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                username?.let { name ->
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        shape = cardShape,
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                        )
+                    ) {
                         Row(
+                            modifier = Modifier.padding(16.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            if (isSyncing && syncProgress == null) {
-                                LoadingIndicator(
-                                    modifier = Modifier.size(20.dp),
-                                    color = MaterialTheme.colorScheme.primary
+                            Box(
+                                modifier = Modifier
+                                    .size(48.dp)
+                                    .clip(CircleShape)
+                                    .background(Color.White),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = vectorResource(Res.drawable.ic_navidrome),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(32.dp),
+                                    tint = Color.Unspecified
                                 )
-                                Spacer(Modifier.width(12.dp))
                             }
-                            Text(
-                                text = message,
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontFamily = RoundedSans,
+                            Spacer(Modifier.width(16.dp))
+                            Column(
                                 modifier = Modifier.weight(1f)
-                            )
-                            if (isSyncing && syncProgress != null) {
+                            ) {
                                 Text(
-                                    text = "${(syncProgress * 100).toInt()}%",
+                                    text = name,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontFamily = RoundedSans,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = org.jetbrains.compose.resources.pluralStringResource(
+                                        Res.plurals.dash_playlists_synced_count,
+                                        playlists.size,
+                                        playlists.size,
+                                    ),
                                     style = MaterialTheme.typography.bodySmall,
                                     fontFamily = RoundedSans,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.primary
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Text(
+                                    text = stringResource(Res.string.dash_last_synced_format, formatTimeAgo(lastSyncTime)),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontFamily = RoundedSans,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                                 )
                             }
                         }
-                        
-                        if (isSyncing && syncProgress != null) {
-                            Spacer(Modifier.height(12.dp))
-                            LinearWavyProgressIndicator(
-                                progress = { syncProgress },
-                                modifier = Modifier.fillMaxWidth(),
-                                color = MaterialTheme.colorScheme.primary,
-                                trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
-                            )
-                        }
                     }
                 }
-            }
-        }
 
-        username?.let { name ->
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                shape = cardShape,
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                SubsonicMenuCard(
+                    isSyncing = isSyncing,
+                    musicFolders = musicFolders,
+                    musicFoldersLoadFailed = musicFoldersLoadFailed,
+                    selectedMusicFolderIds = selectedMusicFolderIds,
+                    librarySelectionNeedsSync = librarySelectionNeedsSync,
+                    onSelectMusicFolders = onSelectMusicFolders,
+                    onSyncAll = onSyncAll,
+                    onLogout = onLogout,
+                    cardShape = cardShape
                 )
-            ) {
+
+                Spacer(modifier = Modifier.height(8.dp))
+
                 Row(
-                    modifier = Modifier.padding(16.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .clip(CircleShape)
-                            .background(Color.White),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = vectorResource(Res.drawable.ic_navidrome),
-                            contentDescription = null,
-                            modifier = Modifier.size(32.dp),
-                            tint = Color.Unspecified
-                        )
-                    }
-                    Spacer(Modifier.width(16.dp))
-                    Column(
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text(
-                            text = name,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontFamily = RoundedSans,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            text = org.jetbrains.compose.resources.pluralStringResource(
-                                Res.plurals.dash_playlists_synced_count,
-                                playlists.size,
-                                playlists.size,
-                            ),
-                            style = MaterialTheme.typography.bodySmall,
-                            fontFamily = RoundedSans,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Text(
-                            text = stringResource(Res.string.dash_last_synced_format, formatTimeAgo(lastSyncTime)),
-                            style = MaterialTheme.typography.bodySmall,
-                            fontFamily = RoundedSans,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                        )
-                    }
-                }
-            }
-        }
-
-        SubsonicMenuCard(
-            isSyncing = isSyncing,
-            musicFolders = musicFolders,
-            musicFoldersLoadFailed = musicFoldersLoadFailed,
-            selectedMusicFolderIds = selectedMusicFolderIds,
-            librarySelectionNeedsSync = librarySelectionNeedsSync,
-            onSelectMusicFolders = onSelectMusicFolders,
-            onSyncAll = onSyncAll,
-            onLogout = onLogout,
-            cardShape = cardShape
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = stringResource(Res.string.dash_title_playlists),
-                style = MaterialTheme.typography.titleMedium,
-                fontFamily = RoundedSans,
-                fontWeight = FontWeight.Bold
-            )
-            if (playlists.isEmpty()) {
-                TextButton(onClick = onSyncAll) {
-                    Icon(
-                        vectorResource(Res.drawable.rounded_sync_24),
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
+                    Text(
+                        text = stringResource(Res.string.dash_title_playlists),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontFamily = RoundedSans,
+                        fontWeight = FontWeight.Bold
                     )
-                    Spacer(Modifier.width(4.dp))
-                    Text(stringResource(Res.string.dash_action_sync), fontFamily = RoundedSans, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (playlists.isEmpty()) {
+                        TextButton(onClick = onSyncAll) {
+                            Icon(
+                                vectorResource(Res.drawable.rounded_sync_24),
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(Modifier.width(4.dp))
+                            Text(stringResource(Res.string.dash_action_sync), fontFamily = RoundedSans, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
                 }
             }
         }
 
         if (playlists.isEmpty() && !isSyncing) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(32.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally
+            item(key = "empty") {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(32.dp),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        vectorResource(Res.drawable.rounded_cloud_queue_filled_24),
-                        contentDescription = null,
-                        modifier = Modifier.size(64.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
-                    )
-                    Spacer(Modifier.height(16.dp))
-                    Text(
-                        text = stringResource(Res.string.dash_playlists_empty_title),
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontFamily = RoundedSans,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        text = stringResource(Res.string.dash_playlists_empty_hint_subsonic),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontFamily = RoundedSans,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                    )
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Icon(
+                            vectorResource(Res.drawable.rounded_cloud_queue_filled_24),
+                            contentDescription = null,
+                            modifier = Modifier.size(64.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+                        )
+                        Spacer(Modifier.height(16.dp))
+                        Text(
+                            text = stringResource(Res.string.dash_playlists_empty_title),
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontFamily = RoundedSans,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            text = stringResource(Res.string.dash_playlists_empty_hint_subsonic),
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontFamily = RoundedSans,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                        )
+                    }
                 }
             }
         } else {
-            LazyColumn(
-                modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(
-                    items = playlists,
-                    key = { "playlist_${it.id}" }
-                ) { playlist ->
-                    val isLibraryFallback = playlist.id == NavidromeRepository.LIBRARY_PLAYLIST_ID
+            items(
+                items = playlists,
+                key = { "playlist_${it.id}" }
+            ) { playlist ->
+                val isLibraryFallback = playlist.id == NavidromeRepository.LIBRARY_PLAYLIST_ID
+                Box(Modifier.padding(horizontal = 16.dp)) {
                     PlaylistCard(
                         playlist = playlist,
                         onSyncClick = { onSyncPlaylist(playlist.id) },
@@ -473,22 +495,24 @@ private fun DashboardContent(
                         canDelete = !isLibraryFallback
                     )
                 }
+            }
 
-                if (selectedPlaylistName != null && selectedPlaylistSongs.isNotEmpty()) {
-                    item(key = "selected_playlist_header") {
-                        Text(
-                            text = selectedPlaylistName,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontFamily = RoundedSans,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(start = 8.dp, top = 14.dp, bottom = 4.dp)
-                        )
-                    }
+            if (selectedPlaylistName != null && selectedPlaylistSongs.isNotEmpty()) {
+                item(key = "selected_playlist_header") {
+                    Text(
+                        text = selectedPlaylistName,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontFamily = RoundedSans,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(start = 24.dp, top = 14.dp, bottom = 4.dp)
+                    )
+                }
 
-                    items(
-                        items = selectedPlaylistSongs,
-                        key = { "song_${it.id}" }
-                    ) { song ->
+                items(
+                    items = selectedPlaylistSongs,
+                    key = { "song_${it.id}" }
+                ) { song ->
+                    Box(Modifier.padding(horizontal = 16.dp)) {
                         SongCard(
                             song = song,
                             cardShape = cardShape

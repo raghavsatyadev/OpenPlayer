@@ -180,7 +180,7 @@ fun HomeScreen(
 
     val navBarCompactMode by playerViewModel.navBarCompactMode.collectAsStateWithLifecycle()
     var showStreamingProviderSheet by remember { mutableStateOf(false) }
-    var recentSongForOptions by remember { mutableStateOf<Song?>(null) }
+    var recentSongForOptions by remember { mutableStateOf<HomeSongOptions?>(null) }
 
     val featuredSong = currentSong ?: recentlyPlayedQueue.firstOrNull() ?: yourMixSongs.firstOrNull()
     val hasRecentHistory = recentlyPlayedQueue.isNotEmpty()
@@ -190,6 +190,12 @@ fun HomeScreen(
     }
     val shouldShowLoadingPlaceholder = featuredSong == null && !hasHomeLoadingMinimumElapsed
     val albumShelf = rememberHomeAlbumShelfState(playerViewModel)
+
+    // The queue behind the rows on screen, shared by tap and long-press.
+    val albumOnScreen = albumShelf.shown
+    val rowQueue = albumOnScreen?.songs ?: if (hasRecentHistory) recentlyPlayedQueue else yourMixSongs
+    val rowQueueName = albumOnScreen?.title
+        ?: if (hasRecentHistory) recentlyPlayedQueueName else yourMixQueueName
 
     HomeScreenContent(
         paddingValuesParent = paddingValuesParent,
@@ -237,18 +243,15 @@ fun HomeScreen(
         albumShelf = albumShelf,
         onOpenAlbum = { navController.navigateSafely(Screen.AlbumDetail(it)) },
         onTrackClick = { song ->
-            val album = albumShelf.shown
-            if (album != null) {
-                playerViewModel.playSongs(album.songs, song, album.title)
-            } else if (hasRecentHistory) {
-                playerViewModel.playSongs(recentlyPlayedQueue, song, recentlyPlayedQueueName)
+            if (albumOnScreen != null || hasRecentHistory) {
+                playerViewModel.playSongs(rowQueue, song, rowQueueName)
             } else if (usesFallbackHomeMix) {
                 playerViewModel.showAndPlaySongFromLibrary(song, queueName = yourMixQueueName)
             } else {
                 playerViewModel.showAndPlaySong(song, yourMixSongs, yourMixQueueName)
             }
         },
-        onTrackLongClick = { song -> recentSongForOptions = song },
+        onTrackLongClick = { song -> recentSongForOptions = HomeSongOptions(song, rowQueue, rowQueueName) },
         onSeeAllTracksClick = {
             if (hasRecentHistory) {
                 navController.navigateSafely(Screen.RecentlyPlayed)
@@ -272,16 +275,11 @@ fun HomeScreen(
                     onNavigateToJellyfinDashboard = { navController.navigateSafely(Screen.JellyfinDashboard) },
                 )
             }
-            recentSongForOptions?.let { song ->
-                val album = albumShelf.shown
-                val activeQueue = album?.songs
-                    ?: if (hasRecentHistory) recentlyPlayedQueue else yourMixSongs
-                val activeQueueName = album?.title
-                    ?: if (hasRecentHistory) recentlyPlayedQueueName else yourMixQueueName
+            recentSongForOptions?.let { options ->
                 RecentlyPlayedSongOptionsSheet(
-                    song = song,
-                    queueSongs = activeQueue,
-                    queueName = activeQueueName,
+                    song = options.song,
+                    queueSongs = options.queue,
+                    queueName = options.queueName,
                     playerViewModel = playerViewModel,
                     onDismiss = { recentSongForOptions = null },
                     onSongDeleted = { deletedSong ->
