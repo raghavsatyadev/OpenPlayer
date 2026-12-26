@@ -279,4 +279,11 @@
     <string name="cd_toggle_grid_list">Chuyển đổi dạng lưới / danh sách</string>
     <string name="cd_genre_illustration">Hình minh họa thể loại</string>
     <string name="dash_last_synced_format">Đồng bộ lần cuối: %1$s</string>
+    <string name="home_shelf_albums">Album</string>
+    <string name="home_shelf_tracks_in">Bài hát trong %1$s</string>
+    <string name="home_shelf_view_album">Xem album</string>
+    <string name="home_jump_back_in">Nghe tiếp</string>
+    <string name="home_quick_play">Phát nhanh</string>
+    <string name="home_see_all">Xem tất cả</string>
+    <string name="home_browse_library">Duyệt thư viện</string>
 </resources>

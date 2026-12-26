@@ -288,4 +288,11 @@
     <string name="home_empty_placeholder_subtitle">Ваш микс появится здесь, когда OpenPlayer найдёт треки или синхронизирует источник.</string>
     <string name="crash_report_share_subject">Отчёт о сбое OpenPlayer</string>
     <string name="about_support_title">Поддержите OpenPlayer</string>
+    <string name="home_shelf_albums">Альбомы</string>
+    <string name="home_shelf_tracks_in">Треки из %1$s</string>
+    <string name="home_shelf_view_album">Открыть альбом</string>
+    <string name="home_jump_back_in">Продолжить прослушивание</string>
+    <string name="home_quick_play">Быстрый запуск</string>
+    <string name="home_see_all">Показать все</string>
+    <string name="home_browse_library">Открыть медиатеку</string>
 </resources>

@@ -301,4 +301,8 @@
     <string name="home_shelf_albums">Albums</string>
     <string name="home_shelf_tracks_in">Tracks in %1$s</string>
     <string name="home_shelf_view_album">View album</string>
+    <string name="home_jump_back_in">Jump Back In</string>
+    <string name="home_quick_play">Quick Play</string>
+    <string name="home_see_all">See all</string>
+    <string name="home_browse_library">Browse library</string>
 </resources>

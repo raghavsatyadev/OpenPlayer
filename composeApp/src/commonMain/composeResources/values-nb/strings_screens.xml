@@ -282,4 +282,11 @@
     <string name="home_empty_placeholder_subtitle">Miksen din vises her når OpenPlayer finner sanger eller synkroniserer en kilde.</string>
     <string name="crash_report_share_subject">Krasjrapport for OpenPlayer</string>
     <string name="about_support_title">Støtt OpenPlayer</string>
+    <string name="home_shelf_albums">Album</string>
+    <string name="home_shelf_tracks_in">Spor i %1$s</string>
+    <string name="home_shelf_view_album">Vis album</string>
+    <string name="home_jump_back_in">Hør videre</string>
+    <string name="home_quick_play">Hurtigavspilling</string>
+    <string name="home_see_all">Se alle</string>
+    <string name="home_browse_library">Bla i biblioteket</string>
 </resources>

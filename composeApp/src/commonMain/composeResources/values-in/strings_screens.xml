@@ -282,4 +282,11 @@
     <string name="home_empty_placeholder_subtitle">Mix Anda akan muncul di sini saat OpenPlayer menemukan lagu atau menyinkronkan sumber.</string>
     <string name="crash_report_share_subject">Laporan crash OpenPlayer</string>
     <string name="about_support_title">Dukung OpenPlayer</string>
+    <string name="home_shelf_albums">Album</string>
+    <string name="home_shelf_tracks_in">Lagu di %1$s</string>
+    <string name="home_shelf_view_album">Lihat album</string>
+    <string name="home_jump_back_in">Lanjutkan Mendengarkan</string>
+    <string name="home_quick_play">Putar Cepat</string>
+    <string name="home_see_all">Lihat semua</string>
+    <string name="home_browse_library">Jelajahi pustaka</string>
 </resources>

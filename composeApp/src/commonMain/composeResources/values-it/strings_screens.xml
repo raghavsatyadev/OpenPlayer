@@ -282,4 +282,11 @@
     <string name="home_empty_placeholder_subtitle">Il tuo mix apparirà qui quando OpenPlayer troverà dei brani o sincronizzerà una sorgente.</string>
     <string name="crash_report_share_subject">Report crash di OpenPlayer</string>
     <string name="about_support_title">Sostieni OpenPlayer</string>
+    <string name="home_shelf_albums">Album</string>
+    <string name="home_shelf_tracks_in">Brani in %1$s</string>
+    <string name="home_shelf_view_album">Visualizza album</string>
+    <string name="home_jump_back_in">Riprendi l'ascolto</string>
+    <string name="home_quick_play">Riproduzione rapida</string>
+    <string name="home_see_all">Vedi tutto</string>
+    <string name="home_browse_library">Esplora libreria</string>
 </resources>

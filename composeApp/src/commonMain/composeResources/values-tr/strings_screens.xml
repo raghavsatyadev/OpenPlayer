@@ -282,4 +282,11 @@
     <string name="home_empty_placeholder_subtitle">OpenPlayer şarkı bulduğunda veya bir kaynağı senkronize ettiğinde miksiniz burada görünecek.</string>
     <string name="crash_report_share_subject">OpenPlayer çökme raporu</string>
     <string name="about_support_title">OpenPlayer'e destek ol</string>
+    <string name="home_shelf_albums">Albümler</string>
+    <string name="home_shelf_tracks_in">%1$s içindeki parçalar</string>
+    <string name="home_shelf_view_album">Albümü görüntüle</string>
+    <string name="home_jump_back_in">Kaldığın Yerden Devam Et</string>
+    <string name="home_quick_play">Hızlı Oynat</string>
+    <string name="home_see_all">Tümünü gör</string>
+    <string name="home_browse_library">Kitaplığa göz at</string>
 </resources>

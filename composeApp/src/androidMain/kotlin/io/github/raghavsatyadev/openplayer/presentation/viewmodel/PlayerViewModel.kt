@@ -108,6 +108,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -1061,6 +1062,51 @@ class PlayerViewModel(
 
     val albumsFlow: StateFlow<ImmutableList<Album>> = libraryStateHolder.albums
     val artistsFlow: StateFlow<ImmutableList<Artist>> = libraryStateHolder.artists
+
+    private val _selectedHomeShelfAlbum = MutableStateFlow<Pair<Long, String>?>(null)
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val homeAlbumTracksState: StateFlow<HomeAlbumTracksState> = _selectedHomeShelfAlbum
+        .flatMapLatest { selection ->
+            if (selection == null) {
+                flowOf(HomeAlbumTracksState.Idle)
+            } else {
+                val (albumId, title) = selection
+                musicRepository.getSongsForAlbum(albumId)
+                    .map<List<Song>, HomeAlbumTracksState> { songs ->
+                        if (songs.isEmpty()) {
+                            HomeAlbumTracksState.Empty(albumId)
+                        } else {
+                            HomeAlbumTracksState.Loaded(
+                                HomeAlbumTracks(
+                                    albumId = albumId,
+                                    title = title,
+                                    songs = songs
+                                        .sortedWith(
+                                            compareBy<Song> { it.discNumber ?: 1 }
+                                                .thenBy { it.trackNumber.takeIf { n -> n > 0 } ?: Int.MAX_VALUE }
+                                                .thenBy { it.title.lowercase() }
+                                        )
+                                        .toImmutableList(),
+                                )
+                            )
+                        }
+                    }
+                    .onStart { emit(HomeAlbumTracksState.Loading(albumId = albumId, title = title)) }
+            }
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.Lazily,
+            initialValue = HomeAlbumTracksState.Idle,
+        )
+
+    fun selectHomeShelfAlbum(album: Album?) {
+        val next = album?.let { it.id to it.title }
+        if (_selectedHomeShelfAlbum.value != next) {
+            _selectedHomeShelfAlbum.value = next
+        }
+    }
 
     var searchQuery by mutableStateOf("")
         private set

@@ -52,11 +52,16 @@ import io.github.raghavsatyadev.openplayer.presentation.navigation.AppNavigator
 import io.github.raghavsatyadev.openplayer.presentation.navigation.Screen
 import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
 import io.github.raghavsatyadev.openplayer.presentation.preview.PreviewFixtures
+import io.github.raghavsatyadev.openplayer.presentation.viewmodel.HomeAlbumTracksState
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlayerViewModel
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.SettingsViewModel
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.StreamingProviderLoginViewModel
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.sharedPlayerViewModel
 import io.github.raghavsatyadev.openplayer.resources.Res
+import io.github.raghavsatyadev.openplayer.resources.home_browse_library
+import io.github.raghavsatyadev.openplayer.resources.home_jump_back_in
+import io.github.raghavsatyadev.openplayer.resources.home_quick_play
+import io.github.raghavsatyadev.openplayer.resources.home_see_all
 import io.github.raghavsatyadev.openplayer.resources.home_your_mix_queue_name
 import io.github.raghavsatyadev.openplayer.resources.presentation_batch_b_queue_recently_played
 import io.github.raghavsatyadev.openplayer.resources.stringResource
@@ -343,6 +348,12 @@ internal fun HomeScreenContent(
     val isScrolledPastThreshold = remember {
         derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > scrollThresholdPx }
     }
+    val fallbackTitle = stringResource(
+        if (hasRecentHistory) Res.string.home_jump_back_in else Res.string.home_quick_play
+    )
+    val fallbackActionLabel = stringResource(
+        if (hasRecentHistory) Res.string.home_see_all else Res.string.home_browse_library
+    )
 
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
@@ -410,9 +421,9 @@ internal fun HomeScreenContent(
                 }
 
                 homeTrackList(
-                    album = albumShelf?.shown,
-                    fallbackTitle = if (hasRecentHistory) "Jump Back In" else "Quick Play",
-                    fallbackActionLabel = if (hasRecentHistory) "See all" else "Browse library",
+                    tracksState = albumShelf?.tracksState ?: HomeAlbumTracksState.Idle,
+                    fallbackTitle = fallbackTitle,
+                    fallbackActionLabel = fallbackActionLabel,
                     fallbackTracks = quickTracks,
                     currentSongId = currentSongId,
                     isPlaying = isPlaying,

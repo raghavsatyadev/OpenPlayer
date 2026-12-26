@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.openplayer.presentation.screens
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -32,11 +34,15 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.appkit.components.ShelfPager
+import io.github.raghavsatyadev.appkit.motion.AppMotion
+import io.github.raghavsatyadev.appkit.motion.animationsEnabled
 import io.github.raghavsatyadev.openplayer.data.model.Album
 import io.github.raghavsatyadev.openplayer.data.model.Song
 import io.github.raghavsatyadev.openplayer.presentation.components.SmartImage
 import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
 import io.github.raghavsatyadev.openplayer.presentation.preview.PreviewFixtures
+import io.github.raghavsatyadev.openplayer.presentation.viewmodel.HomeAlbumTracks
+import io.github.raghavsatyadev.openplayer.presentation.viewmodel.HomeAlbumTracksState
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlayerViewModel
 import io.github.raghavsatyadev.openplayer.resources.Res
 import io.github.raghavsatyadev.openplayer.resources.cd_album_art_of
@@ -47,22 +53,20 @@ import io.github.raghavsatyadev.openplayer.resources.presentation_batch_b_queue_
 import io.github.raghavsatyadev.openplayer.resources.stringResource
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /** The newest albums only: the shelf is a glance, the Library tab has them all. */
 private const val HomeShelfAlbumLimit = 12
 
-/** The tracks of the centred album, kept together with its title so the two never disagree. */
-@Immutable
-internal data class HomeAlbumTracks(val title: String, val songs: ImmutableList<Song>)
-
 @Immutable
 internal data class HomeAlbumShelfState(
     val albums: ImmutableList<Album>,
     val pagerState: PagerState,
-    val shown: HomeAlbumTracks?,
-)
+    val tracksState: HomeAlbumTracksState,
+) {
+    val shown: HomeAlbumTracks?
+        get() = (tracksState as? HomeAlbumTracksState.Loaded)?.tracks?.takeIf { albums.isNotEmpty() }
+}
 
 @Composable
 internal fun rememberHomeAlbumShelfState(playerViewModel: PlayerViewModel): HomeAlbumShelfState {
@@ -73,28 +77,21 @@ internal fun rememberHomeAlbumShelfState(playerViewModel: PlayerViewModel): Home
     }
     val pagerState = rememberPagerState { albums.size }
     val centred = albums.getOrNull(pagerState.settledPage)
-    // A new flow per album cancels the previous album's load.
-    val tracksFlow = remember(centred?.id, centred?.title, playerViewModel) {
-        centred?.let { album ->
-            playerViewModel.observeAlbumSongs(album.id).map<List<Song>, HomeAlbumTracks?> { songs ->
-                HomeAlbumTracks(
-                    title = album.title,
-                    songs = songs
-                        .sortedWith(
-                            compareBy<Song> { it.discNumber ?: 1 }
-                                .thenBy { it.trackNumber.takeIf { n -> n > 0 } ?: Int.MAX_VALUE }
-                                .thenBy { it.title.lowercase() }
-                        )
-                        .toImmutableList(),
-                )
-            }
-        } ?: kotlinx.coroutines.flow.flowOf(null)
+    LaunchedEffect(centred?.id, centred?.title, playerViewModel) {
+        playerViewModel.selectHomeShelfAlbum(centred)
     }
-    val tracks by tracksFlow.collectAsStateWithLifecycle(initialValue = null)
+    val rawTracksState by playerViewModel.homeAlbumTracksState.collectAsStateWithLifecycle()
+    val currentTracksState = rawTracksState
+    val tracksState = when {
+        centred == null -> HomeAlbumTracksState.Idle
+        currentTracksState is HomeAlbumTracksState.Loaded && currentTracksState.tracks.albumId == centred.id -> currentTracksState
+        currentTracksState is HomeAlbumTracksState.Empty && currentTracksState.albumId == centred.id -> currentTracksState
+        else -> HomeAlbumTracksState.Loading(albumId = centred.id, title = centred.title)
+    }
     return HomeAlbumShelfState(
         albums = albums,
         pagerState = pagerState,
-        shown = tracks?.takeIf { albums.isNotEmpty() && it.songs.isNotEmpty() },
+        tracksState = tracksState,
     )
 }
 
@@ -147,14 +144,22 @@ internal fun HomeAlbumShelf(
 @Composable
 private fun HomeAlbumCard(album: Album, isCentered: Boolean, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
+    val colorSpec = AppMotion.effectsOrSnap<Color>(animationsEnabled())
+    val containerColor by animateColorAsState(
+        targetValue = if (isCentered) colors.primaryContainer else colors.surfaceContainerHigh,
+        animationSpec = colorSpec,
+        label = "home_album_card_container",
+    )
+    val contentColor by animateColorAsState(
+        targetValue = if (isCentered) colors.onPrimaryContainer else colors.onSurface,
+        animationSpec = colorSpec,
+        label = "home_album_card_content",
+    )
     val shape = RoundedCornerShape(24.dp)
     Card(
         onClick = onClick,
         shape = shape,
-        colors = CardDefaults.cardColors(
-            containerColor =
-                if (isCentered) colors.primaryContainer else colors.surfaceContainerHigh,
-        ),
+        colors = CardDefaults.cardColors(containerColor = containerColor),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(12.dp),
@@ -168,8 +173,6 @@ private fun HomeAlbumCard(album: Album, isCentered: Boolean, onClick: () -> Unit
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.size(108.dp),
             )
-            val contentColor =
-                if (isCentered) colors.onPrimaryContainer else colors.onSurface
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
                     text = album.title,
@@ -193,7 +196,7 @@ private fun HomeAlbumCard(album: Album, isCentered: Boolean, onClick: () -> Unit
 
 /** Home's primary playable list: the centred album's tracks, or the quick tracks. */
 internal fun LazyListScope.homeTrackList(
-    album: HomeAlbumTracks?,
+    tracksState: HomeAlbumTracksState,
     fallbackTitle: String,
     fallbackActionLabel: String,
     fallbackTracks: ImmutableList<Song>,
@@ -204,8 +207,25 @@ internal fun LazyListScope.homeTrackList(
     onTrackClick: (Song) -> Unit,
     onTrackLongClick: (Song) -> Unit,
 ) {
-    val tracks = album?.songs ?: fallbackTracks
-    if (tracks.isEmpty()) return
+    val albumTitle: String?
+    val tracks: ImmutableList<Song>
+    when (tracksState) {
+        is HomeAlbumTracksState.Loaded -> {
+            albumTitle = tracksState.tracks.title
+            tracks = tracksState.tracks.songs
+        }
+        is HomeAlbumTracksState.Loading -> {
+            albumTitle = tracksState.title
+            tracks = kotlinx.collections.immutable.persistentListOf()
+        }
+        HomeAlbumTracksState.Idle,
+        is HomeAlbumTracksState.Empty,
+        -> {
+            albumTitle = null
+            tracks = fallbackTracks
+        }
+    }
+    if (albumTitle == null && tracks.isEmpty()) return
 
     item(key = "quick_tracks_header", contentType = "quick_tracks_header") {
         Row(
@@ -216,7 +236,7 @@ internal fun LazyListScope.homeTrackList(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(
-                text = album?.let { stringResource(Res.string.home_shelf_tracks_in, it.title) }
+                text = albumTitle?.let { stringResource(Res.string.home_shelf_tracks_in, it) }
                     ?: fallbackTitle,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
@@ -225,9 +245,9 @@ internal fun LazyListScope.homeTrackList(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
-            TextButton(onClick = if (album != null) onViewAlbum else onFallbackAction) {
+            TextButton(onClick = if (albumTitle != null) onViewAlbum else onFallbackAction) {
                 Text(
-                    if (album != null) stringResource(Res.string.home_shelf_view_album)
+                    if (albumTitle != null) stringResource(Res.string.home_shelf_view_album)
                     else fallbackActionLabel
                 )
             }

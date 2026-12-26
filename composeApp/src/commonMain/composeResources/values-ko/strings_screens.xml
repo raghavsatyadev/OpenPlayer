@@ -279,4 +279,11 @@
     <string name="home_empty_placeholder_subtitle">OpenPlayer가 곡을 찾거나 소스를 동기화하면 여기에 믹스가 표시됩니다.</string>
     <string name="crash_report_share_subject">OpenPlayer 크래시 보고서</string>
     <string name="about_support_title">OpenPlayer 후원하기</string>
+    <string name="home_shelf_albums">앨범</string>
+    <string name="home_shelf_tracks_in">%1$s의 트랙</string>
+    <string name="home_shelf_view_album">앨범 보기</string>
+    <string name="home_jump_back_in">다시 듣기</string>
+    <string name="home_quick_play">빠른 재생</string>
+    <string name="home_see_all">모두 보기</string>
+    <string name="home_browse_library">라이브러리 탐색</string>
 </resources>
