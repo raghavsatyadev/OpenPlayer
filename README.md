@@ -87,6 +87,8 @@ Requires **Android 11 or newer** (API 30+).
    - **`armeabi-v7a`**: for older 32-bit phones.
 2. Open the downloaded APK on your phone to install it.
 
+Tip: [ReleaseDeck](https://github.com/raghavsatyadev/ReleaseDeck) can keep OpenPlayer and your other GitHub-released apps updated.
+
 Stable releases use tags like `v1.2.3`, while preview builds use `v1.2.3-alpha.N`. Both share the same signing key, so you can switch between them in `Settings > Updates` without uninstalling.
 
 - **Package name / Obtainium ID:** `io.github.raghavsatyadev.openplayer` (enable "Include prereleases" in Obtainium if you want alpha updates).
@@ -141,6 +143,16 @@ Use `:androidCMP:assembleGitRelease` for signed GitHub release APKs (with self-u
 Every app setting can be read or updated as a single JSON file over `adb`. See [docs/agent-settings.md](docs/agent-settings.md).
 
 </details>
+
+## Related Projects
+
+| Project | What it does |
+| --- | --- |
+| [OpenEQ](https://github.com/raghavsatyadev/OpenEQ) | Parametric EQ studio for IEMs and USB, Bluetooth, or LAN DACs |
+| [media-server-setup-kit](https://github.com/raghavsatyadev/media-server-setup-kit) | Local-network home media server setup for Windows and Android |
+| [BulkYoutubeSearch](https://github.com/raghavsatyadev/BulkYoutubeSearch) | Find and review YouTube videos for a list of songs |
+| [ReleaseDeck](https://github.com/raghavsatyadev/ReleaseDeck) | Keep GitHub-released apps updated in one list |
+| [AppKit](https://github.com/raghavsatyadev/AppKit) | Shared Kotlin Multiplatform and Compose modules that OpenPlayer builds on |
 
 ## Credits
 

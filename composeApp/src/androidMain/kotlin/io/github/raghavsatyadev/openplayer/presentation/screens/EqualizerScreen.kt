@@ -1,5 +1,10 @@
 package io.github.raghavsatyadev.openplayer.presentation.screens
 
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import io.github.raghavsatyadev.openplayer.presentation.components.OpenEqCard
+import io.github.raghavsatyadev.openplayer.utils.OpenEqLauncher
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -219,6 +224,13 @@ fun EqualizerScreen(
         )
     }
 
+    val context = LocalContext.current
+    var openEqInstalled by remember { mutableStateOf(OpenEqLauncher.isInstalled(context)) }
+    // Rechecked on return, so installing OpenEQ updates the card.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        openEqInstalled = OpenEqLauncher.isInstalled(context)
+    }
+
     EqualizerScreenContent(
         uiState = uiState,
         parametricState = parametricState,
@@ -226,6 +238,8 @@ fun EqualizerScreen(
         actions = actions,
         parametricActions = parametricActions,
         onBackClick = { navController.popBackStack() },
+        openEqInstalled = openEqInstalled,
+        onOpenEqClick = { OpenEqLauncher.open(context) },
     )
 }
 
@@ -240,6 +254,8 @@ internal fun EqualizerScreenContent(
     parametricActions: io.github.raghavsatyadev.openplayer.presentation.components.parametric.ParametricEqActions =
         io.github.raghavsatyadev.openplayer.presentation.components.parametric.ParametricEqActions({}, {}, { _, _ -> }, {}, {}, {}, {}),
     onBackClick: () -> Unit = {},
+    openEqInstalled: Boolean = false,
+    onOpenEqClick: () -> Unit = {},
 ) {
     var showCustomPresetsSheet by remember { mutableStateOf(false) }
     var showReorderSheet by remember { mutableStateOf(false) }
@@ -453,6 +469,14 @@ internal fun EqualizerScreenContent(
                 VolumeControlCard(
                     volume = systemVolume,
                     onVolumeChange = actions.onSystemVolumeChange
+                )
+            }
+
+            item(key = "openeq_card") {
+                OpenEqCard(
+                    installed = openEqInstalled,
+                    onClick = onOpenEqClick,
+                    modifier = Modifier.padding(horizontal = 16.dp)
                 )
             }
         }

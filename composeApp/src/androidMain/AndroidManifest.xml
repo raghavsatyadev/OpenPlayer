@@ -37,6 +37,13 @@
          UpdateInstallReceiver) is declared only in androidCMP/src/debug and src/Git, so the
          Play build (ProdRelease) ships none of it. -->
 
+    <!-- Sibling apps launched from the equalizer and About screens. -->
+    <queries>
+        <package android:name="io.github.raghavsatyadev.openeq" />
+        <package android:name="io.github.raghavsatyadev.openeq.debug" />
+        <package android:name="io.github.raghavsatyadev.releasedeck" />
+    </queries>
+
     <application
         android:name=".OpenPlayerApplication"
         android:allowBackup="true"

@@ -87,6 +87,11 @@ import androidx.compose.ui.unit.lerp as lerpDp
 import androidx.compose.ui.util.lerp as lerpFloat
 import androidx.core.graphics.drawable.toBitmap
 import androidx.core.net.toUri
+import io.github.raghavsatyadev.appkit.components.EcosystemApps
+import io.github.raghavsatyadev.appkit.components.RelatedAppItem
+import io.github.raghavsatyadev.appkit.components.RelatedAppsSection
+import io.github.raghavsatyadev.openplayer.AppBuildInfo
+import io.github.raghavsatyadev.openplayer.utils.OpenEqLauncher
 import io.github.raghavsatyadev.openplayer.presentation.navigation.AppNavigator
 import coil3.compose.AsyncImagePainter
 import coil3.request.ImageRequest
@@ -179,6 +184,9 @@ fun AboutScreen(
         onVersionLongPress = { navController.navigateSafely(Screen.EasterEgg) },
         onOpenLicenses = { navController.navigateSafely(Screen.Licenses) },
         onOpenUrl = { url -> openUrl(context, url) },
+        // ReleaseDeck installs APKs, so Play builds (no self-update) don't point to it.
+        showReleaseDeck = AppBuildInfo.selfUpdateEnabled,
+        onOpenApp = { app -> OpenEqLauncher.openRelatedApp(context, app) },
     )
 }
 
@@ -189,6 +197,8 @@ internal fun AboutScreenContent(
     onVersionLongPress: () -> Unit,
     onOpenLicenses: () -> Unit,
     onOpenUrl: (String) -> Unit,
+    showReleaseDeck: Boolean = false,
+    onOpenApp: (RelatedAppItem) -> Unit = {},
 ) {
     val projectLinks = listOf(
         ProjectLink(
@@ -367,6 +377,21 @@ internal fun AboutScreenContent(
                         .padding(top = if (index == 0) 0.dp else 3.dp),
                     showContributionCount = false,
                     onCardClick = contributor.githubUrl?.let { url -> { onOpenUrl(url) } },
+                )
+            }
+
+            item(key = "related_apps") {
+                RelatedAppsSection(
+                    apps = listOfNotNull(
+                        EcosystemApps.OpenEQ,
+                        EcosystemApps.MediaServerSetupKit,
+                        EcosystemApps.ReleaseDeck.takeIf { showReleaseDeck },
+                    ),
+                    title = stringResource(Res.string.about_related_apps_title),
+                    onOpenApp = onOpenApp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
                 )
             }
 

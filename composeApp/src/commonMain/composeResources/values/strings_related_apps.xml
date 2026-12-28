@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="openeq_card_title">Parametric EQ for IEMs and DACs</string>
+    <string name="openeq_card_open">Open in OpenEQ</string>
+    <string name="openeq_card_get">Get OpenEQ</string>
+    <string name="about_related_apps_title">Works well with</string>
+</resources>
