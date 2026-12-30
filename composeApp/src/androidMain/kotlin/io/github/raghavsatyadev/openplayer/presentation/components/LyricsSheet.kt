@@ -108,6 +108,7 @@ import io.github.raghavsatyadev.openplayer.presentation.components.snapping.reme
 import io.github.raghavsatyadev.openplayer.presentation.components.snapping.rememberSnapperFlingBehavior
 import io.github.raghavsatyadev.openplayer.utils.LyricsUtils
 import io.github.raghavsatyadev.openplayer.presentation.components.subcomps.LyricsMoreBottomSheet
+import io.github.raghavsatyadev.openplayer.presentation.components.subcomps.OfflineTranscribeDialog
 import android.content.BroadcastReceiver
 import android.content.Intent
 import android.content.IntentFilter
@@ -562,6 +563,13 @@ fun LyricsSheet(
         immersiveMode = false
     }
 
+    // The song picked for on-device transcription; it stays put if playback moves on.
+    var transcribeSong by remember { mutableStateOf<Song?>(null) }
+    fun openOfflineTranscription() {
+        onDismissLyricsSearch()
+        transcribeSong = currentSong
+    }
+
     LaunchedEffect(currentSong, lyrics, isLoadingLyrics) {
         if (currentSong != null && lyrics == null && !isLoadingLyrics) {
             if (!wasResetTriggered) {
@@ -573,7 +581,17 @@ fun LyricsSheet(
         }
     }
 
-    if (showFetchLyricsDialog) {
+    transcribeSong?.let { song ->
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = MaterialTheme.typography,
+            shapes = MaterialTheme.shapes
+        ) {
+            OfflineTranscribeDialog(song = song, onDismiss = { transcribeSong = null })
+        }
+    }
+
+    if (showFetchLyricsDialog && transcribeSong == null) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = MaterialTheme.typography,
@@ -592,7 +610,8 @@ fun LyricsSheet(
                         onBackClick()
                     }
                 },
-                onImport = onImportLyrics
+                onImport = onImportLyrics,
+                onTranscribeOffline = ::openOfflineTranscription
             )
         }
     }
@@ -1085,6 +1104,7 @@ fun LyricsSheet(
                     showSyncedLyrics = showSyncedLyrics == true,
                     isSyncControlsVisible = showSyncControls,
                     onSaveLyricsAsLrc = { showSaveLyricsDialog = true },
+                    onTranscribeOffline = ::openOfflineTranscription,
                     canCopyLyrics = canCopyLyrics,
                     onCopyLyrics = {
                         copyLyricsToClipboard(

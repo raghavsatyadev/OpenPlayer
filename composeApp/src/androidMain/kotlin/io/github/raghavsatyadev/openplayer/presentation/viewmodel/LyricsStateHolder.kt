@@ -56,6 +56,7 @@ class LyricsStateHolder(
     /** The automatic load [loadingJob] is running, so a handover can restart it. */
     private var pendingLoad: Pair<Song, LyricsSourcePreference>? = null
     private var loadCallback: LyricsLoadCallback? = null
+    private var playerState: StateFlow<StablePlayerState>? = null
     private val owners = OwnerStack<Pair<CoroutineScope, LyricsLoadCallback>> { it.first }
 
     private val _currentSongSyncOffset = MutableStateFlow(0)
@@ -87,6 +88,7 @@ class LyricsStateHolder(
         owners.push(coroutineScope to callback)
         scope = coroutineScope
         loadCallback = callback
+        playerState = stablePlayerState
 
         coroutineScope.launch {
             stablePlayerState
@@ -311,6 +313,18 @@ class LyricsStateHolder(
 
             _messageEvents.emit("Lyrics imported successfully!")
         }
+    }
+
+    /**
+     * Saves lyrics made on this device to the database and shows them. Runs in the caller's scope
+     * and leaves the audio file untouched.
+     */
+    suspend fun saveTranscribedLyrics(song: Song, lrc: String) {
+        val songId = song.id.toLongOrNull() ?: return
+        musicRepository.updateLyrics(songId, lrc)
+        // Transcription takes a while: build on the song as the player holds it now.
+        val latest = playerState?.value?.currentSong?.takeIf { it.id == song.id } ?: song
+        _songUpdates.emit(latest.copy(lyrics = lrc) to LyricsUtils.parseLyrics(lrc))
     }
 
     fun resetLyrics(songId: Long) {

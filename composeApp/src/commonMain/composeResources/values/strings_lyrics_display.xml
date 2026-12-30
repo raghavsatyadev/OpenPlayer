@@ -12,4 +12,27 @@
     <string name="lyrics_duet_layout_subtitle">Put each singer on their own side when the lyrics mark voices (v1:, v2:)</string>
     <string name="lyrics_background_vocals_title">Background vocals</string>
     <string name="lyrics_background_vocals_subtitle">Show backing vocals in smaller text under the main line</string>
+    <string name="transcribe_offline">Transcribe offline</string>
+    <string name="transcribe_explanation">Makes synced lyrics on this device. The language model downloads once and your audio never leaves the phone. Results can contain mistakes.</string>
+    <string name="transcribe_language">Song language</string>
+    <string name="transcribe_pack_installed">Installed</string>
+    <string name="transcribe_pack_size">About %1$d MB</string>
+    <string name="transcribe_start">Transcribe offline</string>
+    <string name="transcribe_download_and_start">Download &amp; transcribe</string>
+    <string name="transcribe_preparing">Preparing the language model</string>
+    <string name="transcribe_download_detail">%1$d of %2$d MB</string>
+    <string name="transcribe_unpacking">Unpacking the language model</string>
+    <string name="transcribe_downloading">Downloading: %1$s</string>
+    <string name="transcribe_progress">Transcribing %1$s</string>
+    <string name="transcribe_percent">%1$d%%</string>
+    <string name="transcribe_manage_packs">Manage language packs</string>
+    <string name="transcribe_delete_pack">Delete language pack: %1$s</string>
+    <string name="transcribe_close">Close</string>
+    <string name="transcribe_error_not_local">Only songs stored on this device can be transcribed.</string>
+    <string name="transcribe_error_no_audio">No audio was found in this file.</string>
+    <string name="transcribe_error_unsupported_format">This device cannot decode the audio format of this file.</string>
+    <string name="transcribe_error_no_speech">No words were recognised. Check the song language.</string>
+    <string name="transcribe_error_unsupported_device">Offline transcription does not run on this device.</string>
+    <string name="transcribe_error_download">The language model could not be downloaded: %1$s</string>
+    <string name="transcribe_error_failed">Transcription failed: %1$s</string>
 </resources>

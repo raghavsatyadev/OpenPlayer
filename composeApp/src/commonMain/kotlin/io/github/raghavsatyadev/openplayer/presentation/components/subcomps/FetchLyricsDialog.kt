@@ -1,6 +1,8 @@
 package io.github.raghavsatyadev.openplayer.presentation.components.subcomps
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -63,7 +65,8 @@ fun FetchLyricsDialog(
     onPickResult: (LyricsSearchResult) -> Unit,
     onManualSearch: (String, String?) -> Unit,
     onDismiss: () -> Unit,
-    onImport: () -> Unit
+    onImport: () -> Unit,
+    onTranscribeOffline: (() -> Unit)? = null
 ) {
     if (uiState is LyricsSearchUiState.Success) return
 
@@ -82,7 +85,8 @@ fun FetchLyricsDialog(
             tonalElevation = 6.dp
         ) {
             Column(
-                modifier = Modifier.padding(24.dp),
+                // The extra action must stay reachable on short screens.
+                modifier = Modifier.verticalScroll(rememberScrollState()).padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 when (uiState) {
@@ -93,6 +97,7 @@ fun FetchLyricsDialog(
                             onToggleForcePickResults = { forcePickResults = it },
                             onSearch = { onConfirm(forcePickResults) },
                             onImport = onImport,
+                            onTranscribeOffline = onTranscribeOffline,
                             onCancel = onDismiss
                         )
                     }
@@ -124,6 +129,12 @@ fun FetchLyricsDialog(
                         )
                     }
                 }
+                // With no lyrics online, making them here is the way left.
+                if (uiState is LyricsSearchUiState.NotFound || uiState is LyricsSearchUiState.Error) {
+                    onTranscribeOffline?.let {
+                        TranscribeOfflineButton(it, Modifier.padding(top = 12.dp))
+                    }
+                }
             }
         }
     }
@@ -136,6 +147,7 @@ private fun IdleContent(
     onToggleForcePickResults: (Boolean) -> Unit,
     onSearch: () -> Unit,
     onImport: () -> Unit,
+    onTranscribeOffline: (() -> Unit)?,
     onCancel: () -> Unit
 ) {
     Box(
@@ -259,6 +271,8 @@ private fun IdleContent(
             Spacer(modifier = Modifier.width(8.dp))
             Text(stringResource(Res.string.import_file))
         }
+
+        onTranscribeOffline?.let { TranscribeOfflineButton(it) }
 
         TextButton(
             onClick = onCancel,

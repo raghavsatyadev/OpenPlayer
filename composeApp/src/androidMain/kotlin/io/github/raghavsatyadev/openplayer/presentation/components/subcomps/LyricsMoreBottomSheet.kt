@@ -60,6 +60,7 @@ fun LyricsMoreBottomSheet(
     showSyncedLyrics: Boolean,
     isSyncControlsVisible: Boolean,
     onSaveLyricsAsLrc: () -> Unit,
+    onTranscribeOffline: () -> Unit,
     canCopyLyrics: Boolean,
     onCopyLyrics: () -> Unit,
     onResetImportedLyrics: () -> Unit,
@@ -176,11 +177,19 @@ fun LyricsMoreBottomSheet(
                     )
                 }
 
-                val resetShape = if (lyrics != null) {
-                    RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 18.dp, bottomEnd = 18.dp)
-                } else {
-                    RoundedCornerShape(24.dp)
-                }
+                TranscribeOfflineRow(
+                    shape = if (lyrics != null) {
+                        RoundedCornerShape(8.dp)
+                    } else {
+                        RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = 8.dp, bottomEnd = 8.dp)
+                    },
+                    containerColor = itemBackgroundColor,
+                    contentColor = contentColor,
+                    onClick = {
+                        onDismissRequest()
+                        onTranscribeOffline()
+                    }
+                )
 
                 ListItem(
                     content = { Text(stringResource(Res.string.reset_imported_lyrics)) },
@@ -192,7 +201,7 @@ fun LyricsMoreBottomSheet(
                     },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(resetShape)
+                        .clip(RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 18.dp, bottomEnd = 18.dp))
                         .background(itemBackgroundColor)
                         .clickable {
                             showResetDialog = true

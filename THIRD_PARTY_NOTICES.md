@@ -26,6 +26,7 @@ Both files are read only on the device by the offline Smart Mix engine. The app 
 | --- | --- | --- | --- |
 | `org.jellyfin.media3:media3-ffmpeg-decoder:1.9.0+1` | `libffmpegJNI.so` | `https://github.com/jellyfin/jellyfin-androidx-media` | MIT for OpenPlayer (the public Maven POM lists GPL-3.0). The FFmpeg code inside it is LGPL-2.1, built without GPL parts |
 | `io.github.kyant0:taglib:1.0.6` | `libtaglib.so` | `https://github.com/Kyant0/taglib` | Maven POM declares Apache-2.0 |
+| `com.github.raghavsatyadev.AppKit:tinyasr` | `libtinyasr_jni.so` | `https://github.com/dkaraush/tinyasr` | Apache-2.0. The speech models are downloaded on request from `https://huggingface.co/TelegramMessenger/TinyASR` (Apache-2.0) |
 | `androidx.graphics:graphics-shapes:1.1.0` | `libandroidx.graphics.path.so` | `https://android.googlesource.com/platform/frameworks/support` | Google Maven POM declares Apache-2.0 |
 
 OpenPlayer and its APK are shared under the MIT License. The components above keep their own licenses.

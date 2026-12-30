@@ -39,6 +39,7 @@ import io.github.raghavsatyadev.openplayer.data.repository.ArtistImageRepository
 import io.github.raghavsatyadev.openplayer.data.repository.AudioBookmarkRepository
 import io.github.raghavsatyadev.openplayer.data.repository.AudioBookmarkRepositoryImpl
 import io.github.raghavsatyadev.openplayer.data.repository.FolderTreeBuilder
+import io.github.raghavsatyadev.openplayer.data.lyrics.OfflineLyricsTranscriber
 import io.github.raghavsatyadev.openplayer.data.repository.LyricsRepository
 import io.github.raghavsatyadev.openplayer.data.repository.LyricsRepositoryImpl
 import io.github.raghavsatyadev.openplayer.data.repository.MediaStoreSongRepository
@@ -87,6 +88,7 @@ val repositoryModule = module {
 
     singleOf(::LyricsRepositoryImpl)
     single<LyricsRepository> { get<LyricsRepositoryImpl>() }
+    single { OfflineLyricsTranscriber(androidContext()) }
 
     singleOf(::MusicRepositoryImpl)
     single<MusicRepository> { get<MusicRepositoryImpl>() }

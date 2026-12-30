@@ -75,6 +75,7 @@ kotlin {
             api(appkit.appkit.onboarding)
             implementation(appkit.appkit.core.utils)
             implementation(appkit.appkit.settings.transfer)
+            implementation(appkit.appkit.tinyasr)
             implementation(appkit.compose.adaptive.mp)
             implementation(appkit.lifecycle.viewmodel.compose.mp)
             implementation(appkit.lifecycle.runtime.compose.mp)
