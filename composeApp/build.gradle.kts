@@ -72,6 +72,7 @@ kotlin {
             api(appkit.appkit.ui.components)
             api(appkit.appkit.ui.motion)
             api(appkit.appkit.ui.nav3)
+            api(appkit.bundles.appkit.energy)
             api(appkit.appkit.onboarding)
             implementation(appkit.appkit.core.utils)
             implementation(appkit.appkit.settings.transfer)

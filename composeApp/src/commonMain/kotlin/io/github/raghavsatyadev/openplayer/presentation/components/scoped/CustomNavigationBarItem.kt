@@ -34,8 +34,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import io.github.raghavsatyadev.appkit.energy.LocalAppEnergyHue
+import io.github.raghavsatyadev.appkit.energy.OnEnergy
+import io.github.raghavsatyadev.appkit.energy.fill
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.ui.semantics.Role
@@ -66,8 +70,9 @@ fun RowScope.CustomNavigationBarItem(
     indicatorColor: Color = MaterialTheme.colorScheme.secondaryContainer,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() }
 ) {
+    val appHue = LocalAppEnergyHue.current
     val iconColor by animateColorAsState(
-        targetValue = if (selected) selectedIconColor else unselectedIconColor,
+        targetValue = if (selected) OnEnergy else unselectedIconColor,
         animationSpec = tween(durationMillis = 150),
         label = "iconColor"
     )
@@ -137,7 +142,7 @@ fun RowScope.CustomNavigationBarItem(
                         .fillMaxSize()
                         .padding(horizontal = indicatorPadding)
                         .background(
-                            color = indicatorColor,
+                            brush = Brush.linearGradient(appHue.fill()),
                             shape = indicatorShape
                         )
                 )

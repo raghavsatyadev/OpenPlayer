@@ -46,7 +46,10 @@ import io.github.raghavsatyadev.appkit.onboarding.OnboardingFlowLabels
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingFlowScaffold
 import io.github.raghavsatyadev.appkit.onboarding.rememberOnboardingFlowState
 import io.github.raghavsatyadev.appkit.theme.AppThemeMode
-import io.github.raghavsatyadev.appkit.theme.ui.ExpressiveThemeToggleButton
+import io.github.raghavsatyadev.appkit.energy.EnergyBar
+import io.github.raghavsatyadev.appkit.energy.EnergyThemeToggleButton
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.LocalAppEnergyHue
 import io.github.raghavsatyadev.openplayer.data.backup.model.BackupTransferProgressUpdate
 import io.github.raghavsatyadev.openplayer.data.video.MediaStoreVideoSource
 import io.github.raghavsatyadev.openplayer.presentation.components.BackupModuleSelectionDialog
@@ -361,7 +364,7 @@ internal fun SetupScreenContent(
                             }
                         }
                     }
-                    ExpressiveThemeToggleButton(
+                    EnergyThemeToggleButton(
                         mode = AppThemeMode.of(snapshot.isDarkTheme),
                         onModeChange = onThemeModeChange,
                         toLightLabel = stringResource(Res.string.setcat_theme_light),
@@ -382,10 +385,11 @@ private fun SetupBackupProgressDialog(progress: BackupTransferProgressUpdate) {
             dismissOnClickOutside = false,
         ),
     ) {
-        Surface(
+        val appHue = LocalAppEnergyHue.current
+        GlassPanel(
             shape = RoundedCornerShape(28.dp),
-            tonalElevation = 6.dp,
-            color = MaterialTheme.colorScheme.surface,
+            hue = appHue,
+            glow = { 1f },
         ) {
             Column(
                 modifier = Modifier
@@ -405,8 +409,9 @@ private fun SetupBackupProgressDialog(progress: BackupTransferProgressUpdate) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                LinearProgressIndicator(
+                EnergyBar(
                     progress = { progress.progress.coerceIn(0f, 1f) },
+                    hue = appHue,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }

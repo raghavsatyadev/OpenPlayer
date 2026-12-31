@@ -2,7 +2,8 @@ package io.github.raghavsatyadev.openplayer.presentation.screens
 
 import io.github.raghavsatyadev.appkit.diagnostics.ui.DiagnosticsSettingsSection
 import io.github.raghavsatyadev.appkit.theme.AppThemeMode
-import io.github.raghavsatyadev.appkit.theme.ui.ExpressiveThemeSwitchRow
+import io.github.raghavsatyadev.appkit.energy.EnergyThemeSwitchRow
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.openplayer.presentation.components.MiniPlayerBottomSpacer
 import io.github.raghavsatyadev.openplayer.presentation.navigation.container
 import io.github.raghavsatyadev.openplayer.presentation.navigation.sharedContainer
@@ -296,24 +297,16 @@ internal fun SettingsScreenContent(
             item {
                 val colorScheme = MaterialTheme.colorScheme
                 SettingsSectionHeader("Appearance")
-                Surface(
+                GlassPanel(
                     shape = RoundedCornerShape(24.dp),
-                    color = colorScheme.surfaceContainer,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    ExpressiveThemeSwitchRow(
+                    EnergyThemeSwitchRow(
                         mode = appThemeMode,
                         onModeChange = onAppThemeModeChange,
                         title = stringResource(Res.string.setcat_app_theme_label),
                         lightLabel = stringResource(Res.string.setup_theme_light_title),
                         darkLabel = stringResource(Res.string.setup_theme_dark_title),
-                        leading = {
-                            Icon(
-                                imageVector = vectorResource(Res.drawable.rounded_light_mode_24),
-                                contentDescription = null,
-                                tint = colorScheme.secondary,
-                            )
-                        },
                     )
                 }
 

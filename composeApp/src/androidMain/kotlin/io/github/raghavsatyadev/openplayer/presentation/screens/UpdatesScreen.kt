@@ -55,6 +55,13 @@ import org.koin.compose.viewmodel.koinViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.appkit.energy.EnergyBar
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyCometPill
+import io.github.raghavsatyadev.appkit.energy.EnergyOpenRing
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.LocalAppEnergyHue
 import io.github.raghavsatyadev.openplayer.data.update.AppRelease
 import io.github.raghavsatyadev.openplayer.data.update.UpdateChannel
 import io.github.raghavsatyadev.openplayer.data.update.UpdateError
@@ -298,9 +305,11 @@ private fun UpdateStatusCard(
     onOpenUrl: (String) -> Unit,
     onShowSwitch: (AppRelease) -> Unit,
 ) {
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainer,
+    val appHue = LocalAppEnergyHue.current
+    GlassPanel(
         shape = RoundedCornerShape(24.dp),
+        hue = appHue,
+        glow = { 1f },
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -308,7 +317,7 @@ private fun UpdateStatusCard(
                 Icon(
                     vectorResource(Res.drawable.rounded_system_update_filled_24),
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = appHue.core,
                     modifier = Modifier.size(32.dp)
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -333,7 +342,7 @@ private fun UpdateStatusCard(
 
             when (val status = state.status) {
                 UpdateStatus.Idle -> PrimaryAction(stringResource(Res.string.updates_action_check), onCheck)
-                UpdateStatus.Checking -> LoadingIndicator(modifier = Modifier.size(28.dp))
+                UpdateStatus.Checking -> EnergyOpenRing(size = 28.dp)
                 is UpdateStatus.UpToDate -> SecondaryAction(stringResource(Res.string.updates_action_check_again), onCheck)
                 is UpdateStatus.Available -> {
                     if (status.requiresReinstall) {
@@ -347,9 +356,9 @@ private fun UpdateStatusCard(
                 }
                 is UpdateStatus.Downloading -> {
                     if (status.progress != null) {
-                        LinearProgressIndicator(progress = { status.progress }, modifier = Modifier.fillMaxWidth())
+                        EnergyBar(progress = { status.progress }, hue = appHue, modifier = Modifier.fillMaxWidth())
                     } else {
-                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        EnergyCometPill(text = stringResource(Res.string.updates_action_install), active = true)
                     }
                     SecondaryAction(stringResource(Res.string.updates_action_cancel), onCancel)
                 }
@@ -360,7 +369,7 @@ private fun UpdateStatusCard(
                 // The committed session is decided in the system prompt (its Cancel aborts it).
                 is UpdateStatus.AwaitingConfirmation ->
                     PrimaryAction(stringResource(Res.string.updates_action_open_prompt)) { onOpenPrompt(status.confirmIntent) }
-                is UpdateStatus.Installing -> LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                is UpdateStatus.Installing -> EnergyCometPill(text = stringResource(Res.string.updates_action_install), active = true)
                 is UpdateStatus.Failed -> {
                     PrimaryAction(stringResource(Res.string.updates_action_check_again), onCheck)
                     SecondaryAction(stringResource(Res.string.updates_action_dismiss), onDismiss)
@@ -372,12 +381,12 @@ private fun UpdateStatusCard(
 
 @Composable
 private fun PrimaryAction(label: String, onClick: () -> Unit) {
-    Button(onClick = onClick, modifier = Modifier.fillMaxWidth()) { Text(label) }
+    EnergyButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) { Text(label) }
 }
 
 @Composable
 private fun SecondaryAction(label: String, onClick: () -> Unit) {
-    OutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) { Text(label) }
+    EnergySecondaryButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) { Text(label) }
 }
 
 @Composable

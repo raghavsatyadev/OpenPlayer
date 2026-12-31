@@ -36,6 +36,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.appkit.components.ShelfPager
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergySectionHeader
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.LocalAppEnergyHue
 import io.github.raghavsatyadev.appkit.motion.AppMotion
 import io.github.raghavsatyadev.appkit.motion.animationsEnabled
 import io.github.raghavsatyadev.openplayer.data.model.Album
@@ -135,23 +139,18 @@ internal fun HomeAlbumShelf(
 ) {
     val scope = rememberCoroutineScope()
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = stringResource(Res.string.home_shelf_albums),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f),
-            )
-            // The track list below follows the shelf, so recent plays are reached from here.
-            if (onOpenRecentlyPlayed != null) {
-                TextButton(onClick = onOpenRecentlyPlayed) {
-                    Text(stringResource(Res.string.presentation_batch_b_queue_recently_played))
-                }
-            }
-        }
+        EnergySectionHeader(
+            title = stringResource(Res.string.home_shelf_albums),
+            modifier = Modifier.padding(start = 20.dp, end = 12.dp, top = 4.dp),
+            trailing =
+                if (onOpenRecentlyPlayed != null) {
+                    {
+                        EnergyGhostButton(onClick = onOpenRecentlyPlayed) {
+                            Text(stringResource(Res.string.presentation_batch_b_queue_recently_played))
+                        }
+                    }
+                } else null,
+        )
         ShelfPager(
             items = albums,
             pagerState = pagerState,
@@ -173,22 +172,14 @@ internal fun HomeAlbumShelf(
 @Composable
 private fun HomeAlbumCard(album: Album, isCentered: Boolean, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    val colorSpec = AppMotion.effectsOrSnap<Color>(animationsEnabled())
-    val containerColor by animateColorAsState(
-        targetValue = if (isCentered) colors.primaryContainer else colors.surfaceContainerHigh,
-        animationSpec = colorSpec,
-        label = "home_album_card_container",
-    )
-    val contentColor by animateColorAsState(
-        targetValue = if (isCentered) colors.onPrimaryContainer else colors.onSurface,
-        animationSpec = colorSpec,
-        label = "home_album_card_content",
-    )
+    val appHue = LocalAppEnergyHue.current
     val shape = RoundedCornerShape(24.dp)
-    Card(
+    GlassPanel(
         onClick = onClick,
         shape = shape,
-        colors = CardDefaults.cardColors(containerColor = containerColor),
+        color = if (isCentered) colors.surfaceContainer else colors.surfaceContainerLow,
+        hue = if (isCentered) appHue else null,
+        glow = { if (isCentered) 0.72f else 0f },
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(12.dp),
@@ -207,14 +198,14 @@ private fun HomeAlbumCard(album: Album, isCentered: Boolean, onClick: () -> Unit
                     text = album.title,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = contentColor,
+                    color = colors.onSurface,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = album.artist,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = contentColor,
+                    color = colors.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

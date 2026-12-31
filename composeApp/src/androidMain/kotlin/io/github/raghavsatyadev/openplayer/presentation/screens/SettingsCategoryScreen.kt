@@ -142,7 +142,7 @@ import io.github.raghavsatyadev.openplayer.data.backup.model.RestorePlan
 import io.github.raghavsatyadev.openplayer.data.model.AudioOutputMode
 import io.github.raghavsatyadev.openplayer.data.preferences.AppLanguage
 import io.github.raghavsatyadev.appkit.theme.AppThemeMode
-import io.github.raghavsatyadev.appkit.theme.ui.ExpressiveThemeSwitchRow
+import io.github.raghavsatyadev.appkit.energy.EnergyThemeSwitchRow
 import io.github.raghavsatyadev.openplayer.data.preferences.CollagePattern
 import io.github.raghavsatyadev.openplayer.data.preferences.CarouselStyle
 import io.github.raghavsatyadev.openplayer.data.preferences.LaunchTab
@@ -1296,13 +1296,12 @@ internal fun SettingsCategoryScreenContent(
                                     modifier = Modifier.settingHighlight("item_appearance_app_language", highlightKey)
                                 )
                                 // Dark/Light switch; the circular reveal starts at the switch thumb.
-                                ExpressiveThemeSwitchRow(
+                                EnergyThemeSwitchRow(
                                     mode = uiState.appThemeMode,
                                     onModeChange = callbacks.onAppThemeModeChange,
                                     title = stringResource(Res.string.setcat_app_theme_label),
                                     lightLabel = stringResource(Res.string.setup_theme_light_title),
                                     darkLabel = stringResource(Res.string.setup_theme_dark_title),
-                                    leading = { Icon(vectorResource(Res.drawable.rounded_light_mode_24), null, tint = MaterialTheme.colorScheme.secondary) },
                                     modifier = Modifier.settingHighlight("item_appearance_app_theme", highlightKey)
                                 )
                                 ThemeSelectorItem(

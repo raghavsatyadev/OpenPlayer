@@ -4,6 +4,7 @@ import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,6 +25,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -32,6 +36,9 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.OnEnergy
+import io.github.raghavsatyadev.appkit.energy.fill
 import io.github.raghavsatyadev.openplayer.presentation.components.LocalMaterialTheme
 import kotlinx.coroutines.delay
 import racra.compose.smooth_corner_rect_library.AbsoluteSmoothCornerShape
@@ -158,6 +165,10 @@ fun AnimatedPlaybackControls(
         label = "nextWeight"
     )
 
+    val playHue = remember(resolvedPlayPauseBg) { EnergyHue.from(resolvedPlayPauseBg) }
+    val playFill = remember(playHue) { playHue.fill() }
+    val glassBg = activeScheme.surfaceContainerLow
+    val glassHairline = activeScheme.outlineVariant.copy(alpha = 0.6f)
     Layout(
         modifier = modifier
             .fillMaxWidth()
@@ -166,7 +177,8 @@ fun AnimatedPlaybackControls(
             Box(
                 modifier = Modifier
                     .clip(CircleShape)
-                    .background(resolvedPrevBg)
+                    .background(glassBg)
+                    .border(1.dp, glassHairline, CircleShape)
                     .clickable {
                         lastClicked = PlaybackButtonType.PREVIOUS
                         onPrevious()
@@ -176,7 +188,7 @@ fun AnimatedPlaybackControls(
                 Icon(
                     imageVector = vectorResource(Res.drawable.rounded_skip_previous_filled_24),
                     contentDescription = stringResource(Res.string.previous_track),
-                    tint = resolvedPrevTint,
+                    tint = activeScheme.onSurface,
                     modifier = Modifier.size(iconSize)
                 )
             }
@@ -188,10 +200,7 @@ fun AnimatedPlaybackControls(
             )
             Box(
                 modifier = Modifier
-                    // Read the animated corner in the draw phase so the play/pause morph
-                    // doesn't recompose the controls on every frame.
                     .graphicsLayer {
-                        // A bouncy corner spring can dip below zero; the shape rejects that.
                         val safeCorner = playCorner.coerceAtLeast(0.dp)
                         clip = true
                         shape = AbsoluteSmoothCornerShape(
@@ -205,11 +214,19 @@ fun AnimatedPlaybackControls(
                             smoothnessAsPercentBR = 60
                         )
                     }
-                    .background(resolvedPlayPauseBg)
+                    .drawBehind {
+                        drawRect(Brush.linearGradient(playFill))
+                        drawRect(
+                            Brush.radialGradient(
+                                colors = listOf(Color(0xFFE6FAFF).copy(alpha = 0.45f), Color.Transparent),
+                                center = Offset(size.width * 0.74f, size.height * 0.78f),
+                                radius = size.maxDimension * 0.85f,
+                            )
+                        )
+                    }
                     .clickable {
                         lastClicked = PlaybackButtonType.PLAY_PAUSE
                         playPauseVisualState = !playPauseVisualState
-                        // A state held back by a skip predates this tap.
                         pendingPlayPauseState = null
                         playPauseTapCount++
                         hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -219,7 +236,7 @@ fun AnimatedPlaybackControls(
             ) {
                 MorphingPlayPauseIcon(
                     isPlaying = playPauseVisualState,
-                    tint = resolvedPlayPauseTint,
+                    tint = OnEnergy,
                     size = playPauseIconSize
                 )
             }
@@ -227,7 +244,8 @@ fun AnimatedPlaybackControls(
             Box(
                 modifier = Modifier
                     .clip(CircleShape)
-                    .background(resolvedNextBg)
+                    .background(glassBg)
+                    .border(1.dp, glassHairline, CircleShape)
                     .clickable {
                         lastClicked = PlaybackButtonType.NEXT
                         onNext()
@@ -237,7 +255,7 @@ fun AnimatedPlaybackControls(
                 Icon(
                     imageVector = vectorResource(Res.drawable.rounded_skip_next_filled_24),
                     contentDescription = stringResource(Res.string.next_track),
-                    tint = resolvedNextTint,
+                    tint = activeScheme.onSurface,
                     modifier = Modifier.size(iconSize)
                 )
             }

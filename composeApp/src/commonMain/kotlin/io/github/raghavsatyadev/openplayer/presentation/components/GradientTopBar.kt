@@ -36,7 +36,9 @@ import io.github.raghavsatyadev.appkit.components.IconTooltip
 import io.github.raghavsatyadev.appkit.components.OverflowMenu
 import io.github.raghavsatyadev.appkit.components.OverflowMenuItem
 import io.github.raghavsatyadev.appkit.theme.AppThemeMode
-import io.github.raghavsatyadev.appkit.theme.ui.ExpressiveThemeToggleButton
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergyThemeToggleButton
+import io.github.raghavsatyadev.appkit.energy.energyTopBarColors
 import io.github.raghavsatyadev.openplayer.AppBuildInfo
 import io.github.raghavsatyadev.openplayer.resources.*
 import io.github.raghavsatyadev.openplayer.resources.stringResource
@@ -116,40 +118,33 @@ fun HomeGradientTopBar(
     showBuildBadge: Boolean = false,
     showChangelogButton: Boolean = false,
 ) {
-    val surfaceContainerHigh = MaterialTheme.colorScheme.surfaceContainerHighest
+    val surfaceContainerLow = MaterialTheme.colorScheme.surfaceContainerLow
 
-    OpenPlayerStatusBarStyle(color = surfaceContainerHigh)
+    OpenPlayerStatusBarStyle(color = MaterialTheme.colorScheme.background)
 
     val animatedAlpha by animateFloatAsState(
-        targetValue = if (isScrolled) 1f else 0f,
-        animationSpec = tween(durationMillis = 300),
+        targetValue = if (isScrolled) 0.92f else 0f,
+        animationSpec = tween(durationMillis = 260),
         label = "topbar_alpha_transition"
     )
 
     TopAppBar(
         modifier = Modifier
-            .ambientHeaderWash(intensity = if (isScrolled) 0.5f else 1f)
-            .background(surfaceContainerHigh.copy(alpha = animatedAlpha)),
+            .background(surfaceContainerLow.copy(alpha = animatedAlpha)),
         title = { },
         navigationIcon = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
                 modifier = Modifier.padding(start = 12.dp)
             ) {
-                // Opens the app sidebar (shortcuts such as Listening Stats and Equalizer).
                 val menuLabel = stringResource(Res.string.sidebar_open)
                 IconTooltip(menuLabel) {
-                    FilledIconButton(
-                        colors = IconButtonDefaults.filledIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            contentColor = MaterialTheme.colorScheme.onSurface
-                        ),
-                        onClick = onMenuClick
-                    ) {
+                    EnergyIconButton(onClick = onMenuClick, size = 40.dp) {
                         Icon(
                             imageVector = vectorResource(Res.drawable.rounded_menu_24),
-                            contentDescription = menuLabel
+                            contentDescription = menuLabel,
+                            modifier = Modifier.size(20.dp),
                         )
                     }
                 }
@@ -179,19 +174,17 @@ fun HomeGradientTopBar(
         actions = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
                 modifier = Modifier.padding(end = 14.dp)
             ) {
                 if (onThemeToggle != null) {
-                    // Standard top-right slot: Dark/Light theme toggle immediately beside the menu.
-                    ExpressiveThemeToggleButton(
+                    EnergyThemeToggleButton(
                         mode = AppThemeMode.of(isDarkTheme),
                         onModeChange = { onThemeToggle(it.isDark) },
                         toLightLabel = stringResource(Res.string.setcat_theme_light),
-                        toDarkLabel = stringResource(Res.string.setcat_theme_dark)
+                        toDarkLabel = stringResource(Res.string.setcat_theme_dark),
                     )
                 }
-                // Phones are narrow: everything but the theme toggle lives in the menu.
                 val streaming = OverflowMenuItem(
                     label = stringResource(Res.string.presentation_batch_g_streaming_title),
                     icon = painterResource(Res.drawable.rounded_cloud_filled_24),
@@ -210,14 +203,12 @@ fun HomeGradientTopBar(
                 OverflowMenu(
                     items = listOfNotNull(streaming, changelog.takeIf { showChangelogButton }, settings),
                     colors = IconButtonDefaults.iconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                         contentColor = MaterialTheme.colorScheme.onSurface
                     )
                 )
             }
         },
-        colors = topAppBarColors(
-            containerColor = Color.Transparent
-        )
+        colors = energyTopBarColors(),
     )
 }

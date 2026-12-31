@@ -3,6 +3,7 @@
 package io.github.raghavsatyadev.openplayer.presentation.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -36,6 +37,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
@@ -43,6 +45,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.size.Size
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyOpenRing
+import io.github.raghavsatyadev.appkit.energy.LocalAppEnergyHue
+import io.github.raghavsatyadev.appkit.energy.OnEnergy
 import io.github.raghavsatyadev.openplayer.data.model.Song
 import io.github.raghavsatyadev.openplayer.ui.theme.DarkColorScheme
 import io.github.raghavsatyadev.openplayer.ui.theme.RoundedSans
@@ -99,13 +105,8 @@ internal fun MiniPlayerContentInternal(
                     modifier = Modifier.size(44.dp)
                 )
             }
-            if (isOutputConnecting) {
-                LoadingIndicator(
-                    modifier = Modifier.size(24.dp),
-                    color = LocalMaterialTheme.current.onPrimaryContainer
-                )
-            } else if (isPreparingPlayback) {
-                CircularWavyProgressIndicator(modifier = Modifier.size(24.dp))
+            if (isOutputConnecting || isPreparingPlayback) {
+                EnergyOpenRing(size = 24.dp)
             }
         }
         Spacer(modifier = Modifier.width(12.dp))
@@ -150,11 +151,17 @@ internal fun MiniPlayerContentInternal(
         }
         Spacer(modifier = Modifier.width(8.dp))
 
+        val appHue = LocalAppEnergyHue.current
+        val scheme = LocalMaterialTheme.current
+        val glassBtnBg = scheme.surfaceContainerHigh.copy(alpha = 0.72f)
+        val glassBtnBorder = scheme.outlineVariant.copy(alpha = 0.55f)
+
         Box(
             modifier = Modifier
                 .size(34.dp)
                 .clip(CircleShape)
-                .background(LocalMaterialTheme.current.secondaryContainer)
+                .background(glassBtnBg)
+                .border(1.dp, glassBtnBorder, CircleShape)
                 .clickable(
                     interactionSource = previousInteraction,
                     indication = miniPlayerIndication,
@@ -168,7 +175,7 @@ internal fun MiniPlayerContentInternal(
             Icon(
                 imageVector = vectorResource(Res.drawable.rounded_skip_previous_filled_24),
                 contentDescription = stringResource(Res.string.previous_track),
-                tint = LocalMaterialTheme.current.onSecondaryContainer,
+                tint = scheme.onSurface,
                 modifier = Modifier.size(20.dp)
             )
         }
@@ -180,11 +187,12 @@ internal fun MiniPlayerContentInternal(
             animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
             label = "MiniPlayerPlayPauseCorner"
         )
+        val playShape = RoundedCornerShape(playPauseCorner)
         Box(
             modifier = Modifier
                 .size(40.dp)
-                .clip(RoundedCornerShape(playPauseCorner))
-                .background(LocalMaterialTheme.current.primary)
+                .clip(playShape)
+                .background(Brush.linearGradient(listOf(appHue.core, appHue.mid, appHue.high)))
                 .clickable(
                     interactionSource = playPauseInteraction,
                     indication = miniPlayerIndication,
@@ -197,7 +205,7 @@ internal fun MiniPlayerContentInternal(
         ) {
             MorphingPlayPauseIcon(
                 isPlaying = isPlaying,
-                tint = LocalMaterialTheme.current.onPrimary,
+                tint = OnEnergy,
                 size = 22.dp
             )
         }
@@ -208,7 +216,8 @@ internal fun MiniPlayerContentInternal(
             modifier = Modifier
                 .size(34.dp)
                 .clip(CircleShape)
-                .background(LocalMaterialTheme.current.secondaryContainer)
+                .background(glassBtnBg)
+                .border(1.dp, glassBtnBorder, CircleShape)
                 .clickable(
                     interactionSource = nextInteraction,
                     indication = miniPlayerIndication,
@@ -219,7 +228,7 @@ internal fun MiniPlayerContentInternal(
             Icon(
                 imageVector = vectorResource(Res.drawable.rounded_skip_next_filled_24),
                 contentDescription = stringResource(Res.string.next_track),
-                tint = LocalMaterialTheme.current.onSecondaryContainer,
+                tint = scheme.onSurface,
                 modifier = Modifier.size(20.dp)
             )
         }

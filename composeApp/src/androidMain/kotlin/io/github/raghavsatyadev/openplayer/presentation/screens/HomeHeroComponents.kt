@@ -18,17 +18,22 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import io.github.raghavsatyadev.appkit.energy.AuroraShape
+import io.github.raghavsatyadev.appkit.energy.EnergyBlob
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyChip
+import io.github.raghavsatyadev.appkit.energy.EnergyLoadingContainer
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.EnergyVoiceEqualizer
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.LocalAppEnergyHue
+import io.github.raghavsatyadev.appkit.energy.aurora
+import io.github.raghavsatyadev.appkit.energy.isDarkEnergy
+import io.github.raghavsatyadev.appkit.energy.rememberEnergyTime
 import io.github.raghavsatyadev.openplayer.resources.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -83,6 +88,9 @@ internal fun ContinueListeningHeroCard(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
+    val appHue = LocalAppEnergyHue.current
+    val dark = isDarkEnergy
+    val time = rememberEnergyTime(featuredSong.id, isPlaying)
     val eyebrow = when {
         isCurrentSong && isPlaying -> "Now Playing"
         isCurrentSong -> "Continue Listening"
@@ -94,17 +102,18 @@ internal fun ContinueListeningHeroCard(
         else -> "Play"
     }
 
-    Surface(
+    GlassPanel(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp),
-        shape = RoundedCornerShape(28.dp),
-        color = colors.surfaceContainerHigh,
+        shape = RoundedCornerShape(30.dp),
+        hue = appHue,
+        glow = { if (isCurrentSong && isPlaying) 1f else 0.78f },
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .tonalWash(TonalPalette.TerracottaDusk, colors.surfaceContainerHigh)
+                .aurora({ appHue }, AuroraShape.ARC, time, lift = 0.85f, gain = { 0.92f })
                 .padding(18.dp),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -132,12 +141,12 @@ internal fun ContinueListeningHeroCard(
                                 text = eyebrow,
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.SemiBold,
-                                color = colors.primary,
+                                color = if (dark) appHue.high else appHue.ink,
                             )
                             if (isCurrentSong && isPlaying) {
                                 PlayingEqIcon(
                                     modifier = Modifier.size(width = 16.dp, height = 14.dp),
-                                    color = colors.primary,
+                                    color = if (dark) appHue.high else appHue.ink,
                                     isPlaying = true,
                                 )
                             }
@@ -160,15 +169,23 @@ internal fun ContinueListeningHeroCard(
                     }
                 }
 
+                if (isCurrentSong && isPlaying) {
+                    EnergyVoiceEqualizer(
+                        active = true,
+                        bars = 21,
+                        hue = appHue,
+                        modifier = Modifier.fillMaxWidth().height(26.dp),
+                    )
+                }
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Button(
+                    EnergyButton(
                         onClick = onPrimaryPlayClick,
-                        shapes = ButtonDefaults.shapes(),
+                        hue = appHue,
                         modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(vertical = 12.dp, horizontal = 16.dp),
                     ) {
                         Icon(
                             painter = painterResource(Res.drawable.rounded_play_arrow_24),
@@ -183,10 +200,9 @@ internal fun ContinueListeningHeroCard(
                         )
                     }
 
-                    FilledTonalButton(
+                    EnergySecondaryButton(
                         onClick = onShuffleAllClick,
-                        shapes = ButtonDefaults.shapes(),
-                        contentPadding = PaddingValues(vertical = 12.dp, horizontal = 16.dp),
+                        hue = appHue,
                     ) {
                         Icon(
                             painter = painterResource(Res.drawable.rounded_shuffle_24),
@@ -206,7 +222,7 @@ internal fun ContinueListeningHeroCard(
 }
 
 /**
- * Clean, scannable track row for Home's primary playable list.
+ * Clean, scannable smoked-glass track row for Home's primary playable list.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -219,21 +235,17 @@ internal fun HomeTrackRow(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
-    val containerColor = if (isCurrentSong) {
-        colors.primaryContainer.copy(alpha = 0.44f)
-    } else {
-        colors.surfaceContainerLow
-    }
+    val appHue = LocalAppEnergyHue.current
 
-    Card(
+    GlassPanel(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
             .clip(RoundedCornerShape(18.dp))
             .combinedClickable(onClick = onClick, onLongClick = onLongClick),
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = containerColor),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        hue = if (isCurrentSong) appHue else null,
+        glow = { if (isCurrentSong) 0.58f else 0f },
     ) {
         Row(
             modifier = Modifier
@@ -318,45 +330,42 @@ private fun ExplorePill(
     iconRes: DrawableResource,
     onClick: () -> Unit,
 ) {
-    Surface(
+    val appHue = LocalAppEnergyHue.current
+    val dark = isDarkEnergy
+    EnergyChip(
         onClick = onClick,
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
+        selected = false,
+        hue = appHue,
+        leadingIcon = {
             Icon(
                 painter = painterResource(iconRes),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = if (dark) appHue.high else appHue.ink,
                 modifier = Modifier.size(18.dp),
             )
+        },
+        label = {
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurface,
             )
-        }
-    }
+        },
+    )
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun HomeHeroLoadingPlaceholder(modifier: Modifier = Modifier) {
-    Box(
+    EnergyLoadingContainer(
         modifier = modifier
             .fillMaxWidth()
-            .height(220.dp)
-            .padding(16.dp),
-        contentAlignment = Alignment.Center,
+            .padding(horizontal = 16.dp)
+            .height(210.dp),
+        cornerRadius = 30.dp,
     ) {
-        LoadingIndicator(
-            modifier = Modifier.size(88.dp),
-            color = MaterialTheme.colorScheme.primary,
-        )
+        Box(modifier = Modifier.fillMaxWidth().height(210.dp), contentAlignment = Alignment.Center) {
+            EnergyBlob(size = 64.dp)
+        }
     }
 }
 
@@ -368,31 +377,36 @@ internal fun HomeEmptyLibraryCard(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
-    Surface(
+    val appHue = LocalAppEnergyHue.current
+    val dark = isDarkEnergy
+    val time = rememberEnergyTime(Unit)
+    GlassPanel(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp),
-        shape = RoundedCornerShape(28.dp),
-        color = colors.surfaceContainerLow,
+        shape = RoundedCornerShape(30.dp),
+        hue = appHue,
+        glow = { 0.85f },
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .tonalWash(TonalPalette.TerracottaDusk, colors.surfaceContainerLow)
+                .aurora({ appHue }, AuroraShape.HORIZON, time, lift = 0.65f, gain = { 0.85f })
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Surface(
+            GlassPanel(
                 modifier = Modifier.size(64.dp),
-                shape = ShapeCache.expressiveHero,
-                color = colors.secondaryContainer,
-                contentColor = colors.onSecondaryContainer,
+                shape = RoundedCornerShape(22.dp),
+                hue = appHue,
+                glow = { 0.7f },
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = vectorResource(Res.drawable.rounded_music_note_24),
                         contentDescription = null,
+                        tint = if (dark) appHue.high else appHue.ink,
                         modifier = Modifier.size(30.dp),
                     )
                 }
@@ -400,6 +414,7 @@ internal fun HomeEmptyLibraryCard(
             Text(
                 text = stringResource(Res.string.home_empty_placeholder_title),
                 style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold,
                 color = colors.onSurface,
                 textAlign = TextAlign.Center,
             )
@@ -411,8 +426,9 @@ internal fun HomeEmptyLibraryCard(
             )
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Button(onClick = onRefresh, shapes = ButtonDefaults.shapes()) {
+                EnergyButton(onClick = onRefresh, hue = appHue) {
                     Icon(
                         imageVector = vectorResource(Res.drawable.rounded_refresh_24),
                         contentDescription = null,
@@ -421,7 +437,7 @@ internal fun HomeEmptyLibraryCard(
                     Spacer(Modifier.width(6.dp))
                     Text(stringResource(Res.string.home_empty_placeholder_refresh))
                 }
-                FilledTonalButton(onClick = onConnectServer, shapes = ButtonDefaults.shapes()) {
+                EnergySecondaryButton(onClick = onConnectServer, hue = appHue) {
                     Icon(
                         imageVector = vectorResource(Res.drawable.rounded_cloud_filled_24),
                         contentDescription = null,

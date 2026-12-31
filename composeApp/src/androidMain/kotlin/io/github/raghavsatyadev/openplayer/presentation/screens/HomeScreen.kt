@@ -13,7 +13,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import io.github.raghavsatyadev.appkit.energy.EnergyScaffold
+import io.github.raghavsatyadev.appkit.energy.LocalAppEnergyHue
+import io.github.raghavsatyadev.appkit.energy.StageLight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -353,8 +355,9 @@ internal fun HomeScreenContent(
         if (hasRecentHistory) Res.string.home_see_all else Res.string.home_browse_library
     )
 
+    val appHue = LocalAppEnergyHue.current
     Box(modifier = Modifier.fillMaxSize()) {
-        Scaffold(
+        EnergyScaffold(
             modifier = Modifier.fillMaxSize(),
             topBar = {
                 HomeGradientTopBar(
@@ -369,11 +372,10 @@ internal fun HomeScreenContent(
                 )
             },
         ) { innerPadding ->
+            StageLight(hue = { appHue }, gain = { 0.42f })
             LazyColumn(
                 state = listState,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.background),
+                modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
                     top = innerPadding.calculateTopPadding() + 8.dp,
                     bottom = paddingValuesParent.calculateBottomPadding() + 36.dp + bottomPadding,

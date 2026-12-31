@@ -45,6 +45,10 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import io.github.raghavsatyadev.appkit.energy.EnergySectionHeader
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.LocalAppEnergyHue
+import io.github.raghavsatyadev.appkit.energy.isDarkEnergy
 import io.github.raghavsatyadev.openplayer.presentation.components.MiniPlayerBottomSpacer
 import io.github.raghavsatyadev.openplayer.presentation.components.MiniPlayerHeight
 import io.github.raghavsatyadev.openplayer.presentation.model.SettingsCategory
@@ -64,11 +68,8 @@ internal fun SettingsSectionHeader(
     title: String,
     modifier: Modifier = Modifier,
 ) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.titleSmall,
-        fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.primary,
+    EnergySectionHeader(
+        title = title,
         modifier = modifier.padding(start = 12.dp, top = 8.dp, bottom = 6.dp),
     )
 }
@@ -183,11 +184,11 @@ fun ExpressiveNavigationItem(
     onClick: () -> Unit,
     shape: Shape = RoundedCornerShape(24.dp),
 ) {
-    Surface(
+    val cornerShape = shape as? androidx.compose.foundation.shape.CornerBasedShape ?: RoundedCornerShape(24.dp)
+    GlassPanel(
         onClick = onClick,
-        shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = Modifier.fillMaxWidth().height(88.dp),
+        shape = cornerShape,
+        modifier = Modifier.fillMaxWidth().height(84.dp),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -196,7 +197,7 @@ fun ExpressiveNavigationItem(
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(56.dp)
+                    .size(48.dp)
                     .clip(CircleShape)
                     .background(colors.first),
             ) {
@@ -204,7 +205,7 @@ fun ExpressiveNavigationItem(
                     imageVector = icon,
                     contentDescription = null,
                     tint = colors.second,
-                    modifier = Modifier.size(24.dp),
+                    modifier = Modifier.size(22.dp),
                 )
             }
 
@@ -223,7 +224,7 @@ fun ExpressiveNavigationItem(
                     text = subtitle,
                     overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
                 )
             }
@@ -238,11 +239,11 @@ fun ExpressiveCategoryItem(
     shape: Shape = RoundedCornerShape(24.dp),
     customColors: Pair<Color, Color>? = null,
 ) {
-    Surface(
+    val cornerShape = shape as? androidx.compose.foundation.shape.CornerBasedShape ?: RoundedCornerShape(24.dp)
+    GlassPanel(
         onClick = onClick,
-        shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = Modifier.fillMaxWidth().height(88.dp),
+        shape = cornerShape,
+        modifier = Modifier.fillMaxWidth().height(84.dp),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -251,7 +252,7 @@ fun ExpressiveCategoryItem(
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(56.dp)
+                    .size(48.dp)
                     .clip(CircleShape)
                     .background(customColors?.first ?: MaterialTheme.colorScheme.primaryContainer),
             ) {

@@ -59,6 +59,18 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.github.raghavsatyadev.appkit.energy.EnergyBadge
+import io.github.raghavsatyadev.appkit.energy.EnergyBar
+import io.github.raghavsatyadev.appkit.energy.EnergyButton
+import io.github.raghavsatyadev.appkit.energy.EnergyCometPill
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
+import io.github.raghavsatyadev.appkit.energy.EnergySectionHeader
+import io.github.raghavsatyadev.appkit.energy.EnergySheet
+import io.github.raghavsatyadev.appkit.energy.EnergySlider
+import io.github.raghavsatyadev.appkit.energy.EnergySwitch
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.LocalAppEnergyHue
 import io.github.raghavsatyadev.openplayer.data.worker.SyncProgress
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.LyricsRefreshProgress
 import io.github.raghavsatyadev.openplayer.ui.theme.RoundedSans
@@ -75,18 +87,10 @@ import org.jetbrains.compose.resources.vectorResource
 @Composable
 fun SettingsSection(title: String, icon: @Composable () -> Unit, content: @Composable () -> Unit) {
     Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-        Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(vertical = 8.dp)
-        ) {
-            Spacer(modifier = Modifier.width(12.dp))
-            Text(
-                    text = title,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-            )
-        }
+        EnergySectionHeader(
+            title = title,
+            modifier = Modifier.padding(vertical = 8.dp),
+        )
         content()
     }
 }
@@ -100,12 +104,10 @@ fun SettingsItem(
         modifier: Modifier = Modifier,
         onClick: () -> Unit
 ) {
-    Surface(
-            color = MaterialTheme.colorScheme.surfaceContainer,
-            modifier =
-                    modifier.fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
-                            .clickable(onClick = onClick)
+    GlassPanel(
+            shape = RoundedCornerShape(18.dp),
+            onClick = onClick,
+            modifier = modifier.fillMaxWidth()
     ) {
         Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -152,9 +154,9 @@ fun SwitchSettingItem(
     val haptics = rememberAppHapticPerformer()
     val appHapticsConfig = LocalAppHapticsConfig.current
 
-    Surface(
-            color = MaterialTheme.colorScheme.surfaceContainer,
-            modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+    GlassPanel(
+            shape = RoundedCornerShape(18.dp),
+            modifier = modifier.fillMaxWidth()
     ) {
         Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -188,7 +190,7 @@ fun SwitchSettingItem(
                 )
             }
 
-            Switch(
+            EnergySwitch(
                 checked = checked,
                 onCheckedChange = { newValue ->
                     if (enabled) {
@@ -200,27 +202,6 @@ fun SwitchSettingItem(
                     }
                 },
                 enabled = enabled,
-                thumbContent = {
-                    AnimatedContent(
-                        targetState = checked,
-                        transitionSpec = { fadeIn(tween(100)) togetherWith fadeOut(tween(100)) },
-                        label = "switch_thumb_icon"
-                    ) { isChecked ->
-                        Icon(
-                            imageVector = if (isChecked) vectorResource(Res.drawable.rounded_check_24) else vectorResource(Res.drawable.rounded_close_24),
-                            contentDescription = null,
-                            modifier = Modifier.size(SwitchDefaults.IconSize)
-                        )
-                    }
-                },
-                colors = SwitchDefaults.colors(
-                    checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
-                    checkedTrackColor = MaterialTheme.colorScheme.primary,
-                    checkedIconColor = MaterialTheme.colorScheme.primary,
-                    uncheckedThumbColor = MaterialTheme.colorScheme.onSurface,
-                    uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant,
-                    uncheckedIconColor = MaterialTheme.colorScheme.surfaceVariant
-                )
             )
         }
     }
@@ -243,12 +224,10 @@ fun ThemeSelectorItem(
     var showSheet by remember { mutableStateOf(false) }
     val selectedOption = options[selectedKey] ?: selectedKey
 
-    Surface(
-            color = MaterialTheme.colorScheme.surfaceContainer,
-            modifier =
-                    modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable {
-                        showSheet = true
-                    }
+    GlassPanel(
+            shape = RoundedCornerShape(18.dp),
+            onClick = { showSheet = true },
+            modifier = modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -275,17 +254,14 @@ fun ThemeSelectorItem(
                     
                     Spacer(modifier = Modifier.height(10.dp))
                     
-                    Surface(
-                        color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                        shape = androidx.compose.foundation.shape.CircleShape,
+                    EnergyBadge(
+                        hue = LocalAppEnergyHue.current,
                         modifier = Modifier.align(Alignment.Start)
                     ) {
                         Text(
                              text = selectedOption,
                              style = MaterialTheme.typography.labelMedium,
-                             color = MaterialTheme.colorScheme.primary,
                              fontWeight = FontWeight.Bold,
-                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                         )
                     }
                 }
@@ -327,10 +303,9 @@ fun OptionSelectionSheet(
         disabledOptionKeys: Set<String> = emptySet(),
         optionModifier: @Composable (String) -> Modifier = { Modifier }
 ) {
-    androidx.compose.material3.ModalBottomSheet(
+    EnergySheet(
         onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.surface,
-        contentColor = MaterialTheme.colorScheme.onSurface
+        hue = LocalAppEnergyHue.current,
     ) {
         Column(modifier = Modifier.padding(bottom = 24.dp)) {
             Text(
@@ -340,6 +315,7 @@ fun OptionSelectionSheet(
                 fontWeight = FontWeight.Bold
             )
 
+            val sheetHue = LocalAppEnergyHue.current
             LazyColumn(
                 modifier = Modifier
                     .padding(horizontal = 16.dp)
@@ -350,25 +326,20 @@ fun OptionSelectionSheet(
                     val isSelected = key == selectedKey
                     val isEnabled = key !in disabledOptionKeys
                     val optionDescription = optionDescriptions[key]
-                    val containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer
-                    val contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
-                    val resolvedContentColor = if (isEnabled) {
-                        contentColor
-                    } else {
-                        contentColor.copy(alpha = 0.38f)
-                    }
-                    val resolvedDescriptionColor = contentColor.copy(
-                        alpha = if (isEnabled) 0.75f else 0.38f
+                    val contentColor = MaterialTheme.colorScheme.onSurface
+                    val resolvedContentColor = if (isEnabled) contentColor else contentColor.copy(alpha = 0.38f)
+                    val resolvedDescriptionColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(
+                        alpha = if (isEnabled) 1f else 0.38f
                     )
 
-                    Surface(
-                        onClick = { onSelect(key) },
-                        enabled = isEnabled,
-                        shape = RoundedCornerShape(24.dp),
-                        color = containerColor,
+                    GlassPanel(
+                        onClick = if (isEnabled) ({ onSelect(key) }) else null,
+                        shape = RoundedCornerShape(22.dp),
+                        hue = if (isSelected) sheetHue else null,
+                        glow = { if (isSelected) 0.72f else 0f },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(min = 72.dp)
+                            .heightIn(min = 68.dp)
                             .then(optionModifier(key))
                             .semantics(mergeDescendants = true) {
                                 role = Role.RadioButton
@@ -441,11 +412,11 @@ fun SliderSettingsItem(
         supportingText: String? = null,
         modifier: Modifier = Modifier
 ) {
-    Surface(
-            color = MaterialTheme.colorScheme.surfaceContainer,
-            modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+    GlassPanel(
+            shape = RoundedCornerShape(18.dp),
+            modifier = modifier.fillMaxWidth()
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     modifier = Modifier.fillMaxWidth()
@@ -459,7 +430,7 @@ fun SliderSettingsItem(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                         text = valueText(value),
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
@@ -471,17 +442,15 @@ fun SliderSettingsItem(
                     text = supportingText,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(top = 4.dp)
                 )
             }
-            Slider(
-                state = rememberSyncedSliderState(
-                    value = value,
-                    steps = steps,
-                    valueRange = valueRange
-                ),
+            EnergySlider(
+                value = value,
                 onValueChange = onValueChange,
-                onValueChangeFinished = onValueChangeFinished,)
+                valueRange = valueRange,
+                onValueChangeFinished = onValueChangeFinished,
+                height = 38.dp,
+            )
         }
     }
 }
@@ -495,9 +464,11 @@ fun RefreshLibraryItem(
         onFullSync: () -> Unit,
         onRebuild: () -> Unit
 ) {
-    Surface(
-            color = MaterialTheme.colorScheme.surfaceContainer,
-            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+    GlassPanel(
+            shape = RoundedCornerShape(18.dp),
+            hue = if (isSyncing) LocalAppEnergyHue.current else null,
+            glow = { if (isSyncing) 0.78f else 0f },
+            modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -511,7 +482,7 @@ fun RefreshLibraryItem(
                     Icon(
                             imageVector = vectorResource(Res.drawable.rounded_sync_24),
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.secondary
+                            tint = MaterialTheme.colorScheme.primary
                     )
                 }
 
@@ -534,80 +505,64 @@ fun RefreshLibraryItem(
 
             Spacer(modifier = Modifier.height(12.dp))
             
-            FilledTonalButton(
+            EnergyButton(
                     onClick = onFullSync,
                     enabled = !isSyncing,
                     modifier = Modifier.fillMaxWidth()
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = vectorResource(Res.drawable.rounded_refresh_24),
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(Res.string.presentation_batch_f_full_rescan))
-                }
+                Icon(
+                    imageVector = vectorResource(Res.drawable.rounded_refresh_24),
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(stringResource(Res.string.presentation_batch_f_full_rescan))
             }
              
             Spacer(modifier = Modifier.height(8.dp))
             
-            OutlinedButton(
+            EnergySecondaryButton(
                     onClick = onRebuild,
                     enabled = !isSyncing,
+                    hue = EnergyHue.Coral,
                     modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = MaterialTheme.colorScheme.error
-                    ),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f))
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = vectorResource(Res.drawable.rounded_delete_forever_24),
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(Res.string.presentation_batch_f_rebuild_database))
-                }
+                Icon(
+                    imageVector = vectorResource(Res.drawable.rounded_delete_forever_24),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    stringResource(Res.string.presentation_batch_f_rebuild_database),
+                    color = MaterialTheme.colorScheme.error,
+                )
             }
 
             if (isSyncing) {
                 Spacer(modifier = Modifier.height(12.dp))
                 val phaseLabel = activeOperationLabel ?: syncPhaseLabel(syncProgress.phase)
+                EnergyCometPill(
+                    text = if (syncProgress.hasProgress) {
+                        stringResource(
+                            Res.string.presentation_batch_f_sync_progress_detailed,
+                            phaseLabel,
+                            (syncProgress.progress * 100).toInt(),
+                            syncProgress.currentCount,
+                            syncProgress.totalCount,
+                        )
+                    } else {
+                        stringResource(Res.string.presentation_batch_f_sync_progress_indeterminate, phaseLabel)
+                    },
+                    active = true,
+                )
                 if (syncProgress.hasProgress) {
-                    LinearWavyProgressIndicator(
-                            progress = { syncProgress.progress },
-                            modifier = Modifier.fillMaxWidth()
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                            text = stringResource(Res.string.presentation_batch_f_sync_progress_detailed,
-                                phaseLabel,
-                                (syncProgress.progress * 100).toInt(),
-                                syncProgress.currentCount,
-                                syncProgress.totalCount
-                            ),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                } else {
-                    LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                            text = stringResource(Res.string.presentation_batch_f_sync_progress_indeterminate,
-                                phaseLabel
-                            ),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                    Spacer(modifier = Modifier.height(8.dp))
+                    EnergyBar(
+                        progress = { syncProgress.progress },
+                        hue = LocalAppEnergyHue.current,
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
             }
