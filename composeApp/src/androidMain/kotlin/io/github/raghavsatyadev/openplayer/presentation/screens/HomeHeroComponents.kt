@@ -108,12 +108,11 @@ internal fun ContinueListeningHeroCard(
             .padding(horizontal = 16.dp),
         shape = RoundedCornerShape(30.dp),
         hue = appHue,
-        glow = { if (isCurrentSong && isPlaying) 1f else 0.78f },
+        glow = { if (isCurrentSong && isPlaying) 0.72f else 0.48f },
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .aurora({ appHue }, AuroraShape.ARC, time, lift = 0.85f, gain = { 0.92f })
                 .padding(18.dp),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -386,12 +385,11 @@ internal fun HomeEmptyLibraryCard(
             .padding(horizontal = 16.dp),
         shape = RoundedCornerShape(30.dp),
         hue = appHue,
-        glow = { 0.85f },
+        glow = { 0.55f },
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .aurora({ appHue }, AuroraShape.HORIZON, time, lift = 0.65f, gain = { 0.85f })
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp),

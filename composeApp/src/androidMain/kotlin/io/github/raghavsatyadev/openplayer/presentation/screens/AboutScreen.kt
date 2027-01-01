@@ -391,6 +391,7 @@ internal fun AboutScreenContent(
                     onOpenApp = onOpenApp,
                     modifier = Modifier
                         .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
                         .padding(top = 8.dp),
                 )
             }
