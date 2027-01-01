@@ -37,6 +37,7 @@ import io.github.raghavsatyadev.appkit.components.OverflowMenu
 import io.github.raghavsatyadev.appkit.components.OverflowMenuItem
 import io.github.raghavsatyadev.appkit.theme.AppThemeMode
 import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
 import io.github.raghavsatyadev.appkit.energy.EnergyThemeToggleButton
 import io.github.raghavsatyadev.appkit.energy.energyTopBarColors
 import io.github.raghavsatyadev.openplayer.AppBuildInfo
@@ -149,14 +150,8 @@ fun HomeGradientTopBar(
                     }
                 }
                 if (showBuildBadge) {
-                    FilledTonalButton(
-                        shape = CircleShape,
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
-                        colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            contentColor = MaterialTheme.colorScheme.onSurface
-                        ),
-                        onClick = onBetaClick
+                    EnergySecondaryButton(
+                        onClick = onBetaClick,
                     ) {
                         Text(
                             text = when (AppBuildInfo.buildType) {
@@ -165,7 +160,7 @@ fun HomeGradientTopBar(
                                 else -> AppBuildInfo.buildType.replaceFirstChar { it.uppercase() }
                             },
                             style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold
+                            fontWeight = FontWeight.SemiBold,
                         )
                     }
                 }
@@ -181,8 +176,8 @@ fun HomeGradientTopBar(
                     EnergyThemeToggleButton(
                         mode = AppThemeMode.of(isDarkTheme),
                         onModeChange = { onThemeToggle(it.isDark) },
-                        toLightLabel = stringResource(Res.string.setcat_theme_light),
-                        toDarkLabel = stringResource(Res.string.setcat_theme_dark),
+                        toLightLabel = "Switch to light theme",
+                        toDarkLabel = "Switch to dark theme",
                     )
                 }
                 val streaming = OverflowMenuItem(

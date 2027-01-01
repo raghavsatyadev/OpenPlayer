@@ -120,7 +120,7 @@
     - {action: wait_for_ui_text, value: "Open menu", timeout_sec: 25}
     - {action: tap_text, target: "Search"}
     - {action: wait, value: "1.5"}
-    - {action: tap_text, target: "Search…"}
+    - {action: tap_text, target: "Search...|Search…"}
     - {action: type, value: "zzqxnomatch"}
     - {action: wait, value: "2"}
     - {action: wait_for_ui_text, value: "No results for|No results found"}

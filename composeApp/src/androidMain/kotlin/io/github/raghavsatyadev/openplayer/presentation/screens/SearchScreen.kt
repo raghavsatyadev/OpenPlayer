@@ -24,7 +24,9 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -865,6 +867,11 @@ internal fun SearchScreenContent(
                         .weight(1f)
                         .padding(vertical = 4.dp)
                         .filamentPill(continuous = true)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = { searchInputFocusRequester.requestFocus() },
+                        )
                         .padding(horizontal = 18.dp, vertical = 14.dp),
                     contentAlignment = Alignment.CenterStart,
                 ) {
@@ -874,29 +881,32 @@ internal fun SearchScreenContent(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         FourPointSparkIcon(size = 20.dp, spectral = true)
-                        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                            if (searchQuery.isEmpty()) {
-                                Text(
-                                    stringResource(Res.string.search_placeholder),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                            BasicTextField(
-                                value = searchQuery,
-                                onValueChange = onQueryChange,
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth().focusRequester(searchInputFocusRequester),
-                                textStyle = MaterialTheme.typography.bodyLarge.copy(
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                ),
-                                cursorBrush = SolidColor(appHue.high),
-                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                                keyboardActions = KeyboardActions(onSearch = { onSearchSubmit(searchQuery) }),
-                            )
-                        }
+                        BasicTextField(
+                            value = searchQuery,
+                            onValueChange = onQueryChange,
+                            singleLine = true,
+                            modifier = Modifier.weight(1f).focusRequester(searchInputFocusRequester),
+                            textStyle = MaterialTheme.typography.bodyLarge.copy(
+                                color = MaterialTheme.colorScheme.onSurface,
+                            ),
+                            cursorBrush = SolidColor(appHue.high),
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                            keyboardActions = KeyboardActions(onSearch = { onSearchSubmit(searchQuery) }),
+                            decorationBox = { innerTextField ->
+                                Box(contentAlignment = Alignment.CenterStart) {
+                                    if (searchQuery.isEmpty()) {
+                                        Text(
+                                            stringResource(Res.string.search_placeholder),
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                    innerTextField()
+                                }
+                            },
+                        )
                         if (searchQuery.isNotBlank()) {
                             EnergyIconButton(onClick = onClearQuery, size = 34.dp) {
                                 Icon(

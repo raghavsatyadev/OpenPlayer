@@ -2,6 +2,7 @@ package io.github.raghavsatyadev.openplayer.ui.theme
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.runtime.Composable
@@ -100,6 +101,7 @@ fun OpenPlayerTheme(
 
     CompositionLocalProvider(
         LocalAppEnergyHue provides appHue,
+        LocalContentColor provides finalColorScheme.onBackground,
         LocalOpenPlayerDarkTheme provides effectiveDark,
         LocalOpenPlayerAmoledTheme provides effectiveDark,
     ) {

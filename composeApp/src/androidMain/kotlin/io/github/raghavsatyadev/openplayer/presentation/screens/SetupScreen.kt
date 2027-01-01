@@ -42,6 +42,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.energy.EnergyIconButton
+import io.github.raghavsatyadev.appkit.energy.EnergyOpenRing
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingFlowLabels
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingFlowScaffold
 import io.github.raghavsatyadev.appkit.onboarding.rememberOnboardingFlowState
@@ -343,17 +345,14 @@ internal fun SetupScreenContent(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     IconTooltip("Restore backup") {
-                        FilledTonalIconButton(
+                        EnergyIconButton(
                             onClick = onRestoreBackupClick,
                             enabled = !isBackupBusy,
-                            colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                contentColor = MaterialTheme.colorScheme.onSurface,
-                            ),
+                            size = 40.dp,
                         ) {
                             if (isBackupBusy) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(18.dp),
+                                EnergyOpenRing(
+                                    size = 18.dp,
                                     strokeWidth = 2.dp,
                                 )
                             } else {
@@ -367,8 +366,8 @@ internal fun SetupScreenContent(
                     EnergyThemeToggleButton(
                         mode = AppThemeMode.of(snapshot.isDarkTheme),
                         onModeChange = onThemeModeChange,
-                        toLightLabel = stringResource(Res.string.setcat_theme_light),
-                        toDarkLabel = stringResource(Res.string.setcat_theme_dark),
+                        toLightLabel = "Switch to light theme",
+                        toDarkLabel = "Switch to dark theme",
                     )
                 }
             },

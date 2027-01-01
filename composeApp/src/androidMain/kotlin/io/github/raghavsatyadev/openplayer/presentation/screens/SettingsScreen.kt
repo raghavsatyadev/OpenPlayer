@@ -355,7 +355,6 @@ internal fun SettingsScreenContent(
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))
-                SettingsSectionHeader("Diagnostics & Logs")
                 DiagnosticsSettingsSection()
                 Spacer(modifier = Modifier.height(32.dp))
             }
