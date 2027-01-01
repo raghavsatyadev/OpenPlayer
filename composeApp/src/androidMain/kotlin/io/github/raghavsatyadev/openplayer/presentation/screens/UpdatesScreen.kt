@@ -58,6 +58,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.appkit.energy.EnergyBar
 import io.github.raghavsatyadev.appkit.energy.EnergyButton
 import io.github.raghavsatyadev.appkit.energy.EnergyCometPill
+import io.github.raghavsatyadev.appkit.energy.EnergyDialog
+import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.appkit.energy.EnergyOpenRing
 import io.github.raghavsatyadev.appkit.energy.EnergySecondaryButton
 import io.github.raghavsatyadev.appkit.energy.GlassPanel
@@ -430,31 +433,33 @@ private fun ChannelSwitchDialog(
     onUninstall: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
-        modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 520.dp).fillMaxWidth(),
-        properties = DialogProperties(usePlatformDefaultWidth = false),
+    val appHue = LocalAppEnergyHue.current
+    EnergyDialog(
         onDismissRequest = onDismiss,
+        hue = appHue,
         title = { Text(stringResource(Res.string.updates_switch_dialog_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(Res.string.updates_switch_dialog_body))
                 Text(stringResource(Res.string.updates_switch_step_backup))
-                FilledTonalButton(onClick = onBackup, modifier = Modifier.fillMaxWidth()) {
+                EnergySecondaryButton(onClick = onBackup, hue = appHue, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(Res.string.updates_switch_action_backup))
                 }
                 Text(stringResource(Res.string.updates_switch_step_download_alpha, release.versionName))
-                FilledTonalButton(onClick = onDownload, modifier = Modifier.fillMaxWidth()) {
+                EnergySecondaryButton(onClick = onDownload, hue = appHue, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(Res.string.updates_switch_action_download))
                 }
                 Text(stringResource(Res.string.updates_switch_step_uninstall))
-                OutlinedButton(onClick = onUninstall, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(Res.string.updates_switch_action_uninstall), color = MaterialTheme.colorScheme.error)
+                EnergySecondaryButton(onClick = onUninstall, hue = EnergyHue.Coral, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(Res.string.updates_switch_action_uninstall))
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.updates_switch_action_close)) }
-        }
+            EnergyGhostButton(onClick = onDismiss, hue = appHue) {
+                Text(stringResource(Res.string.updates_switch_action_close))
+            }
+        },
     )
 }
 

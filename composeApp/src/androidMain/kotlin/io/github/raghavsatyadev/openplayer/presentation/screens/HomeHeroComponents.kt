@@ -141,12 +141,12 @@ internal fun ContinueListeningHeroCard(
                                 text = eyebrow,
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.SemiBold,
-                                color = if (dark) appHue.high else appHue.ink,
+                                color = if (dark) appHue.darkInk else appHue.ink,
                             )
                             if (isCurrentSong && isPlaying) {
                                 PlayingEqIcon(
                                     modifier = Modifier.size(width = 16.dp, height = 14.dp),
-                                    color = if (dark) appHue.high else appHue.ink,
+                                    color = if (dark) appHue.darkInk else appHue.ink,
                                     isPlaying = true,
                                 )
                             }
@@ -340,7 +340,7 @@ private fun ExplorePill(
             Icon(
                 painter = painterResource(iconRes),
                 contentDescription = null,
-                tint = if (dark) appHue.high else appHue.ink,
+                tint = if (dark) appHue.darkInk else appHue.ink,
                 modifier = Modifier.size(18.dp),
             )
         },
@@ -406,7 +406,7 @@ internal fun HomeEmptyLibraryCard(
                     Icon(
                         imageVector = vectorResource(Res.drawable.rounded_music_note_24),
                         contentDescription = null,
-                        tint = if (dark) appHue.high else appHue.ink,
+                        tint = if (dark) appHue.darkInk else appHue.ink,
                         modifier = Modifier.size(30.dp),
                     )
                 }

@@ -889,7 +889,7 @@ internal fun SearchScreenContent(
                             textStyle = MaterialTheme.typography.bodyLarge.copy(
                                 color = MaterialTheme.colorScheme.onSurface,
                             ),
-                            cursorBrush = SolidColor(appHue.high),
+                            cursorBrush = SolidColor(appHue.core),
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                             keyboardActions = KeyboardActions(onSearch = { onSearchSubmit(searchQuery) }),
                             decorationBox = { innerTextField ->
