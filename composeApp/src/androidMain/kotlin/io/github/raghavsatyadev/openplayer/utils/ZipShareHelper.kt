@@ -131,7 +131,16 @@ object ZipShareHelper {
                 context.contentResolver.openInputStream(songUri)?.use { inputStream ->
                     totalSize += inputStream.available().toLong()
                 }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
+                co.touchlab.kermit.Logger.withTag("ZipShareHelper").w(e) { "Could not calculate size for song=${song.id}" }
+                io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsManager.log(
+                    io.github.raghavsatyadev.appkit.diagnostics.LogLevel.WARN,
+                    "ZipShareHelper",
+                    "Could not open stream while estimating share size",
+                    e
+                )
             }
         }
         totalSize

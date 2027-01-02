@@ -1039,11 +1039,12 @@ class SettingsViewModel(
         throw RuntimeException(context.getString(R.string.dev_test_crash_message))
     }
 
-    fun resetSetupFlow() {
-        viewModelScope.launch {
-            userPreferencesRepository.setInitialSetupDone(false)
-        }
-    }
+    /**
+     * Kept as a safe no-op for legacy callers: replaying Setup from Settings now pushes
+     * [io.github.raghavsatyadev.openplayer.presentation.navigation.Screen.Setup] on `NavHost`
+     * without overwriting persistent `initial_setup_done` on disk.
+     */
+    fun resetSetupFlow() = Unit
 
     val albumArtQuality: StateFlow<AlbumArtQuality> = userPreferencesRepository.albumArtQualityFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AlbumArtQuality.MEDIUM)

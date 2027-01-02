@@ -1,17 +1,18 @@
 package io.github.raghavsatyadev.openplayer.data.update
 
+import android.app.ActivityManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.os.Build
+import android.util.Log
+import io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsManager
+import io.github.raghavsatyadev.appkit.diagnostics.LogLevel
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.ProcessLifecycleOwner
-import co.touchlab.kermit.Logger
 
-/** Receives [PackageInstaller] session results for self-updates. */
+/** Receives [PackageInstaller] session results for `DevDebug` and `GitRelease` self-updates. */
 class UpdateInstallReceiver : BroadcastReceiver(), KoinComponent {
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -26,19 +27,34 @@ class UpdateInstallReceiver : BroadcastReceiver(), KoinComponent {
         }
 
         if (status == PackageInstaller.STATUS_PENDING_USER_ACTION && confirmIntent != null) {
-            // Background activity starts are blocked, and a recreated process no longer knows
-            // which release this is, so outside the foreground the prompt goes to a notification.
-            val inForeground = ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+            val processInfo = ActivityManager.RunningAppProcessInfo()
+            ActivityManager.getMyMemoryState(processInfo)
+            val inForeground =
+                processInfo.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
             val opened = inForeground && runCatching {
                 context.startActivity(Intent(confirmIntent).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            }.onFailure { Logger.w(it) { "Could not open the install confirmation" } }.isSuccess
+            }.onFailure { err ->
+                Log.w("UpdateInstallReceiver", "Could not open the install confirmation", err)
+                DiagnosticsManager.log(LogLevel.WARN, "UpdateInstallReceiver", "Could not open install confirmation", err)
+            }.isSuccess
             if (!opened) UpdateNotifications.showInstallConfirmation(context, confirmIntent)
         } else {
             UpdateNotifications.dismissInstallConfirmation(context)
         }
 
-        get<AppUpdateManager>()
-            .onInstallStatus(status, confirmIntent, message)
+        val outcome = when (status) {
+            PackageInstaller.STATUS_PENDING_USER_ACTION -> {
+                if (confirmIntent == null) return
+                ApkInstallOutcome.PendingUserAction(confirmIntent)
+            }
+            PackageInstaller.STATUS_SUCCESS -> ApkInstallOutcome.Succeeded
+            PackageInstaller.STATUS_FAILURE_ABORTED -> ApkInstallOutcome.Aborted
+            PackageInstaller.STATUS_FAILURE_CONFLICT,
+            PackageInstaller.STATUS_FAILURE_INCOMPATIBLE -> ApkInstallOutcome.ConflictOrIncompatible
+            else -> ApkInstallOutcome.Failed(status, message)
+        }
+
+        get<AppUpdateManager>().onInstallOutcome(outcome)
     }
 
     companion object {

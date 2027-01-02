@@ -718,7 +718,8 @@ private fun JellyfinLibrarySummaryPanel(
                     selectedLibraryNames.take(3).forEach { libraryName ->
                         FilterChip(
                             selected = true,
-                            onClick = {},
+                            onClick = onClick,
+                            enabled = enabled,
                             label = {
                                 Text(
                                     libraryName,

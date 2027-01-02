@@ -124,6 +124,15 @@ android {
         }
     }
 
+    sourceSets {
+        getByName("Dev") {
+            kotlin.directories.add("src/selfUpdate/kotlin")
+        }
+        getByName("Git") {
+            kotlin.directories.add("src/selfUpdate/kotlin")
+        }
+    }
+
     signingConfigs {
         if (hasReleaseSigningConfig) {
             create("release") {

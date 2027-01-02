@@ -193,6 +193,13 @@
     - {action: press_back}
     - {action: wait, value: "1.5"}
     - {action: wait_for_ui_text, value: "Search settings"}
+    - {action: scroll_to_text, target: "Re-run Setup Guide", value: "5"}
+    - {action: tap_text, target: "Re-run Setup Guide"}
+    - {action: wait, value: "1.5"}
+    - {action: wait_for_ui_text, value: "All your music in one player"}
+    - {action: press_back}
+    - {action: wait, value: "1.5"}
+    - {action: wait_for_ui_text, value: "Search settings"}
     - {action: press_back}
     - {action: wait, value: "1.5"}
     - {action: wait_for_ui_text, value: "Open menu"}

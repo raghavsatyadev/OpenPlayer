@@ -57,6 +57,9 @@ class UpdatesViewModel(
 
     fun dismissError() = updateManager.dismiss()
 
+    fun openInstallPermissionSettings(context: android.content.Context) =
+        updateManager.openInstallPermissionSettings(context)
+
     /** Called when the screen resumes, e.g. after the user granted "install unknown apps". */
     fun onResume() {
         if (updateManager.status.value is UpdateStatus.AwaitingInstallPermission &&

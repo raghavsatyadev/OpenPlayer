@@ -63,6 +63,7 @@ import io.github.raghavsatyadev.openplayer.presentation.onboarding.OpenPlayerOnb
 import io.github.raghavsatyadev.openplayer.presentation.onboarding.OpenPlayerOnboardingSnapshot
 import io.github.raghavsatyadev.openplayer.presentation.onboarding.openPlayerOnboardingSteps
 import io.github.raghavsatyadev.openplayer.presentation.preview.OpenPlayerPreview
+import io.github.raghavsatyadev.openplayer.resources.*
 import io.github.raghavsatyadev.openplayer.presentation.utils.rememberAppToaster
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.SetupEvent
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.SetupViewModel
@@ -330,25 +331,26 @@ internal fun SetupScreenContent(
     val steps = openPlayerOnboardingSteps(snapshot = snapshot, actions = actions)
     val flowState = rememberOnboardingFlowState(onComplete = { onComplete() }) { steps }
 
+    val restoreBackupLabel = stringResource(Res.string.setup_cd_restore_backup)
     OnboardingBackdrop {
         OnboardingFlowScaffold(
             state = flowState,
             labels = OnboardingFlowLabels(
-                back = "Back",
-                next = "Next",
-                skip = "Skip",
-                done = "Start listening",
+                back = stringResource(Res.string.auth_cd_back),
+                next = stringResource(Res.string.cd_next_step),
+                skip = stringResource(Res.string.setup_action_skip),
+                done = stringResource(Res.string.setup_action_start_listening),
             ),
             topBarTrailing = {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    IconTooltip("Restore backup") {
+                    IconTooltip(restoreBackupLabel) {
                         EnergyIconButton(
                             onClick = onRestoreBackupClick,
                             enabled = !isBackupBusy,
-                            size = 40.dp,
+                            size = 44.dp,
                         ) {
                             if (isBackupBusy) {
                                 EnergyOpenRing(
@@ -358,7 +360,7 @@ internal fun SetupScreenContent(
                             } else {
                                 Icon(
                                     imageVector = vectorResource(Res.drawable.rounded_upload_file_24),
-                                    contentDescription = "Restore backup",
+                                    contentDescription = restoreBackupLabel,
                                 )
                             }
                         }
@@ -366,8 +368,8 @@ internal fun SetupScreenContent(
                     EnergyThemeToggleButton(
                         mode = AppThemeMode.of(snapshot.isDarkTheme),
                         onModeChange = onThemeModeChange,
-                        toLightLabel = "Switch to light theme",
-                        toDarkLabel = "Switch to dark theme",
+                        toLightLabel = stringResource(Res.string.setcat_theme_light),
+                        toDarkLabel = stringResource(Res.string.setcat_theme_dark),
                     )
                 }
             },

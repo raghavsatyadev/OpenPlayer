@@ -27,11 +27,14 @@ internal object AudioDecoderPolicy {
         }
     }
 
-    fun shouldUseExtensionRenderer(mimeType: String, outputMode: AudioOutputMode): Boolean {
-        // Some platform FLAC decoders produce corrupt audio when Media3 requests PCM_FLOAT
-        // (reported on the Galaxy S25 Ultra, issue #122). FFmpeg can decode FLAC directly to
-        // float PCM without that platform negotiation. Keep the normal decoder order in the
-        // integer output modes, where the reporter confirmed playback works.
+    fun shouldUseExtensionRenderer(
+        mimeType: String,
+        outputMode: AudioOutputMode,
+        preferExtensionAudioDecoders: Boolean = false
+    ): Boolean {
+        if (preferExtensionAudioDecoders && mimeType.startsWith("audio/", ignoreCase = true)) {
+            return true
+        }
         return (outputMode.usesFloatOutput && MimeTypes.AUDIO_FLAC.equals(mimeType, ignoreCase = true)) ||
             extensionOnlyMimeTypes.any { it.equals(mimeType, ignoreCase = true) }
     }
@@ -39,9 +42,10 @@ internal object AudioDecoderPolicy {
     fun <T> selectPlatformDecoders(
         mimeType: String,
         decoderInfos: List<T>,
-        outputMode: AudioOutputMode
+        outputMode: AudioOutputMode,
+        preferExtensionAudioDecoders: Boolean = false
     ): List<T> {
-        return if (shouldUseExtensionRenderer(mimeType, outputMode)) {
+        return if (shouldUseExtensionRenderer(mimeType, outputMode, preferExtensionAudioDecoders)) {
             emptyList()
         } else {
             decoderInfos

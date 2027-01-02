@@ -6,12 +6,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import io.github.raghavsatyadev.appkit.nav3.growsFromCard
-import io.github.raghavsatyadev.appkit.nav3.sharedContainer as appKitSharedContainer
-
-/** Entry metadata for a screen that grows out of the card or pill that opened it. */
-internal fun growsMetadata(container: String?): Map<String, Any> =
-    if (container != null) growsFromCard else emptyMap()
+import io.github.raghavsatyadev.appkit.nav.LocalNavAnimatedVisibilityScope
+import io.github.raghavsatyadev.appkit.nav.sharedContainer as appKitSharedContainer
 
 /** The container of album [albumId]: its library card and its detail screen. */
 fun albumContainerKey(albumId: Long): String = "album-$albumId"
@@ -78,8 +74,8 @@ internal val Screen.containerCorner: Dp
     }
 
 /**
- * Container transform backed directly by AppKit `ui-nav3` (`sharedContainer` + `SeekToTarget`),
- * supplying OpenPlayer's default card corner and background backdrop.
+ * Zero-hack container transform backed by AppKit `0.2.49` `:ui-nav` (`SeekableTransitionState`
+ * scrubs `rememberSharedContentState` and `transition.animateDp` corners 1:1 with finger drag).
  */
 @Composable
 fun Modifier.sharedContainer(
@@ -88,6 +84,7 @@ fun Modifier.sharedContainer(
     cardCorner: Dp = CardCorner,
 ): Modifier = appKitSharedContainer(
     key = key,
+    animatedVisibilityScope = LocalNavAnimatedVisibilityScope.current,
     fullScreen = fullScreen,
     cardCorner = cardCorner,
     backdrop = if (fullScreen) MaterialTheme.colorScheme.background else Color.Unspecified,

@@ -162,7 +162,9 @@ import io.github.raghavsatyadev.openplayer.presentation.components.AlbumMultiSel
 import io.github.raghavsatyadev.openplayer.presentation.components.EditMultipleSongsSheet
 import io.github.raghavsatyadev.openplayer.presentation.components.GenreMultiSelectionOptionSheet
 import io.github.raghavsatyadev.openplayer.presentation.components.MultiSelectionBottomSheet
-import io.github.raghavsatyadev.openplayer.presentation.components.PlayerSheetAwareBackHandler
+import io.github.raghavsatyadev.openplayer.presentation.utils.AppBackHandler
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import io.github.raghavsatyadev.openplayer.presentation.components.PlaylistMultiSelectionBottomSheet
 import io.github.raghavsatyadev.openplayer.presentation.components.DeletePlaylistsConfirmationDialog
 import io.github.raghavsatyadev.openplayer.presentation.components.subcomps.SelectionActionRow
@@ -234,10 +236,7 @@ fun SearchScreen(
         isSongSelectionMode || isPlaylistSelectionMode || isAlbumSelectionMode || isGenreSelectionMode
 
     // Back clears the selection before leaving Search.
-    PlayerSheetAwareBackHandler(
-        coordinator = playerViewModel.playerSheetBackCoordinator,
-        enabled = anySelectionMode
-    ) {
+    AppBackHandler(enabled = anySelectionMode) {
         multiSelectionState.clearSelection()
         playlistSelectionState.clearSelection()
         selectedAlbums = persistentListOf()
@@ -880,12 +879,16 @@ internal fun SearchScreenContent(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
+                        val searchPlaceholder = stringResource(Res.string.search_placeholder)
                         FourPointSparkIcon(size = 20.dp, spectral = true)
                         BasicTextField(
                             value = searchQuery,
                             onValueChange = onQueryChange,
                             singleLine = true,
-                            modifier = Modifier.weight(1f).focusRequester(searchInputFocusRequester),
+                            modifier = Modifier
+                                .weight(1f)
+                                .focusRequester(searchInputFocusRequester)
+                                .semantics { contentDescription = searchPlaceholder },
                             textStyle = MaterialTheme.typography.bodyLarge.copy(
                                 color = MaterialTheme.colorScheme.onSurface,
                             ),
@@ -896,7 +899,7 @@ internal fun SearchScreenContent(
                                 Box(contentAlignment = Alignment.CenterStart) {
                                     if (searchQuery.isEmpty()) {
                                         Text(
-                                            stringResource(Res.string.search_placeholder),
+                                            searchPlaceholder,
                                             style = MaterialTheme.typography.bodyLarge,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             maxLines = 1,
@@ -908,7 +911,11 @@ internal fun SearchScreenContent(
                             },
                         )
                         if (searchQuery.isNotBlank()) {
-                            EnergyIconButton(onClick = onClearQuery, size = 34.dp) {
+                            EnergyIconButton(
+                                onClick = onClearQuery,
+                                size = 44.dp,
+                                modifier = Modifier.minimumInteractiveComponentSize(),
+                            ) {
                                 Icon(
                                     imageVector = vectorResource(Res.drawable.rounded_close_24),
                                     contentDescription = stringResource(Res.string.cd_clear_search_query),
@@ -918,7 +925,7 @@ internal fun SearchScreenContent(
                         } else {
                             Icon(
                                 imageVector = vectorResource(Res.drawable.rounded_search_24),
-                                contentDescription = stringResource(Res.string.cd_search_icon),
+                                contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(20.dp),
                             )
@@ -928,8 +935,8 @@ internal fun SearchScreenContent(
 
                 EnergyIconButton(
                     onClick = onSettingsClick,
-                    size = 46.dp,
-                    modifier = Modifier.padding(bottom = 2.dp),
+                    size = 48.dp,
+                    modifier = Modifier.minimumInteractiveComponentSize().padding(bottom = 2.dp),
                 ) {
                     Icon(
                         painter = painterResource(Res.drawable.rounded_settings_24),

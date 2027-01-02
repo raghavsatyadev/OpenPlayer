@@ -157,7 +157,12 @@ internal fun rememberSheetThemeState(
 
     val miniReadyAlpha = miniAppearProgress.value
     val miniAppearScale = lerp(0.985f, 1f, miniAppearProgress.value)
-    val playerAreaBackground = miniPlayerScheme.primaryContainer
+    val appHue = io.github.raghavsatyadev.appkit.energy.LocalAppEnergyHue.current
+    val playerAreaBackground = lerp(
+        miniPlayerScheme.surfaceContainerHigh,
+        appHue.core,
+        if (isDarkTheme) 0.14f else 0.10f
+    )
 
     return SheetThemeState(
         albumColorScheme = albumColorScheme,

@@ -71,7 +71,7 @@ kotlin {
             api(appkit.appkit.theme.ui)
             api(appkit.appkit.ui.components)
             api(appkit.appkit.ui.motion)
-            api(appkit.appkit.ui.nav3)
+            api(appkit.appkit.ui.nav)
             api(appkit.bundles.appkit.energy)
             api(appkit.appkit.onboarding)
             implementation(appkit.appkit.core.utils)
@@ -80,7 +80,7 @@ kotlin {
             implementation(appkit.compose.adaptive.mp)
             implementation(appkit.lifecycle.viewmodel.compose.mp)
             implementation(appkit.lifecycle.runtime.compose.mp)
-            implementation(appkit.navigation3.runtime)
+            api(appkit.androidx.navigation.compose)
             implementation(appkit.kotlinx.coroutines.core)
 
             api(project.dependencies.platform(libs.koin.bom))
@@ -141,8 +141,6 @@ kotlin {
             implementation(libs.androidx.appcompat)
 
             implementation(appkit.bundles.koin)
-            implementation(appkit.navigation3.ui)
-            implementation(appkit.lifecycle.viewmodel.navigation3)
             implementation(libs.androidx.paging.runtime)
             implementation(appkit.androidx.datastore.preferences)
 

@@ -15,13 +15,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
-import androidx.navigation3.runtime.NavKey
 import io.github.raghavsatyadev.openplayer.presentation.navigation.AppNavigator
+import io.github.raghavsatyadev.openplayer.presentation.navigation.Screen
 import io.github.raghavsatyadev.openplayer.presentation.navigation.isMainRootRoute
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.PlayerViewModel
 
 /** The back stack key of the entry being composed; provided by AppNavigation for every entry. */
-val LocalScreenKey = staticCompositionLocalOf<NavKey?> { null }
+val LocalScreenKey = staticCompositionLocalOf<Screen?> { null }
 
 @Composable
 fun ScreenWrapper(

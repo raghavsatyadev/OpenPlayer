@@ -22,7 +22,9 @@ import io.github.raghavsatyadev.openplayer.data.service.SleepTimerSession
 import io.github.raghavsatyadev.openplayer.data.service.player.DualPlayerEngine
 import io.github.raghavsatyadev.openplayer.data.service.player.TransitionController
 import io.github.raghavsatyadev.openplayer.data.service.repeatn.RepeatNSession
+import io.github.raghavsatyadev.openplayer.data.update.AppApkInstaller
 import io.github.raghavsatyadev.openplayer.data.update.AppReleaseSource
+import io.github.raghavsatyadev.openplayer.data.update.NoOpAppApkInstaller
 import io.github.raghavsatyadev.openplayer.data.voice.LibraryBrowseTree
 import io.github.raghavsatyadev.openplayer.data.voice.LibraryQueryService
 import io.github.raghavsatyadev.openplayer.data.voice.VoicePlaybackController
@@ -54,15 +56,16 @@ val serviceModule = module {
     singleOf(::AdvancedPerformanceDiagnosticsController)
     singleOf(::DebugPerformanceReportCollector)
     singleOf(::M3uSyncCoordinator)
+    single<AppApkInstaller> { NoOpAppApkInstaller }
     singleOf(::UpdateCheckScheduler)
     singleOf(::AppUpdateManager)
     singleOf(::AppReleaseSource)
+    single { NavidromeStreamProxy(get(), get(QUALIFIER_SELF_HOSTED_OKHTTP_CLIENT)) }
+    single { JellyfinStreamProxy(get(), get(QUALIFIER_SELF_HOSTED_OKHTTP_CLIENT)) }
     singleOf(::CloudSyncCoordinator)
     singleOf(::WorkManagerSyncManager) bind SyncManager::class
     singleOf(::LocalLibraryChangeTracker)
     singleOf(::MediaStoreObserver)
-    singleOf(::NavidromeStreamProxy)
-    singleOf(::JellyfinStreamProxy)
     singleOf(::ScrobbleManager)
     singleOf(::MediaMapper)
     singleOf(::MediaControllerFactory)

@@ -131,6 +131,13 @@ internal fun shouldDisableAudioOffloadByDefaultForDevice(
     val modelName = model.trim().lowercase()
     val hardwareName = hardware.trim().lowercase()
 
+    val isEmulator =
+        hardwareName == "ranchu" ||
+            hardwareName == "goldfish" ||
+            modelName.contains("sdk_gphone") ||
+            modelName.contains("emulator")
+    if (isEmulator) return true
+
     val isXiaomiFamilyDevice = manufacturerName == "xiaomi" ||
         brandName == "xiaomi" ||
         brandName == "redmi" ||
@@ -261,6 +268,8 @@ class DualPlayerEngine(
     }
     private var audioOffloadEnabled =
         !shouldDisableAudioOffloadByDefault() && !isAudioOffloadKnownBrokenOnThisBuild()
+    private var preferExtensionAudioDecoders = false
+    private var lastStuckRecoveredMediaId: String? = null
     private val audioOffloadEnabledForCurrentMode: Boolean
         get() = shouldEnableAudioOffloadForMode(audioOffloadEnabled, audioOutputMode)
     private val transitionRunTracker = TransitionRunTracker()
@@ -443,6 +452,7 @@ class DualPlayerEngine(
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             if (isPlaying) {
                 lastPlayingAtMs = elapsedRealtimeMs()
+                lastStuckRecoveredMediaId = null
                 cancelAudioOffloadFallback()
             }
         }
@@ -862,6 +872,40 @@ class DualPlayerEngine(
         )
     }
 
+    /**
+     * Recovers from a wedged platform codec / [androidx.media3.common.util.StuckPlayerException]
+     * without blocking the main looper into an ANR. First stall on an item disables offload and
+     * switches the session onto bundled FFmpeg audio decoding on a fresh [ExoPlayer]; a repeated
+     * stall on the same item either advances once or stops playback cleanly.
+     */
+    fun recoverFromStuckPlayer(error: Throwable, advanceOnRepeatStall: Boolean): Boolean {
+        cancelAudioOffloadFallback()
+        if (!::playerA.isInitialized) return false
+        val currentMediaId = playerA.currentMediaItem?.mediaId
+        val firstAttemptForTrack = currentMediaId != null && currentMediaId != lastStuckRecoveredMediaId
+        if (firstAttemptForTrack) {
+            lastStuckRecoveredMediaId = currentMediaId
+            audioOffloadEnabled = false
+            preferExtensionAudioDecoders = true
+            rememberAudioOffloadBrokenOnThisBuild()
+            rebuildPlayersPreservingMasterState(
+                logMessage = "Recovered stuck player onto extension audio renderer for item=$currentMediaId (${error.javaClass.simpleName})"
+            )
+            return true
+        }
+
+        lastStuckRecoveredMediaId = null
+        if (advanceOnRepeatStall && playerA.hasNextMediaItem()) {
+            playerA.seekToNextMediaItem()
+            playerA.prepare()
+            return true
+        }
+
+        playerA.playWhenReady = false
+        playerA.stop()
+        return false
+    }
+
     private fun rebuildPlayersPreservingMasterState(logMessage: String) {
         val state = capturePlayerRebuildState()
         cancelTransitionForPlayerRebuild()
@@ -1038,6 +1082,7 @@ class DualPlayerEngine(
         // Decoder selection happens on the playback thread. Keep it tied to this player's sink
         // even while a mode change is rebuilding the players.
         val outputMode = audioOutputMode
+        val preferExtension = preferExtensionAudioDecoders
         val mediaCodecSelector = MediaCodecSelector { mimeType, requiresSecureDecoder, requiresTunnelingDecoder ->
             val decoderInfos = MediaCodecSelector.DEFAULT.getDecoderInfos(
                 mimeType,
@@ -1045,7 +1090,7 @@ class DualPlayerEngine(
                 requiresTunnelingDecoder
             )
 
-            AudioDecoderPolicy.selectPlatformDecoders(mimeType, decoderInfos, outputMode)
+            AudioDecoderPolicy.selectPlatformDecoders(mimeType, decoderInfos, outputMode, preferExtension)
         }
         val renderersFactory = object : DefaultRenderersFactory(context) {
             override fun buildAudioSink(
@@ -1107,7 +1152,13 @@ class DualPlayerEngine(
         }.setEnableAudioFloatOutput(outputMode.usesFloatOutput)
          .setMediaCodecSelector(mediaCodecSelector)
          .setEnableDecoderFallback(true)
-         .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
+         .setExtensionRendererMode(
+             if (preferExtension) {
+                 DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER
+             } else {
+                 DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON
+             }
+         )
 
         val audioAttributes = Media3AudioAttributes.Builder()
             .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
@@ -1173,6 +1224,8 @@ class DualPlayerEngine(
         return ExoPlayer.Builder(context, renderersFactory)
             .setMediaSourceFactory(DefaultMediaSourceFactory(resolvingFactory, extractorsFactory))
             .setLoadControl(CappedLoadControl(loadControl))
+            .setReleaseTimeoutMs(400L)
+            .setDetachSurfaceTimeoutMs(400L)
             .build().apply {
             if (!outputMode.usesUnmodifiedMedia3AudioSink) {
                 sharedAudioSessionIdOrNull()?.let { setAudioSessionId(it) }

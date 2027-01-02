@@ -175,6 +175,8 @@ class PlayerVideoViewModel(
                 .setPrioritizeTimeOverSizeThresholds(false)
                 .build()
         )
+        .setReleaseTimeoutMs(400L)
+        .setDetachSurfaceTimeoutMs(400L)
         .build()
         .apply {
             volume = 0f

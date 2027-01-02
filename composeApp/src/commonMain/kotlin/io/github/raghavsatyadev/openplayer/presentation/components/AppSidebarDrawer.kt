@@ -1,6 +1,8 @@
 package io.github.raghavsatyadev.openplayer.presentation.components
 
 import io.github.raghavsatyadev.appkit.components.IconTooltip
+import io.github.raghavsatyadev.appkit.energy.LocalAppEnergyHue
+import io.github.raghavsatyadev.appkit.energy.isDarkEnergy
 import androidx.compose.material3.minimumInteractiveComponentSize
 import io.github.raghavsatyadev.openplayer.presentation.utils.AppBackHandler
 import io.github.raghavsatyadev.openplayer.presentation.utils.AppPredictiveBackHandler
@@ -157,9 +159,10 @@ private fun AppSidebarBackHandler(
     val progressAnim = remember { Animatable(0f) }
     val fastSpatialSpec = remember { MotionScheme.expressive().fastSpatialSpec<Float>() }
     val resetJobHolder = remember { arrayOfNulls<kotlinx.coroutines.Job>(1) }
+    if (!drawerState.isOpen) return
 
     if (isPredictiveBackProgressSupported) {
-        AppPredictiveBackHandler(enabled = drawerState.isOpen) { progressFlow ->
+        AppPredictiveBackHandler(enabled = true) { progressFlow ->
             resetJobHolder[0]?.cancel()
             resetJobHolder[0] = null
             try {
@@ -196,14 +199,19 @@ private fun AppSidebarBackHandler(
 }
 
 @Composable
-private fun drawerItemColors(): NavigationDrawerItemColors = NavigationDrawerItemDefaults.colors(
-    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-    selectedTextColor = MaterialTheme.colorScheme.onPrimaryContainer,
-    unselectedContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0f),
-    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-)
+private fun drawerItemColors(): NavigationDrawerItemColors {
+    val appHue = LocalAppEnergyHue.current
+    val dark = isDarkEnergy
+    val selectedInk = if (dark) appHue.darkInk else appHue.ink
+    return NavigationDrawerItemDefaults.colors(
+        selectedContainerColor = if (dark) appHue.core.copy(alpha = 0.22f) else appHue.high.copy(alpha = 0.28f),
+        selectedIconColor = selectedInk,
+        selectedTextColor = selectedInk,
+        unselectedContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0f),
+        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+}
 
 @Composable
 private fun DrawerItem(
@@ -216,7 +224,7 @@ private fun DrawerItem(
         icon = {
             Icon(
                 painter = icon,
-                contentDescription = label
+                contentDescription = null
             )
         },
         label = {

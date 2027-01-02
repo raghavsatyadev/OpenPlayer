@@ -231,7 +231,16 @@ class BackupManager(
                         appVersion = plan.manifest.appVersion
                     )
                 )
-            } catch (_: Exception) {
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                co.touchlab.kermit.Logger.withTag("BackupManager").w(e) { "Could not record restore history entry" }
+                io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsManager.log(
+                    io.github.raghavsatyadev.appkit.diagnostics.LogLevel.WARN,
+                    "BackupManager",
+                    "Could not record restore history entry",
+                    e
+                )
             }
         }
 

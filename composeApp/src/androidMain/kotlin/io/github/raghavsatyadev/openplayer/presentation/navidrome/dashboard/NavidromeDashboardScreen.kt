@@ -790,7 +790,8 @@ private fun NavidromeLibrarySummaryPanel(
                     selectedFolderNames.take(3).forEach { folderName ->
                         FilterChip(
                             selected = true,
-                            onClick = {},
+                            onClick = onClick,
+                            enabled = enabled,
                             label = {
                                 Text(
                                     folderName,

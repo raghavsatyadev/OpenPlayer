@@ -5,8 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation3.runtime.EntryProviderScope
-import androidx.navigation3.runtime.NavKey
+import androidx.navigation.NavGraphBuilder
 import io.github.raghavsatyadev.openplayer.presentation.recap.RecapScreen
 import io.github.raghavsatyadev.openplayer.presentation.screens.AlbumDetailScreen
 import io.github.raghavsatyadev.openplayer.presentation.screens.ArtistDetailScreen
@@ -29,7 +28,7 @@ import kotlinx.coroutines.flow.map
 import org.koin.compose.viewmodel.koinViewModel
 
 /** Main tabs, library and media detail screens. */
-internal fun EntryProviderScope<NavKey>.mainEntries(deps: AppEntryDeps) {
+internal fun NavGraphBuilder.mainEntries(deps: AppEntryDeps) {
     val nav = deps.navController
     val player = deps.playerViewModel
 

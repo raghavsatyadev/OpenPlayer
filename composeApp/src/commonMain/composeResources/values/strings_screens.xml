@@ -305,4 +305,10 @@
     <string name="home_quick_play">Quick Play</string>
     <string name="home_see_all">See all</string>
     <string name="home_browse_library">Browse library</string>
+    <string name="home_hero_continue_listening">Continue Listening</string>
+    <string name="home_hero_open_player">Open Player</string>
+    <string name="setup_action_skip">Skip</string>
+    <string name="setup_action_start_listening">Start listening</string>
+    <string name="setup_cd_restore_backup">Restore backup</string>
+    <string name="audio_bookmarks_search_placeholder">Search bookmarks</string>
 </resources>

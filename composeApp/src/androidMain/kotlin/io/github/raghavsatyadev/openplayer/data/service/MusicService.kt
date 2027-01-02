@@ -1117,7 +1117,7 @@ class MusicService : MediaLibraryService() {
     override fun onDestroy() {
         PlaybackActivityTracker.setPlaybackActive(false)
         io.github.raghavsatyadev.openplayer.data.provider.SharedArtworkContentProvider.clearPublishedSessionArtwork()
-        listeningStatsTracker.finalizeCurrentSession(forceSynchronousPersistence = true)
+        listeningStatsTracker.finalizeCurrentSession(forceSynchronousPersistence = false)
         reportNavidromePlayback("stopped")
         stopNavidromePlaybackReporting()
         flushPendingPlaybackSnapshotOnDestroy()
@@ -1403,7 +1403,14 @@ class MusicService : MediaLibraryService() {
 
         override fun onPlayerError(error: PlaybackException) {
             val player = mediaSession?.player ?: engine.masterPlayer
-            Logger.withTag(TAG).e(error) { String.format("Player error on item %s", player.currentMediaItem?.mediaId) }
+            val failedMediaId = player.currentMediaItem?.mediaId
+            Logger.withTag(TAG).e(error) { String.format("Player error on item %s", failedMediaId) }
+            io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsManager.log(
+                io.github.raghavsatyadev.appkit.diagnostics.LogLevel.WARN,
+                TAG,
+                "Player error on item $failedMediaId (${error.errorCodeName})",
+                error
+            )
             AdvancedPerformanceDiagnostics.recordEventIfEnabled(
                 type = AdvancedPerformanceDiagnostics.EventTypes.PLAYBACK,
                 name = "player_error"
@@ -1413,12 +1420,25 @@ class MusicService : MediaLibraryService() {
                     "message" to (error.message ?: error.javaClass.simpleName)
                 )
             }
+            val isStuckOrTimeout = error.errorCode == PlaybackException.ERROR_CODE_TIMEOUT ||
+                generateSequence<Throwable>(error) { it.cause }.any { cause ->
+                    cause.javaClass.simpleName == "StuckPlayerException" ||
+                        cause.message?.contains("Player stuck", ignoreCase = true) == true
+                }
+            if (isStuckOrTimeout) {
+                val canAdvance = consecutivePlaybackErrors < maxConsecutivePlaybackErrors
+                consecutivePlaybackErrors = if (canAdvance) consecutivePlaybackErrors + 1 else 0
+                engine.recoverFromStuckPlayer(error, advanceOnRepeatStall = canAdvance)
+                return
+            }
             if (player.hasNextMediaItem() && consecutivePlaybackErrors < maxConsecutivePlaybackErrors) {
                 consecutivePlaybackErrors++
                 player.seekToNextMediaItem()
                 player.prepare()
             } else {
                 consecutivePlaybackErrors = 0
+                player.playWhenReady = false
+                player.stop()
             }
         }
     }
@@ -2200,7 +2220,7 @@ class MusicService : MediaLibraryService() {
             clearPlaybackSnapshotOnUnload()
         }
 
-        listeningStatsTracker.finalizeCurrentSession(forceSynchronousPersistence = true)
+        listeningStatsTracker.finalizeCurrentSession(forceSynchronousPersistence = false)
 
         player.playWhenReady = false
         player.stop()

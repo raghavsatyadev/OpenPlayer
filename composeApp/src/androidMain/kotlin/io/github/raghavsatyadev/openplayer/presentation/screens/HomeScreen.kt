@@ -42,6 +42,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raghavsatyadev.appkit.theme.AppThemeMode
 import io.github.raghavsatyadev.openplayer.data.model.Song
 import io.github.raghavsatyadev.openplayer.presentation.components.HomeGradientTopBar
+import io.github.raghavsatyadev.openplayer.presentation.components.MiniPlayerBottomSpacer
 import io.github.raghavsatyadev.openplayer.presentation.components.MiniPlayerHeight
 import io.github.raghavsatyadev.openplayer.presentation.components.RecentlyPlayedSongOptionsSheet
 import io.github.raghavsatyadev.openplayer.presentation.components.StreamingProviderSheet
@@ -341,7 +342,7 @@ internal fun HomeScreenContent(
     onOpenAlbum: (Long) -> Unit = {},
     overlaysContent: @Composable () -> Unit = {},
 ) {
-    val bottomPadding = if (currentSongId != null) MiniPlayerHeight else 0.dp
+    val bottomPadding = if (currentSongId != null) MiniPlayerHeight + MiniPlayerBottomSpacer + 24.dp else 0.dp
     val bottomGradientHeight = resolveMainScreenBottomGradientHeight(navBarCompactMode)
     val density = LocalDensity.current
     val scrollThresholdPx = remember(density) { with(density) { 120.dp.toPx() } }

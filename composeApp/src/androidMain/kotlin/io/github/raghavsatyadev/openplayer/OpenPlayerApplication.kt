@@ -46,6 +46,7 @@ import org.koin.android.ext.koin.androidLogger
 import org.koin.androidx.workmanager.koin.workManagerFactory
 import org.koin.core.component.KoinComponent
 import org.koin.core.context.startKoin
+import org.koin.core.module.Module
 
 open class OpenPlayerApplication : Application(), SingletonImageLoader.Factory, KoinComponent {
 
@@ -112,6 +113,8 @@ open class OpenPlayerApplication : Application(), SingletonImageLoader.Factory, 
         super.attachBaseContext(AppLocaleManager.wrapContext(base))
     }
 
+    protected open fun extraKoinModules(): List<Module> = emptyList()
+
     override fun onCreate() {
         super.onCreate()
 
@@ -134,7 +137,7 @@ open class OpenPlayerApplication : Application(), SingletonImageLoader.Factory, 
             androidLogger()
             androidContext(this@OpenPlayerApplication)
             workManagerFactory()
-            modules(allModules)
+            modules(allModules + extraKoinModules())
         }
 
         Logger.setLogWriters(platformLogWriter())

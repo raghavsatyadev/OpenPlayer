@@ -18,6 +18,8 @@ import io.github.raghavsatyadev.openplayer.data.network.itunes.ITunesSearchClien
 import io.github.raghavsatyadev.openplayer.data.network.jellyfin.JellyfinApiService
 import io.github.raghavsatyadev.openplayer.data.network.lyrics.LrcLibApiService
 import io.github.raghavsatyadev.openplayer.data.network.navidrome.NavidromeApiService
+import io.github.raghavsatyadev.openplayer.data.stream.CloudStreamSecurity
+import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import okhttp3.ConnectionPool
 import okhttp3.ConnectionSpec
@@ -59,18 +61,62 @@ val networkModule = module {
 
         OkHttpClient.Builder()
             .connectionPool(connectionPool)
+            .connectionSpecs(listOf(ConnectionSpec.MODERN_TLS, ConnectionSpec.COMPATIBLE_TLS))
             .connectTimeout(8, TimeUnit.SECONDS)
             .readTimeout(8, TimeUnit.SECONDS)
             .writeTimeout(8, TimeUnit.SECONDS)
             .retryOnConnectionFailure(true)
             .addInterceptor { chain ->
                 val originalRequest = chain.request()
+                if (!originalRequest.isHttps) {
+                    throw IOException("Cleartext HTTP is blocked on public endpoints")
+                }
                 val requestWithUserAgent = originalRequest.newBuilder()
                     .header("User-Agent", "OpenPlayer/1.0 (Android; Music Player)")
                     .build()
                 chain.proceed(requestWithUserAgent)
             }
+            .addNetworkInterceptor { chain ->
+                val req = chain.request()
+                if (!req.isHttps) {
+                    throw IOException("Cleartext HTTP redirect blocked on public endpoints")
+                }
+                chain.proceed(req)
+            }
             .addInterceptor(loggingInterceptor)
+            .build()
+    }
+
+    single(QUALIFIER_SELF_HOSTED_OKHTTP_CLIENT) {
+        get<OkHttpClient>().newBuilder()
+            .apply {
+                interceptors().clear()
+                networkInterceptors().clear()
+            }
+            .connectionSpecs(
+                listOf(
+                    ConnectionSpec.MODERN_TLS,
+                    ConnectionSpec.COMPATIBLE_TLS,
+                    ConnectionSpec.CLEARTEXT,
+                )
+            )
+            .addInterceptor { chain ->
+                val originalRequest = chain.request()
+                if (!originalRequest.isHttps && !CloudStreamSecurity.isLocalServerHost(originalRequest.url.host)) {
+                    throw IOException("Cleartext HTTP is only permitted for local network servers")
+                }
+                val requestWithUserAgent = originalRequest.newBuilder()
+                    .header("User-Agent", "OpenPlayer/1.0 (Android; Music Player)")
+                    .build()
+                chain.proceed(requestWithUserAgent)
+            }
+            .addNetworkInterceptor { chain ->
+                val req = chain.request()
+                if (!req.isHttps && !CloudStreamSecurity.isLocalServerHost(req.url.host)) {
+                    throw IOException("Cleartext HTTP redirect to non-local host blocked")
+                }
+                chain.proceed(req)
+            }
             .build()
     }
 
@@ -150,15 +196,19 @@ val networkModule = module {
 
     single(QUALIFIER_LISTEN_BRAINZ_RETROFIT) {
         val endpoint: ListenBrainzEndpoint = get()
-        val client = get<OkHttpClient>().newBuilder()
+        val client = get<OkHttpClient>(QUALIFIER_SELF_HOSTED_OKHTTP_CLIENT).newBuilder()
             .addInterceptor { chain ->
                 val request = chain.request()
                 val rewritten = endpoint.rewrite(request.url)
-                if (rewritten == request.url) {
-                    chain.proceed(request)
+                val target = if (rewritten == request.url) {
+                    request
                 } else {
-                    chain.proceed(request.newBuilder().url(rewritten).build())
+                    request.newBuilder().url(rewritten).build()
                 }
+                if (!target.isHttps && !CloudStreamSecurity.isLocalServerHost(target.url.host)) {
+                    throw IOException("Cleartext HTTP is only permitted for local ListenBrainz servers")
+                }
+                chain.proceed(target)
             }
             .build()
         Retrofit.Builder()
@@ -193,10 +243,10 @@ val networkModule = module {
 
     singleOf(::ListenBrainzEndpoint)
     singleOf(::MusicBrainzApiService)
-    singleOf(::JellyfinApiService)
-    singleOf(::NavidromeApiService)
+    single { JellyfinApiService(get(QUALIFIER_SELF_HOSTED_OKHTTP_CLIENT)) }
+    single { NavidromeApiService(get(QUALIFIER_SELF_HOSTED_OKHTTP_CLIENT)) }
     singleOf(::ITunesSearchClient)
     factory { LocalArtworkCoilFetcher.Factory(lazy { get() }) }
-    factory { NavidromeCoilFetcher.Factory(get(), get()) }
-    factory { JellyfinCoilFetcher.Factory(get(), get()) }
+    factory { NavidromeCoilFetcher.Factory(get(), get(QUALIFIER_SELF_HOSTED_OKHTTP_CLIENT)) }
+    factory { JellyfinCoilFetcher.Factory(get(), get(QUALIFIER_SELF_HOSTED_OKHTTP_CLIENT)) }
 }

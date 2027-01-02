@@ -119,9 +119,17 @@ fun SmartImage(
                 .size(requestTargetSize)
                 .build()
         } else {
+            val cacheKey = (artworkModel as? String)?.takeIf { useMemoryCache && it.isNotBlank() }
+                ?.let { "${it}_${requestTargetSize.width}x${requestTargetSize.height}" }
             ImageRequest.Builder(context)
                 .data(artworkModel)
-                .crossfade(crossfadeDurationMillis)
+                .crossfade(if (cacheKey != null) 0 else crossfadeDurationMillis)
+                .apply {
+                    if (cacheKey != null) {
+                        memoryCacheKey(cacheKey)
+                        placeholderMemoryCacheKey(cacheKey)
+                    }
+                }
                 .diskCachePolicy(
                     if (useDiskCache && !LocalArtworkUri.isLocalArtworkUri(artworkModel as? String)) {
                         CachePolicy.ENABLED

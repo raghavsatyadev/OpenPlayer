@@ -4,8 +4,7 @@ import DelimiterConfigScreen
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation3.runtime.EntryProviderScope
-import androidx.navigation3.runtime.NavKey
+import androidx.navigation.NavGraphBuilder
 import io.github.raghavsatyadev.openplayer.presentation.screens.AboutScreen
 import io.github.raghavsatyadev.openplayer.presentation.screens.AccountsScreen
 import io.github.raghavsatyadev.openplayer.presentation.screens.ArtistSettingsScreen
@@ -21,6 +20,7 @@ import io.github.raghavsatyadev.openplayer.presentation.screens.NavBarCornerRadi
 import io.github.raghavsatyadev.openplayer.presentation.screens.PaletteStyleSettingsScreen
 import io.github.raghavsatyadev.openplayer.presentation.screens.SettingsCategoryScreen
 import io.github.raghavsatyadev.openplayer.presentation.screens.SettingsScreen
+import io.github.raghavsatyadev.openplayer.presentation.screens.SetupScreen
 import io.github.raghavsatyadev.openplayer.presentation.screens.UpdatesScreen
 import io.github.raghavsatyadev.openplayer.presentation.screens.WordDelimiterConfigScreen
 import io.github.raghavsatyadev.openplayer.presentation.settings.search.ProvideSettingsHighlight
@@ -29,7 +29,7 @@ import kotlinx.coroutines.flow.map
 import io.github.raghavsatyadev.openplayer.presentation.model.SettingsCategory as SettingsCategoryModel
 
 /** Settings, about and tool screens. */
-internal fun EntryProviderScope<NavKey>.settingsEntries(deps: AppEntryDeps) {
+internal fun NavGraphBuilder.settingsEntries(deps: AppEntryDeps) {
     val nav = deps.navController
     val player = deps.playerViewModel
 
@@ -39,6 +39,9 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(deps: AppEntryDeps) {
             playerViewModel = player,
             onNavigationIconClick = { nav.popBackStack() }
         )
+    }
+    wrappedScreen<Screen.Setup>(deps) {
+        SetupScreen(onSetupComplete = { nav.popBackStack() })
     }
     wrappedScreen<Screen.Accounts>(deps) {
         AccountsScreen(

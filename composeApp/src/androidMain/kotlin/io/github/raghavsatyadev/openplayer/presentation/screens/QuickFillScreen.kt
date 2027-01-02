@@ -89,8 +89,8 @@ fun QuickFillContent(
     var selectedGenre by remember { mutableStateOf<String?>(null) }
     var searchQuery by remember { mutableStateOf("") }
     
-    AppBackHandler {
-        if (step > 0) step-- else onDismiss()
+    AppBackHandler(enabled = step > 0) {
+        step--
     }
 
     Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {

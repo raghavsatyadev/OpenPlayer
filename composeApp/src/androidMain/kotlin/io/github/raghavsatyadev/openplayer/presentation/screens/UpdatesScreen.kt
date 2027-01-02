@@ -5,7 +5,6 @@ package io.github.raghavsatyadev.openplayer.presentation.screens
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -101,11 +100,7 @@ fun UpdatesScreen(
         onInstall = viewModel::downloadAndInstall,
         onCancel = viewModel::cancel,
         onDismiss = viewModel::dismissError,
-        onAllowInstalls = {
-            context.startActivitySafely(
-                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, "package:${context.packageName}".toUri())
-            )
-        },
+        onAllowInstalls = { viewModel.openInstallPermissionSettings(context) },
         onOpenPrompt = { intent -> context.startActivitySafely(Intent(intent as Intent)) },
         onOpenUrl = { url -> context.openUrl(url) },
         onShowSwitch = { switchRelease = it.versionName },

@@ -16,7 +16,7 @@ import io.github.raghavsatyadev.openplayer.MainActivityIntentContract
 import io.github.raghavsatyadev.openplayer.R
 
 /** Notifications for the updater: "update available", download progress, "finish installing". */
-internal object UpdateNotifications {
+object UpdateNotifications {
     private const val CHANNEL_ID = "app_updates"
     private const val AVAILABLE_ID = 0x5550
     private const val CONFIRM_ID = 0x5551

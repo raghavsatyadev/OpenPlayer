@@ -10,7 +10,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.MutatorMutex
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -178,6 +180,7 @@ fun UnifiedPlayerSheetV2(
     val preparingSongId = playerUiSheetSlice.preparingSongId
 
     val currentSheetContentState by playerViewModel.sheetState.collectAsStateWithLifecycle()
+    val sheetMotionGeneration by playerViewModel.sheetMotionGeneration.collectAsStateWithLifecycle()
     val predictiveBackCollapseProgress by playerViewModel.predictiveBackCollapseFraction.collectAsStateWithLifecycle()
     val predictiveBackSwipeEdge by playerViewModel.predictiveBackSwipeEdge.collectAsStateWithLifecycle()
     val prewarmFullPlayer = rememberPrewarmFullPlayer(infrequentPlayerState.currentSong?.id)
@@ -318,7 +321,7 @@ fun UnifiedPlayerSheetV2(
     }
 
     var previousSheetState by remember { mutableStateOf(currentSheetContentState) }
-    LaunchedEffect(showPlayerContentArea, currentSheetContentState) {
+    LaunchedEffect(showPlayerContentArea, currentSheetContentState, sheetMotionGeneration) {
         val targetExpanded = showPlayerContentArea && currentSheetContentState == PlayerSheetState.EXPANDED
         val shouldBounceCollapse =
             showPlayerContentArea &&
@@ -327,6 +330,9 @@ fun UnifiedPlayerSheetV2(
 
         previousSheetState = currentSheetContentState
         animatePlayerSheet(targetExpanded = targetExpanded)
+        if (!targetExpanded) {
+            sheetMotionController.syncToExpansion(sheetCollapsedTargetY)
+        }
 
         if (showPlayerContentArea) {
             scope.launch {
@@ -476,7 +482,6 @@ fun UnifiedPlayerSheetV2(
         sheetMotionController = sheetMotionController,
         animationDurationMs = ANIMATION_DURATION_MS,
         onSwipeEdgeChanged = { playerViewModel.updatePredictiveBackSwipeEdge(it) },
-        registrationKey = navController.backStack.size to navController.current
     )
 
     val queuePredictiveBackProgress = remember { Animatable(0f) }
@@ -507,16 +512,9 @@ fun UnifiedPlayerSheetV2(
     LaunchedEffect(showQueueSheet) {
         playerViewModel.updateQueueSheetVisibility(showQueueSheet)
     }
-    // Update underlying callbacks in the same composition commit as the sheet handlers. A Flow
-    // handoff would leave folder back disabled until LibraryScreen's next recomposition.
-    val isPlayerSheetHandlingBack = canHandlePlayerBack || (isQueueVisible && !internalIsKeyboardVisible)
-    SideEffect {
-        playerViewModel.playerSheetBackCoordinator.updatePlayerSheetHandlingBack(isPlayerSheetHandlingBack)
-    }
     DisposableEffect(playerViewModel) {
         onDispose {
             playerViewModel.updateQueueSheetVisibility(false)
-            playerViewModel.playerSheetBackCoordinator.updatePlayerSheetHandlingBack(false)
         }
     }
 
@@ -669,15 +667,19 @@ fun UnifiedPlayerSheetV2(
                                 enabled = sheetInteractionState.canDragSheet,
                                 handler = sheetInteractionState.sheetVerticalDragGestureHandler
                             )
-                            .clickable(
-                                enabled = tapBackgroundClosesPlayer || currentSheetContentState == PlayerSheetState.COLLAPSED,
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = null
-                            ) {
-                                playerViewModel.togglePlayerSheetState()
-                            }
+                            .then(
+                                if (currentSheetContentState == PlayerSheetState.EXPANDED && tapBackgroundClosesPlayer) {
+                                    Modifier.pointerInput(playerViewModel) {
+                                        detectTapGestures { playerViewModel.collapsePlayerSheet() }
+                                    }
+                                } else {
+                                    Modifier
+                                }
+                            )
                             .semantics {
-                                contentDescription = playerSheetSemanticsDescription
+                                if (currentSheetContentState == PlayerSheetState.EXPANDED) {
+                                    contentDescription = playerSheetSemanticsDescription
+                                }
                                 // Language-independent marker the baseline profile benchmarks
                                 // find through UiAutomator's resource id.
                                 testTagsAsResourceId = true
@@ -732,6 +734,7 @@ fun UnifiedPlayerSheetV2(
                                 fullPlayerLoadingTweaks = fullPlayerLoadingTweaks,
                                 isSheetDragGestureActive = sheetBackAndDragState.isDraggingPlayerArea,
                                 playerViewModel = playerViewModel,
+                                collapsedSheetDescription = playerSheetSemanticsDescription,
                                 currentPositionProvider = positionToDisplayProvider,
                                 isFavorite = isFavorite,
                                 shouldRenderFullPlayer = shouldRenderFullPlayer,

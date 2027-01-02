@@ -102,8 +102,8 @@ import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import io.github.raghavsatyadev.openplayer.presentation.navigation.AppNavigator
 import io.github.raghavsatyadev.openplayer.presentation.navigation.MainNavItems
+import io.github.raghavsatyadev.openplayer.presentation.navigation.rememberAppNavigator
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.navigation3.runtime.rememberNavBackStack
 import io.github.raghavsatyadev.openplayer.data.preferences.LaunchTab
 import io.github.raghavsatyadev.openplayer.presentation.components.drawerRouteFor
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
@@ -251,7 +251,13 @@ class MainActivity : ComponentActivity() {
         }
 
         val loadedThemeMode = mutableStateOf<AppThemeMode?>(null)
+        val loadedLaunchScreen = mutableStateOf<Screen>(Screen.Home)
         lifecycleScope.launch {
+            loadedLaunchScreen.value = when (userPreferencesRepository.launchTabFlow.first()) {
+                LaunchTab.SEARCH -> Screen.Search
+                LaunchTab.LIBRARY -> Screen.Library
+                else -> Screen.Home
+            }
             loadedThemeMode.value = themePreferencesRepository.appThemeModeFlow.first()
         }
         splashScreen.setKeepOnScreenCondition { loadedThemeMode.value == null }
@@ -411,7 +417,7 @@ class MainActivity : ComponentActivity() {
                                     SetupScreen(onSetupComplete = {
                                     })
                                 } else {
-                                    MainAppContent(playerViewModel, mainViewModel)
+                                    MainAppContent(playerViewModel, mainViewModel, loadedLaunchScreen.value)
                                 }
                             }
                         }
@@ -579,29 +585,11 @@ class MainActivity : ComponentActivity() {
     @Composable
     private fun MainAppContent(
         playerViewModel: PlayerViewModel,
-        mainViewModel: MainViewModel
+        mainViewModel: MainViewModel,
+        initialLaunchScreen: Screen = Screen.Home,
     ) = traceSection("MainActivity.MainAppContent") {
-        val backStack = rememberNavBackStack(Screen.Home)
-        val savedTabStacks = rememberSaveable(saver = AppNavigator.savedTabStacksSaver()) {
-            mutableMapOf<Screen, List<androidx.navigation3.runtime.NavKey>>()
-        }
-        val navController = remember(backStack, savedTabStacks) {
-            AppNavigator(backStack, savedTabStacks)
-        }
-        // The stack starts on Home; swap in the saved launch tab once, before anything is shown or
-        // pushed (a config change restores the stack and keeps the flag).
-        var launchTabApplied by rememberSaveable { mutableStateOf(false) }
-        LaunchedEffect(Unit) {
-            if (!launchTabApplied) {
-                val launchScreen = when (userPreferencesRepository.launchTabFlow.first()) {
-                    LaunchTab.SEARCH -> Screen.Search
-                    LaunchTab.LIBRARY -> Screen.Library
-                    else -> Screen.Home
-                }
-                navController.resetRoot(launchScreen)
-                launchTabApplied = true
-            }
-        }
+        val navController = rememberAppNavigator(startDestination = initialLaunchScreen)
+        val launchTabApplied = true
         val isSyncing by mainViewModel.isSyncing.collectAsStateWithLifecycle()
         val hasCompletedInitialSync by mainViewModel.hasCompletedInitialSync.collectAsStateWithLifecycle()
         val syncProgress by mainViewModel.syncProgress.collectAsStateWithLifecycle()
@@ -980,9 +968,11 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-                        val isExpandedOrExpanding by remember {
+                        val currentSheetState by playerViewModel.sheetState.collectAsStateWithLifecycle()
+                        val isExpandedOrExpanding by remember(currentSheetState) {
                             derivedStateOf {
-                                playerViewModel.playerContentExpansionFraction.value > 0.01f
+                                currentSheetState == PlayerSheetState.EXPANDED ||
+                                    playerViewModel.playerContentExpansionFraction.value > 0.15f
                             }
                         }
                         androidx.compose.animation.AnimatedVisibility(

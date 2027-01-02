@@ -97,7 +97,7 @@ fun SettingsScreen(
         onAppThemeModeChange = settingsViewModel::setAppThemeMode,
         onNavigationIconClick = onNavigationIconClick,
         onNavigate = { navController.navigateSafely(it) },
-        onReplayOnboarding = settingsViewModel::resetSetupFlow,
+        onReplayOnboarding = { navController.navigateSafely(Screen.Setup) },
         searchResultsContent = { query, results, contentPadding, modifier ->
             SettingsSearchResultsContent(
                 query = query,
@@ -256,7 +256,7 @@ internal fun SettingsScreenContent(
                     start = 16.dp,
                     end = 16.dp,
                     bottom = MiniPlayerHeight + MiniPlayerBottomSpacer +
-                    WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 16.dp
+                        WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 32.dp
                 ),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxSize()
@@ -279,7 +279,7 @@ internal fun SettingsScreenContent(
                     ) {
                         Icon(
                             imageVector = vectorResource(Res.drawable.rounded_search_24),
-                            contentDescription = stringResource(Res.string.search),
+                            contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(24.dp)
                         )
@@ -296,7 +296,7 @@ internal fun SettingsScreenContent(
 
             item {
                 val colorScheme = MaterialTheme.colorScheme
-                SettingsSectionHeader("Appearance")
+                SettingsSectionHeader(stringResource(Res.string.settings_section_theme))
                 GlassPanel(
                     shape = RoundedCornerShape(24.dp),
                     modifier = Modifier.fillMaxWidth(),
@@ -305,8 +305,8 @@ internal fun SettingsScreenContent(
                         mode = appThemeMode,
                         onModeChange = onAppThemeModeChange,
                         title = stringResource(Res.string.setcat_app_theme_label),
-                        lightLabel = stringResource(Res.string.setup_theme_light_title),
-                        darkLabel = stringResource(Res.string.setup_theme_dark_title),
+                        lightLabel = stringResource(Res.string.setcat_theme_light),
+                        darkLabel = stringResource(Res.string.setcat_theme_dark),
                     )
                 }
 
@@ -342,11 +342,11 @@ internal fun SettingsScreenContent(
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))
-                SettingsSectionHeader("Re-run Setup Guide")
+                SettingsSectionHeader(stringResource(Res.string.settings_section_setup))
                 ExpressiveSettingsGroup {
                     ExpressiveNavigationItem(
-                        title = "Re-run Setup Guide",
-                        subtitle = "Permissions, folders, servers & lyrics",
+                        title = stringResource(Res.string.settings_rerun_setup_title),
+                        subtitle = stringResource(Res.string.settings_rerun_setup_subtitle),
                         icon = vectorResource(Res.drawable.rounded_refresh_24),
                         colors = colorScheme.primaryContainer to colorScheme.onPrimaryContainer,
                         onClick = onReplayOnboarding,

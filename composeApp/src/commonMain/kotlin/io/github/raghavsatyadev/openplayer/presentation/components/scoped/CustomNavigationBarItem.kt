@@ -10,7 +10,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -105,7 +105,8 @@ fun RowScope.CustomNavigationBarItem(
         modifier = modifier
             .weight(1f)
             .fillMaxHeight()
-            .clickable(
+            .selectable(
+                selected = selected,
                 onClick = onClick,
                 enabled = enabled,
                 role = Role.Tab,
@@ -113,7 +114,7 @@ fun RowScope.CustomNavigationBarItem(
                 indication = null
             )
             .semantics {
-                 if (contentDescription != null) {
+                 if (!showLabel && contentDescription != null) {
                      this.contentDescription = contentDescription
                  }
             },

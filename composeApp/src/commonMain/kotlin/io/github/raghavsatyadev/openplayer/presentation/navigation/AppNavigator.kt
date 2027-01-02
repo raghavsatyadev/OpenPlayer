@@ -1,138 +1,213 @@
 package io.github.raghavsatyadev.openplayer.presentation.navigation
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.saveable.Saver
-import androidx.navigation3.runtime.NavBackStack
-import androidx.navigation3.runtime.NavKey
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavController
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
+import io.github.raghavsatyadev.appkit.nav.selectTopLevelTab
 import kotlin.reflect.KClass
 
 /**
- * App-wide navigation on top of a Navigation 3 back stack. The stack always starts with the
- * launch tab; another main tab sits right above it, and detail screens stack on top of the tab.
- * Each main tab keeps its own detail stack while another tab is shown, like Nav2's
- * saveState/restoreState did.
+ * Pure Android `androidx.navigation:navigation-compose:2.10.2` navigator wrapper.
+ *
+ * Delegates multi-back-stack tab state (`saveState` / `restoreState`) and predictive-back
+ * `SeekableTransitionState` directly to Google's [NavHostController], preserving the exact
+ * helper API consumed across all OpenPlayer screens.
  */
 @Stable
 class AppNavigator(
-    val backStack: NavBackStack<NavKey>,
-    private val savedTabStacks: MutableMap<Screen, List<NavKey>> = mutableMapOf(),
+    val rawController: NavHostController,
+    val startDestination: Screen = Screen.Home,
 ) {
+    private var currentState by mutableStateOf<Screen?>(startDestination)
+    private var previousState by mutableStateOf<Screen?>(null)
+    private var activeTabState by mutableStateOf<Screen>(
+        startDestination.takeIf { it.mainTabIndex != null } ?: Screen.Home
+    )
 
-    companion object {
-        private val tabStacksJson = Json {
-            ignoreUnknownKeys = true
-            allowStructuredMapKeys = true
+    val current: Screen? get() = currentState
+
+    val previous: Screen? get() = previousState
+
+    /** The main tab whose stack is showing. */
+    val currentTab: Screen? get() = activeTabState
+
+    internal fun syncFromController(activeTabKeyOverride: String? = null) {
+        val currentScreen = rawController.currentBackStackEntry?.toScreenOrNull()
+        val previousScreen = rawController.previousBackStackEntry?.toScreenOrNull()
+        if (currentScreen != null) {
+            currentState = currentScreen
+            if (currentScreen.mainTabIndex != null) {
+                activeTabState = currentScreen
+            }
         }
-
-        fun savedTabStacksSaver(): Saver<MutableMap<Screen, List<NavKey>>, String> = Saver(
-            save = { map ->
-                val serializable = map.mapValues { (_, stack) -> stack.filterIsInstance<Screen>() }
-                runCatching { tabStacksJson.encodeToString(serializable) }.getOrDefault("")
-            },
-            restore = { raw ->
-                if (raw.isBlank()) {
-                    mutableMapOf()
-                } else {
-                    runCatching {
-                        val decoded = tabStacksJson.decodeFromString<Map<Screen, List<Screen>>>(raw)
-                        decoded.mapValuesTo(mutableMapOf()) { (_, stack) -> stack.map { it as NavKey } }
-                    }.getOrElse { mutableMapOf() }
-                }
-            },
-        )
+        previousState = previousScreen
+        if (activeTabKeyOverride != null && currentScreen?.mainTabIndex == null) {
+            tabFromKey(activeTabKeyOverride)?.let { activeTabState = it }
+        }
     }
 
-    val current: Screen? get() = backStack.lastOrNull() as? Screen
-
-    val previous: Screen? get() = backStack.getOrNull(backStack.size - 2) as? Screen
-
-    private val start: Screen? get() = backStack.firstOrNull() as? Screen
-
-    /** The main tab whose stack is showing: the topmost main-tab entry. */
-    val currentTab: Screen? get() = backStack.lastOrNull { (it as? Screen)?.mainTabIndex != null } as? Screen
-
     /**
-     * Pushes [route] unless the same screen with the same arguments is already on top. Keys that
-     * differ only in [Screen.withoutTransitionFlags] flags (e.g. `fromCard`) count as the same.
+     * Pushes [route] unless the same screen with the same arguments is already on top. Routes that
+     * differ only in [Screen.withoutTransitionFlags] flags (`fromCard`) count as the same.
      */
     fun navigateSafely(route: Screen): Boolean {
-        val top = backStack.lastOrNull() as? Screen
-        if (top?.withoutTransitionFlags() == route.withoutTransitionFlags()) return false
-        backStack.add(route)
+        if (current?.withoutTransitionFlags() == route.withoutTransitionFlags()) return false
+        rawController.navigate(route)
         return true
     }
 
     /**
      * Pushes [route] after removing the topmost [patternToPop] entry and everything above it, so
-     * jumping from one album to another doesn't pile up album screens. The root is never removed.
+     * jumping from one album to another doesn't pile up album screens.
      */
     fun navigateSafelyReplacing(route: Screen, patternToPop: KClass<out Screen>): Boolean {
-        val index = backStack.indexOfLast { patternToPop.isInstance(it) }
-        if (index > 0) removeFrom(index)
-        backStack.add(route)
+        rawController.navigate(route) {
+            popUpTo(patternToPop) { inclusive = true }
+        }
         return true
     }
 
-    /** Pops the top screen. Returns false at the root, where the system should handle back. */
+    /** Pops the top screen. Returns false at the root, where the OS handles back-to-home. */
     fun popBackStack(): Boolean {
-        if (backStack.size <= 1) return false
-        backStack.removeAt(backStack.lastIndex)
-        return true
+        if (rawController.previousBackStackEntry == null) return false
+        return rawController.popBackStack()
     }
 
     /** Pops back to the topmost [screen] entry (also removing it when [inclusive]). */
     fun popBackStack(screen: KClass<out Screen>, inclusive: Boolean): Boolean {
-        val index = backStack.indexOfLast { screen.isInstance(it) }
-        if (index < 0) return false
-        val from = if (inclusive) index else index + 1
-        if (from >= backStack.size) return false
-        removeFrom(from.coerceAtLeast(1))
-        return true
+        return rawController.popBackStack(route = screen, inclusive = inclusive)
     }
 
     fun navigateUp(): Boolean = popBackStack()
 
-    /** Switches to main tab [tab], restoring the detail screens it had open. */
-    fun navigateToTopLevelSafely(tab: Screen): Boolean = switchTab(tab, restore = true)
-
-    /** Switches to main tab [tab] and drops the detail screens it had open. */
-    fun navigateToTabRoot(tab: Screen): Boolean = switchTab(tab, restore = false)
-
-    /** Replaces the whole stack with [root]; used once the saved launch tab is known. */
-    fun resetRoot(root: Screen) {
-        savedTabStacks.clear()
-        replaceAll(listOf(root))
-    }
-
-    private fun switchTab(tab: Screen, restore: Boolean): Boolean {
-        val root = start ?: return false
-        val showing = currentTab
-        if (showing != null) {
-            val showingIndex = backStack.indexOfLast { it == showing }
-            savedTabStacks[showing] = backStack.subList(showingIndex + 1, backStack.size).toList()
-        }
-        if (!restore) savedTabStacks.remove(tab)
-        val next = buildList {
-            add(root)
-            if (tab != root) add(tab)
-            addAll(savedTabStacks[tab].orEmpty())
-        }
-        if (next == backStack.toList()) return false
-        replaceAll(next)
+    /** Switches to main tab [tab], restoring the detail screens it had open via `NavHost`. */
+    fun navigateToTopLevelSafely(tab: Screen): Boolean {
+        if (current == tab) return false
+        if (tab.mainTabIndex != null) activeTabState = tab
+        rawController.selectTopLevelTab(tab)
         return true
     }
 
-    private fun removeFrom(index: Int) {
-        while (backStack.size > index) backStack.removeAt(backStack.lastIndex)
+    /** Switches to main tab [tab] and drops any detail screens it had open. */
+    fun navigateToTabRoot(tab: Screen): Boolean {
+        if (tab.mainTabIndex != null) activeTabState = tab
+        if (rawController.popBackStack(route = tab, inclusive = false)) {
+            return true
+        }
+        if (current == tab) return false
+        rawController.navigate(tab) {
+            popUpTo(rawController.graph.findStartDestination().id) {
+                saveState = true
+            }
+            launchSingleTop = true
+            restoreState = false
+        }
+        return true
     }
 
-    private fun replaceAll(keys: List<NavKey>) {
-        // Keep the common prefix so entries that stay keep their state holders.
-        var keep = 0
-        while (keep < keys.size && keep < backStack.size && backStack[keep] == keys[keep]) keep++
-        removeFrom(keep)
-        backStack.addAll(keys.subList(keep, keys.size))
+    /** Replaces the whole stack with [root]. */
+    fun resetRoot(root: Screen) {
+        if (root.mainTabIndex != null) activeTabState = root
+        if (current == root && rawController.previousBackStackEntry == null) return
+        val graphId = runCatching { rawController.graph.id }.getOrNull() ?: return
+        rawController.navigate(root) {
+            popUpTo(graphId) { inclusive = true }
+            launchSingleTop = true
+        }
     }
+}
+
+@Composable
+fun rememberAppNavigator(
+    startDestination: Screen = Screen.Home,
+    navController: NavHostController = rememberNavController(),
+): AppNavigator {
+    var savedTabKey by rememberSaveable {
+        mutableStateOf(tabKeyOf(startDestination))
+    }
+    val navigator = remember(navController, startDestination) {
+        AppNavigator(rawController = navController, startDestination = startDestination)
+    }
+    DisposableEffect(navController, navigator) {
+        navigator.syncFromController(savedTabKey)
+        val listener = NavController.OnDestinationChangedListener { _, _, _ ->
+            navigator.syncFromController()
+            navigator.currentTab?.let { savedTabKey = tabKeyOf(it) }
+        }
+        navController.addOnDestinationChangedListener(listener)
+        onDispose { navController.removeOnDestinationChangedListener(listener) }
+    }
+    return navigator
+}
+
+private fun tabKeyOf(screen: Screen): String = when (screen) {
+    Screen.Search -> "search"
+    Screen.Library -> "library"
+    else -> "home"
+}
+
+private fun tabFromKey(key: String): Screen? = when (key) {
+    "home" -> Screen.Home
+    "search" -> Screen.Search
+    "library" -> Screen.Library
+    else -> null
+}
+
+/** Compile-time type-safe decoder from a [NavBackStackEntry] back to its [Screen] route. */
+internal fun NavBackStackEntry.toScreenOrNull(): Screen? {
+    val dest = destination
+    return runCatching {
+        when {
+            dest.hasRoute<Screen.Home>() -> Screen.Home
+            dest.hasRoute<Screen.Search>() -> Screen.Search
+            dest.hasRoute<Screen.Library>() -> Screen.Library
+            dest.hasRoute<Screen.Settings>() -> Screen.Settings
+            dest.hasRoute<Screen.Setup>() -> Screen.Setup
+            dest.hasRoute<Screen.Accounts>() -> toRoute<Screen.Accounts>()
+            dest.hasRoute<Screen.SettingsCategory>() -> toRoute<Screen.SettingsCategory>()
+            dest.hasRoute<Screen.PaletteStyle>() -> toRoute<Screen.PaletteStyle>()
+            dest.hasRoute<Screen.Experimental>() -> toRoute<Screen.Experimental>()
+            dest.hasRoute<Screen.LyricsSettings>() -> toRoute<Screen.LyricsSettings>()
+            dest.hasRoute<Screen.NavBarCrRad>() -> toRoute<Screen.NavBarCrRad>()
+            dest.hasRoute<Screen.PlaylistDetail>() -> toRoute<Screen.PlaylistDetail>()
+            dest.hasRoute<Screen.DailyMixScreen>() -> Screen.DailyMixScreen
+            dest.hasRoute<Screen.RecentlyPlayed>() -> Screen.RecentlyPlayed
+            dest.hasRoute<Screen.Stats>() -> toRoute<Screen.Stats>()
+            dest.hasRoute<Screen.Recap>() -> toRoute<Screen.Recap>()
+            dest.hasRoute<Screen.Duplicates>() -> toRoute<Screen.Duplicates>()
+            dest.hasRoute<Screen.GenreDetail>() -> toRoute<Screen.GenreDetail>()
+            dest.hasRoute<Screen.DJSpace>() -> Screen.DJSpace
+            dest.hasRoute<Screen.AlbumDetail>() -> toRoute<Screen.AlbumDetail>()
+            dest.hasRoute<Screen.ArtistDetail>() -> toRoute<Screen.ArtistDetail>()
+            dest.hasRoute<Screen.EditTransition>() -> toRoute<Screen.EditTransition>()
+            dest.hasRoute<Screen.About>() -> toRoute<Screen.About>()
+            dest.hasRoute<Screen.Licenses>() -> Screen.Licenses
+            dest.hasRoute<Screen.EasterEgg>() -> Screen.EasterEgg
+            dest.hasRoute<Screen.ArtistSettings>() -> toRoute<Screen.ArtistSettings>()
+            dest.hasRoute<Screen.DelimiterConfig>() -> Screen.DelimiterConfig
+            dest.hasRoute<Screen.WordDelimiterConfig>() -> Screen.WordDelimiterConfig
+            dest.hasRoute<Screen.ExcludedDirectories>() -> Screen.ExcludedDirectories
+            dest.hasRoute<Screen.Equalizer>() -> toRoute<Screen.Equalizer>()
+            dest.hasRoute<Screen.DeviceCapabilities>() -> toRoute<Screen.DeviceCapabilities>()
+            dest.hasRoute<Screen.NavidromeDashboard>() -> Screen.NavidromeDashboard
+            dest.hasRoute<Screen.JellyfinDashboard>() -> Screen.JellyfinDashboard
+            dest.hasRoute<Screen.CloudDownloads>() -> toRoute<Screen.CloudDownloads>()
+            dest.hasRoute<Screen.Updates>() -> toRoute<Screen.Updates>()
+            dest.hasRoute<Screen.AudioBookmarks>() -> Screen.AudioBookmarks
+            dest.hasRoute<Screen.AudioBookmarkFolder>() -> toRoute<Screen.AudioBookmarkFolder>()
+            else -> null
+        }
+    }.getOrNull()
 }

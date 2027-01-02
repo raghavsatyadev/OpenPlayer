@@ -1,15 +1,16 @@
 package io.github.raghavsatyadev.openplayer.data.update
 
-import android.app.PendingIntent
 import android.content.Context
-import android.content.Intent
-import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
 import android.content.pm.Signature
 import android.content.pm.SigningInfo
 import android.os.Build
+import co.touchlab.kermit.Logger
 import io.github.raghavsatyadev.openplayer.AppBuildInfo
 import io.github.raghavsatyadev.openplayer.data.preferences.UserPreferencesRepository
+import java.io.File
+import java.io.IOException
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -21,22 +22,17 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import okhttp3.OkHttpClient
 import okhttp3.Call
+import okhttp3.OkHttpClient
 import okhttp3.Request
-import co.touchlab.kermit.Logger
-import java.io.File
-import java.io.IOException
-import java.util.concurrent.TimeUnit
 
 /**
- * Checks the selected channel for a newer build and installs it through [PackageInstaller].
- * Stable and alpha releases are both published on GitHub and signed with the same key, so
- * moving between channels installs in place. Builds that can't be updated in place (debug
- * builds) are only reported.
+ * Checks the selected channel for a newer build and delegates APK session commits to
+ * [AppApkInstaller] (`Dev`/`Git` only; `NoOp` in `ProdRelease` so Google Play builds carry zero
+ * `PackageInstaller` bytecode).
  */
 class AppUpdateManager(
     private val context: Context,
@@ -44,6 +40,7 @@ class AppUpdateManager(
     private val preferences: UserPreferencesRepository,
     baseClient: OkHttpClient,
     private val scope: CoroutineScope,
+    private val apkInstaller: AppApkInstaller,
 ) {
     val installedVersionName: String = AppBuildInfo.versionName
     val installedChannel: UpdateChannel = UpdateChannel.ofVersionName(installedVersionName)
@@ -70,12 +67,6 @@ class AppUpdateManager(
 
     private var downloadJob: Job? = null
 
-    /**
-     * The latest deletion of the updates directory. Cleanups chain onto each other and every
-     * download waits for the last one, so a cleanup from an earlier cancel can't delete the files
-     * of a retry. A fresh process starts with one: no install is in flight, so whatever a finished
-     * or abandoned update left behind can go.
-     */
     @Volatile
     private var apkCleanup: Job = scope.launch { updatesDir().deleteRecursively() }
 
@@ -88,6 +79,7 @@ class AppUpdateManager(
     }
 
     fun setChannel(channel: UpdateChannel) {
+        if (!AppBuildInfo.selfUpdateEnabled || !apkInstaller.isSupported) return
         job?.cancel()
         job = scope.launch {
             preferences.setUpdateChannel(channel)
@@ -100,6 +92,7 @@ class AppUpdateManager(
     }
 
     fun checkNow() {
+        if (!AppBuildInfo.selfUpdateEnabled || !apkInstaller.isSupported) return
         job?.cancel()
         job = scope.launch { runCheck() }
     }
@@ -117,13 +110,15 @@ class AppUpdateManager(
 
     /** One lookup of the selected channel, without touching [status]; used by the background worker. */
     suspend fun findUpdate(): UpdateStatus {
+        if (!AppBuildInfo.selfUpdateEnabled || !apkInstaller.isSupported) {
+            return UpdateStatus.UpToDate(installedChannel)
+        }
         val channel = selectedChannel.first()
         val release = releaseSource.latest(channel)
             ?: return UpdateStatus.Failed(UpdateError.NOTHING_PUBLISHED, release = null)
         return when {
             release.isNewerThan(installedVersionName, installedVersionCode()) -> UpdateStatus.Available(
                 release,
-                // Debug builds carry an applicationId suffix; the published APK installs beside them.
                 requiresReinstall = context.packageName != AppReleaseSource.PUBLISHED_PACKAGE,
             )
             else -> UpdateStatus.UpToDate(channel)
@@ -131,22 +126,20 @@ class AppUpdateManager(
     }
 
     fun downloadAndInstall() {
+        if (!AppBuildInfo.selfUpdateEnabled || !apkInstaller.isSupported) return
         val available = _status.value as? UpdateStatus.Available ?: return
         if (available.requiresReinstall) return
         val release = available.release
-        // A cancelled download may still be unwinding (even if a check ran since); let it
-        // finish before this one reuses its files.
         val previousDownload = downloadJob
         job?.cancel()
         _status.value = UpdateStatus.Downloading(release, progress = null)
-        UpdateDownloadService.start(context)
+        apkInstaller.startDownloadForegroundService(context)
         job = scope.launch {
             previousDownload?.join()
             val apk = try {
                 download(release)
             } catch (error: Exception) {
                 if (error is CancellationException) throw error
-                // cancel() aborts the call, which surfaces here as an IOException; Idle stands.
                 ensureActive()
                 Logger.w(error) { "Update download failed" }
                 _status.value = UpdateStatus.Failed(UpdateError.DOWNLOAD_FAILED, release)
@@ -173,10 +166,6 @@ class AppUpdateManager(
         downloadJob = job
     }
 
-    /**
-     * Stops a download or an install still waiting for the "install unknown apps" grant. Once a
-     * session is committed, the system prompt owns the decision and reports back on its own.
-     */
     fun cancel() {
         val current = _status.value
         if (current !is UpdateStatus.Downloading && current !is UpdateStatus.AwaitingInstallPermission) return
@@ -186,7 +175,6 @@ class AppUpdateManager(
         scheduleApkCleanup()
     }
 
-    /** Resumes an install that waited for the "install unknown apps" grant. */
     fun resumeInstall() {
         val waiting = _status.value as? UpdateStatus.AwaitingInstallPermission ?: return
         val apk = downloadedApk(waiting.release)
@@ -197,28 +185,31 @@ class AppUpdateManager(
         job = scope.launch { install(waiting.release, apk) }
     }
 
-    fun canRequestPackageInstalls(): Boolean = context.packageManager.canRequestPackageInstalls()
+    fun canRequestPackageInstalls(): Boolean = apkInstaller.canRequestPackageInstalls()
 
-    internal fun onInstallStatus(status: Int, confirmIntent: Intent?, message: String?) {
+    fun openInstallPermissionSettings(activityContext: Context) {
+        apkInstaller.openInstallPermissionSettings(activityContext)
+    }
+
+    fun onInstallOutcome(outcome: ApkInstallOutcome) {
         val release = when (val current = _status.value) {
             is UpdateStatus.Installing -> current.release
             is UpdateStatus.AwaitingConfirmation -> current.release
             else -> null
         }
-        _status.value = when (status) {
-            PackageInstaller.STATUS_PENDING_USER_ACTION -> {
-                if (release == null || confirmIntent == null) return
-                UpdateStatus.AwaitingConfirmation(release, confirmIntent)
+        _status.value = when (outcome) {
+            is ApkInstallOutcome.PendingUserAction -> {
+                if (release == null) return
+                UpdateStatus.AwaitingConfirmation(release, outcome.confirmIntent)
             }
-            PackageInstaller.STATUS_SUCCESS -> UpdateStatus.Idle
-            PackageInstaller.STATUS_FAILURE_ABORTED ->
+            ApkInstallOutcome.Succeeded -> UpdateStatus.Idle
+            ApkInstallOutcome.Aborted ->
                 release?.let { UpdateStatus.Available(it, requiresReinstall = false) } ?: UpdateStatus.Idle
-            PackageInstaller.STATUS_FAILURE_CONFLICT,
-            PackageInstaller.STATUS_FAILURE_INCOMPATIBLE ->
+            ApkInstallOutcome.ConflictOrIncompatible ->
                 release?.let { UpdateStatus.Available(it, requiresReinstall = true) }
                     ?: UpdateStatus.Failed(UpdateError.INSTALL_FAILED, null)
-            else -> {
-                Logger.w { "Update install failed: status=$status message=$message" }
+            is ApkInstallOutcome.Failed -> {
+                Logger.w { "Update install failed: status=${outcome.status} message=${outcome.message}" }
                 UpdateStatus.Failed(UpdateError.INSTALL_FAILED, release)
             }
         }
@@ -280,13 +271,11 @@ class AppUpdateManager(
     private fun verify(apk: File): ApkCheck {
         val packageManager = context.packageManager
         val archive = archiveInfo(packageManager, apk) ?: return ApkCheck.INVALID
-        // Debug builds carry an applicationId suffix; a release APK would install beside them.
         if (archive.packageName != context.packageName) return ApkCheck.INVALID
         val installed = packageManager.getPackageInfo(context.packageName, PackageManager.GET_SIGNING_CERTIFICATES)
         if (archive.longVersionCode <= installed.longVersionCode) return ApkCheck.NOT_NEWER
         val installedSigners = installed.signingInfo?.signers().orEmpty()
         val archiveSigners = archive.signingInfo?.signers().orEmpty()
-        // Without signer info, PackageInstaller still enforces the signature; let it decide.
         if (installedSigners.isEmpty() || archiveSigners.isEmpty()) return ApkCheck.OK
         return if (archiveSigners.any { it in installedSigners }) ApkCheck.OK else ApkCheck.SIGNER_MISMATCH
     }
@@ -302,7 +291,6 @@ class AppUpdateManager(
             packageManager.getPackageArchiveInfo(apk.path, PackageManager.GET_SIGNING_CERTIFICATES)
         }
 
-    /** Current signers plus the rotation history, which a rotated key still accepts. */
     private fun SigningInfo.signers(): List<Signature> =
         if (hasMultipleSigners()) apkContentsSigners.toList() else signingCertificateHistory.toList()
 
@@ -313,43 +301,11 @@ class AppUpdateManager(
         }
         _status.value = UpdateStatus.Installing(release)
         try {
-            withContext(Dispatchers.IO) { commitSession(apk) }
+            apkInstaller.installApk(apk)
         } catch (error: Exception) {
             if (error is CancellationException) throw error
             Logger.w(error) { "Could not start the update install session" }
             _status.value = UpdateStatus.Failed(UpdateError.INSTALL_FAILED, release)
-        }
-    }
-
-    private fun commitSession(apk: File) {
-        val installer = context.packageManager.packageInstaller
-        val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
-            setAppPackageName(context.packageName)
-            setSize(apk.length())
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
-            }
-        }
-        val sessionId = installer.createSession(params)
-        try {
-            installer.openSession(sessionId).use { session ->
-                apk.inputStream().use { input ->
-                    session.openWrite("base.apk", 0, apk.length()).use { output ->
-                        input.copyTo(output)
-                        session.fsync(output)
-                    }
-                }
-                val callback = PendingIntent.getBroadcast(
-                    context,
-                    sessionId,
-                    Intent(context, UpdateInstallReceiver::class.java).setAction(UpdateInstallReceiver.ACTION_INSTALL_STATUS),
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
-                )
-                session.commit(callback.intentSender)
-            }
-        } catch (error: Exception) {
-            installer.abandonSession(sessionId)
-            throw error
         }
     }
 

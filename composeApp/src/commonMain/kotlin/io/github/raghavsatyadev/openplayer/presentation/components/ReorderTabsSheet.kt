@@ -227,9 +227,9 @@ fun ReorderTabsSheet(
                                     canHide = localTabs.size > 1,
                                     dragHandle = {
                                         val dragLabel = stringResource(Res.string.cd_drag_handle)
-                                        IconTooltip(dragLabel) {
-                                            FilledIconButton(
-                                                onClick = {},
+                                        IconTooltip(dragLabel, role = null) {
+                                            Box(
+                                                contentAlignment = Alignment.Center,
                                                 modifier = Modifier
                                                     .draggableHandle(
                                                         onDragStarted = {
@@ -245,15 +245,14 @@ fun ReorderTabsSheet(
                                                             )
                                                         }
                                                     )
-                                                    .size(44.dp),
-                                                colors = IconButtonDefaults.filledIconButtonColors(
-                                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                                                )
+                                                    .size(44.dp)
+                                                    .clip(CircleShape)
+                                                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                                             ) {
                                                 Icon(
                                                     imageVector = vectorResource(Res.drawable.rounded_drag_indicator_24),
-                                                    contentDescription = dragLabel
+                                                    contentDescription = dragLabel,
+                                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
                                             }
                                         }

@@ -24,7 +24,7 @@ def permissions(manifest):
 
 
 def play_safe():
-    """Manifests that reach ProdRelease must not add self-update permissions."""
+    """Manifests, network config, assets, and DEX sources that reach ProdRelease stay Play-safe."""
     errors = []
     for module in ("androidCMP", "composeApp"):
         for manifest in (ROOT / module / "src").glob("*/AndroidManifest.xml"):
@@ -37,6 +37,32 @@ def play_safe():
     for name in sorted(SELF_UPDATE):
         if prod.get(name) != "remove":
             errors.append(f"Prod manifest no longer removes {name}")
+
+    net_cfg = ROOT / "composeApp/src/androidMain/res/xml/network_security_config.xml"
+    net_root = ET.parse(net_cfg).getroot()
+    base_cfg = net_root.find("base-config")
+    if base_cfg is None or base_cfg.get("cleartextTrafficPermitted") != "false":
+        errors.append("composeApp network_security_config.xml must set base-config cleartextTrafficPermitted=false")
+    for cert in net_root.iter("certificates"):
+        if cert.get("src") == "user":
+            errors.append("composeApp network_security_config.xml must not trust user CA certificates in Prod")
+
+    if (ROOT / "androidCMP/src/main/assets/vm_new.js").exists():
+        errors.append("Dead asset androidCMP/src/main/assets/vm_new.js must not ship")
+
+    banned_updater = re.compile(r"android\.content\.pm\.PackageInstaller|ACTION_MANAGE_UNKNOWN_APP_SOURCES")
+    prod_roots = [
+        ROOT / "composeApp/src",
+        ROOT / "androidCMP/src/main",
+        ROOT / "androidCMP/src/Prod",
+    ]
+    for src_root in prod_roots:
+        if not src_root.exists():
+            continue
+        for kt_file in src_root.rglob("*.kt"):
+            text = kt_file.read_text(encoding="utf-8")
+            if banned_updater.search(text):
+                errors.append(f"{kt_file.relative_to(ROOT)} references PackageInstaller/unknown-sources in Prod sources")
     return errors
 
 

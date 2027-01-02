@@ -844,8 +844,8 @@ fun QueueBottomSheet(
                                         isFromPlaylist = true,
                                         onMoreOptionsClick = { onSongInfoClick(song) },
                                         dragHandle = {
-                                            IconButton(
-                                                onClick = {},
+                                            Box(
+                                                contentAlignment = Alignment.Center,
                                                 modifier = Modifier
                                                     .draggableHandle(
                                                         onDragStarted = {
@@ -1548,8 +1548,6 @@ fun SaveQueueAsPlaylistSheet(
         delay(250)
         focusRequester.requestFocus()
     }
-
-    AppBackHandler(onBack = { onDismiss() })
 
     Dialog(
         onDismissRequest = { onDismiss() },

@@ -204,7 +204,7 @@ abstract class CloudStreamProxy<K : Any>(
     }
 
     private fun createServer(port: Int): EmbeddedServer<CIOApplicationEngine, CIOApplicationEngine.Configuration> {
-        return embeddedServer(CIO, port = port, host = "127.0.0.1") {
+        return embeddedServer(CIO, port = port, host = "127.0.0.1", watchPaths = emptyList()) {
             routing {
                 get(routePath) {
                     if (!isAuthorized(call.request.queryParameters["t"])) {

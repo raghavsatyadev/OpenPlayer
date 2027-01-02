@@ -9,6 +9,8 @@ import io.github.raghavsatyadev.openplayer.presentation.navigation.bookmarkFolde
 import io.github.raghavsatyadev.openplayer.presentation.navigation.sharedContainer
 import io.github.raghavsatyadev.openplayer.presentation.utils.rememberAppToaster
 import io.github.raghavsatyadev.openplayer.presentation.utils.AppBackHandler
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
@@ -1296,10 +1298,15 @@ private fun BookmarkKeepSearchTopBar(
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(22.dp)
                     )
+                    val searchBookmarksHint = stringResource(Res.string.audio_bookmarks_search_placeholder)
                     BasicTextField(
                         value = query,
                         onValueChange = onQueryChange,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier
+                            .weight(1f)
+                            .semantics {
+                                contentDescription = searchBookmarksHint
+                            },
                         singleLine = true,
                         textStyle = MaterialTheme.typography.bodyLarge.copy(
                             fontFamily = RoundedSans,
@@ -1319,7 +1326,7 @@ private fun BookmarkKeepSearchTopBar(
                         ) {
                             if (query.isBlank()) {
                                 Text(
-                                    text = "Search bookmarks",
+                                    text = searchBookmarksHint,
                                     style = MaterialTheme.typography.bodyLarge.copy(
                                         fontFamily = RoundedSans,
                                         lineHeight = 20.sp,

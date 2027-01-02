@@ -159,7 +159,9 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.asPaddingValues
 import io.github.raghavsatyadev.openplayer.presentation.components.PlaylistArtCollage
 import io.github.raghavsatyadev.openplayer.presentation.components.ReorderTabsSheet
-import io.github.raghavsatyadev.openplayer.presentation.components.PlayerSheetAwareBackHandler
+import io.github.raghavsatyadev.openplayer.presentation.utils.AppBackHandler
+import io.github.raghavsatyadev.openplayer.presentation.utils.AppPredictiveBackHandler
+import io.github.raghavsatyadev.openplayer.presentation.utils.isPredictiveBackProgressSupported
 import io.github.raghavsatyadev.openplayer.presentation.components.PredictiveBackPreviewState
 import androidx.activity.BackEventCompat
 import io.github.raghavsatyadev.openplayer.presentation.utils.AppBackEvent
@@ -706,59 +708,63 @@ fun LibraryScreen(
             canNavigateBackInFolders &&
             !isSortSheetVisible
 
-    // The coordinator restores this callback as soon as the sheet stops handling back, even if
-    // LibraryScreen has not recomposed yet. It also preserves player priority after late registration.
-    // Going up a folder previews like a screen pop; clearing a selection has no preview.
     val folderBackPreview = remember { PredictiveBackPreviewState() }
-    PlayerSheetAwareBackHandler(
-        coordinator = playerViewModel.playerSheetBackCoordinator,
-        enabled = hasSelectionInCurrentTab || canHandleFolderBack,
-        onProgress = if (!hasSelectionInCurrentTab && canHandleFolderBack) ({ event: BackEventCompat -> folderBackPreview.onProgress(AppBackEvent(event.progress, event.swipeEdge)) }) else null,
-        onCancel = { folderBackPreview.settle(scope) }
-    ) {
-        folderBackPreview.settle(scope)
-        when {
-            hasSelectionInCurrentTab -> {
-                when (visibleCurrentTabId) {
-                    LibraryTabId.PLAYLISTS -> {
-                        playlistMultiSelectionState.clearSelection()
-                        showPlaylistMultiSelectionSheet = false
-                        showMergePlaylistDialog = false
-                        pendingMergePlaylistIds = emptyList()
-                        showDeletePlaylistConfirmation = false
-                        pendingDeletePlaylistIds = emptyList()
-                    }
-
-                    LibraryTabId.ALBUMS -> {
-                        selectedAlbums = persistentListOf()
-                        multiSelectionState.clearSelection()
-                        showMultiSelectionSheet = false
-                    }
-
-                    LibraryTabId.ARTISTS -> {
-                        selectedArtists = persistentListOf()
-                        multiSelectionState.clearSelection()
-                        showMultiSelectionSheet = false
-                    }
-
-                    LibraryTabId.SONGS,
-                    LibraryTabId.LIKED,
-                    LibraryTabId.FOLDERS -> {
-                        multiSelectionState.clearSelection()
-                        showMultiSelectionSheet = false
-                    }
-
-                    LibraryTabId.GENRES -> {
-                        selectedGenres = persistentListOf()
-                        showGenreMultiSelectionSheet = false
-                    }
-
-                    LibraryTabId.VIDEOS -> Unit
-
-                }
+    val clearCurrentTabSelection: () -> Unit = {
+        when (visibleCurrentTabId) {
+            LibraryTabId.PLAYLISTS -> {
+                playlistMultiSelectionState.clearSelection()
+                showPlaylistMultiSelectionSheet = false
+                showMergePlaylistDialog = false
+                pendingMergePlaylistIds = emptyList()
+                showDeletePlaylistConfirmation = false
+                pendingDeletePlaylistIds = emptyList()
             }
 
-            canHandleFolderBack -> {
+            LibraryTabId.ALBUMS -> {
+                selectedAlbums = persistentListOf()
+                multiSelectionState.clearSelection()
+                showMultiSelectionSheet = false
+            }
+
+            LibraryTabId.ARTISTS -> {
+                selectedArtists = persistentListOf()
+                multiSelectionState.clearSelection()
+                showMultiSelectionSheet = false
+            }
+
+            LibraryTabId.SONGS,
+            LibraryTabId.LIKED,
+            LibraryTabId.FOLDERS -> {
+                multiSelectionState.clearSelection()
+                showMultiSelectionSheet = false
+            }
+
+            LibraryTabId.GENRES -> {
+                selectedGenres = persistentListOf()
+                showGenreMultiSelectionSheet = false
+            }
+
+            LibraryTabId.VIDEOS -> Unit
+        }
+    }
+    if (!hasSelectionInCurrentTab && canHandleFolderBack && isPredictiveBackProgressSupported) {
+        AppPredictiveBackHandler(enabled = true) { progressFlow ->
+            try {
+                progressFlow.collect { event ->
+                    folderBackPreview.onProgress(AppBackEvent(event.progress, event.swipeEdge))
+                }
+                folderBackPreview.settle(scope)
+                playerViewModel.libraryViewActions.navigateBackFolder()
+            } catch (_: kotlin.coroutines.cancellation.CancellationException) {
+                folderBackPreview.settle(scope)
+            }
+        }
+    } else if (hasSelectionInCurrentTab || canHandleFolderBack) {
+        AppBackHandler(enabled = true) {
+            folderBackPreview.settle(scope)
+            if (hasSelectionInCurrentTab) {
+                clearCurrentTabSelection()
+            } else if (canHandleFolderBack) {
                 playerViewModel.libraryViewActions.navigateBackFolder()
             }
         }

@@ -63,7 +63,7 @@ import io.github.raghavsatyadev.openplayer.presentation.components.ExpressiveTop
 import io.github.raghavsatyadev.openplayer.presentation.components.GenreSortBottomSheet
 import io.github.raghavsatyadev.openplayer.presentation.components.MiniPlayerHeight
 import io.github.raghavsatyadev.openplayer.presentation.components.MultiSelectionBottomSheet
-import io.github.raghavsatyadev.openplayer.presentation.components.PlayerSheetAwareBackHandler
+import io.github.raghavsatyadev.openplayer.presentation.utils.AppBackHandler
 import io.github.raghavsatyadev.openplayer.presentation.components.SmartImageCompactListTargetSize
 import io.github.raghavsatyadev.openplayer.presentation.components.SmartImage
 import io.github.raghavsatyadev.openplayer.presentation.components.SongInfoBottomSheet
@@ -141,10 +141,7 @@ fun GenreDetailScreen(
     }
 
     // Back clears the selection before leaving the genre; an expanded player sheet collapses first.
-    PlayerSheetAwareBackHandler(
-        coordinator = playerViewModel.playerSheetBackCoordinator,
-        enabled = isSelectionMode
-    ) {
+    AppBackHandler(enabled = isSelectionMode) {
         multiSelectionState.clearSelection()
     }
 

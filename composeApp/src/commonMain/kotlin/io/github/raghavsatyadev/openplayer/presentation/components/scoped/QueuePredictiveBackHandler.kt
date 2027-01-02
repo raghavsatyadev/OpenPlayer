@@ -35,9 +35,10 @@ internal fun QueuePredictiveBackHandler(
     scope: CoroutineScope,
     closeQueue: suspend () -> Unit
 ) {
+    val committedClose = remember { CommittedQueueClose() }
+    if (!enabled) return
     if (isPredictiveBackProgressSupported) {
-        val committedClose = remember { CommittedQueueClose() }
-        AppPredictiveBackHandler(enabled = enabled) { progressFlow ->
+        AppPredictiveBackHandler(enabled = true) { progressFlow ->
             if (committedClose.job?.isActive == true) {
                 // The queue is already closing. Keep the gesture from reaching the screen behind,
                 // but leave the held progress alone so the sheet doesn't re-inflate on its way out.

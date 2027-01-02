@@ -5,23 +5,22 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.IBinder
+import android.util.Log
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
+import io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsManager
+import io.github.raghavsatyadev.appkit.diagnostics.LogLevel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.launch
-import co.touchlab.kermit.Logger
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 
 /**
- * Keeps the process and its network access alive while an update downloads. Without it,
- * leaving the app mid-download lets the system cache the process, which cuts its sockets.
- * The download itself stays in [AppUpdateManager]; this service mirrors its progress and
- * stops as soon as the status leaves [UpdateStatus.Downloading].
+ * Keeps the process and its network access alive while an update downloads in `DevDebug` / `GitRelease`.
  */
 class UpdateDownloadService : Service(), KoinComponent {
 
@@ -33,8 +32,6 @@ class UpdateDownloadService : Service(), KoinComponent {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val downloading = manager.status.value as? UpdateStatus.Downloading
-        // startForeground must run even when there is nothing left to do, or the system
-        // treats the startForegroundService() call as a broken promise.
         ServiceCompat.startForeground(
             this,
             UpdateNotifications.DOWNLOAD_ID,
@@ -50,7 +47,11 @@ class UpdateDownloadService : Service(), KoinComponent {
                 .takeWhile { it is UpdateStatus.Downloading }
                 .collect { status ->
                     status as UpdateStatus.Downloading
-                    UpdateNotifications.updateDownloadProgress(this@UpdateDownloadService, status.release.versionName, status.progress)
+                    UpdateNotifications.updateDownloadProgress(
+                        this@UpdateDownloadService,
+                        status.release.versionName,
+                        status.progress
+                    )
                 }
             stop()
         }
@@ -68,11 +69,13 @@ class UpdateDownloadService : Service(), KoinComponent {
     }
 
     companion object {
-        /** Call from a user action while the app is visible; FGS starts from the background are refused. */
         fun start(context: Context) {
             runCatching {
                 ContextCompat.startForegroundService(context, Intent(context, UpdateDownloadService::class.java))
-            }.onFailure { Logger.w(it) { "Could not keep the update download in the foreground" } }
+            }.onFailure { err ->
+                Log.w("UpdateDownloadService", "Could not keep update download in foreground", err)
+                DiagnosticsManager.log(LogLevel.WARN, "UpdateDownloadService", "Could not start foreground download service", err)
+            }
         }
     }
 }

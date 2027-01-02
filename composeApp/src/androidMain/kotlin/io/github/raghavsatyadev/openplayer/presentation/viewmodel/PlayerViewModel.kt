@@ -56,7 +56,6 @@ import io.github.raghavsatyadev.openplayer.utils.LocalArtworkUri
 import io.github.raghavsatyadev.openplayer.utils.StorageType
 import io.github.raghavsatyadev.openplayer.utils.StorageUtils
 import io.github.raghavsatyadev.openplayer.utils.traceSection
-import io.github.raghavsatyadev.openplayer.presentation.navigation.PlayerSheetBackCoordinator
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.player.PlaybackAudioMetadataTracker
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.player.PlaybackController
 import io.github.raghavsatyadev.openplayer.presentation.viewmodel.player.PlaybackEventListener
@@ -282,6 +281,8 @@ class PlayerViewModel(
 
     private val _sheetState = MutableStateFlow(PlayerSheetState.COLLAPSED)
     val sheetState: StateFlow<PlayerSheetState> = _sheetState.asStateFlow()
+    private val _sheetMotionGeneration = MutableStateFlow(0L)
+    val sheetMotionGeneration: StateFlow<Long> = _sheetMotionGeneration.asStateFlow()
     private val _isSheetVisible = MutableStateFlow(false)
     private val _bottomBarHeight = MutableStateFlow(0)
     val bottomBarHeight: StateFlow<Int> = _bottomBarHeight.asStateFlow()
@@ -291,7 +292,6 @@ class PlayerViewModel(
     val predictiveBackSwipeEdge: StateFlow<Int?> = _predictiveBackSwipeEdge.asStateFlow()
     private val _isQueueSheetVisible = MutableStateFlow(false)
     val isQueueSheetVisible: StateFlow<Boolean> = _isQueueSheetVisible.asStateFlow()
-    internal val playerSheetBackCoordinator = PlayerSheetBackCoordinator()
 
     val playerContentExpansionFraction = Animatable(0f)
 
@@ -2061,13 +2061,16 @@ class PlayerViewModel(
         } else {
             PlayerSheetState.COLLAPSED
         }
+        _sheetMotionGeneration.update { it + 1L }
         if (resetPredictiveState) {
             resetPredictiveBackState()
         }
     }
 
     fun expandPlayerSheet(resetPredictiveState: Boolean = true) {
+        _isSheetVisible.value = true
         _sheetState.value = PlayerSheetState.EXPANDED
+        _sheetMotionGeneration.update { it + 1L }
         if (resetPredictiveState) {
             resetPredictiveBackState()
         }
@@ -2075,6 +2078,7 @@ class PlayerViewModel(
 
     fun collapsePlayerSheet(resetPredictiveState: Boolean = true) {
         _sheetState.value = PlayerSheetState.COLLAPSED
+        _sheetMotionGeneration.update { it + 1L }
         if (resetPredictiveState) {
             resetPredictiveBackState()
         }
@@ -2763,6 +2767,7 @@ class PlayerViewModel(
     fun showPlayer() {
         if (stablePlayerState.value.currentSong != null) {
             _isSheetVisible.value = true
+            expandPlayerSheet()
         }
     }
 

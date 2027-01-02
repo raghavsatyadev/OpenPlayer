@@ -91,15 +91,21 @@ internal fun ContinueListeningHeroCard(
     val appHue = LocalAppEnergyHue.current
     val dark = isDarkEnergy
     val time = rememberEnergyTime(featuredSong.id, isPlaying)
-    val eyebrow = when {
-        isCurrentSong && isPlaying -> "Now Playing"
-        isCurrentSong -> "Continue Listening"
-        else -> "Continue Listening"
-    }
-    val primaryLabel = when {
-        isCurrentSong && isPlaying -> "Open Player"
-        isCurrentSong -> "Resume"
-        else -> "Play"
+    val eyebrow = stringResource(
+        if (isCurrentSong && isPlaying) Res.string.setcat_now_playing
+        else Res.string.home_hero_continue_listening
+    )
+    val primaryLabel = stringResource(
+        when {
+            isCurrentSong && isPlaying -> Res.string.home_hero_open_player
+            isCurrentSong -> Res.string.detail_hero_resume
+            else -> Res.string.detail_hero_play
+        }
+    )
+    val primaryIcon = if (isCurrentSong && isPlaying) {
+        Res.drawable.rounded_keyboard_arrow_up_24
+    } else {
+        Res.drawable.rounded_play_arrow_24
     }
 
     GlassPanel(
@@ -187,7 +193,7 @@ internal fun ContinueListeningHeroCard(
                         modifier = Modifier.weight(1f),
                     ) {
                         Icon(
-                            painter = painterResource(Res.drawable.rounded_play_arrow_24),
+                            painter = painterResource(primaryIcon),
                             contentDescription = null,
                             modifier = Modifier.size(20.dp),
                         )
@@ -210,7 +216,7 @@ internal fun ContinueListeningHeroCard(
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(
-                            text = "Shuffle",
+                            text = stringResource(Res.string.detail_hero_shuffle),
                             style = MaterialTheme.typography.labelLarge,
                         )
                     }

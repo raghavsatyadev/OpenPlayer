@@ -1,16 +1,14 @@
 package io.github.raghavsatyadev.openplayer.presentation.navigation
 
 import androidx.compose.runtime.Immutable
-import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 
 /**
- * Navigation 3 keys. Each destination is a serializable [NavKey] that carries its own arguments,
- * so screens and ViewModels get typed values instead of parsing route strings.
+ * Type-safe `@Serializable` routes for `androidx.navigation.compose.NavHost`.
  */
 @Immutable
 @Serializable
-sealed interface Screen : NavKey {
+sealed interface Screen {
 
     /** Shows the bottom bar / rail. Only the main tabs and the cloud dashboards keep it. */
     val showsNavBar: Boolean get() = false
@@ -40,6 +38,11 @@ sealed interface Screen : NavKey {
     }
 
     @Serializable data object Settings : Screen
+
+    /** Transient replay of the Setup Guide pushed from Settings without wiping DataStore completion. */
+    @Serializable data object Setup : Screen {
+        override val hidesMiniPlayer get() = true
+    }
 
     /** [fromCard]: opened by tapping its row or card, so it grows out of it. */
     @Serializable data class Accounts(val highlightKey: String? = null, val fromCard: Boolean = false) : Screen {
@@ -144,8 +147,8 @@ sealed interface Screen : NavKey {
 }
 
 /**
- * The same destination with its transition-only flags (`fromCard`) cleared, so two keys that
- * differ only in how they were opened compare equal without changing [NavKey] equality.
+ * The same destination with its transition-only flags (`fromCard`) cleared, so two routes that
+ * differ only in how they were opened compare equal.
  */
 fun Screen.withoutTransitionFlags(): Screen = when (this) {
     is Screen.Accounts -> copy(fromCard = false)

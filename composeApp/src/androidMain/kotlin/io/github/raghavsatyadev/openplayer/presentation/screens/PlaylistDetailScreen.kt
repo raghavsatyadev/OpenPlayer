@@ -1120,8 +1120,8 @@ internal fun PlaylistDetailScreenContent(
                                         isRemoveButtonVisible = isRemoveModeEnabled && isEditablePlaylist,
                                         onMoreOptionsClick = onSongMoreOptionsClick,
                                         dragHandle = {
-                                            IconButton(
-                                                onClick = {},
+                                            Box(
+                                                contentAlignment = Alignment.Center,
                                                 modifier = Modifier
                                                     .draggableHandle(
                                                         onDragStarted = {

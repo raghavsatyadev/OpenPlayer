@@ -954,6 +954,13 @@ private fun openUrl(context: Context, url: String) {
 
     try {
         context.startActivity(intent)
-    } catch (_: ActivityNotFoundException) {
+    } catch (e: ActivityNotFoundException) {
+        co.touchlab.kermit.Logger.withTag("AboutScreen").w(e) { "No activity found to open URL" }
+        io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsManager.log(
+            io.github.raghavsatyadev.appkit.diagnostics.LogLevel.WARN,
+            "AboutScreen",
+            "No browser activity found for external link",
+            e
+        )
     }
 }

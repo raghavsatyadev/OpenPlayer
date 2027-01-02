@@ -78,10 +78,13 @@ internal class SheetMotionController(
     }
 
     suspend fun syncToExpansion(collapsedY: Float) {
+        if (translationY.isRunning || expansionFraction.isRunning) return
         val adjustedY = collapsedY + (expandedY - collapsedY) * expansionFraction.value
-        if (translationY.value == adjustedY && !translationY.isRunning) return
+        if (translationY.value == adjustedY) return
         mutex.mutate {
-            translationY.snapTo(adjustedY)
+            if (!translationY.isRunning && !expansionFraction.isRunning) {
+                translationY.snapTo(adjustedY)
+            }
         }
     }
 }

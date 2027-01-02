@@ -35,7 +35,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.raghavsatyadev.appkit.components.ShelfPageIndicator
 import io.github.raghavsatyadev.appkit.components.ShelfPager
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import io.github.raghavsatyadev.appkit.energy.EnergyGhostButton
 import io.github.raghavsatyadev.appkit.energy.EnergySectionHeader
 import io.github.raghavsatyadev.appkit.energy.GlassPanel
@@ -155,6 +157,7 @@ internal fun HomeAlbumShelf(
             items = albums,
             pagerState = pagerState,
             key = { _, album -> album.id },
+            showIndicator = false,
             modifier = Modifier.fillMaxWidth(),
         ) { index, album, isCentered ->
             HomeAlbumCard(
@@ -166,6 +169,14 @@ internal fun HomeAlbumShelf(
                 },
             )
         }
+        if (albums.size > 1) {
+            ShelfPageIndicator(
+                pageCount = albums.size,
+                currentPage = pagerState.currentPage,
+                onPageClick = null,
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+            )
+        }
     }
 }
 
@@ -175,6 +186,7 @@ private fun HomeAlbumCard(album: Album, isCentered: Boolean, onClick: () -> Unit
     val appHue = LocalAppEnergyHue.current
     val shape = RoundedCornerShape(24.dp)
     GlassPanel(
+        modifier = if (isCentered) Modifier else Modifier.clearAndSetSemantics {},
         onClick = onClick,
         shape = shape,
         color = if (isCentered) colors.surfaceContainer else colors.surfaceContainerLow,

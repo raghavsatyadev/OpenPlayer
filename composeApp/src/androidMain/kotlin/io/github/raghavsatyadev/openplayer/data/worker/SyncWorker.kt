@@ -1011,16 +1011,29 @@ class SyncWorker(
                     } else -1
 
                     while (cursor.moveToNext()) {
-                        try {
-                            val data = cursor.getString(dataCol) ?: continue
-                            val lastSlash = data.lastIndexOf('/')
+                        val data = try {
+                            val rawPath = cursor.getString(dataCol) ?: continue
+                            val lastSlash = rawPath.lastIndexOf('/')
                             if (lastSlash > 0) {
-                                val normalizedParent = data.substring(0, lastSlash)
+                                val normalizedParent = rawPath.substring(0, lastSlash)
                                 if (directoryResolver.isBlocked(normalizedParent)) {
                                     continue
                                 }
                             }
+                            rawPath
+                        } catch (e: kotlinx.coroutines.CancellationException) {
+                            throw e
                         } catch (e: Exception) {
+                            co.touchlab.kermit.Logger.withTag("SyncWorker").w(e) {
+                                "Failed blocked-directory check; skipping item fail-closed"
+                            }
+                            io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsManager.log(
+                                io.github.raghavsatyadev.appkit.diagnostics.LogLevel.WARN,
+                                "SyncWorker",
+                                "Skipped audio item after blocked-directory resolution error",
+                                e
+                            )
+                            continue
                         }
 
                         rawDataList.add(
@@ -1028,7 +1041,7 @@ class SyncWorker(
                                         id = cursor.getLong(idCol),
                                         albumId = cursor.getLong(albumIdCol),
                                         artistId = cursor.getLong(artistIdCol),
-                                        filePath = cursor.getString(dataCol) ?: "",
+                                        filePath = data,
                                         mimeType = if (mimeTypeCol >= 0) cursor.getString(mimeTypeCol) else null,
                                         title =
                                                 cursor.getString(titleCol)

@@ -39,6 +39,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
@@ -130,6 +132,7 @@ internal fun SettingsSearchOverlay(
                             )
                         }
 
+                        val searchHint = stringResource(Res.string.settings_search_hint)
                         BasicTextField(
                             value = searchFieldValue,
                             onValueChange = onSearchFieldValueChange,
@@ -142,7 +145,7 @@ internal fun SettingsSearchOverlay(
                                 Box(contentAlignment = Alignment.CenterStart) {
                                     if (searchQuery.isEmpty()) {
                                         Text(
-                                            text = stringResource(Res.string.settings_search_hint),
+                                            text = searchHint,
                                             style = MaterialTheme.typography.bodyLarge,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
                                         )
@@ -152,7 +155,10 @@ internal fun SettingsSearchOverlay(
                             },
                             modifier = Modifier
                                 .weight(1f)
-                                .focusRequester(searchFocusRequester),
+                                .focusRequester(searchFocusRequester)
+                                .semantics {
+                                    contentDescription = searchHint
+                                },
                         )
 
                         if (searchQuery.isNotEmpty()) {

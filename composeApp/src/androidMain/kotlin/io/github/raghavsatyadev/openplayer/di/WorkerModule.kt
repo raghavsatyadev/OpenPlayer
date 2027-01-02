@@ -8,6 +8,7 @@ import io.github.raghavsatyadev.openplayer.data.worker.JellyfinSyncWorker
 import io.github.raghavsatyadev.openplayer.data.worker.NavidromeSyncWorker
 import io.github.raghavsatyadev.openplayer.data.worker.ScrobbleFlushWorker
 import io.github.raghavsatyadev.openplayer.data.worker.SyncWorker
+import org.koin.androidx.workmanager.dsl.worker
 import org.koin.androidx.workmanager.dsl.workerOf
 import org.koin.dsl.module
 
@@ -15,7 +16,7 @@ val workerModule = module {
     workerOf(::GenreLookupWorker)
     workerOf(::M3uSyncWorker)
     workerOf(::UpdateCheckWorker)
-    workerOf(::CloudTrackDownloadWorker)
+    worker { CloudTrackDownloadWorker(get(), get(), get(), get(), get(), get(QUALIFIER_SELF_HOSTED_OKHTTP_CLIENT)) }
     workerOf(::JellyfinSyncWorker)
     workerOf(::NavidromeSyncWorker)
     workerOf(::ScrobbleFlushWorker)

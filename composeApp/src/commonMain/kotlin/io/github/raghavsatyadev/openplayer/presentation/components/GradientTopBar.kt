@@ -141,7 +141,7 @@ fun HomeGradientTopBar(
             ) {
                 val menuLabel = stringResource(Res.string.sidebar_open)
                 IconTooltip(menuLabel) {
-                    EnergyIconButton(onClick = onMenuClick, size = 40.dp) {
+                    EnergyIconButton(onClick = onMenuClick, size = 44.dp) {
                         Icon(
                             imageVector = vectorResource(Res.drawable.rounded_menu_24),
                             contentDescription = menuLabel,
@@ -176,8 +176,8 @@ fun HomeGradientTopBar(
                     EnergyThemeToggleButton(
                         mode = AppThemeMode.of(isDarkTheme),
                         onModeChange = { onThemeToggle(it.isDark) },
-                        toLightLabel = "Switch to light theme",
-                        toDarkLabel = "Switch to dark theme",
+                        toLightLabel = stringResource(Res.string.setcat_theme_light),
+                        toDarkLabel = stringResource(Res.string.setcat_theme_dark),
                     )
                 }
                 val streaming = OverflowMenuItem(

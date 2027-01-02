@@ -252,7 +252,14 @@ class ThemeStateHolder(
             } catch (e: CancellationException) {
                 cancelled = true
                 throw e
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                co.touchlab.kermit.Logger.withTag("ThemeStateHolder").w(e) { "Artwork palette extraction failed" }
+                io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsManager.log(
+                    io.github.raghavsatyadev.appkit.diagnostics.LogLevel.WARN,
+                    "ThemeStateHolder",
+                    "Artwork palette extraction failed",
+                    e
+                )
             } finally {
                 val targets = synchronized(pendingAlbumColorSchemeLock) {
                     pendingAlbumColorSchemeTargets.remove(uriString)?.toList().orEmpty()
